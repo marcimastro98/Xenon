@@ -218,18 +218,19 @@ function clearTileDecor(el, content) {
   el.removeAttribute('data-tile-decor');
   el.removeAttribute('data-tile-bg');
   el.removeAttribute('data-tile-glow-outer');
+  el.removeAttribute('data-tile-frame-step');
   el.style.removeProperty('--tile-glow-outer');
   el.style.removeProperty('--tile-glow-c');
   if (content) {
     content.querySelectorAll(':scope > .tile-decor-bg, :scope > .tile-decor-frame, :scope > .tile-decor-overlays, :scope > .tile-decor-above')
       .forEach(n => n.remove());
     content.style.removeProperty('--tile-frame-inset');
+    content.style.removeProperty('--tile-frame-step');
   }
 }
-function tileFrameRepeat(frame) {
+function tileFrameArt(frame) {
   const TDP = window.TileDecorPresets;
-  const entry = frame && frame.preset && TDP ? TDP.TILE_DECOR_FRAMES.find(f => f.id === frame.preset) : null;
-  return entry && entry.repeat;
+  return (frame && frame.preset && TDP && TDP.TILE_DECOR_FRAMES.find(f => f.id === frame.preset)) || {};
 }
 // Overlays into one wrapper; `layer` picks the ones behind the widget or above it.
 function buildTileOverlays(decor, behind) {

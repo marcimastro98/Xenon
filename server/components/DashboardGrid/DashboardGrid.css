@@ -68,12 +68,24 @@
    exactly — so .panel's outer shadow has always been clipped away, on every
    theme. Dashboard tiles have never had a drop shadow, which is also why the
    per-tile "shadow" slider read as doing nothing.
-   The wrapper is the same box and is clipped by nobody. .panel keeps its own
-   box-shadow untouched (its inset highlight still paints; its outer half stays
-   clipped and invisible), so every skin's highlight survives.
+   The wrapper is clipped by nobody, but it is GridStack's margin wider than the
+   panel on every side: a shadow on the wrapper itself floated 7px away from the
+   tile, with its own square-looking edge. So the wrapper paints it on a box drawn
+   where the panel is (--tile-gap). .panel keeps its own box-shadow untouched (its
+   inset highlight still paints; its outer half stays clipped and invisible), so
+   every skin's highlight survives.
    --panel-drop is derived from --panel-shadow-alpha by applyTheme() in
    settings.js, and per tile inline on this wrapper by applyTileStyle(). */
-.grid-stack-item { border-radius: var(--radius-tile, 16px); box-shadow: var(--panel-drop); }
+.grid-stack-item { border-radius: var(--radius-tile, 16px); }
+.grid-stack > .grid-stack-item { --tile-gap: 7px; }
+.grid-stack-item::before {
+  content: ""; position: absolute; inset: var(--tile-gap, 0px); pointer-events: none;
+  border-radius: var(--radius-tile, 16px); box-shadow: var(--panel-drop);
+}
+
+/* The panel's own outer shadow is clipped to a square here: all it could show was a
+   notch outside each round corner. */
+.grid-stack-item-content > .panel:not(.deck-panel) { --panel-drop: 0 0 0 transparent; }
 
 /* A tile asked to be fully transparent loses the panel MATERIAL — the top-lit
    wash and the hairline highlight are part of the fill, and a "transparent"
@@ -92,7 +104,7 @@
    cards"). Measured on a real dashboard: about 18% darker along the bottom edge,
    fading over ~12px. The border stays, since an outline with nothing inside it is
    a legitimate look. A shadow the user set on THIS tile (data-tile-shadow) stays. */
-.grid-stack-item[data-tile-plain]:not([data-tile-shadow]) { box-shadow: none; }
+.grid-stack-item[data-tile-plain]:not([data-tile-shadow])::before { box-shadow: none; }
 
 /* ── Per-tile glass ─────────────────────────────────────────────────────────
    backdrop-filter is a per-frame GPU cost and the Edge composites on the
@@ -318,7 +330,7 @@ body.topbar-minimal.layout-editing .grid-stack > .grid-stack-item.island-clear >
    the point of the window is to see the real tile change. */
 .tile-style-overlay {
   position: fixed; inset: 0; z-index: 200;
-  /* Top-anchored and of one height: the footer stays put from tab to tab. */
+  /* Top-anchored and of one height: the footer stays put from page to page. */
   display: flex; align-items: flex-start; justify-content: flex-end; padding: 20px;
 }
 .tile-style-overlay.is-left { justify-content: flex-start; }
@@ -330,7 +342,8 @@ body.topbar-minimal.layout-editing .grid-stack > .grid-stack-item.island-clear >
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
 }
 /* Only this part scrolls, so Done is always in reach, also on a 720 px screen. */
-.tile-style-scroll { flex: 1 1 auto; min-height: 0; margin-right: -10px; padding-right: 10px; overflow-y: auto; }
+/* Room at the sides for the rings and the rows' own edges, which it would cut. */
+.tile-style-scroll { flex: 1 1 auto; min-height: 0; margin-inline: -10px; padding: 4px 10px; overflow: hidden auto; }
 .tile-style-head { font-size: 15px; font-weight: 600; }
 /* Draggable header: move the panel off the widget to watch it update live. */
 .tile-style-head.tile-style-drag {
@@ -350,6 +363,9 @@ body.topbar-minimal.layout-editing .grid-stack > .grid-stack-item.island-clear >
    as it will be. visibility, not display: the tiles must not move under the window. */
 body.tile-styling :is(.gs-edit-bar, .gs-edit-grip, .layout-dock, .layout-controls, .tabgroup-remove),
 body.tile-styling .grid-stack > .grid-stack-item > .ui-resizable-handle { visibility: hidden; }
+/* …except on the tile being dressed: its bar leaves the column, or the tile is seen 40px
+   shorter than it will be, with its frame and glow drawn round the empty strip. */
+body.tile-styling .is-style-target .gs-edit-bar { position: absolute; }
 body.tile-styling.layout-editing :is(.grid-stack-item-content, .dashboard-widget, [data-system-card]) { outline-color: transparent; }
 body.tile-styling.layout-editing .grid-stack-item.is-style-target > .grid-stack-item-content > :is(.panel, .dashboard-widget) {
   outline: 2px solid color-mix(in srgb, var(--text) 45%, transparent); outline-offset: -2px;
@@ -418,21 +434,7 @@ body.tile-styling.layout-editing .grid-stack-item.is-style-target > .grid-stack-
 .tile-style-btn.primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
 .tile-style-btn:disabled { opacity: 0.45; cursor: default; }
 
-/* ── Tabbed tile-style editor (Material / Colours / Background / Decor / Controls) ── */
 .tile-style-pop.wide { width: min(420px, calc(calc(100vw * var(--xe-vp, 1)) - 32px)); }
-/* One line, whatever the language and however many tabs: the row scrolls. */
-.tile-style-tabs {
-  display: flex; flex: 0 0 auto; gap: 2px; padding: 3px; overflow-x: auto; scrollbar-width: none;
-  border-radius: 11px; background: rgba(255, 255, 255, 0.05);
-}
-.tile-style-tabs::-webkit-scrollbar { display: none; }
-.tile-style-tabs button {
-  flex: 1 0 auto; padding: 8px 10px; cursor: pointer; border: 0; border-radius: 8px;
-  background: transparent; color: var(--text); font: inherit; font-weight: 500; font-size: 12px;
-  opacity: 0.72; transition: background 0.15s ease, opacity 0.15s ease;
-}
-/* A raised thumb in the text colour: colour stays for state, not for place. */
-.tile-style-tabs button.active { background: color-mix(in srgb, var(--text) 15%, transparent); color: var(--text); font-weight: 600; opacity: 1; }
 .tile-style-subhead { font-size: 13px; font-weight: 600; color: var(--muted-text); margin-top: 2px; }
 /* A one-line explanation under a control, for the cases where a setting is
    inert for a reason the user can fix (blur behind an opaque panel). */
@@ -442,7 +444,7 @@ body.tile-styling.layout-editing .grid-stack-item.is-style-target > .grid-stack-
 /* Shape picker: the silhouette itself is the thumbnail, drawn from the same
    path the tile will be clipped with — no asset to ship or keep in step. */
 .tile-shape-grid {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
 }
 .tile-shape-chip {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
@@ -452,7 +454,7 @@ body.tile-styling.layout-editing .grid-stack-item.is-style-target > .grid-stack-
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 .tile-shape-chip svg { width: 100%; height: 34px; opacity: 0.85; }
-.tile-shape-chip span { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
+.tile-shape-chip span { max-width: 100%; line-height: 1.15; text-align: center; overflow-wrap: anywhere; hyphens: auto; }
 .tile-shape-chip:hover { background: rgba(255, 255, 255, 0.08); }
 .tile-shape-chip.active { border-color: var(--text); background: color-mix(in srgb, var(--text) 14%, transparent); color: var(--text); }
 .tile-shape-path {
@@ -460,59 +462,6 @@ body.tile-styling.layout-editing .grid-stack-item.is-style-target > .grid-stack-
   border-radius: 8px; background: var(--input-bg); color: var(--text);
   font: inherit; font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
-.decor-btnrow { display: flex; gap: 8px; }
-.decor-btnrow .tile-style-btn { flex: 1 1 auto; }
-.decor-preview {
-  width: 100%; aspect-ratio: 16 / 8; border-radius: 10px;
-  border: 1px solid var(--panel-border); background: rgba(255, 255, 255, 0.04) center/cover no-repeat;
-}
-.decor-preview.empty { background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.06) 0 8px, transparent 8px 16px); }
-.decor-thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
-.decor-thumb {
-  width: 46px; height: 46px; padding: 0; cursor: pointer; flex: 0 0 auto;
-  border: 1px solid var(--panel-border); border-radius: 9px;
-  background: rgba(255, 255, 255, 0.05) center/78% no-repeat;
-  color: var(--text); font-size: 20px; line-height: 1;
-  transition: border-color 0.15s ease, transform 0.1s ease;
-}
-.decor-thumb.upload { background-size: cover; display: grid; place-items: center; }
-.decor-thumb.none { background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.12) 0 6px, transparent 6px 12px); }
-.decor-thumb:hover { border-color: rgba(var(--accent-rgb), 0.6); }
-.decor-thumb.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.4); }
-.decor-thumb:active { transform: scale(0.94); }
-.decor-overlay-list { display: flex; flex-direction: column; gap: 10px; }
-.decor-overlay-list:empty { display: none; }
-.decor-overlay-item {
-  display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: start;
-  padding: 10px; border: 1px solid var(--panel-border); border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
-}
-.decor-overlay-thumb {
-  width: 52px; height: 52px; border-radius: 9px;
-  border: 1px solid var(--panel-border); background: rgba(255, 255, 255, 0.05) center/78% no-repeat;
-}
-.decor-overlay-ctrls { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-/* Free-placement pad: drag the marker to set the overlay's x/y (tile percent). */
-.decor-pospad {
-  position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 56px;
-  border: 1px solid var(--panel-border); border-radius: 8px; cursor: crosshair;
-  background:
-    linear-gradient(rgba(var(--accent-rgb), 0.05), rgba(var(--accent-rgb), 0.05)),
-    repeating-linear-gradient(0deg, transparent 0 24%, rgba(255, 255, 255, 0.06) 25%),
-    repeating-linear-gradient(90deg, transparent 0 24%, rgba(255, 255, 255, 0.06) 25%);
-  touch-action: none;
-}
-.decor-pospad-dot {
-  position: absolute; width: 22px; height: 22px; transform: translate(-50%, -50%);
-  border-radius: 6px; border: 2px solid var(--accent); background: center/contain no-repeat;
-  background-color: rgba(0, 0, 0, 0.35); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.35); pointer-events: none;
-}
-.decor-overlay-del {
-  align-self: start; width: 26px; height: 26px; padding: 0; cursor: pointer;
-  border: 1px solid var(--panel-border); border-radius: 7px; background: transparent;
-  color: var(--red, #ff6b6b); font-size: 17px; font-weight: 700; line-height: 1;
-}
-.decor-overlay-del:hover { background: rgba(255, 80, 80, 0.15); }
 .decor-add { display: flex; flex-direction: column; gap: 8px; }
 .decor-add[hidden] { display: none; }
 
@@ -577,10 +526,14 @@ body.low-power-gpu .grid-stack-item[data-tile-bg][data-tile-glass] > .grid-stack
   backdrop-filter: none;
 }
 .tile-decor-frame { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+/* The content steps clear of the frame; the panel under it keeps its size. */
+.grid-stack-item[data-tile-frame-step]:not([data-tile-shape]) > .grid-stack-item-content > :is(.panel, .dashboard-widget) {
+  border: var(--tile-frame-step) solid transparent !important; background-origin: border-box; box-shadow: none;
+}
 .tile-decor-frame-glow, .tile-decor-frame-ink { position: absolute; inset: 0; }
 .tile-decor-frame-ink {
   border-style: solid; border-color: transparent;
-  border-image-slice: 33%;
+  border-image-slice: 33.333%;
   border-image-repeat: stretch;
 }
 .tile-decor-overlays {
@@ -613,30 +566,36 @@ body.low-power-gpu .grid-stack-item[data-tile-bg][data-tile-glass] > .grid-stack
   border-radius: var(--radius-tile, 16px); overflow: hidden;
 }
 .tile-decor-glow { position: absolute; inset: 0; border-radius: inherit; }
-.tile-decor-bar { position: absolute; background: var(--tile-bar-c); border-radius: 999px; }
+/* On the straight part of the edge: over a round corner the bar came out cut and bent. */
+.tile-decor-bar {
+  --tile-bar-room-len: calc((100% - var(--radius-tile, 16px) * 2) * var(--tile-bar-len) / 100);
+  position: absolute; background: var(--tile-bar-c); border-radius: 999px;
+}
 .tile-decor-bar:is(.is-top, .is-bottom) {
-  height: var(--tile-bar-size); width: var(--tile-bar-len);
-  left: calc((100% - var(--tile-bar-len)) / 2);
+  height: var(--tile-bar-size); width: var(--tile-bar-room-len);
+  left: calc((100% - var(--tile-bar-room-len)) / 2);
 }
 .tile-decor-bar:is(.is-left, .is-right) {
-  width: var(--tile-bar-size); height: var(--tile-bar-len);
-  top: calc((100% - var(--tile-bar-len)) / 2);
+  width: var(--tile-bar-size); height: var(--tile-bar-room-len);
+  top: calc((100% - var(--tile-bar-room-len)) / 2);
 }
 .tile-decor-bar.is-top { top: 0; }
 .tile-decor-bar.is-bottom { bottom: 0; }
 .tile-decor-bar.is-left { left: 0; }
 .tile-decor-bar.is-right { right: 0; }
-.tile-decor-bar:is(.is-top, .is-bottom)[data-align="start"] { left: 0; }
-.tile-decor-bar:is(.is-top, .is-bottom)[data-align="end"] { left: calc(100% - var(--tile-bar-len)); }
-.tile-decor-bar:is(.is-left, .is-right)[data-align="start"] { top: 0; }
-.tile-decor-bar:is(.is-left, .is-right)[data-align="end"] { top: calc(100% - var(--tile-bar-len)); }
-/* Outer glow: one more shadow on the tile. A shaped tile has none (see below). */
-.grid-stack-item[data-tile-glow-outer]:not([data-tile-shape]) {
-  box-shadow: var(--panel-drop), 0 0 var(--tile-glow-outer) calc(var(--tile-glow-outer) / 4) var(--tile-glow-c);
+.tile-decor-bar:is(.is-top, .is-bottom)[data-align="start"] { left: var(--radius-tile, 16px); }
+.tile-decor-bar:is(.is-top, .is-bottom)[data-align="end"] { left: calc(100% - var(--tile-bar-room-len) - var(--radius-tile, 16px)); }
+.tile-decor-bar:is(.is-left, .is-right)[data-align="start"] { top: var(--radius-tile, 16px); }
+.tile-decor-bar:is(.is-left, .is-right)[data-align="end"] { top: calc(100% - var(--tile-bar-room-len) - var(--radius-tile, 16px)); }
+/* Outer glow: light leaving the edge, so a thin bright rim and two falls of the same
+   colour, never a solid band. A shaped tile has none (see below). */
+.grid-stack-item[data-tile-glow-outer] {
+  --tile-glow-shadow: 0 0 1px 1px color-mix(in srgb, var(--tile-glow-c) 55%, transparent),
+    0 0 calc(var(--tile-glow-outer) * 0.45) color-mix(in srgb, var(--tile-glow-c) 45%, transparent),
+    0 0 calc(var(--tile-glow-outer) * 1.3) color-mix(in srgb, var(--tile-glow-c) 32%, transparent);
 }
-.grid-stack-item[data-tile-plain][data-tile-glow-outer]:not([data-tile-shadow]):not([data-tile-shape]) {
-  box-shadow: 0 0 var(--tile-glow-outer) calc(var(--tile-glow-outer) / 4) var(--tile-glow-c);
-}
+.grid-stack-item[data-tile-glow-outer]:not([data-tile-shape])::before { box-shadow: var(--panel-drop), var(--tile-glow-shadow); }
+.grid-stack-item[data-tile-plain][data-tile-glow-outer]:not([data-tile-shadow]):not([data-tile-shape])::before { box-shadow: var(--tile-glow-shadow); }
 
 /* Decor motion: opacity and transform only, on layers that hold no filter of
    their own, so the compositor moves a finished picture. Paused with the rest of
@@ -671,6 +630,8 @@ body.low-power-gpu .grid-stack-item[data-tile-bg][data-tile-glass] > .grid-stack
   clip-path: var(--tile-clip);
   border-radius: 0;
 }
+/* A round clip around it makes Chromium blur the whole rectangle, past the shape. */
+.grid-stack-item[data-tile-shape] > .grid-stack-item-content { border-radius: 0; }
 /* Keep content clear of the cut edges. This is a transparent BORDER rather than
    padding on purpose: padding here would beat (and erase) the padding every
    widget root declares for itself, while the border is the one .panel already
@@ -679,13 +640,15 @@ body.low-power-gpu .grid-stack-item[data-tile-bg][data-tile-glass] > .grid-stack
 .grid-stack-item[data-tile-shape] > .grid-stack-item-content > :is(.panel, .dashboard-widget) {
   border-style: solid;
   border-color: transparent;
-  border-width: var(--tile-shape-pad, 0px);
+  border-width: var(--tile-shape-pad, 0px); background-origin: border-box; /* or the fill starts over under it */
+  box-shadow: none; /* its top line would cross the shape at the border */
 }
 /* A box-shadow follows the border box, not the clip: on a shaped tile it would
    draw a rectangle floating behind the silhouette. */
-.grid-stack-item[data-tile-shape] { box-shadow: none; }
-/* The ornamental frame is a 9-slice border, rectangular by construction. */
-.grid-stack-item[data-tile-shape] > .grid-stack-item-content > .tile-decor-frame { display: none; }
+.grid-stack-item[data-tile-shape]::before { box-shadow: none; }
+/* The ornamental frame is a 9-slice border, rectangular by construction: here it is
+   drawn again along the outline (tile-shape-frame.js). */
+.grid-stack-item[data-tile-shape] > .grid-stack-item-content > .tile-decor-frame:not(.is-shaped) { display: none; }
 /* The outline — the same path, stroked. z 6, above the decorative overlays, so
    the edge of the tile is never covered by a corner image. */
 .tile-shape-outline {

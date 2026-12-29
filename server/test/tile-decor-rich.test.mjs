@@ -16,7 +16,7 @@ const TDL = require('../js/look/tile-decor-layers.js');
 const TC = require('../js/look/tile-controls.js');
 const Model = require('../js/look/tile-style-decor-model.js');
 globalThis.window = { DashboardInstances: DI };
-const { workingCopy, buildStyle } = require('../js/look/tile-style-editor.js');
+const { workingCopy, buildStyle } = require('../js/look/tile-style-work.js');
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 
 test('a frame keeps its colour, glow, inset and pulse, and drops what is out of range', () => {
@@ -83,7 +83,7 @@ test('every label key exists in all eleven languages', () => {
   const i18n = appStringsSource();
   const keys = [
     ...TDP.TILE_DECOR_FRAMES, ...TDP.TILE_DECOR_OVERLAYS, ...TDP.TILE_DECOR_OVERLAY_CATS, ...TDP.TILE_DECOR_LOOKS,
-  ].map((e) => e.labelKey).concat(['decor_cat_all', 'tile_style_tab_controls', 'tile_style_ctrl_buttons', 'decor_pattern_noise']);
+  ].map((e) => e.labelKey).concat(['decor_cat_all', 'tile_style_page_controls', 'tile_style_ctrl_buttons', 'decor_pattern_noise']);
   keys.forEach((k) => assert.equal((i18n.match(new RegExp(`\\b${k}:`, 'g')) || []).length, 11, k));
 });
 
@@ -166,4 +166,20 @@ test('decor motion pauses with the dashboard and respects reduced motion', () =>
   assert.match(css, /body\.low-power-gpu, body\.overlay-frozen, body\.ambient-idle, body\.game-mode, body\.perf-mode\) :is\(\.tile-decor-frame, \.tile-decor-ov-motion\)\[data-anim\]/);
   assert.match(css, /prefers-reduced-motion: reduce\) \{\s*:is\(\.tile-decor-frame, \.tile-decor-ov-motion\)\[data-anim\] \{ animation: none; \}/);
   assert.match(css, /:not\(\.tile-decor-above\)/, 'the over-widget layer is not lifted with the content');
+});
+
+test('without the one-piece mask (Firefox) our frame is recoloured in three layers', () => {
+  const { nineSliceLayers } = require('../js/look/tile-decor-light.js');
+  const layers = nineSliceLayers('/assets/decor/frame-gold.svg', 40, 'stretch');
+  const views = layers.flatMap((style) => style['mask-image'].match(/viewBox\([^)]*\)/g));
+  assert.equal(new Set(views).size, 8, 'four corners and four sides, never the middle');
+  layers.forEach((style) => {
+    const count = style['mask-image'].split('url(').length - 1;
+    assert.equal(style['mask-position'].split(', ').length, count);
+    // The parts of a fragment view are parted by a semicolon: without it the whole drawing showed.
+    assert.equal(style['mask-image'].split(');preserveAspectRatio(none))').length - 1, count);
+  });
+  const [, across, down] = nineSliceLayers('/assets/decor/frame-dashed.svg', 40, 'round');
+  assert.deepEqual([across['mask-repeat'], down['mask-repeat']], ['round no-repeat', 'no-repeat round']);
+  assert.deepEqual([across['border-width'], down['border-width']], ['0 40px', '40px 0'], 'the dashes of a side stop at the corners');
 });

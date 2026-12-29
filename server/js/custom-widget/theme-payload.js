@@ -169,7 +169,7 @@
       appearance: surfaceAppearance(),
       skin: skinMode(),
       look: lookMode(hs),
-      accent: typeof hs.accent === 'string' ? hs.accent : '#1ed760',
+      accent: typeof hs.accent === 'string' ? hs.accent : '#6ee787',
       background: typeof hs.background === 'string' ? hs.background : '#070808',
       text: typeof hs.text === 'string' ? hs.text : '#f0f3f1',
       clock12,

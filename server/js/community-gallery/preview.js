@@ -3,7 +3,7 @@
 'use strict';
 
 (() => {
-  function catColors(entry) { const p = entry.preview || {}; return { a: p.accent || '#1ed760', b: p.bg || '#0a0f0d', t: p.text || '#e9f2ee' }; }
+  function catColors(entry) { const p = entry.preview || {}; return { a: p.accent || '#6ee787', b: p.bg || '#0a0f0d', t: p.text || '#e9f2ee' }; }
 
   function rgbaOf(c, al) { c = String(c || '#888').replace('#', ''); if (c.length === 3) c = c.split('').map((x) => x + x).join(''); if (c.length > 6) c = c.slice(0, 6); const n = parseInt(c, 16) || 0; return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + (al == null ? 1 : al) + ')'; }
 

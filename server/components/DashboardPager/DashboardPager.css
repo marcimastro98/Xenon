@@ -1,6 +1,15 @@
 /* Dashboard pager — horizontal scroll-snap surface below the fixed topbar.
    Compositor-driven (no JS animation), so paging stays cheap even under load. */
 .pager {
+  /* It reaches past the pages into the margin of the shell, so the glow around a tile at the
+     edge fades out instead of being cut there. The pages keep their size and place, and the
+     gap keeps the next one out of that margin. */
+  --page-bleed-x: 14px;
+  --page-bleed-y: 10px;
+  margin: calc(-1 * var(--page-bleed-y)) calc(-1 * var(--page-bleed-x));
+  padding: var(--page-bleed-y) var(--page-bleed-x);
+  scroll-padding-inline: var(--page-bleed-x);
+  gap: calc(2 * var(--page-bleed-x));
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
@@ -41,6 +50,12 @@
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
+/* Nothing to scroll (fitGridHeights says so): the page need not cut what its tiles draw
+   around them. Not while editing, where a dragged tile looks for the box that scrolls. */
+html:not(.is-stacked) body:not(.layout-editing) .pager-page.is-fit { overflow: visible; }
+/* A stacked page does scroll: it takes the margins in itself, and ends at the bar below. */
+.is-stacked .pager { --page-bleed-x: 10px; --page-bleed-y: 8px; margin-bottom: 0; padding: 0; scroll-padding-inline: 0; gap: 0; }
+.is-stacked .pager-page { padding: var(--page-bleed-y) var(--page-bleed-x) 0; }
 /* Parked = active but not the current page (set by dashboard-pager.js once a
    scroll settles, dropped the instant scrolling starts). Skips rendering of the
    whole off-screen subtree — SDK widget iframes included, whose rAF/animations

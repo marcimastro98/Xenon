@@ -18,11 +18,10 @@
 @media (prefers-reduced-transparency: reduce) {
   :root[data-style="liquid"] .tile-style-overlay .tile-style-pop { background: rgb(var(--panel-rgb)); }
 }
-:root[data-style="liquid"] .tile-style-pop .tile-style-tabs { background: var(--lg-well); }
 :root[data-style="liquid"] .tile-style-pop .tile-style-btn:not(.primary),
-:root[data-style="liquid"] .tile-style-pop .tile-shape-chip { border-color: transparent; background: var(--lg-key); }
+:root[data-style="liquid"] .tile-style-pop .tile-shape-chip:not(.active) { border-color: transparent; background: var(--lg-key); }
 :root[data-style="liquid"] .tile-style-pop .tile-style-btn:not(.primary):hover,
-:root[data-style="liquid"] .tile-style-pop .tile-shape-chip:hover { background: var(--lg-key-hover); }
+:root[data-style="liquid"] .tile-style-pop .tile-shape-chip:not(.active):hover { background: var(--lg-key-hover); }
 
 /* The dock: one glass capsule, like the island it answers. It floats over the tiles
    and is the only way out of Layout mode, so it has to read as on top at a glance:

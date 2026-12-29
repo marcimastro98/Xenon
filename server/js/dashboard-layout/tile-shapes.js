@@ -34,10 +34,13 @@ function buildTileDecor(el, content, decor) {
   // aspect ratio (curated art authors its border band at 1/3 of the viewBox).
   const frameSrc = tileFrameSrc(decor.frame);
   if (frameSrc && window.TileDecorLayers) {
-    const built = window.TileDecorLayers.buildFrameLayer(decor.frame, frameSrc, cssUrl, tileFrameRepeat(decor.frame));
+    const built = window.TileDecorLayers.buildFrameLayer(decor.frame, frameSrc, cssUrl, tileFrameArt(decor.frame));
     content.appendChild(built.node);
-    // Inset the widget content so it doesn't collide with the frame band.
-    content.style.setProperty('--tile-frame-inset', `${Math.round(built.width * 0.6) + (decor.frame.inset || 0)}px`);
+    if (built.inset) content.style.setProperty('--tile-frame-inset', `${built.inset}px`);
+    if (built.step) {
+      el.setAttribute('data-tile-frame-step', '');
+      content.style.setProperty('--tile-frame-step', `${built.step}px`);
+    }
   }
   // Decorative overlays — non-interactive, above the content.
   const above = buildTileOverlays(decor, false);
@@ -217,7 +220,8 @@ function measureTileShape(el) {
   _tileShapeTries.delete(el);
   const w = el.clientWidth || 0;
   const h = el.clientHeight || 0;
-  const px = (v, base) => `${Math.max(0, Math.round(base * v / 100))}px`;
+  const frame = el._xenonShapeFrame;
+  const px = (v, base) => `${Math.max(0, Math.round(base * v / 100)) + (frame?.band || 0)}px`;
   el.style.setProperty('--tile-shape-pad',
     `${px(geo.safe.t, h)} ${px(geo.safe.r, w)} ${px(geo.safe.b, h)} ${px(geo.safe.l, w)}`);
   // 'fit' keeps the silhouette's proportions instead of stretching it, which
@@ -225,7 +229,7 @@ function measureTileShape(el) {
   // centred square. Such a tile owns its clipPath (the transform is per-tile),
   // so it is updated in place rather than deduplicated.
   const node = el._xenonShapeClipPath;
-  if (!node) return;
+  if (!node && !frame) return;
   // MEASURE THE ELEMENT THE CLIP IS ON, not the grid item around it.
   // objectBoundingBox resolves against the box of the CLIPPED element, and the
   // clip is applied to .panel/.dashboard-widget, which is inset from the grid
@@ -235,8 +239,12 @@ function measureTileShape(el) {
   // out. That is small enough to look like a rendering artefact and big enough
   // to show a band all the way round, which is exactly how it was reported.
   const clipped = tileShapeClipped(el);
-  const cw = (clipped && clipped.clientWidth) || w;
-  const ch = (clipped && clipped.clientHeight) || h;
+  // Its whole box, border included: the safe margin above IS a border, and the clip
+  // is resolved against the box around it.
+  const cw = (clipped && clipped.offsetWidth) || w;
+  const ch = (clipped && clipped.offsetHeight) || h;
+  if (frame) frame.draw(cw, ch);
+  if (!node) return;
   const sx = cw >= ch ? ch / cw : 1;
   const sy = ch > cw ? cw / ch : 1;
   node.setAttribute('transform',

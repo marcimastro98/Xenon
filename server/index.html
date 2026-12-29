@@ -565,7 +565,7 @@
           <div class="tasks-controls-row">
             <label class="tasks-ctrl-group">
               <span class="tasks-ctrl-label" data-i18n="task_ctrl_priority">Priorità</span>
-              <select class="tasks-select" id="tasks-priority-select" data-custom-select data-cs-fixed>
+              <select class="tasks-select" id="tasks-priority-select" data-custom-select>
                 <option value="high" data-i18n="task_priority_high">Alta</option>
                 <option value="medium" selected data-i18n="task_priority_medium">Media</option>
                 <option value="low" data-i18n="task_priority_low">Bassa</option>
@@ -573,7 +573,7 @@
             </label>
             <label class="tasks-ctrl-group">
               <span class="tasks-ctrl-label" data-i18n="task_ctrl_recur">Ricorrenza</span>
-              <select class="tasks-select" id="tasks-recur-select" data-custom-select data-cs-fixed onchange="onTaskRecurrenceChange()">
+              <select class="tasks-select" id="tasks-recur-select" data-custom-select onchange="onTaskRecurrenceChange()">
                 <option value="never" data-i18n="task_recur_never">Mai</option>
                 <option value="daily" data-i18n="task_recur_daily">Ogni giorno</option>
                 <option value="weekly" data-i18n="task_recur_weekly">Ogni settimana</option>
@@ -1214,7 +1214,7 @@
           <span class="settings-label-line"><span data-i18n="settings_accent">Accento</span><span class="settings-hint" data-i18n="settings_accent_hint">Azioni e stati</span></span>
           <div class="settings-color-wrap">
             <div class="settings-color-preview" id="settings-accent-swatch" onclick="openSettingsColorPicker('accent',this)"></div>
-            <input class="settings-hex-input" id="settings-accent" type="text" maxlength="7" placeholder="#1ed760" spellcheck="false" autocomplete="off" oninput="onHexInput('accent',this.value)" onchange="onHexInput('accent',this.value)">
+            <input class="settings-hex-input" id="settings-accent" type="text" maxlength="7" placeholder="#6ee787" spellcheck="false" autocomplete="off" oninput="onHexInput('accent',this.value)" onchange="onHexInput('accent',this.value)">
           </div>
           <!-- Same idea as the "covered by a background" note below: this colour
                is stored and kept, but something else is painting over it, so the
@@ -1428,7 +1428,7 @@
                language's endonym (its own name) so they read the same regardless of the active UI
                language. Adding a language: register the code in SUPPORTED_LANGS + js/i18n/, then add one
                <option> here. -->
-          <select id="settings-lang-select" class="settings-lang-select" data-custom-select data-cs-fixed
+          <select id="settings-lang-select" class="settings-lang-select" data-custom-select
                     data-i18n-aria-label="settings_lang" aria-label="Language" onchange="setLang(this.value)">
               <option value="it">Italiano</option>
               <option value="en">English</option>
@@ -1450,7 +1450,7 @@
             <span data-i18n="settings_usage_mode">Come usi Xenon</span>
             <span class="settings-hint" data-i18n="settings_usage_mode_hint">Solo widget è il modo più leggero: niente dashboard.</span>
           </span>
-          <select class="settings-select" id="settings-usage-mode" data-custom-select data-cs-fixed onchange="updateUsageMode(this.value)">
+          <select class="settings-select" id="settings-usage-mode" data-custom-select onchange="updateUsageMode(this.value)">
             <option value="dashboard" data-i18n="deck_opt_dashboard">Dashboard</option>
             <option value="widgets" data-i18n="deck_opt_widgets">Solo widget</option>
             <option value="both" data-i18n="deck_opt_both">Tutti e due</option>
@@ -1814,7 +1814,7 @@
             <span data-i18n="settings_notif_quiet">Non disturbare</span>
             <span class="settings-hint" data-i18n="settings_notif_quiet_hint">Trattiene i pop-up di routine; errori, avvisi, promemoria e timer arrivano sempre</span>
           </span>
-          <select class="settings-select" id="settings-notif-quiet" data-custom-select data-cs-fixed onchange="updateNotifications('quiet', this.value)">
+          <select class="settings-select" id="settings-notif-quiet" data-custom-select onchange="updateNotifications('quiet', this.value)">
             <option value="auto" data-i18n="settings_notif_quiet_auto">Durante scena e gioco</option>
             <option value="always" data-i18n="settings_notif_quiet_always">Sempre</option>
             <option value="off" data-i18n="settings_notif_quiet_off">Mai</option>
@@ -1910,7 +1910,7 @@
               <input class="settings-check" id="settings-vital-hydration" type="checkbox" onchange="updateVitalItem('hydration', 'on', this.checked)">
               <span data-i18n="vitals_hydration">Idratazione</span>
             </label>
-            <select class="settings-select" id="settings-vital-hydration-min" data-custom-select data-cs-fixed onchange="updateVitalItem('hydration', 'min', this.value)">
+            <select class="settings-select" id="settings-vital-hydration-min" data-custom-select onchange="updateVitalItem('hydration', 'min', this.value)">
               <option value="20">20 min</option>
               <option value="30">30 min</option>
               <option value="45" selected>45 min</option>
@@ -1923,7 +1923,7 @@
               <input class="settings-check" id="settings-vital-energy" type="checkbox" onchange="updateVitalItem('energy', 'on', this.checked)">
               <span data-i18n="vitals_energy">Energia</span>
             </label>
-            <select class="settings-select" id="settings-vital-energy-min" data-custom-select data-cs-fixed onchange="updateVitalItem('energy', 'min', this.value)">
+            <select class="settings-select" id="settings-vital-energy-min" data-custom-select onchange="updateVitalItem('energy', 'min', this.value)">
               <option value="90">90 min</option>
               <option value="120">120 min</option>
               <option value="180" selected>180 min</option>
@@ -1935,7 +1935,7 @@
               <input class="settings-check" id="settings-vital-stamina" type="checkbox" onchange="updateVitalItem('stamina', 'on', this.checked)">
               <span data-i18n="vitals_stamina">Stamina</span>
             </label>
-            <select class="settings-select" id="settings-vital-stamina-min" data-custom-select data-cs-fixed onchange="updateVitalItem('stamina', 'min', this.value)">
+            <select class="settings-select" id="settings-vital-stamina-min" data-custom-select onchange="updateVitalItem('stamina', 'min', this.value)">
               <option value="30">30 min</option>
               <option value="45">45 min</option>
               <option value="60" selected>60 min</option>
@@ -1948,7 +1948,7 @@
               <input class="settings-check" id="settings-vital-focus" type="checkbox" onchange="updateVitalItem('focus', 'on', this.checked)">
               <span data-i18n="vitals_focus">Focus</span>
             </label>
-            <select class="settings-select" id="settings-vital-focus-min" data-custom-select data-cs-fixed onchange="updateVitalItem('focus', 'min', this.value)">
+            <select class="settings-select" id="settings-vital-focus-min" data-custom-select onchange="updateVitalItem('focus', 'min', this.value)">
               <option value="15">15 min</option>
               <option value="20">20 min</option>
               <option value="25" selected>25 min</option>
@@ -1961,7 +1961,7 @@
               <input class="settings-check" id="settings-vital-posture" type="checkbox" onchange="updateVitalItem('posture', 'on', this.checked)">
               <span data-i18n="vitals_posture">Postura</span>
             </label>
-            <select class="settings-select" id="settings-vital-posture-min" data-custom-select data-cs-fixed onchange="updateVitalItem('posture', 'min', this.value)">
+            <select class="settings-select" id="settings-vital-posture-min" data-custom-select onchange="updateVitalItem('posture', 'min', this.value)">
               <option value="30">30 min</option>
               <option value="45" selected>45 min</option>
               <option value="60">60 min</option>
@@ -1990,7 +1990,7 @@
           <label class="settings-toggle-row">
             <span data-i18n="settings_vpet_tone">Tono degli insulti</span>
           </label>
-          <select class="settings-select" id="settings-vpet-tone" data-custom-select data-cs-fixed onchange="updateVitalsPetSetting('tone', this.value)">
+          <select class="settings-select" id="settings-vpet-tone" data-custom-select onchange="updateVitalsPetSetting('tone', this.value)">
             <option value="soft" data-i18n="settings_vpet_tone_soft">Gentile</option>
             <option value="spicy" selected data-i18n="settings_vpet_tone_spicy">Sarcastico</option>
             <option value="savage" data-i18n="settings_vpet_tone_savage">Spietato</option>
@@ -2011,7 +2011,7 @@
               <span class="settings-hint" data-i18n="settings_vpet_sparks_hint">Arrivato al tetto Bit torna alle sue frasi fino a domani</span>
             </span>
           </label>
-          <select class="settings-select" id="settings-vpet-sparks" data-custom-select data-cs-fixed onchange="updateVitalsRoastSparksCap(this.value)"></select>
+          <select class="settings-select" id="settings-vpet-sparks" data-custom-select onchange="updateVitalsRoastSparksCap(this.value)"></select>
         </div>
         <label class="settings-toggle-row full" id="settings-vpet-effects-row">
           <input class="settings-check" id="settings-vpet-effects" type="checkbox" onchange="updateVitalsPetSetting('effects', this.checked)">
@@ -2050,7 +2050,7 @@
         </label>
         <div class="settings-vitals-row" id="settings-vpet-quiet-from-row">
           <label class="settings-toggle-row"><span data-i18n="settings_vpet_quiet_from">Dorme dalle</span></label>
-          <select class="settings-select" id="settings-vpet-quiet-from" data-custom-select data-cs-fixed onchange="updateVitalsPetQuietHour('quietFrom', this.value)">
+          <select class="settings-select" id="settings-vpet-quiet-from" data-custom-select onchange="updateVitalsPetQuietHour('quietFrom', this.value)">
             <option value="0">00:00</option>
             <option value="1">01:00</option>
             <option value="2">02:00</option>
@@ -2079,7 +2079,7 @@
         </div>
         <div class="settings-vitals-row" id="settings-vpet-quiet-to-row">
           <label class="settings-toggle-row"><span data-i18n="settings_vpet_quiet_to">Si sveglia alle</span></label>
-          <select class="settings-select" id="settings-vpet-quiet-to" data-custom-select data-cs-fixed onchange="updateVitalsPetQuietHour('quietTo', this.value)">
+          <select class="settings-select" id="settings-vpet-quiet-to" data-custom-select onchange="updateVitalsPetQuietHour('quietTo', this.value)">
             <option value="0">00:00</option>
             <option value="1">01:00</option>
             <option value="2">02:00</option>
@@ -2139,7 +2139,7 @@
           <div class="settings-grid">
             <div class="settings-vitals-row" id="settings-vpet-thr-decay-row">
               <label class="settings-toggle-row"><span data-i18n="settings_vpet_thr_decay">Decolorazione dashboard</span></label>
-              <select class="settings-select" id="settings-vpet-thr-decay" data-custom-select data-cs-fixed onchange="updateVitalsPetThreshold('decay', this.value)">
+              <select class="settings-select" id="settings-vpet-thr-decay" data-custom-select onchange="updateVitalsPetThreshold('decay', this.value)">
                 <option value="2">2 min</option>
                 <option value="5" selected>5 min</option>
                 <option value="10">10 min</option>
@@ -2148,7 +2148,7 @@
             </div>
             <div class="settings-vitals-row" id="settings-vpet-thr-gameover-row">
               <label class="settings-toggle-row"><span data-i18n="settings_vpet_thr_gameover">Schermata GAME OVER</span></label>
-              <select class="settings-select" id="settings-vpet-thr-gameover" data-custom-select data-cs-fixed onchange="updateVitalsPetThreshold('gameover', this.value)">
+              <select class="settings-select" id="settings-vpet-thr-gameover" data-custom-select onchange="updateVitalsPetThreshold('gameover', this.value)">
                 <option value="5">5 min</option>
                 <option value="8" selected>8 min</option>
                 <option value="12">12 min</option>
@@ -2158,7 +2158,7 @@
             </div>
             <div class="settings-vitals-row" id="settings-vpet-thr-overlay-row">
               <label class="settings-toggle-row"><span data-i18n="settings_vpet_thr_overlay">Popup sui monitor</span></label>
-              <select class="settings-select" id="settings-vpet-thr-overlay" data-custom-select data-cs-fixed onchange="updateVitalsPetThreshold('overlay', this.value)">
+              <select class="settings-select" id="settings-vpet-thr-overlay" data-custom-select onchange="updateVitalsPetThreshold('overlay', this.value)">
                 <option value="10" selected>10 min</option>
                 <option value="15">15 min</option>
                 <option value="20">20 min</option>
@@ -2168,7 +2168,7 @@
             </div>
             <div class="settings-vitals-row" id="settings-vpet-thr-minimize-row">
               <label class="settings-toggle-row"><span data-i18n="settings_vpet_thr_minimize">Minimizza finestre</span></label>
-              <select class="settings-select" id="settings-vpet-thr-minimize" data-custom-select data-cs-fixed onchange="updateVitalsPetThreshold('minimize', this.value)">
+              <select class="settings-select" id="settings-vpet-thr-minimize" data-custom-select onchange="updateVitalsPetThreshold('minimize', this.value)">
                 <option value="15" selected>15 min</option>
                 <option value="20">20 min</option>
                 <option value="30">30 min</option>
@@ -2178,7 +2178,7 @@
             </div>
             <div class="settings-vitals-row" id="settings-vpet-thr-lock-row">
               <label class="settings-toggle-row"><span data-i18n="settings_vpet_thr_lock">Blocco PC</span></label>
-              <select class="settings-select" id="settings-vpet-thr-lock" data-custom-select data-cs-fixed onchange="updateVitalsPetThreshold('lock', this.value)">
+              <select class="settings-select" id="settings-vpet-thr-lock" data-custom-select onchange="updateVitalsPetThreshold('lock', this.value)">
                 <option value="20" selected>20 min</option>
                 <option value="30">30 min</option>
                 <option value="45">45 min</option>
@@ -2206,7 +2206,7 @@
           </label>
           <div class="settings-ambient-row">
             <span class="settings-ambient-row-label" data-i18n="ambient_idle_label">Avvia dopo inattività</span>
-            <select class="settings-select" id="settings-ambient-idle" data-custom-select data-cs-fixed onchange="updateAmbientSetting('idleMinutes', this.value)">
+            <select class="settings-select" id="settings-ambient-idle" data-custom-select onchange="updateAmbientSetting('idleMinutes', this.value)">
               <option value="0" data-i18n="ambient_idle_off" selected>Mai</option>
               <option value="1">1 min</option>
               <option value="2">2 min</option>
@@ -2229,7 +2229,7 @@
           </label>
           <div class="settings-ambient-row">
             <span class="settings-ambient-row-label" data-i18n="ambient_saver_label">Salvaschermo del PC</span>
-            <select class="settings-select" id="settings-ambient-saver" data-custom-select data-cs-fixed onchange="updateAmbientSetting('saverMinutes', this.value)">
+            <select class="settings-select" id="settings-ambient-saver" data-custom-select onchange="updateAmbientSetting('saverMinutes', this.value)">
               <option value="0" data-i18n="ambient_idle_off" selected>Mai</option>
               <option value="5">5 min</option>
               <option value="10">10 min</option>
@@ -2242,7 +2242,7 @@
         <section class="settings-ambient-sec">
           <h4 class="settings-ambient-sec-title" data-i18n="ambient_scene_label">Scena</h4>
           <div class="settings-ambient-row settings-ambient-row--wide">
-            <select class="settings-select" id="settings-ambient-scene" data-custom-select data-cs-fixed onchange="updateAmbientSetting('sceneId', this.value)">
+            <select class="settings-select" id="settings-ambient-scene" data-custom-select onchange="updateAmbientSetting('sceneId', this.value)">
               <option value="builtin" data-i18n="ambient_scene_builtin" selected>Classica (widget)</option>
             </select>
           </div>
@@ -2298,7 +2298,7 @@
           </label>
           <label class="settings-row full">
             <span class="settings-label-line"><span data-i18n="settings_weather_source">Sorgente dati</span><span class="settings-hint" data-i18n="settings_weather_source_hint">Provider meteo</span></span>
-            <select class="settings-select" id="settings-weather-provider" data-custom-select data-cs-fixed onchange="updateWeatherProvider(this.value)">
+            <select class="settings-select" id="settings-weather-provider" data-custom-select onchange="updateWeatherProvider(this.value)">
               <option value="auto" data-i18n="settings_weather_source_auto">Automatica (consigliata)</option>
               <option value="open-meteo">Open-Meteo</option>
               <option value="metno" data-i18n="settings_weather_source_metno">MET Norway (yr.no)</option>
@@ -2307,7 +2307,7 @@
           </label>
           <label class="settings-row full">
             <span class="settings-label-line"><span data-i18n="settings_weather_refresh">Aggiornamento</span><span class="settings-hint" data-i18n="settings_weather_refresh_hint">Ogni quanto aggiornare</span></span>
-            <select class="settings-select" id="settings-weather-refresh" data-custom-select data-cs-fixed onchange="updateWeatherRefresh(this.value)">
+            <select class="settings-select" id="settings-weather-refresh" data-custom-select onchange="updateWeatherRefresh(this.value)">
               <option value="10" data-i18n="settings_weather_refresh_10">10 minuti</option>
               <option value="15" data-i18n="settings_weather_refresh_15">15 minuti</option>
               <option value="30" data-i18n="settings_weather_refresh_30">30 minuti</option>
@@ -2318,7 +2318,7 @@
           </label>
           <label class="settings-row full">
             <span class="settings-label-line"><span data-i18n="settings_weather_days">Giorni previsione</span><span class="settings-hint" data-i18n="settings_weather_days_hint">Quanti giorni mostrare</span></span>
-            <select class="settings-select" id="settings-weather-days" data-custom-select data-cs-fixed onchange="updateWeatherForecastDays(this.value)">
+            <select class="settings-select" id="settings-weather-days" data-custom-select onchange="updateWeatherForecastDays(this.value)">
               <option value="1" data-i18n="settings_weather_days_1">1 giorno</option>
               <option value="2" data-i18n="settings_weather_days_2">2 giorni</option>
               <option value="3" data-i18n="settings_weather_days_3">3 giorni</option>
@@ -2538,7 +2538,7 @@
                 <span class="settings-label-line"><span data-i18n="settings_fx_color">Colore</span></span>
                 <div class="settings-color-wrap">
                   <div class="settings-color-preview" id="settings-grid-color-swatch" onclick="openSettingsColorPicker('grid',this)"></div>
-                  <input class="settings-hex-input" id="settings-grid-color" type="text" maxlength="7" placeholder="#1ed760" spellcheck="false" autocomplete="off" oninput="updateGridColor(this.value)" onchange="updateGridColor(this.value)">
+                  <input class="settings-hex-input" id="settings-grid-color" type="text" maxlength="7" placeholder="#6ee787" spellcheck="false" autocomplete="off" oninput="updateGridColor(this.value)" onchange="updateGridColor(this.value)">
                 </div>
               </label>
               <label class="settings-row">
@@ -2649,7 +2649,7 @@
         <div class="settings-grid">
           <label class="settings-row full">
             <span class="settings-label-line"><span data-i18n="settings_slideshow_source">Da dove prendere le immagini</span></span>
-            <select id="settings-slideshow-source" data-custom-select data-cs-fixed onchange="updateSlideshowCfg({ source: this.value })">
+            <select id="settings-slideshow-source" data-custom-select onchange="updateSlideshowCfg({ source: this.value })">
               <option value="library" data-i18n="settings_slideshow_source_library">Immagini aggiunte qui</option>
               <option value="folder" data-i18n="settings_slideshow_source_folder">Una cartella su questo PC</option>
             </select>
@@ -2673,7 +2673,7 @@
           </label>
           <label class="settings-row">
             <span class="settings-label-line"><span data-i18n="settings_slideshow_fit">Adattamento</span></span>
-            <select id="settings-slideshow-fit" data-custom-select data-cs-fixed onchange="updateSlideshowCfg({ fit: this.value })">
+            <select id="settings-slideshow-fit" data-custom-select onchange="updateSlideshowCfg({ fit: this.value })">
               <option value="cover" data-i18n="settings_slideshow_fit_cover">Riempi il riquadro</option>
               <option value="contain" data-i18n="settings_slideshow_fit_contain">Mostra intera</option>
             </select>
@@ -2740,7 +2740,7 @@
         </label>
         <div class="settings-row full">
           <span class="settings-label-line"><span data-i18n="settings_codex_wait">Quanto aspetta una richiesta</span><span class="settings-hint" data-i18n="settings_codex_wait_hint">Mentre la richiesta è qui, Codex non mostra la sua. Allo scadere torna a Codex, che la chiede come sempre</span></span>
-          <select class="settings-select" id="settings-codex-wait" data-custom-select data-cs-fixed onchange="updateCodexWidgetCfg({ waitSec: Number(this.value) })">
+          <select class="settings-select" id="settings-codex-wait" data-custom-select onchange="updateCodexWidgetCfg({ waitSec: Number(this.value) })">
             <option value="30">30 s</option>
             <option value="60">1 min</option>
             <option value="90">1 min 30 s</option>
@@ -3216,7 +3216,7 @@
                 <span data-i18n="settings_replay_length">Quanto tiene</span>
                 <span class="settings-hint" id="settings-replay-disk" hidden></span>
               </span>
-              <select class="settings-select" id="settings-replay-seconds" data-custom-select data-cs-fixed onchange="CaptureSettingsPane.setReplayLength(this.value)">
+              <select class="settings-select" id="settings-replay-seconds" data-custom-select onchange="CaptureSettingsPane.setReplayLength(this.value)">
                 <option value="15">15 s</option>
                 <option value="30" selected>30 s</option>
                 <option value="60">1 min</option>
@@ -3238,7 +3238,7 @@
               <span class="settings-label-line">
                 <span data-i18n="settings_replay_when">Quando</span>
               </span>
-              <select class="settings-select" id="settings-replay-when" data-custom-select data-cs-fixed onchange="CaptureSettingsPane.set('replayWhen', this.value)">
+              <select class="settings-select" id="settings-replay-when" data-custom-select onchange="CaptureSettingsPane.set('replayWhen', this.value)">
                 <option value="gaming" selected data-i18n="settings_replay_when_gaming">Solo mentre giochi</option>
                 <option value="always" data-i18n="settings_replay_when_always">Sempre, anche sul desktop</option>
               </select>
@@ -3247,7 +3247,7 @@
               <span class="settings-label-line">
                 <span data-i18n="settings_replay_audio">Audio</span>
               </span>
-              <select class="settings-select" id="settings-replay-audio" data-custom-select data-cs-fixed onchange="CaptureSettingsPane.set('replayAudio', this.value)">
+              <select class="settings-select" id="settings-replay-audio" data-custom-select onchange="CaptureSettingsPane.set('replayAudio', this.value)">
                 <option value="sound" selected data-i18n="settings_replay_audio_sound">Suono del PC</option>
                 <option value="sound_mic" data-i18n="settings_replay_audio_mic">Suono del PC e microfono</option>
                 <option value="silent" data-i18n="settings_replay_audio_silent">Senza suono</option>
@@ -3259,7 +3259,7 @@
                 <span data-i18n="settings_replay_clips">Clip da sola</span>
                 <span class="settings-hint" data-i18n="settings_replay_clips_hint">15 secondi prima e 5 dopo, nella galleria.</span>
               </span>
-              <select class="settings-select" id="settings-replay-clips" data-custom-select data-cs-fixed onchange="CaptureSettingsPane.set('replayClips', this.value)">
+              <select class="settings-select" id="settings-replay-clips" data-custom-select onchange="CaptureSettingsPane.set('replayClips', this.value)">
                 <option value="marks" selected data-i18n="settings_replay_clips_marks">Quando segni un momento</option>
                 <option value="all" data-i18n="settings_replay_clips_all">Anche dove il gioco scatta</option>
                 <option value="off" data-i18n="settings_replay_clips_off">Mai</option>
@@ -3293,7 +3293,7 @@
             <span class="settings-label-line">
               <span data-i18n="settings_capture_fps">Fotogrammi al secondo</span>
             </span>
-            <select class="settings-select" id="settings-capture-fps" data-custom-select data-cs-fixed onchange="CaptureSettingsPane.set('fps', this.value)">
+            <select class="settings-select" id="settings-capture-fps" data-custom-select onchange="CaptureSettingsPane.set('fps', this.value)">
               <option value="60" selected>60</option>
               <option value="30">30</option>
             </select>
@@ -3302,7 +3302,7 @@
             <span class="settings-label-line">
               <span data-i18n="settings_capture_size">Risoluzione</span>
             </span>
-            <select class="settings-select" id="settings-capture-height" data-custom-select data-cs-fixed onchange="CaptureSettingsPane.set('height', this.value)">
+            <select class="settings-select" id="settings-capture-height" data-custom-select onchange="CaptureSettingsPane.set('height', this.value)">
               <option value="0" selected data-i18n="settings_capture_size_native">Come lo schermo</option>
               <option value="1440">1440p</option>
               <option value="1080">1080p</option>
@@ -3313,7 +3313,7 @@
             <span class="settings-label-line">
               <span data-i18n="settings_capture_quality">Qualità</span>
             </span>
-            <select class="settings-select" id="settings-capture-quality" data-custom-select data-cs-fixed onchange="CaptureSettingsPane.set('quality', this.value)">
+            <select class="settings-select" id="settings-capture-quality" data-custom-select onchange="CaptureSettingsPane.set('quality', this.value)">
               <option value="normal" selected data-i18n="settings_capture_q_normal">Normale</option>
               <option value="high" data-i18n="settings_capture_q_high">Alta, file più grandi</option>
               <option value="small" data-i18n="settings_capture_q_small">File piccoli</option>
@@ -3338,7 +3338,7 @@
               <span data-i18n="settings_capture_limit">Spazio massimo</span>
               <span class="settings-hint" id="settings-capture-limit-hint"></span>
             </span>
-            <select class="settings-select" id="settings-capture-maxgb" data-custom-select data-cs-fixed onchange="CaptureSettingsPane.set('maxGB', this.value)">
+            <select class="settings-select" id="settings-capture-maxgb" data-custom-select onchange="CaptureSettingsPane.set('maxGB', this.value)">
               <option value="0" selected data-i18n="settings_capture_limit_none">Nessun limite</option>
               <option value="10">10 GB</option>
               <option value="25">25 GB</option>
@@ -3394,7 +3394,7 @@
         <div class="settings-grid">
           <label class="settings-row full">
             <span class="settings-label-line"><span data-i18n="settings_secondscreen_fps">Fluidità (FPS)</span></span>
-            <select class="settings-select" id="settings-secondscreen-fps" data-custom-select data-cs-fixed onchange="updateSecondScreenFps(this.value)">
+            <select class="settings-select" id="settings-secondscreen-fps" data-custom-select onchange="updateSecondScreenFps(this.value)">
               <option value="10">10</option>
               <option value="15">15</option>
               <option value="24">24</option>
@@ -3405,7 +3405,7 @@
           </label>
           <label class="settings-row full">
             <span class="settings-label-line"><span data-i18n="settings_secondscreen_quality">Qualità immagine</span></span>
-            <select class="settings-select" id="settings-secondscreen-quality" data-custom-select data-cs-fixed onchange="updateSecondScreenQuality(this.value)">
+            <select class="settings-select" id="settings-secondscreen-quality" data-custom-select onchange="updateSecondScreenQuality(this.value)">
               <option value="35" data-i18n="settings_secondscreen_q_low">Bassa</option>
               <option value="55" data-i18n="settings_secondscreen_q_med">Media</option>
               <option value="75" data-i18n="settings_secondscreen_q_high">Alta</option>
@@ -3413,7 +3413,7 @@
           </label>
           <label class="settings-row full">
             <span class="settings-label-line"><span data-i18n="settings_secondscreen_resolution">Risoluzione</span></span>
-            <select class="settings-select" id="settings-secondscreen-resolution" data-custom-select data-cs-fixed onchange="updateSecondScreenResolution(this.value)">
+            <select class="settings-select" id="settings-secondscreen-resolution" data-custom-select onchange="updateSecondScreenResolution(this.value)">
               <option value="1280x720">1280 × 720</option>
               <option value="1920x1080">1920 × 1080</option>
               <option value="2560x720">2560 × 720 (ultra-wide)</option>
@@ -3603,7 +3603,7 @@
         </label>
         <label class="settings-row full">
           <span class="settings-label-line"><span data-i18n="set_ticker_position">Posizione ticker</span></span>
-          <select class="settings-select" id="settings-ticker-position" data-custom-select data-cs-fixed onchange="updateTickerCfg({ position: this.value })">
+          <select class="settings-select" id="settings-ticker-position" data-custom-select onchange="updateTickerCfg({ position: this.value })">
             <option value="bottom" data-i18n="set_ticker_pos_bottom">In basso</option>
             <option value="top" data-i18n="set_ticker_pos_top">In alto</option>
           </select>
@@ -3638,7 +3638,7 @@
         </div>
         <label class="settings-row full">
           <span class="settings-label-line"><span data-i18n="set_stocks_provider">Fonte dati</span></span>
-          <select class="settings-select" id="settings-stocks-provider" data-custom-select data-cs-fixed onchange="updateStocksCfg({ provider: this.value })">
+          <select class="settings-select" id="settings-stocks-provider" data-custom-select onchange="updateStocksCfg({ provider: this.value })">
             <option value="auto" data-i18n="set_stocks_provider_auto">Automatica (Yahoo, senza chiave)</option>
             <option value="twelvedata">Twelve Data</option>
             <option value="finnhub">Finnhub</option>
@@ -4043,11 +4043,11 @@
           <div class="settings-subpanel full" id="settings-xenon-panel" hidden>
             <label class="settings-row full">
               <span class="settings-label-line"><span data-i18n="settings_xenon_model">Modello per le creazioni</span><span class="settings-hint" data-i18n="settings_xenon_model_hint">Widget, temi, sfondi, scene e Deck</span></span>
-              <select class="settings-text-input" id="settings-xenon-model" data-custom-select data-cs-fixed onchange="XenonCreditsSettings.onModelSelect(this.value)"></select>
+              <select class="settings-text-input" id="settings-xenon-model" data-custom-select onchange="XenonCreditsSettings.onModelSelect(this.value)"></select>
             </label>
             <label class="settings-row full">
               <span class="settings-label-line"><span data-i18n="settings_xenon_effort">Ragionamento</span><span class="settings-hint" data-i18n="settings_xenon_effort_hint">Quanto pensa prima di creare</span></span>
-              <select class="settings-text-input" id="settings-xenon-effort" data-custom-select data-cs-fixed onchange="XenonCreditsSettings.onEffortSelect(this.value)"></select>
+              <select class="settings-text-input" id="settings-xenon-effort" data-custom-select onchange="XenonCreditsSettings.onEffortSelect(this.value)"></select>
             </label>
             <p class="settings-note" data-i18n="settings_xenon_note">Domande, comandi e voce usano sempre Veloce, il modello più leggero: meno di una Scintilla a risposta. La trascrizione della voce resta locale e gratuita. Le battute di Bit usano Scintille solo fino al limite giornaliero che scegli in Vitals.</p>
           </div>
@@ -4063,7 +4063,7 @@
             <!-- Model selector -->
             <div class="settings-row full">
               <span class="settings-label-line"><span data-i18n="ai_model_label">Modello</span><span class="settings-hint" id="ai-model-installed"></span></span>
-              <select class="settings-text-input" id="ai-model-select" data-i18n-aria-label="ai_model_label" aria-label="Modello" data-custom-select data-cs-fixed>
+              <select class="settings-text-input" id="ai-model-select" data-i18n-aria-label="ai_model_label" aria-label="Modello" data-custom-select>
                 <option value="auto" data-i18n="ai_model_auto">Auto (consigliato)</option>
                 <option value="qwen2.5:3b" data-i18n="ai_model_light">Leggero</option>
                 <option value="qwen2.5:7b" data-i18n="ai_model_balanced">Bilanciato</option>
@@ -4122,13 +4122,13 @@
           <div class="settings-subpanel full" id="settings-gemini-models" hidden>
             <label class="settings-row full">
               <span class="settings-label-line"><span data-i18n="settings_gemini_model">Modello chat</span><span class="settings-hint" data-i18n="settings_model_live_hint">I più recenti dal tuo account</span></span>
-              <select class="settings-text-input" id="settings-gemini-model" data-custom-select data-cs-fixed onchange="onAiModelSelect('geminiModel', this.value)"></select>
+              <select class="settings-text-input" id="settings-gemini-model" data-custom-select onchange="onAiModelSelect('geminiModel', this.value)"></select>
               <input class="settings-text-input" id="settings-gemini-model-custom" type="text" maxlength="60" spellcheck="false" autocomplete="off" placeholder="gemini-3.7-flash" oninput="updateAiModelChoice('geminiModel', this.value)" hidden>
               <span class="settings-hint" id="settings-gemini-model-used" hidden></span>
             </label>
             <label class="settings-row full">
               <span class="settings-label-line"><span data-i18n="settings_gemini_model_pro">Modello ragionamento avanzato</span></span>
-              <select class="settings-text-input" id="settings-gemini-model-pro" data-custom-select data-cs-fixed onchange="onAiModelSelect('geminiModelPro', this.value)"></select>
+              <select class="settings-text-input" id="settings-gemini-model-pro" data-custom-select onchange="onAiModelSelect('geminiModelPro', this.value)"></select>
               <input class="settings-text-input" id="settings-gemini-model-pro-custom" type="text" maxlength="60" spellcheck="false" autocomplete="off" placeholder="gemini-3.1-pro-preview" oninput="updateAiModelChoice('geminiModelPro', this.value)" hidden>
               <span class="settings-hint" id="settings-gemini-model-pro-used" hidden></span>
             </label>
@@ -4136,13 +4136,13 @@
               <summary data-i18n="settings_model_voice_adv">Modelli vocali</summary>
               <label class="settings-row full">
                 <span class="settings-label-line"><span data-i18n="settings_gemini_model_tts">Modello voce (TTS)</span></span>
-                <select class="settings-text-input" id="settings-gemini-model-tts" data-custom-select data-cs-fixed onchange="onAiModelSelect('geminiModelTts', this.value)"></select>
+                <select class="settings-text-input" id="settings-gemini-model-tts" data-custom-select onchange="onAiModelSelect('geminiModelTts', this.value)"></select>
                 <input class="settings-text-input" id="settings-gemini-model-tts-custom" type="text" maxlength="60" spellcheck="false" autocomplete="off" placeholder="gemini-3.1-flash-tts-preview" oninput="updateAiModelChoice('geminiModelTts', this.value)" hidden>
                 <span class="settings-hint" id="settings-gemini-model-tts-used" hidden></span>
               </label>
               <label class="settings-row full">
                 <span class="settings-label-line"><span data-i18n="settings_gemini_model_live">Modello Voce Live</span></span>
-                <select class="settings-text-input" id="settings-gemini-model-live" data-custom-select data-cs-fixed onchange="onAiModelSelect('geminiModelLive', this.value)"></select>
+                <select class="settings-text-input" id="settings-gemini-model-live" data-custom-select onchange="onAiModelSelect('geminiModelLive', this.value)"></select>
                 <input class="settings-text-input" id="settings-gemini-model-live-custom" type="text" maxlength="60" spellcheck="false" autocomplete="off" placeholder="gemini-3.1-flash-live-preview" oninput="updateAiModelChoice('geminiModelLive', this.value)" hidden>
                 <span class="settings-hint" id="settings-gemini-model-live-used" hidden></span>
               </label>
@@ -4159,7 +4159,7 @@
             </label>
             <label class="settings-row full">
               <span class="settings-label-line"><span data-i18n="settings_openai_model">Modello</span><span class="settings-hint" data-i18n="settings_model_live_hint">I più recenti dal tuo account</span></span>
-              <select class="settings-text-input" id="settings-openai-model" data-custom-select data-cs-fixed onchange="onOpenaiModelSelect(this.value)"></select>
+              <select class="settings-text-input" id="settings-openai-model" data-custom-select onchange="onOpenaiModelSelect(this.value)"></select>
               <input class="settings-text-input" id="settings-openai-model-custom" type="text" maxlength="60" spellcheck="false" autocomplete="off" placeholder="gpt-4o" oninput="updateOpenaiModel(this.value)" hidden>
               <span class="settings-hint" id="settings-openai-model-used" hidden></span>
             </label>
@@ -4170,13 +4170,13 @@
               <summary data-i18n="settings_model_voice_adv">Modelli vocali</summary>
               <label class="settings-row full">
                 <span class="settings-label-line"><span data-i18n="settings_openai_stt_model">Modello trascrizione (STT)</span></span>
-                <select class="settings-text-input" id="settings-openai-stt-model" data-custom-select data-cs-fixed onchange="onAiModelSelect('openaiSttModel', this.value)"></select>
+                <select class="settings-text-input" id="settings-openai-stt-model" data-custom-select onchange="onAiModelSelect('openaiSttModel', this.value)"></select>
                 <input class="settings-text-input" id="settings-openai-stt-model-custom" type="text" maxlength="60" spellcheck="false" autocomplete="off" placeholder="whisper-1" oninput="updateAiModelChoice('openaiSttModel', this.value)" hidden>
                 <span class="settings-hint" id="settings-openai-stt-model-used" hidden></span>
               </label>
               <label class="settings-row full">
                 <span class="settings-label-line"><span data-i18n="settings_openai_tts_model">Modello voce (TTS)</span></span>
-                <select class="settings-text-input" id="settings-openai-tts-model" data-custom-select data-cs-fixed onchange="onAiModelSelect('openaiTtsModel', this.value)"></select>
+                <select class="settings-text-input" id="settings-openai-tts-model" data-custom-select onchange="onAiModelSelect('openaiTtsModel', this.value)"></select>
                 <input class="settings-text-input" id="settings-openai-tts-model-custom" type="text" maxlength="60" spellcheck="false" autocomplete="off" placeholder="tts-1" oninput="updateAiModelChoice('openaiTtsModel', this.value)" hidden>
                 <span class="settings-hint" id="settings-openai-tts-model-used" hidden></span>
               </label>
@@ -4202,7 +4202,7 @@
             </div>
             <label class="settings-row full">
               <span class="settings-label-line"><span data-i18n="settings_openai_model">Modello</span><span class="settings-hint" data-i18n="settings_localapi_model_hint">Quelli che il server dice di avere</span></span>
-              <select class="settings-text-input" id="settings-localapi-model" data-custom-select data-cs-fixed onchange="onAiModelSelect('localApiModel', this.value)"></select>
+              <select class="settings-text-input" id="settings-localapi-model" data-custom-select onchange="onAiModelSelect('localApiModel', this.value)"></select>
               <input class="settings-text-input" id="settings-localapi-model-custom" type="text" maxlength="200" spellcheck="false" autocomplete="off" oninput="updateAiModelChoice('localApiModel', this.value)" hidden>
               <span class="settings-hint" id="settings-localapi-model-used" hidden></span>
             </label>
@@ -4237,7 +4237,7 @@
             </div>
             <label class="settings-row full">
               <span class="settings-label-line"><span data-i18n="settings_cli_model">Modello</span><span class="settings-hint" data-i18n="settings_cli_model_hint">Quelli che il programma mette a disposizione del tuo account</span></span>
-              <select class="settings-text-input" id="settings-cli-model" data-custom-select data-cs-fixed onchange="onAiCliModelSelect(this.value)"></select>
+              <select class="settings-text-input" id="settings-cli-model" data-custom-select onchange="onAiCliModelSelect(this.value)"></select>
               <span class="settings-hint" id="settings-cli-model-used" hidden></span>
             </label>
             <p class="settings-note" data-i18n="settings_cli_limits">Usa i limiti del tuo abbonamento, gli stessi che usi per programmare. Bit ha gli stessi strumenti degli altri provider (Deck, luci, impostazioni, attività e il resto), mentre gli strumenti del programma, come il terminale e l'accesso ai file, restano spenti. Voce e trascrizione restano locali e gratuite.</p>
@@ -4251,7 +4251,7 @@
             </label>
             <label class="settings-row full">
               <span class="settings-label-line"><span data-i18n="settings_anthropic_model">Modello</span><span class="settings-hint" data-i18n="settings_model_live_hint">I più recenti dal tuo account</span></span>
-              <select class="settings-text-input" id="settings-anthropic-model" data-custom-select data-cs-fixed onchange="onAnthropicModelSelect(this.value)"></select>
+              <select class="settings-text-input" id="settings-anthropic-model" data-custom-select onchange="onAnthropicModelSelect(this.value)"></select>
               <input class="settings-text-input" id="settings-anthropic-model-custom" type="text" maxlength="60" spellcheck="false" autocomplete="off" placeholder="claude-sonnet-5" oninput="updateAnthropicModel(this.value)" hidden>
               <span class="settings-hint" id="settings-anthropic-model-used" hidden></span>
             </label>
@@ -4260,7 +4260,7 @@
                each may ask per day, since every one can cost the user. -->
           <label class="settings-row full" id="settings-sdk-ai-cap-row">
             <span class="settings-label-line"><span data-i18n="settings_sdk_ai_cap">Domande dei widget</span><span class="settings-hint" data-i18n="settings_sdk_ai_cap_hint">Per ogni widget con il permesso AI, al giorno</span></span>
-            <select class="settings-text-input" id="settings-sdk-ai-cap" data-custom-select data-cs-fixed onchange="updateSdkAiDailyCap(this.value)"></select>
+            <select class="settings-text-input" id="settings-sdk-ai-cap" data-custom-select onchange="updateSdkAiDailyCap(this.value)"></select>
           </label>
         </div>
       </div>
@@ -4301,7 +4301,7 @@
               <span data-i18n="settings_ai_edge_glow">Bordo luminoso</span>
               <span class="settings-hint" data-i18n="settings_ai_edge_glow_hint">Mentre parli con Bit si illumina il bordo di questi schermi.</span>
             </span>
-            <select class="settings-select" id="settings-ai-edge-glow" data-custom-select data-cs-fixed onchange="updateAiEdgeGlow(this.value)">
+            <select class="settings-select" id="settings-ai-edge-glow" data-custom-select onchange="updateAiEdgeGlow(this.value)">
               <option value="auto" data-i18n="settings_ai_edge_glow_auto">Dove non c'è la dashboard</option>
               <option value="main" data-i18n="settings_ai_edge_glow_main">Schermo principale</option>
               <option value="second" data-i18n="settings_ai_edge_glow_second">Secondo schermo</option>
@@ -4481,7 +4481,7 @@
             <span data-i18n="settings_upcoming_count">Eventi in arrivo</span>
             <span class="settings-hint" data-i18n="settings_upcoming_count_hint">Quanti mostrarne nel riquadro Calendario</span>
           </span>
-          <select class="settings-select" id="settings-upcoming-count" data-custom-select data-cs-fixed onchange="updateUpcomingCount(this.value)">
+          <select class="settings-select" id="settings-upcoming-count" data-custom-select onchange="updateUpcomingCount(this.value)">
             <option value="3">3</option>
             <option value="5" selected>5</option>
             <option value="8">8</option>
@@ -4493,7 +4493,7 @@
             <span data-i18n="settings_upcoming_days">Fino a</span>
             <span class="settings-hint" data-i18n="settings_upcoming_days_hint">Nasconde gli eventi più lontani di così</span>
           </span>
-          <select class="settings-select" id="settings-upcoming-days" data-custom-select data-cs-fixed onchange="updateUpcomingDays(this.value)">
+          <select class="settings-select" id="settings-upcoming-days" data-custom-select onchange="updateUpcomingDays(this.value)">
             <option value="0" selected data-i18n="settings_upcoming_days_any">Nessun limite</option>
             <option value="7" data-i18n="settings_upcoming_days_7">7 giorni</option>
             <option value="14" data-i18n="settings_upcoming_days_14">14 giorni</option>
@@ -4509,7 +4509,7 @@
             <span data-i18n="settings_upcoming_cols">Colonne</span>
             <span class="settings-hint" data-i18n="settings_upcoming_cols_hint">Come disporre gli eventi in arrivo</span>
           </span>
-          <select class="settings-select" id="settings-upcoming-cols" data-custom-select data-cs-fixed onchange="updateUpcomingColumns(this.value)">
+          <select class="settings-select" id="settings-upcoming-cols" data-custom-select onchange="updateUpcomingColumns(this.value)">
             <option value="0" selected data-i18n="settings_upcoming_cols_auto">Automatico</option>
             <option value="1" data-i18n="settings_upcoming_cols_1">Una</option>
             <option value="2" data-i18n="settings_upcoming_cols_2">Due</option>
@@ -4783,7 +4783,7 @@
             <div class="tp-col" id="tp-minutes"></div>
           </div>
         </div>
-        <select class="event-select" id="event-reminder" data-custom-select data-cs-fixed>
+        <select class="event-select" id="event-reminder" data-custom-select>
           <option value="0" data-i18n="reminder_at">All'orario</option>
           <option value="5" data-i18n="reminder_5">5 min prima</option>
           <option value="15" data-i18n="reminder_15">15 min prima</option>
@@ -4866,7 +4866,7 @@
 <script src="shared/src/bit-phrases.js"></script>
 <script src="shared/src/bit-spark.js"></script>
 <!-- Store descriptions: a small Markdown subset shared with the website catalog and the hub; plain text without it. -->
-<script src="shared/src/rich-text.js"></script>
+<script src="shared/src/rich-text.js"></script><script src="js/custom-select/float-box.js"></script>
 <script src="js/custom-select/closing.js"></script>
 <script src="js/custom-select.js"></script>
 <script src="js/color-picker.js"></script>
@@ -4970,7 +4970,7 @@
 <script src="js/system/sensor-sources.js"></script>
 <script src="js/performance/game-ignore.js"></script>
 <script src="js/system/sensor-history.js"></script>
-<script src="js/grid/dashboard-portrait.js"></script>
+<script src="js/grid/page-room.js"></script><script src="js/grid/dashboard-portrait.js"></script>
 <script src="js/save-file.js"></script>
 <script src="js/performance/perf-settings.js"></script>
 <script src="js/performance/perf-hud.js"></script>
@@ -5065,9 +5065,9 @@
 <script src="js/performance/perf-marker.js"></script>
 <script src="js/look/tile-decor-presets.js"></script>
 <script src="js/look/tile-decor-schema.js"></script>
-<script src="js/look/tile-decor-layers.js"></script>
+<script src="js/look/tile-decor-light.js"></script><script src="js/look/tile-decor-layers.js"></script>
 <script src="js/look/tile-controls.js"></script>
-<script src="js/look/tile-shape-presets.js"></script>
+<script src="js/look/tile-shape-presets.js"></script><script src="js/look/tile-shape-frame.js"></script>
 <script src="js/look/decor-bg.js"></script>
 <script src="js/dashboard-layout/clones.js"></script>
 <script src="js/dashboard-layout/layout-store-and-dock.js"></script>
@@ -5080,8 +5080,8 @@
 <script src="js/dashboard-layout/edit-mode.js"></script>
 <script src="js/dashboard-layout/reset-and-init.js"></script>
 <script src="js/dashboard-layout/dashboard-layout.js"></script>
-<script src="js/look/tile-style-fields.js"></script>
-<script src="js/look/tile-style-decor-model.js"></script>
+<script src="js/look/tile-style-fields.js"></script><script src="js/look/tile-style-probe.js"></script><script src="js/look/tile-style-pages.js"></script>
+<script src="js/look/tile-style-decor-model.js"></script><script src="js/look/tile-style-work.js"></script><script src="js/look/tile-style-colors-pane.js"></script>
 <script src="js/look/tile-style-decor-frame.js"></script>
 <script src="js/look/tile-style-decor-overlays.js"></script>
 <script src="js/look/tile-style-decor-extras.js"></script>
@@ -5089,8 +5089,8 @@
 <script src="js/look/tile-style-controls-pane.js"></script>
 <script src="js/look/tile-style-tabs-pane.js"></script>
 <script src="js/look/tile-material.js"></script>
-<script src="js/look/tile-style-material-pane.js"></script>
-<script src="js/look/tile-style-editor.js"></script><script src="js/look/tile-dress.js"></script>
+<script src="js/look/tile-style-material-pane.js"></script><script src="js/look/tile-style-shape-pane.js"></script>
+<script src="js/look/tile-style-editor.js"></script><script src="js/look/tile-ask.js"></script><script src="js/look/tile-dress.js"></script>
 <script src="js/alerts/island-notch.js"></script><script src="js/topbar/topbar-minimal/bar-room.js"></script><script src="js/topbar/topbar-minimal/bar-buttons.js"></script>
 <script src="js/topbar/topbar-minimal/ids.js"></script>
 <script src="js/topbar/topbar-minimal/rail-settings.js"></script>

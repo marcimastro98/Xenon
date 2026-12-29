@@ -29,14 +29,17 @@
   --panel-rgb: 13, 14, 32 !important;
   --panel-soft-rgb: 18, 19, 40 !important;
   --panel-border: rgba(var(--accent-rgb), 0.45) !important;
+  --tile-edge-rgb: var(--accent-rgb); /* a tile's own border: this colour, this much stronger */
+  --tile-edge-gain: 3.75;
   --floating-ui-bg: rgba(8, 9, 22, 0.92) !important;
   --floating-ui-border: rgba(var(--accent-rgb), 0.45) !important;
 
   /* Geometry: nothing is round on a CRT console. */
-  --radius: 0;
-  --radius-control: 0;
-  --radius-tile: 0;
-  --radius-modal: 0;
+  /* With their unit: a bare 0 makes every calc() that adds them invalid. */
+  --radius: 0px;
+  --radius-control: 0px;
+  --radius-tile: 0px;
+  --radius-modal: 0px;
 
   /* Hard offset shadows — pixel depth, no blur. */
   --shadow-sm: 2px 2px 0 rgba(0, 0, 0, 0.55) !important;

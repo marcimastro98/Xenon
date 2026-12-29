@@ -139,7 +139,6 @@
     const sel = document.createElement('select');
     sel.className = 'settings-select';
     sel.setAttribute('data-custom-select', '');
-    sel.setAttribute('data-cs-fixed', '');
     for (const [value, key] of options) {
       const o = text('option', key);
       o.value = value;

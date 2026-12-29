@@ -178,7 +178,7 @@ if (typeof window !== 'undefined') (function () {
   const el = makeEl; // shared DOM factory from utils.js
 
   // Brand constants (BRAND.md): the stock colours when a theme value is missing.
-  const BRAND_GREEN = '#1ed760';
+  const BRAND_GREEN = '#6ee787';
   const BRAND_INK = '#070808';
   const BRAND_TEXT = '#f0f3f1';
   // Chromium shows "Press Esc to exit full screen" for 3.8 s (ExclusiveAccessBubble::kShowTime)

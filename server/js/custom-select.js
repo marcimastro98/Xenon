@@ -49,10 +49,8 @@ function _csHighlight(label, needle) {
  * The original <select> stays hidden in the DOM — all existing
  * .value reads and onchange handlers continue to work unchanged.
  *
- * Add `data-cs-fixed` to the <select> to position the dropdown panel with
- * `position: fixed` (anchored to the trigger, clamped to the viewport, flips
- * up when there's no room) — needed when the select lives inside a scrollable
- * container that would otherwise clip an absolutely-positioned panel.
+ * The list opens over everything else (custom-select/float-box.js), so no scrolling
+ * pane, glass or mask around the select can cut it, wherever it is put.
  *
  * Long lists (opt-in, all on the <select> unless noted):
  * - `data-cs-search` (+ `data-cs-search-placeholder`, `data-cs-empty`): a
@@ -406,31 +404,21 @@ function initCustomSelect(selectEl) {
 
   // ── Open / close ───────────────────────────────────────────
 
-  const useFixed = selectEl.hasAttribute('data-cs-fixed');
-
-  // Anchor the panel to the trigger with position:fixed so a scrollable/clipping
-  // ancestor (e.g. a modal body) can't cut it off. Clamp to the viewport, cap the
-  // height to the available space (the panel scrolls when the list is long), and
-  // open above the trigger when there's more room there.
-  // The box the panel must stay inside, in on-screen coordinates.
-  const bounds = () => ({ left: 0, top: 0, width: window.innerWidth, height: window.innerHeight });
+  // Which side the panel opened on. Re-positioning while it is open (a group
+  // opened, a search narrowed the list) keeps that side, so the list grows or
+  // shrinks in place instead of jumping across the trigger.
+  let openedBelow = true;
+  // While the panel stays open (typing a search, opening a group) it keeps at
+  // least the height it opened with, so the search box never jumps under the
+  // finger as the results shrink.
+  let openedH = 0;
 
   function positionPanel(keepSide = false) {
-    if (!useFixed) return;
     const r = trigger.getBoundingClientRect();
-    const b = bounds();
-    panel.style.position = 'fixed';
-    panel.style.margin = '0';
-    panel.style.right = 'auto';
-    panel.style.bottom = 'auto';
+    const b = FloatBox.bounds();
     panel.style.maxHeight = 'none';                 // measure the natural height first
     panel.style.minHeight = '';
-    // A scaled ancestor (the Edge preview stage, the interface scale's CSS zoom) makes
-    // LAYOUT and ON-SCREEN pixels different units, and the numbers here mix them (rects
-    // on-screen, scrollHeight layout). The ratio is measured from the panel itself, so it
-    // holds however the scaling was applied, and is exactly 1 when there is none.
-    const probe = panel.getBoundingClientRect();
-    const scale = panel.offsetHeight > 0 ? (probe.height / panel.offsetHeight) || 1 : 1;
+    const scale = FloatBox.scaleOf(panel);   // the numbers here mix rects (on-screen) and scrollHeight (layout)
     const m = 8 * scale, gap = 5 * scale; // on-screen px, as the rects they are added to
     // Vertical breathing room: keep the panel visibly clear of the top/bottom
     // edges so a long list (e.g. the Deck action picker, ~50 rows) reads as a
@@ -454,9 +442,7 @@ function initCustomSelect(selectEl) {
       : natural <= spaceBelow || spaceBelow >= spaceAbove;
     if (keepSide) placeBelow = openedBelow;
     openedBelow = placeBelow;
-    // Cap the height to the room between the breathing margins so the panel can
-    // never spill past (or butt against) the top/bottom edge. The list scrolls
-    // when it's taller than the room available.
+    // The list scrolls when it's taller than the room between the breathing margins.
     const room = collapsible ? Math.max(placeBelow ? spaceBelow : spaceAbove, 160) : b.height - 2 * edge;
     let h = Math.min(natural, room, b.height - 2 * edge);
     if (keepSide && collapsible) h = Math.max(h, Math.min(openedH, room, b.height - 2 * edge));
@@ -469,25 +455,7 @@ function initCustomSelect(selectEl) {
     // visible-and-scrollable beats clipped-and-unreachable).
     const top = placeBelow ? r.bottom + gap : r.top - gap - h;
     const wantTop = Math.max(b.top + edge, Math.min(top, b.top + b.height - edge - h));
-    panel.style.left = wantLeft + 'px';
-    panel.style.top = wantTop + 'px';
-
-    // A transformed, filtered or contained ancestor becomes the containing block
-    // for `position: fixed`, so the coordinates just written are measured from
-    // THAT box rather than the viewport and the panel lands away from its
-    // trigger — which is what happened inside the Claude tile's panel. Rather
-    // than hunt for which ancestor did it, measure where the panel actually
-    // ended up and correct by the difference; that holds whatever the cause.
-    //
-    // The correction is in layout pixels while the error was measured on screen,
-    // so it is divided by the same ratio. Without that it undershoots by exactly
-    // the scale factor and one pass never lands.
-    const got = panel.getBoundingClientRect();
-    const dx = (wantLeft - got.left) / scale, dy = (wantTop - got.top) / scale;
-    if (dx || dy) {
-      panel.style.left = (wantLeft + dx) + 'px';
-      panel.style.top = (wantTop + dy) + 'px';
-    }
+    FloatBox.moveTo(panel, wantLeft, wantTop, scale);
   }
 
   function open() {
@@ -495,6 +463,7 @@ function initCustomSelect(selectEl) {
     renderOptions();
     wrap.classList.add('cs-open');
     panel.hidden = false;
+    FloatBox.lift(panel);
     trigger.setAttribute('aria-expanded', 'true');
     positionPanel();
     // The current choice in view, and the start point for the arrow keys.
@@ -510,6 +479,7 @@ function initCustomSelect(selectEl) {
 
   function close() {
     wrap.classList.remove('cs-open');
+    FloatBox.drop(panel);
     panel.hidden = true;
     trigger.setAttribute('aria-expanded', 'false');
   }

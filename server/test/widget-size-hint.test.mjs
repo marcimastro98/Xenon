@@ -131,7 +131,7 @@ test('sizeForHint measures the page, and leaves the phone view alone', () => {
   const prev = { window: globalThis.window, get: globalThis.getDashboardLayout };
   globalThis.getDashboardLayout = () => pageWith({});
   try {
-    globalThis.window = { innerWidth: 2560, innerHeight: 650 };
+    globalThis.window = { innerWidth: 2560, innerHeight: 650, PageRoom: require('../js/grid/page-room.js') };
     assert.deepEqual(g.sizeForHint('wide', 'p'), g.spanForSize('wide', EDGE));
     assert.equal(g.sizeForHint('huge', 'p'), null);
     globalThis.window = { innerWidth: 390, innerHeight: 800, PhoneView: { isActive: () => true } };

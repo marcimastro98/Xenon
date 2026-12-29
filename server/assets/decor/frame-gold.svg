@@ -1,18 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
-  <defs>
-    <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f4d67a"/><stop offset="0.5" stop-color="#c79a3c"/>
-      <stop offset="1" stop-color="#f4d67a"/>
-    </linearGradient>
-  </defs>
-  <rect x="5" y="5" width="110" height="110" rx="8" stroke="url(#gg)" stroke-width="4"/>
-  <rect x="11" y="11" width="98" height="98" rx="5" stroke="url(#gg)" stroke-width="1.4" opacity="0.8"/>
-  <g fill="url(#gg)">
-    <path d="M60 3 l3 4 -3 4 -3 -4z"/><path d="M60 117 l3 -4 -3 -4 -3 4z"/>
-    <path d="M3 60 l4 3 4 -3 -4 -3z"/><path d="M117 60 l-4 3 -4 -3 4 -3z"/>
-  </g>
-  <g stroke="url(#gg)" stroke-width="2.4" stroke-linecap="round">
-    <path d="M5 22 L5 5 L22 5"/><path d="M98 5 L115 5 L115 22"/>
-    <path d="M115 98 L115 115 L98 115"/><path d="M22 115 L5 115 L5 98"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none"><defs><radialGradient id="g" gradientUnits="userSpaceOnUse" cx="5" cy="5" r="35"><stop stop-color="#fff0b8"/><stop offset=".45" stop-color="#f3cf78"/><stop offset="1" stop-color="#dfa73a" stop-opacity="0"/></radialGradient></defs><path d="M16 5H104A11 11 0 0 1 115 16V104A11 11 0 0 1 104 115H16A11 11 0 0 1 5 104V16A11 11 0 0 1 16 5Z" stroke="#dfa73a" stroke-width="3"/><path d="M16 9.5H104A6.5 6.5 0 0 1 110.5 16V104A6.5 6.5 0 0 1 104 110.5H16A6.5 6.5 0 0 1 9.5 104V16A6.5 6.5 0 0 1 16 9.5Z" stroke="#dfa73a" stroke-width="0.8"/><g><path d="M5 40V16A11 11 0 0 1 16 5H40" stroke="url(#g)" stroke-width="3"/><path d="M9.5 40V16A6.5 6.5 0 0 1 16 9.5H40" stroke="url(#g)" stroke-width="0.8"/><path d="M9.5 2.8 13.4 9.5 9.5 16.2 5.6 9.5Z" transform="rotate(-45 9.5 9.5)" fill="#fff0b8" stroke="#b87a1c" stroke-width=".8"/></g><g transform="matrix(-1 0 0 1 120 0)"><path d="M5 40V16A11 11 0 0 1 16 5H40" stroke="url(#g)" stroke-width="3"/><path d="M9.5 40V16A6.5 6.5 0 0 1 16 9.5H40" stroke="url(#g)" stroke-width="0.8"/><path d="M9.5 2.8 13.4 9.5 9.5 16.2 5.6 9.5Z" transform="rotate(-45 9.5 9.5)" fill="#fff0b8" stroke="#b87a1c" stroke-width=".8"/></g><g transform="matrix(1 0 0 -1 0 120)"><path d="M5 40V16A11 11 0 0 1 16 5H40" stroke="url(#g)" stroke-width="3"/><path d="M9.5 40V16A6.5 6.5 0 0 1 16 9.5H40" stroke="url(#g)" stroke-width="0.8"/><path d="M9.5 2.8 13.4 9.5 9.5 16.2 5.6 9.5Z" transform="rotate(-45 9.5 9.5)" fill="#fff0b8" stroke="#b87a1c" stroke-width=".8"/></g><g transform="matrix(-1 0 0 -1 120 120)"><path d="M5 40V16A11 11 0 0 1 16 5H40" stroke="url(#g)" stroke-width="3"/><path d="M9.5 40V16A6.5 6.5 0 0 1 16 9.5H40" stroke="url(#g)" stroke-width="0.8"/><path d="M9.5 2.8 13.4 9.5 9.5 16.2 5.6 9.5Z" transform="rotate(-45 9.5 9.5)" fill="#fff0b8" stroke="#b87a1c" stroke-width=".8"/></g></svg>

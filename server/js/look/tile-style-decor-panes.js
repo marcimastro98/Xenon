@@ -1,6 +1,6 @@
-// The Background and Decor tabs of the per-tile style editor
+// The background and decorations pages of the per-tile style editor
 // (tile-style-editor.js): a picture or gradient behind the widget, and the
-// decor tab composed from tile-style-decor-frame/-overlays/-extras.js.
+// decorations composed from tile-style-decor-frame/-overlays/-extras.js.
 //
 // Both build on `ctx`: { work, commit, tt, TDP, toast, busyPick, seedAccent }.
 // `work.decor` is the editor's loose working copy; normalizeTileStyle() cleans
@@ -28,6 +28,8 @@
       prev.classList.toggle('empty', !bg.src && !g);
       const any = !!(bg.src || g);
       adjust.hidden = !any;
+      // A gradient fills the tile and is soft already.
+      if (fields.length) [fields[0], fields[3]].forEach((f) => { f.row.hidden = !bg.src; });
       emptyHint.hidden = any;
       clear.hidden = !bg.src;
     };
@@ -64,28 +66,75 @@
     return pane;
   }
 
-  // The Decor tab: looks, frame, overlays, pattern, glow, edge bar. A look
-  // replaces most of the working copy, so the tab rebuilds itself after one.
+  function backgroundPage(ctx) {
+    const { work, tt } = ctx;
+    const bg = work.decor.bg;
+    return {
+      title: tt('tile_style_tab_bg', 'Background'),
+      available: () => !ctx.cased || !!(bg.src || bg.grad.c1),
+      value: () => {
+        if (bg.src) return tt('tile_style_changed', 'Changed');
+        return bg.grad.c1 ? [bg.grad.c1, bg.grad.c2] : tt('decor_none', 'None');
+      },
+      build: () => backgroundPane(ctx),
+    };
+  }
+
+  const presetName = (list, id, tt) => { const entry = (list || []).find((e) => e.id === id); return entry ? tt(entry.labelKey, entry.label) : ''; };
+
+  // The parts of a decor, each a row that says what it is now and opens on its settings.
+  function decorParts({ work, tt, TDP }) {
+    const Frame = window.TileStyleDecorFrame, Extras = window.TileStyleDecorExtras;
+    const none = tt('decor_none', 'None'), changed = tt('tile_style_changed', 'Changed');
+    const d = work.decor;
+    return [
+      { id: 'frame', title: tt('decor_frame', 'Frame'), fill: Frame.frameSection, value: () => presetName(TDP.TILE_DECOR_FRAMES, d.frame.preset, tt) || (d.frame.src ? changed : none) },
+      { id: 'overlays', title: tt('decor_overlays', 'Overlays'), fill: window.TileStyleDecorOverlays.overlaySection, value: () => (d.overlays.length ? String(d.overlays.length) : none) },
+      { id: 'pattern', title: tt('decor_pattern', 'Pattern'), fill: Extras.patternSection, value: () => (d.pattern.kind ? tt(`decor_pattern_${d.pattern.kind}`, d.pattern.kind) : none) },
+      { id: 'glow', title: tt('decor_glow_tile', 'Glow'), fill: Extras.glowSection, value: () => (d.glow.inner || d.glow.outer ? changed : none) },
+      { id: 'bar', title: tt('decor_bar', 'Edge bar'), fill: Extras.barSection, value: () => (d.bar.side ? tt(`decor_side_${d.bar.side}`, d.bar.side) : none) },
+    ];
+  }
+
+  // A look replaces most of the working copy, so the page fills itself again after one
+  // and keeps open what was open.
   function decorPane(ctx) {
     const pane = mk('div', 'tile-style-body');
+    let folds = [];
+    // What a filling asks to be told after a change goes away with that filling.
+    let painters = [];
     const render = () => {
-      const keep = pane.closest('.tile-style-pop');
-      const top = keep ? keep.scrollTop : 0;
+      const open = folds.filter(({ fold }) => fold.open).map(({ id }) => id);
+      painters = [];
+      const own = Object.assign({}, ctx, { afterPaint: painters });
       pane.replaceChildren();
-      window.TileStyleDecorFrame.looksRow(ctx, pane, render);
-      window.TileStyleDecorFrame.frameSection(ctx, pane);
-      window.TileStyleDecorOverlays.overlaySection(ctx, pane);
-      window.TileStyleDecorExtras.patternSection(ctx, pane);
-      window.TileStyleDecorExtras.glowSection(ctx, pane);
-      window.TileStyleDecorExtras.barSection(ctx, pane);
-      if (typeof window.initCustomSelect === 'function') {
-        pane.querySelectorAll('select').forEach((s) => { if (!s.dataset.csInit) { s.setAttribute('data-cs-fixed', ''); window.initCustomSelect(s); } });
-      }
-      if (keep) keep.scrollTop = top;
+      window.TileStyleDecorFrame.looksRow(own, pane, render);
+      const parts = mk('div', 'tsp-rows');
+      folds = decorParts(ctx).map((part) => {
+        const field = F().foldField(part);
+        part.fill(own, field.body);
+        field.fold.open = open.includes(part.id);
+        parts.appendChild(field.fold);
+        return Object.assign(field, { id: part.id });
+      });
+      pane.appendChild(parts);
+      window.TileStylePages.upgradeSelects(pane);
     };
     render();
+    ctx.afterPaint.push(() => { folds.forEach((field) => { field.refresh(); }); painters.forEach((fn) => { fn(); }); });
     return pane;
   }
 
-  window.TileStyleDecorPanes = { backgroundPane, decorPane };
+  function decorPage(ctx) {
+    const { work, tt } = ctx;
+    const none = tt('decor_none', 'None');
+    return {
+      title: tt('tile_style_page_decor', 'Frame and decorations'),
+      value: () => decorParts(ctx).map((part) => part.value()).find((value) => value !== none && !/^\d+$/.test(value))
+        || (work.decor.overlays.length ? tt('decor_overlays', 'Overlays') : none),
+      build: () => decorPane(ctx),
+    };
+  }
+
+  window.TileStyleDecorPanes = { backgroundPage, decorPage };
 })();

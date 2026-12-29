@@ -25,7 +25,7 @@ const TILE_SHAPES = [
     labelKey: 'shape_squircle',
     label: 'Squircle',
     d: 'M 0.5 0 C 0.86 0 1 0.14 1 0.5 C 1 0.86 0.86 1 0.5 1 C 0.14 1 0 0.86 0 0.5 C 0 0.14 0.14 0 0.5 0 Z',
-    safe: { t: 5, r: 5, b: 5, l: 5 },
+    safe: { t: 9, r: 9, b: 9, l: 9 },
   },
   {
     id: 'circle',
@@ -74,7 +74,7 @@ const TILE_SHAPES = [
     labelKey: 'shape_arch',
     label: 'Arch',
     d: 'M 0 1 L 0 0.35 C 0 0.08 0.18 0 0.5 0 C 0.82 0 1 0.08 1 0.35 L 1 1 Z',
-    safe: { t: 12, r: 4, b: 2, l: 4 },
+    safe: { t: 14, r: 4, b: 2, l: 4 },
   },
   {
     id: 'shield',

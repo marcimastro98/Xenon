@@ -36,7 +36,7 @@
     b.type = 'button'; b.className = 'deck-ed-swatch cp-open-swatch';
     b.title = t('color_custom');
     b.addEventListener('click', () => window.ColorPicker.open({
-      anchor: b, value: getValue() || '#1ed760', onPick: apply,
+      anchor: b, value: getValue() || '#6ee787', onPick: apply,
     }));
     row.appendChild(b);
     return b;
@@ -67,7 +67,7 @@
       s.addEventListener('click', () => { setVal(c); refresh(); });
       row.appendChild(s);
     });
-    customBtn = addCustomSwatch(row, () => getVal() || '#1ed760', (hex) => { setVal(hex); refresh(); });
+    customBtn = addCustomSwatch(row, () => getVal() || '#6ee787', (hex) => { setVal(hex); refresh(); });
     refresh();
     return { el: row, refresh };
   }

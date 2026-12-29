@@ -113,6 +113,7 @@ function mount({ teams = [], favorites = [], info = {}, live = false, standings 
       static now() { return NOW; }
     },
     requestAnimationFrame: (fn) => { fn(); return 1; },
+    FloatBox: { results() {} }, // where the rows of a search open: custom-select-top-layer.test.mjs
     setTimeout: () => 1,
     clearTimeout: () => {},
     t: (k) => LABELS[k] || '',

@@ -77,9 +77,9 @@ test('the server drops colours of a tab that left the group', () => {
 
 test('the style editor shows a Tabs pane only for a tab group, one section per tab', () => {
   const ed = read('../js/look/tile-style-editor.js');
-  assert.match(ed, /const members = groupTabs\(id\);\s+if \(members\.length && window\.TileStyleTabsPane\) panes\.push/);
+  assert.match(ed, /const members = groupTabs\(id\);\s+if \(members\.length && window\.TileStyleTabsPane\) pages\.push/);
   assert.match(ed, /if \(!group \|\| !Array\.isArray\(group\.members\)\) return \[\];/);
-  assert.match(ed, /tabs: tabsWorkingCopy\(cur\.tabs\),/);
+  assert.match(read('../js/look/tile-style-work.js'), /tabs: tabsWorkingCopy\(cur\.tabs\),/);
   const pane = read('../js/look/tile-style-tabs-pane.js');
   assert.match(pane, /members\.forEach\(\(\{ id, label \}\) => \{/);
   for (const k of ['activeBg', 'activeText', "'bg'", "'text'"]) assert.ok(pane.includes(k), k);

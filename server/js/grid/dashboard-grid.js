@@ -531,7 +531,7 @@ function placeTiles(pageId, rects, rows, before) {
       const rect = rects[node.el?.getAttribute('gs-id')];
       if (rect) grid.update(node.el, { ...rect, minH: MIN_TILE_H });
     }
-    if (rows) grid.cellHeight(Math.max(leastRow(rows, before), Math.floor((grid.el.parentElement.clientHeight / rows) * 100) / 100));
+    if (rows) grid.cellHeight(Math.max(leastRow(rows, before), Math.floor((window.PageRoom.of(grid.el.parentElement).height / rows) * 100) / 100));
   } finally { _suppress = false; }
 }
 
@@ -856,9 +856,9 @@ function sizeForHint(hint, pageId) {
   const grid = _grids.get(pageId);
   // The page container, as fitGridHeights measures it (the grid element is
   // sized to its content).
-  const page = grid && grid.el && grid.el.parentElement;
-  const width = (page && page.clientWidth) || window.innerWidth;
-  const height = (page && page.clientHeight) || window.innerHeight;
+  const room = window.PageRoom.of(grid?.el?.parentElement);
+  const width = room.width || window.innerWidth;
+  const height = room.height || window.innerHeight;
   return spanForSize(hint, { rows: pageRowSpan(pageId), colPx: width / GRID_COLUMNS, pageH: height });
 }
 
@@ -925,8 +925,8 @@ function refreshPageAddAffordances() {
       add.style.position = 'absolute';
       add.style.right = 'auto';
       add.style.bottom = 'auto';
-      add.style.left = (rect.x * cw + margin) + 'px';
-      add.style.top = (rect.y * ch + margin) + 'px';
+      add.style.left = (el.offsetLeft + rect.x * cw + margin) + 'px';
+      add.style.top = (el.offsetTop + rect.y * ch + margin) + 'px';
       add.style.width = Math.max(44, rect.w * cw - 2 * margin) + 'px';
       add.style.height = Math.max(44, rect.h * ch - 2 * margin) + 'px';
     } catch (e) { /* ignore */ }
@@ -1055,25 +1055,25 @@ function fitGridHeights() {
   _grids.forEach((grid, pageId) => {
     try {
       const el = grid.el;
-      // Available height = the PAGE container (GridStack sizes el itself to its
-      // content, so reading el.clientHeight would be circular).
-      // The layout dock is in-flow above the pager, so clientHeight already
+      // Available height = the PAGE container (GridStack sizes el itself to its content).
+      // The layout dock is in-flow above the pager, so its height already
       // reflects the available space without any extra reserve needed.
       const parent = el && el.parentElement;
-      let avail = parent ? parent.clientHeight : 0;
+      const { width, height: avail } = window.PageRoom.of(parent);
       if (!avail) return;                              // hidden page → skip
       let rows = pageRowSpan(pageId, plan);
       if (rows < 1) rows = (typeof grid.getRow === 'function' ? grid.getRow() : 0) || 0;
       if (rows < 1) return;
       const fit = fitPageRows({
         avail,
-        width: parent ? parent.clientWidth : 0,
+        width,
         rows,
         tiles: pageTileCount(pageId),
         fixedRows: plan ? window.DashboardPortrait.PORTRAIT_ROWS : 0,
         before: plan ? 0 : layout?.pages?.find((p) => p.id === pageId)?.baseRows,
       });
       const ch = fit.cellHeight;
+      window.PageRoom.markFit(parent, rows * ch);
       // The grid element is sized to its CONTENT, so on a portrait screen the
       // rows the cap just bought would be outside it: not drawn, not a drop
       // target, and a hard stop for a tile being dragged down. Stretching the box

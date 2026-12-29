@@ -77,8 +77,7 @@
       const sel = el('select', 'cw-hist-proj');
       sel.setAttribute('aria-label', h.t('claude_hist_project', 'Project'));
       // The app's own dropdown: the native list is drawn by the OS, light on a
-      // dark theme and unreadable. Fixed, so the list is not clipped by the tile.
-      sel.setAttribute('data-cs-fixed', '');
+      // dark theme and unreadable.
       sel.appendChild(new Option(h.t('claude_hist_all', 'All projects'), ''));
       projects.forEach((p) => sel.appendChild(new Option(p, p)));
       sel.value = project;

@@ -67,7 +67,7 @@
 }
 .is-tablet .dashboard.grid-stack { --ph-cols: 2; gap: 12px; }
 .is-stacked .dashboard.grid-stack > .grid-stack-item {
-  position: static !important;
+  position: relative !important; --tile-gap: 0px; /* it holds its own frame, picture and glow */
   inset: auto !important;
   width: 100% !important;
   max-width: 100% !important;

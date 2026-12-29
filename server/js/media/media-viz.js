@@ -186,7 +186,7 @@
       const rgb = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim();
       if (/^\d+\s*,\s*\d+\s*,\s*\d+$/.test(rgb)) return 'rgb(' + rgb + ')';
     } catch { /* fall through */ }
-    return '#1ed760';
+    return '#6ee787';
   }
 
   /** Cover colours, from media.js's album extraction. null clears them. */

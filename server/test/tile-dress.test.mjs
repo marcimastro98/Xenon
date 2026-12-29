@@ -11,8 +11,9 @@ const require = createRequire(import.meta.url);
 const DI = require('../js/dashboard-instances.js');
 globalThis.window = { DashboardInstances: DI, innerWidth: 1920 };
 const TileMaterial = require('../js/look/tile-material.js');
+const TileAsk = require('../js/look/tile-ask.js');
 const PageTarget = require('../js/grid/page-target.js');
-const { workingCopy, buildStyle } = require('../js/look/tile-style-editor.js');
+const { workingCopy, buildStyle } = require('../js/look/tile-style-work.js');
 
 const IT = { layout_widget_media: 'Riproduzione', layout_widget_system: 'Sistema', tile_style_title: 'Stile del widget', tile_dress_not_found: 'Non trovo "{name}".' };
 const EN = { layout_widget_media: 'Playback', layout_widget_system: 'System', layout_widget_chat: 'Bit' };
@@ -44,6 +45,7 @@ beforeEach(() => {
   });
   Object.assign(globalThis.window, {
     TileMaterial,
+    TileAsk,
     PageTarget,
     TileStyleWork: { workingCopy, buildStyle },
     XenonToast: { show: (o) => toasts.push(o) },
@@ -138,7 +140,7 @@ test('the server knows the tool and hands it to the client, which knows the acti
   const server = engineSource();
   assert.match(server, /\{ name: 'style_tile',/);
   assert.match(server.match(/const CLIENT_ACTIONS = new Set\(\[([^\]]*)\]\)/)[1], /'style_tile'/);
-  assert.match(server, /fnName === 'style_tile' \? TileMaterial\.requestMiss\(fnArgs\)/);
+  assert.match(server, /fnName === 'style_tile' \? TileAsk\.requestMiss\(fnArgs\)/);
   assert.match(read('../js/ai/ai.js'), /case 'style_tile':\s+if \(window\.TileDress\) window\.TileDress\.dress\(args\);/);
   const page = read('../index.html');
   assert.ok(page.indexOf('js/look/tile-style-editor.js') < page.indexOf('js/look/tile-dress.js'));

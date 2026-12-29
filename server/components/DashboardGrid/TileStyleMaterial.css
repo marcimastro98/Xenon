@@ -1,4 +1,5 @@
-/* The Material tab of the style window (tile-style-material-pane.js). A card is real
+/* The home of the style window (tile-style-material-pane.js) and its pages
+   (tile-style-pages.js). A card is real
    glass over a picture, so the blur and the tint it promises are the ones it shows. */
 .tsm-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; }
 .tsm-card {
@@ -6,7 +7,7 @@
   border: 0; background: none; color: var(--text); font: inherit; font-size: 12px; text-align: left;
 }
 .tsm-art {
-  position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 10px;
+  position: relative; display: block; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 10px;
   background: url("../../assets/wallpapers/dusk.webp") 45% 63% / 240% auto no-repeat;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
 }
@@ -35,7 +36,8 @@ body.low-power-gpu .tsm-sheet.is-glass { --tsm-alpha: 0.86 !important; }
 .tsm-card.active .tsm-art { outline: 2px solid var(--text); outline-offset: -2px; }
 .tsm-card.active .tsm-name { color: var(--text); font-weight: 600; }
 .tsm-card:focus-visible { outline: none; }
-.tsm-card:focus-visible .tsm-art { outline: 2px solid var(--text); outline-offset: -2px; }
+/* Focus rings lie outside, the mark of what is chosen inside: never one for the other. */
+.tsm-card:focus-visible .tsm-art { box-shadow: 0 0 0 1px var(--panel), 0 0 0 3px var(--accent); }
 
 .tsm-hints:empty { display: none; }
 
@@ -45,8 +47,8 @@ body.low-power-gpu .tsm-sheet.is-glass { --tsm-alpha: 0.86 !important; }
   background: var(--tsm-tint);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 24%, transparent);
 }
-.tsm-tint.active { outline: 2px solid var(--text); outline-offset: 2px; }
-.tsm-tint:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.tsm-tint.active, .tsm-tints .tsm-any.active { box-shadow: inset 0 0 0 2px var(--text), inset 0 0 0 4px rgb(var(--panel-rgb)); }
+.tsm-tints :is(.tsm-tint, .tsm-any):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* Any other colour: the wheel everyone reads as "pick one", then the colour itself. */
 .tsm-tints .tsm-any {
   width: 28px; height: 28px; overflow: hidden; border: 0; border-radius: 50%; appearance: none;
@@ -55,26 +57,49 @@ body.low-power-gpu .tsm-sheet.is-glass { --tsm-alpha: 0.86 !important; }
 .tsm-any::-webkit-color-swatch-wrapper { padding: 0; }
 .tsm-any::-webkit-color-swatch { visibility: hidden; border: 0; border-radius: 50%; }
 .tsm-any.active::-webkit-color-swatch { visibility: visible; }
-.tsm-tints .tsm-any.active,
-.tsm-tints .tsm-any:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 @media (pointer: coarse) {
   .tsm-tint,
-  .tsm-tints .tsm-any { width: 32px; height: 32px; }
+  .tsm-tints .tsm-any { flex: 0 1 32px; width: 32px; height: auto; aspect-ratio: 1; min-width: 0; }
 }
 
-/* The numbers behind a card, folded until someone wants them. */
-.tsm-fold > summary {
-  display: flex; align-items: center; justify-content: space-between; min-height: 38px;
-  cursor: pointer; list-style: none; font-size: 13px; color: var(--muted-text);
+/* A row: what it is on the left, what it is now and a chevron on the right. One kind for
+   what opens a page (.tsp-row) and for what opens in place (.tsm-fold). */
+.tsp-rows { display: flex; flex-direction: column; }
+.tsp-row, .tsm-fold > summary, .tsp-back {
+  display: flex; align-items: center; gap: 10px; width: calc(100% + 16px); min-height: 40px; margin-inline: -8px; padding: 0 8px;
+  cursor: pointer; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 13px; text-align: left;
 }
-.tsm-fold > summary::-webkit-details-marker { display: none; }
-.tsm-fold > summary::after {
-  content: ""; width: 7px; height: 7px; margin-right: 4px; flex: 0 0 auto;
-  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg) translate(-2px, -2px);
+.tsp-rows > * + * { border-top: 1px solid color-mix(in srgb, var(--text) 9%, transparent); }
+.tsp-row:hover, .tsm-fold > summary:hover, .tsp-back:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+.tsp-row:active { background: color-mix(in srgb, var(--text) 12%, transparent); }
+.tsp-row:focus-visible, .tsm-fold > summary:focus-visible, .tsp-back:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tsp-label { flex: 1 1 auto; min-width: 0; }
+.tsp-value { display: flex; flex: 0 1 auto; align-items: center; gap: 4px; min-width: 0; color: var(--muted-text); font-size: 12.5px; text-align: right; }
+.tsp-dot { width: 14px; height: 14px; flex: 0 0 auto; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 30%, transparent); }
+.tsp-row::after, .tsm-fold > summary::after, .tsp-back::before {
+  content: ""; width: 7px; height: 7px; margin: 0 3px; flex: 0 0 auto;
+  border-right: 1.5px solid var(--muted-text); border-bottom: 1.5px solid var(--muted-text); transform: rotate(-45deg);
 }
+.tsm-fold > summary::after { transform: rotate(45deg) translate(-2px, -2px); }
 .tsm-fold[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
-.tsm-fold > summary:hover { color: var(--text); }
-/* One column for the sliders, whether or not a row holds a value of its own. */
-.tsm-fold .tsf-value { min-width: 76px; }
-.tsm-fold .tsf-reset[hidden] { display: inline-flex; visibility: hidden; }
+/* The page's title is its way back. */
+.tsp-back { flex: 0 0 auto; font-size: 14px; font-weight: 600; }
+.tsp-back::before { transform: rotate(135deg); border-color: var(--text); }
+.tsm-home { gap: 10px; }
+.tsm-home > .tsm-fold { margin-block: -6px; }
+
+/* What a row holds, folded until someone wants it. */
+.tsm-fold > summary { list-style: none; }
+.tsm-fold > summary::-webkit-details-marker { display: none; }
+.tsm-fold-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 14px; }
+.tsm-fold[hidden] { display: none; }
+/* One column for the sliders, whether or not a row holds a value of its own; the way back
+   to the theme takes the note's place under the number, not width from the slider. */
+.tile-style-pop .tsf-range .tsf-label { flex-basis: 30%; }
+.tile-style-pop .tsf-range .tsf-value { min-width: 74px; }
+.tile-style-pop .tsf-range .tsf-reset { margin-left: -4px; }
+.tile-style-pop .tsf-range .tsf-reset[hidden] { display: grid; visibility: hidden; width: 0; margin-left: -10px; border: 0; }
+.tile-style-pop .tsf-range:has(.tsf-reset:not([hidden])) .tsf-value { min-width: 38px; }
+@media (pointer: coarse) {
+  .tsp-row, .tsm-fold > summary, .tsp-back { min-height: 44px; }
+}

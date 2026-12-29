@@ -120,9 +120,6 @@ body.ai-turn-running .ai-input-row:has(.ai-dictate-btn):not(.has-draft) .ai-send
 
 /* The attach menu: a file, or the screen with every message. */
 .ai-attach-menu {
-  position: absolute;
-  left: 12px;
-  bottom: calc(100% - 4px);
   z-index: 5;
   display: flex;
   flex-direction: column;

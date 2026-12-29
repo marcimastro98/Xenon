@@ -19,6 +19,7 @@ import { TARGETS, answerCaptures, patchScripts } from '../modal-census/census.mj
 import { DOCS_DIR, startSite } from '../site-shots/serve.mjs';
 import { launchBrowser } from '../toast-gallery/shoot.mjs';
 import { BIT_STOPS, STORE_STOPS, placeStops } from '../user-tour/stops.mjs';
+import { readLists } from './lists.mjs';
 import { markLayers, readBox } from './probe.mjs';
 import { LOOKS, PHONE, SCALES, edgeAt, inTurns, tell } from './report.mjs';
 
@@ -120,12 +121,14 @@ async function checkScreen(browser, base, screen, { lang, look, phone }, o) {
       await page.waitForTimeout(DRAW_MS);
       if (CLOSED_BY_RESIZE.includes(screen.id) && view !== views[0][0]) { await page.evaluate(press('.gs-text-size')); await page.waitForTimeout(DRAW_MS); }
       const read = await page.evaluate(readBox, screen.page || ON_THE_PAGE.includes(screen.id) ? { page: true } : { layers: true });
+      read.found.push(...await page.evaluate(readLists, {}));
       const where = [view, lang !== 'en' && lang, look !== 'liquid' && look].filter(Boolean).join(' ');
       out.push({ id: screen.id, where, ...read });
       if (o.shots === 'all' || (o.shots && read.found.length)) await page.screenshot({ path: path.join(o.out, `${screen.id}-${where.replace(/%/g, '').replace(/ +/g, '-')}.png`) });
     }
     for (const e of [threw, ...errors].filter(Boolean).slice(0, 1)) out.push({ id: screen.id, where: 'page', found: [`error "${e}"`] });
   } finally {
+    await ctx.unrouteAll({ behavior: 'ignoreErrors' }); // an answer still on its way when the page closes would end the whole run
     await ctx.close();
   }
   return out;

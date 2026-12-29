@@ -13,14 +13,18 @@
 
 /* One button per option. */
 .tsf-choice { display: flex; flex-wrap: wrap; gap: 4px; }
+/* No sticker colour chosen: the swatch shows the sticker itself. */
+.tsf-swatch.is-picture { background-position: center; background-size: contain; background-repeat: no-repeat; }
+.tsf-swatch.is-picture::-webkit-color-swatch { background: none !important; }
+.tsf-swatch.is-picture::-moz-color-swatch { background: none !important; }
 .tsf-choice-btn {
-  flex: 1 1 auto; min-height: 36px; padding: 0 10px; cursor: pointer;
+  flex: 0 1 auto; min-height: 36px; padding: 0 10px; cursor: pointer;
   border: 1px solid var(--panel-border); border-radius: 8px;
   background: rgba(255, 255, 255, 0.04); color: var(--text);
   font: inherit; font-size: 12px; font-weight: 700; white-space: nowrap;
 }
 .tsf-choice-btn:hover { background: var(--hover-bg); }
-.tsf-choice-btn.active { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.2); color: var(--accent); }
+.tsf-choice-btn.active { border-color: var(--text); background: color-mix(in srgb, var(--text) 14%, transparent); }
 
 /* Ready-made looks: a grid, so every look is in view (a sideways strip hid
    the ones past the edge with nothing to say they were there). */
@@ -30,22 +34,29 @@
   border: 0; background: none; color: var(--text); font: inherit;
 }
 .decor-look-art {
-  display: block; width: 100%; aspect-ratio: 3 / 2; border-radius: 9px;
-  border: 1px solid var(--panel-border);
-  background: center / 100% 100% no-repeat,
-    radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--look-c, var(--accent)) 30%, transparent), transparent 70%),
-    rgba(255, 255, 255, 0.04);
+  position: relative; display: block; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 9px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
 }
-.decor-look.none .decor-look-art { background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.1) 0 6px, transparent 6px 12px); }
+/* The look's own light and first sticker, in miniature. */
+.decor-look-glow { position: absolute; inset: 0; border-radius: inherit; }
+.decor-look-sticker { position: absolute; left: 50%; top: 50%; width: 46%; height: 62%; translate: -50% -50%; object-fit: contain; }
+.decor-look.none .decor-look-art { background: linear-gradient(to top right, transparent calc(50% - 0.75px), var(--muted-text) calc(50% - 0.75px) calc(50% + 0.75px), transparent calc(50% + 0.75px)) center / 22px 22px no-repeat color-mix(in srgb, var(--text) 5%, transparent); }
 .decor-look-name {
   font-size: 11px; font-weight: 700; line-height: 1.2; text-align: center; overflow: hidden;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere;
 }
-.decor-look:hover .decor-look-art { border-color: rgba(var(--accent-rgb), 0.6); }
+.decor-look:hover .decor-look-art { background-color: color-mix(in srgb, var(--text) 11%, transparent); }
+.decor-look.active .decor-look-art { outline: 2px solid var(--text); outline-offset: -2px; }
+.decor-look:focus-visible { outline: none; }
+.decor-look:focus-visible .decor-look-art { outline: none; box-shadow: 0 0 0 1px var(--panel), 0 0 0 3px var(--accent); }
+:is(.decor-thumb, .tsf-choice-btn, .tile-shape-chip, .tile-style-pop .tile-style-btn):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Reached by keyboard under the edge of the scrolling part, they come in with their ring. */
+:is(.tsm-card, .decor-look, .decor-thumb, .tsf-choice-btn, .tile-shape-chip) { scroll-margin-block: 6px; }
 .decor-look:active .decor-look-art { transform: scale(0.95); }
 
 /* Overlays: the tile's stickers, the selected one's tools and settings, the library. */
 .decor-ov-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.decor-ov-head[hidden] { display: none; }
 .decor-ov-count { font-size: 12px; color: var(--muted-text); font-variant-numeric: tabular-nums; }
 .decor-ov-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .decor-ov-strip { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; min-width: 0; }
@@ -68,7 +79,33 @@
 .decor-library { display: flex; flex-direction: column; gap: 8px; }
 .decor-library[hidden] { display: none; }
 .decor-cats { padding: 0; min-height: 0; }
-.decor-cats .tsf-choice-btn { flex: 0 0 auto; }
+
+/* A picture's preview and the small buttons that pick one. */
+.decor-btnrow { display: flex; gap: 8px; }
+.decor-btnrow .tile-style-btn { flex: 1 1 auto; }
+.decor-preview {
+  width: 100%; aspect-ratio: 16 / 8; border-radius: 10px;
+  border: 1px solid var(--panel-border); background: rgba(255, 255, 255, 0.04) center/cover no-repeat;
+}
+.decor-preview.empty { display: none; }
+.decor-thumb.upload[hidden] { display: none; }
+.decor-thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+.decor-thumb {
+  width: 46px; height: 46px; padding: 0; cursor: pointer; flex: 0 0 auto;
+  border: 1px solid var(--panel-border); border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05) center/78% no-repeat;
+  color: var(--text); font-size: 20px; line-height: 1;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+.decor-thumb.upload { background-size: cover; display: grid; place-items: center; }
+.decor-thumb.none { background: linear-gradient(to top right, transparent calc(50% - 0.75px), var(--muted-text) calc(50% - 0.75px) calc(50% + 0.75px), transparent calc(50% + 0.75px)) center / 22px 22px no-repeat color-mix(in srgb, var(--text) 5%, transparent); }
+.decor-thumb:hover { border-color: rgba(var(--accent-rgb), 0.6); }
+.decor-thumb.active { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.decor-thumb:active { transform: scale(0.94); }
+
+/* Frames, each the real one drawn small, on a piece of panel. */
+.decor-frames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.decor-frames .decor-thumb { position: relative; width: auto; height: 52px; border-color: transparent; background-color: color-mix(in srgb, var(--text) 5%, transparent); }
 
 /* Pattern kinds, each drawn with the CSS the tile will use. */
 .decor-pattern-thumb { position: relative; overflow: hidden; }
@@ -95,3 +132,52 @@
   font-weight: 500; color: var(--tb-field-text, var(--text)); background: var(--tb-field-bg, var(--input-bg));
   border-color: var(--tb-field-border, var(--line)); border-width: 1px;
 }
+
+/* One sticker's place and settings. */
+.decor-overlay-list { display: flex; flex-direction: column; gap: 10px; }
+.decor-overlay-list:empty { display: none; }
+.decor-overlay-item {
+  display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: start;
+  padding: 10px; border: 1px solid var(--panel-border); border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.decor-overlay-thumb {
+  width: 52px; height: 52px; border-radius: 9px;
+  border: 1px solid var(--panel-border); background: rgba(255, 255, 255, 0.05) center/78% no-repeat;
+}
+.decor-overlay-ctrls { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+/* Free-placement pad: drag the marker to set the overlay's x/y (tile percent). */
+.decor-pospad {
+  position: relative; width: 100%; aspect-ratio: 16 / 10; min-height: 56px;
+  border: 1px solid var(--panel-border); border-radius: 8px; cursor: crosshair;
+  background:
+    linear-gradient(rgba(var(--accent-rgb), 0.05), rgba(var(--accent-rgb), 0.05)),
+    repeating-linear-gradient(0deg, transparent 0 24%, rgba(255, 255, 255, 0.06) 25%),
+    repeating-linear-gradient(90deg, transparent 0 24%, rgba(255, 255, 255, 0.06) 25%);
+  touch-action: none;
+}
+.decor-pospad-dot {
+  position: absolute; width: 22px; height: 22px; transform: translate(-50%, -50%);
+  border-radius: 6px; border: 2px solid var(--accent); background: center/contain no-repeat;
+  background-color: rgba(0, 0, 0, 0.35); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.35); pointer-events: none;
+}
+.decor-overlay-del {
+  align-self: start; width: 26px; height: 26px; padding: 0; cursor: pointer;
+  border: 1px solid var(--panel-border); border-radius: 7px; background: transparent;
+  color: var(--red, #ff6b6b); font-size: 17px; font-weight: 700; line-height: 1;
+}
+.decor-overlay-del:hover { background: rgba(255, 80, 80, 0.15); }
+
+/* On a phone the four buttons share one row in nearly every language and font: the room
+   around the words gives way first, then the main one takes a row of its own. */
+@media (max-width: 480px) {
+  .tile-style-foot { flex-wrap: wrap; gap: 6px; }
+  .tile-style-foot .tile-style-btn { flex: 1 1 auto; padding-inline: 5px; }
+  .tile-style-foot-group { flex: 1 1 auto; flex-wrap: nowrap; }
+  .tsf-choice-btn { padding-inline: 9px; }
+}
+
+/* A setting being tried to see if it changes anything here (tile-style-probe.js). */
+.is-style-probe, .is-style-probe *, .is-style-probe *::before, .is-style-probe *::after { transition: none !important; }
+
+@media (pointer: coarse) { .tile-style-foot .tile-style-btn { min-height: 44px; } }

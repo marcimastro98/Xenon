@@ -40,6 +40,8 @@
 @property --deck-new-cut { syntax: '<length>'; inherits: false; initial-value: 0px; }
 .deck-new-rail, .deck-new-grid, .deck-new-step { mask: linear-gradient(#000 calc(100% - var(--deck-new-cut)), transparent) no-repeat; }
 @keyframes deck-new-more { 0%, 90% { --deck-new-cut: 34px; } 100% { --deck-new-cut: 0px; } }
+/* Safari before 17 cannot lift a list out of the mask (js/custom-select.js), so the mask goes while one is open. */
+@supports not selector(:popover-open) { .deck-new-step:has(.cs-wrap.cs-open) { mask: none; } }
 
 .deck-new-grid {
   flex: 1; min-height: 0; overflow: hidden auto; display: grid; align-content: start; gap: 8px; scrollbar-width: thin;

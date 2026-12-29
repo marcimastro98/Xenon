@@ -1106,7 +1106,7 @@
     const gradPick = (getGrad, applyGrad) => {
       const grp = el('div', 'deck-style-grp');
       const g = getGrad() || {};
-      const c1 = colorInput(g.c1 || '#1ed760');
+      const c1 = colorInput(g.c1 || '#6ee787');
       const c2 = colorInput(g.c2 || '#101216');
       let sw = null;
       const sync = () => { c1.hidden = c2.hidden = !sw.get(); };
@@ -1208,7 +1208,7 @@
     const accGrp = el('div', 'deck-style-grp');
     // A switch so the accent can be turned OFF again (a plain colour input can
     // never be "unset"); turning it off drops the tint from the strip.
-    const acc = colorInput((cfg0.mediaStyle && cfg0.mediaStyle.accent) || '#1ed760');
+    const acc = colorInput((cfg0.mediaStyle && cfg0.mediaStyle.accent) || '#6ee787');
     let accSw = null;
     const syncAcc = (persist) => {
       acc.hidden = !accSw.get();
@@ -2419,7 +2419,6 @@
     // The shared dropdown: it floats, the list of rules scrolls.
     const dropdown = (sel) => {
       if (typeof window.initCustomSelect !== 'function') return;
-      sel.setAttribute('data-cs-fixed', '');
       window.initCustomSelect(sel);
     };
     // Revert behaviour

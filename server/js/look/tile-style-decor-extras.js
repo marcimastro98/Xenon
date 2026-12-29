@@ -8,6 +8,8 @@
   const F = () => window.TileStyleFields;
   const pct = (v) => `${Math.round(v)}%`;
   const px = (v) => `${v} px`;
+  // A first pattern starts as a texture behind the words, not a grid over them.
+  const FIRST_PATTERN = { opacity: 12, size: 20 };
   const KINDS = ['dots', 'grid', 'lines', 'crosshatch', 'checker', 'scanlines', 'zigzag', 'noise'];
 
   // The pattern picker draws each kind with the same CSS the tile will use.
@@ -38,6 +40,7 @@
     const { work, commit, tt } = ctx;
     const p = work.decor.pattern;
     const adjust = mk('div', 'tsf-section');
+    let touched = false;
     const angled = () => p.kind === 'lines' || p.kind === 'crosshatch';
     const sized = () => p.kind !== 'noise' && p.kind !== 'scanlines';
     const lined = () => p.kind !== 'noise' && p.kind !== 'checker' && p.kind !== 'zigzag';
@@ -51,8 +54,15 @@
       weight.row.hidden = !lined();
       angle.row.hidden = !angled();
     };
-    const thumbs = patternThumbs(ctx, p, (kind) => { p.kind = kind; sync(); commit(); });
-    [
+    const fresh = !p.kind;
+    const thumbs = patternThumbs(ctx, p, (kind) => {
+      if (fresh && !touched) Object.assign(p, FIRST_PATTERN, ctx.covered ? { layer: 'above' } : null);
+      touched = true;
+      // Upright lines: flat ones run through the words.
+      if (kind === 'lines' && !p.angle) p.angle = 90;
+      p.kind = kind; fields.forEach((f) => { f.refresh(); }); sync(); commit();
+    });
+    const fields = [
       F().decorColorField({ label: tt('decor_tint', 'Colour'), get: () => p.color, set: (v) => { p.color = v; }, onChange: commit, tt, accentHex: ctx.pal.accent, emptyText: tt('decor_color_text', 'Text colour') }),
       F().amountField({ label: tt('decor_opacity', 'Opacity'), min: 1, max: 100, step: 1, get: () => p.opacity, set: (v) => { p.opacity = v; }, format: pct, onChange: commit }),
       size, weight, angle,
@@ -65,25 +75,31 @@
         ],
         get: () => p.fade, set: (v) => { p.fade = v; }, onChange: commit,
       }),
-      F().choiceField({
+      !ctx.covered && F().choiceField({
         label: tt('decor_layer', 'Layer'),
         options: [['behind', tt('decor_layer_behind', 'Behind the widget')], ['above', tt('decor_layer_above', 'Over the widget')]],
         get: () => p.layer, set: (v) => { p.layer = v; }, onChange: commit,
       }),
-    ].forEach((f) => adjust.appendChild(f.row));
-    pane.append(mk('div', 'tile-style-subhead', tt('decor_pattern', 'Pattern')), thumbs.row, adjust);
+    ].filter(Boolean);
+    fields.forEach((f) => { adjust.appendChild(f.row); });
+    pane.append(thumbs.row, adjust);
     sync();
   }
 
   function glowSection(ctx, pane) {
     const { work, commit, tt } = ctx;
     const g = work.decor.glow;
-    const sec = F().section(tt('decor_glow_tile', 'Glow'));
+    const sec = mk('div', 'tsf-section');
+    const color = F().decorColorField({ label: tt('decor_tint', 'Colour'), get: () => g.color, set: (v) => { g.color = v; }, onChange: commit, tt, accentHex: ctx.pal.accent, emptyText: tt('decor_color_accent', 'Accent') });
     [
       F().amountField({ label: tt('decor_glow_inner', 'Inside'), min: 0, max: 60, step: 1, get: () => g.inner, set: (v) => { g.inner = v; }, format: px, onChange: commit }),
       F().amountField({ label: tt('decor_glow_outer', 'Around'), min: 0, max: 40, step: 1, get: () => g.outer, set: (v) => { g.outer = v; }, format: px, onChange: commit }),
-      F().decorColorField({ label: tt('decor_tint', 'Colour'), get: () => g.color, set: (v) => { g.color = v; }, onChange: commit, tt, accentHex: ctx.pal.accent, emptyText: tt('decor_color_accent', 'Accent') }),
-    ].forEach((f) => sec.appendChild(f.row));
+      color,
+    ].forEach((f) => { sec.appendChild(f.row); });
+    // No glow, no colour to give it.
+    const sync = () => { color.row.hidden = !g.inner && !g.outer; };
+    sync();
+    ctx.afterPaint.push(sync);
     pane.appendChild(sec);
   }
 
@@ -110,7 +126,7 @@
         get: () => b.align, set: (v) => { b.align = v; }, onChange: commit,
       }),
     ].forEach((f) => adjust.appendChild(f.row));
-    pane.append(mk('div', 'tile-style-subhead', tt('decor_bar', 'Edge bar')), side.row, adjust);
+    pane.append(side.row, adjust);
     sync();
   }
 

@@ -140,11 +140,10 @@ test('what is being typed survives the list of apps arriving', async () => {
   assert.deepEqual(apps, ['obs64'], 'one suggestion per app, no .exe, no blanks');
 });
 
-test('rules use the shared dropdown, and it floats above the list', () => {
+test('rules use the shared dropdown', () => {
   const r = smartProfiles({ rules: [{ exe: 'obs64', profile: 'Game' }] });
   r.open();
   assert.equal(r.dropdowns.length, 2, 'the fallback and the rule');
-  r.dropdowns.forEach((sel) => assert.equal(sel.getAttribute('data-cs-fixed'), ''));
 });
 
 test('a saved rule is what was typed, written the way the app names it', () => {

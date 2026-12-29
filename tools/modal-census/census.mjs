@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { startSite } from '../site-shots/serve.mjs';
 import { loadPlaywright } from '../toast-gallery/shoot.mjs';
 import { GALLERY_ART, galleryAnswer } from '../store-shots/fixtures.mjs';
+import { DECK_TARGETS } from './deck-targets.mjs';
 
 const DESK_PICTURE = fileURLToPath(new URL('../../server/assets/first-run/desk.webp', import.meta.url));
 const SIZES = { monitor: [1920, 1080], edge: [2560, 720], laptop: [1366, 768], tablet: [1024, 768], phone: [390, 844] };
@@ -146,18 +147,7 @@ export const TARGETS = {
   'sdk-clip-secret': `(__cw.openClipboardConfirm({ pkgId: 'nova', label: 'Your password', text: 'correct horse battery staple', secret: true }), 0)`,
   'sdk-ext': `(__cw.openExternalConfirm({ pkgId: 'nova', url: new URL('https://status.example.com/incidents/2026/11/07/a-rather-long-path/that-goes-on?from=widget') }), 0)`,
   pair: `(__pair({ id: 'p1', name: 'Claude Code', expiresInMs: 600000 }), 0)`,
-  'deck-editor': `(DeckEditor.open({ key: null, look: {}, onSave() {}, onDelete() {} }), 0)`,
-  'deck-editor-simple': `(DeckEditor.open({ key: null, look: {}, simple: true, needsShortcut: true, onSave() {} }), 0)`,
-  'deck-mix': `(__mixer(), 0)`,
-  'deck-editor-presets': `(() => { const list = [{ id: 'p1', name: 'Stream start', key: { title: 'Go', icon: 'mic' } }, { id: 'p2', name: 'A preset with a very long name that cannot fit', key: {} }, { id: 'p3', name: 'Mute all', key: {} }]; window.Deck.listKeyPresets = () => list; DeckEditor.open({ key: { id: 'k1', title: 'Stream on', action: { type: 'hotkey', keys: 'ctrl+shift+m' } }, look: {}, onSave() {}, onDelete() {}, onApplyStyle() {} }); return window.Deck.listKeyPresets === undefined; })()`,
-  'deck-editor-multi': `(() => { DeckEditor.open({ key: null, look: {}, onSave() {}, onDelete() {} }); const add = () => [...document.querySelectorAll('.deck-ed-modal .deck-ed-addstep')].filter((n) => n.offsetParent)[0]; add().click(); add().click(); const pane = [...document.querySelectorAll('.deck-ed-pane')].find((n) => n.offsetParent); pane.scrollTop = pane.scrollHeight; return document.querySelectorAll('.deck-ed-step').length; })()`,
-  'deck-asw-rules': `(() => { __deckAsw(document.body, 'deck'); const add = document.querySelector('.deck-asw .deck-ed-addstep'); add.click(); document.querySelector('.deck-asw .deck-ed-addstep').click(); document.querySelector('.deck-asw .deck-ed-addstep').click(); return document.querySelectorAll('.deck-asw-rule').length; })()`,
-  'deck-editor-state': `(DeckEditor.open({ key: null, tab: 'state', look: {}, onSave() {}, onDelete() {} }), 0)`,
-  'deck-editor-look': `(DeckEditor.open({ key: null, tab: 'look', look: {}, onSave() {}, onDelete() {} }), 0)`,
-  'deck-editor-fx': `(DeckEditor.open({ key: null, tab: 'fx', look: {}, onSave() {}, onDelete() {} }), 0)`,
-  'deck-editor-full': `(DeckEditor.open({ key: { id: 'k1', title: 'Stream on', icon: 'mic', color: '#3b82f6', action: { type: 'hotkey', keys: 'ctrl+shift+m' } }, look: {}, onSave() {}, onDelete() {}, onApplyStyle() {} }), 0)`,
-  'deck-look': `(() => { const tile = document.querySelector('[data-tile-id^="deck"], .deck-tile, [data-tile="deck"]'); const id = tile && (tile.dataset.instanceId || tile.dataset.tileId || 'deck'); return __deckLook(tile || document.body, id, null), !!tile; })()`,
-  'deck-asw': `(() => { const tile = document.querySelector('[data-tile-id^="deck"], .deck-tile, [data-tile="deck"]'); const id = tile && (tile.dataset.instanceId || tile.dataset.tileId || 'deck'); return __deckAsw(tile || document.body, id), !!tile; })()`,
+  ...DECK_TARGETS,
   transfer: `(TransferWidget.openSheet(), 0)`,
   'transfer-list': `(TransferWidget.openSheet(), TransferWidget.onState({ enabled: true, bytes: 412000000, quotaBytes: 2e10, maxBytes: 2147483648, pending: [{ id: 'p1', name: 'Holiday in Sicily.mov', total: 840000000, received: 310000000 }], items: [{ id: 'a1', name: 'IMG_4821.jpg', size: 3400000, at: Date.now() - 120000, ext: '.jpg', thumb: true, direction: 'in', from: 'Phone' }, { id: 'a2', name: 'Contract signed final version with a very long name that never ends.pdf', size: 820000, at: Date.now() - 10800000, ext: '.pdf', direction: 'in', from: 'Phone' }, { id: 'a3', name: 'Screenshot 2026-11-07.png', size: 1300000, at: Date.now() - 86400000, ext: '.png', thumb: true, direction: 'out' }] }), 0)`,
   'transfer-many': `(TransferWidget.openSheet(), TransferWidget.onState({ enabled: true, bytes: 412000000, quotaBytes: 2e10, maxBytes: 2147483648, pending: [], items: Array.from({ length: 24 }, (_, i) => ({ id: 'm' + i, name: 'IMG_' + (4800 + i) + '.jpg', size: 3400000 + i * 90000, at: Date.now() - i * 3600000, ext: '.jpg', thumb: true, direction: i % 3 ? 'in' : 'out', from: 'Phone' })) }), 0)`,

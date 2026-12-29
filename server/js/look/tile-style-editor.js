@@ -1,6 +1,10 @@
 // Per-tile style editor: one tile's own material, colours, shape, background
 // picture, frame and overlays. Opened from the edit bar (dashboard-grid.js).
 //
+// It opens on the few things most people want (tile-style-material-pane.js) and one
+// row for each of the others, which has a page of its own (tile-style-pages.js). A
+// page only shows what changes something on this tile (tile-style-probe.js).
+//
 // Every change repaints the tile at once and persists through setTileStyle()
 // after a short pause; normalizeTileStyle() (dashboard-instances.js) is the one
 // validator on the way to the store, and the online Maker uses the same one.
@@ -14,78 +18,8 @@
   'use strict';
 
   const mk = (tag, cls, text) => makeEl(tag, cls, text);
-  const F = () => window.TileStyleFields;
   const tt = (k, fb) => (typeof t === 'function' ? t(k) : fb) || fb;
   const COPY_KEY = 'xenon.tileStyleClipboard';
-
-  // Style field → the palette key it overrides and the token the tile paints.
-  const COLORS = {
-    panel: ['surface', '--surface'], surfaceAlt: ['surfaceAlt', '--surface-alt'],
-    controlColor: ['control', '--control-bg'], text: ['text', '--text'],
-    mutedText: ['muted', '--muted-text'], accentText: ['onAccent', '--on-accent'],
-    accent: ['accent', '--accent'], lineColor: ['line', '--line'],
-    successColor: ['success', '--color-success'], warningColor: ['warning', '--color-warn'],
-    dangerColor: ['danger', '--color-danger'], infoColor: ['info', '--color-info'],
-  };
-  const EFFECTS = ['panelAlpha', 'radius', 'glassBlur', 'glassSaturate', 'borderStrength', 'shadowStrength', 'scale'];
-  const num = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
-  const Model = (typeof window !== 'undefined' && window.TileStyleDecorModel)
-    || (typeof require === 'function' ? require('./tile-style-decor-model.js') : null);
-
-  // The stored style → the editor's working copy. Colours saved without
-  // mode "custom" were never painted, so they are not shown as the tile's.
-  function workingCopy(cur) {
-    const custom = cur.mode === 'custom';
-    const work = {
-      contrastGuard: custom && typeof cur.contrastGuard === 'boolean' ? cur.contrastGuard : null,
-      panelGrad: {
-        c1: (custom && cur.panelGrad && cur.panelGrad.c1) || '', c2: (custom && cur.panelGrad && cur.panelGrad.c2) || '',
-        angle: num(cur.panelGrad && cur.panelGrad.angle, 135),
-      },
-      font: (custom && cur.font) || 'inherit',
-      shape: {
-        preset: (cur.shape && cur.shape.preset) || '', path: (cur.shape && cur.shape.path) || '',
-        fit: (cur.shape && cur.shape.fit === 'fit') ? 'fit' : 'stretch',
-        inset: (cur.shape && typeof cur.shape.inset === 'number') ? cur.shape.inset : null,
-      },
-      decor: Model.decorWorkingCopy(cur.decor),
-      controls: Model.controlsWorkingCopy(cur.controls),
-      tabs: tabsWorkingCopy(cur.tabs),
-    };
-    Object.keys(COLORS).forEach((k) => { work[k] = (custom && cur[k]) || ''; });
-    EFFECTS.forEach((k) => { work[k] = typeof cur[k] === 'number' ? cur[k] : null; });
-    return work;
-  }
-
-  // A tab group's tab colours: every tab gets an entry as its fields are built.
-  function tabsWorkingCopy(t) {
-    const items = {};
-    const src = (t && t.items) || {};
-    Object.keys(src).forEach((mid) => { items[mid] = Object.assign({}, src[mid]); });
-    return { barBg: (t && t.barBg) || '', items };
-  }
-
-  function buildStyle(work) {
-    const raw = {};
-    Object.keys(COLORS).forEach((k) => { if (work[k]) raw[k] = work[k]; });
-    if (work.panelGrad.c1 && work.panelGrad.c2) raw.panelGrad = work.panelGrad;
-    if (work.font && work.font !== 'inherit') raw.font = work.font;
-    const custom = Object.keys(raw).length > 0;
-    raw.mode = custom ? 'custom' : 'inherit';
-    if (custom && typeof work.contrastGuard === 'boolean') raw.contrastGuard = work.contrastGuard;
-    EFFECTS.forEach((k) => { if (work[k] != null) raw[k] = work[k]; });
-    if (work.shape.preset || work.shape.path) {
-      const s = work.shape.preset ? { preset: work.shape.preset } : { path: work.shape.path };
-      if (work.shape.fit === 'fit') s.fit = 'fit';
-      if (work.shape.inset != null) s.inset = work.shape.inset;
-      raw.shape = s;
-    }
-    raw.decor = Model.compactDecor(work.decor);
-    raw.controls = work.controls;
-    if (work.tabs) raw.tabs = work.tabs;
-    const DI = window.DashboardInstances || {};
-    return DI.normalizeTileStyle ? DI.normalizeTileStyle(raw) : raw;
-  }
 
   function tileEl(id) {
     // By attribute: copy ids contain '~', which breaks CSS selectors.
@@ -108,61 +42,6 @@
       shown[tab.dataset.member] = (lab && lab.textContent.trim()) || '';
     });
     return group.members.map((mid) => ({ id: mid, label: shown[mid] || mid }));
-  }
-
-  function colorsPane(ctx) {
-    const { work, commit, pal } = ctx;
-    const pane = mk('div', 'tile-style-body');
-    const el = tileEl(ctx.id);
-    // A mounted SDK widget paints its own look edge to edge: it receives these
-    // colours as its theme and uses them only if its author made it do so.
-    if (el && el.querySelector('.cw-wrap.cw-mounted')) {
-      pane.appendChild(mk('div', 'tile-style-hint', tt('tile_style_sdk_hint', 'This widget draws its own colours. It receives the ones chosen here and uses them if it supports them.')));
-    }
-    const fields = [];
-    const color = (key, label) => {
-      const f = F().colorField({ label, tt, theme: pal[COLORS[key][0]], get: () => work[key], set: (v) => { work[key] = v; }, onChange: commit });
-      fields.push([key, f]);
-      return f.row;
-    };
-    const group = (title, rows) => { const s = F().section(title); rows.forEach((r) => s.appendChild(r)); pane.appendChild(s); };
-    group(tt('tile_style_group_panel', 'Panel'), [
-      color('panel', tt('tile_style_panel', 'Panel background')),
-      F().gradientField({ label: tt('decor_gradient', 'Gradient'), obj: work.panelGrad, seed1: pal.accent, seed2: pal.surface, onChange: commit, tt }).row,
-      color('surfaceAlt', tt('tile_style_surface_alt', 'Secondary surface')),
-      color('controlColor', tt('tile_style_control', 'Fields & controls')),
-    ]);
-    group(tt('tile_style_group_text', 'Text'), [
-      color('text', tt('tile_style_text', 'Text')),
-      color('mutedText', tt('tile_style_muted', 'Muted text')),
-      color('accentText', tt('tile_style_accent_text', 'Text on accent')),
-      F().selectField({
-        label: tt('tile_style_font', 'Font'),
-        options: [['inherit', tt('tile_font_inherit', 'Default (global)')], ['inter', 'Inter'], ['pressstart', 'Press Start 2P'], ['vt323', 'VT323']],
-        get: () => work.font, set: (v) => { work.font = v; }, onChange: commit,
-      }).row,
-      F().toggleField({
-        label: tt('tile_style_contrast', 'Keep text readable'),
-        get: () => (typeof work.contrastGuard === 'boolean' ? work.contrastGuard : !!pal.guard),
-        set: (v) => { work.contrastGuard = v; }, onChange: commit,
-      }).row,
-    ]);
-    group(tt('tile_style_group_states', 'Accent and states'), [
-      color('accent', tt('tile_style_accent', 'Accent')),
-      color('lineColor', tt('tile_style_line', 'Lines & borders')),
-      color('successColor', tt('tile_style_success', 'Success')),
-      color('warningColor', tt('tile_style_warning', 'Warning')),
-      color('dangerColor', tt('tile_style_danger', 'Danger')),
-      color('infoColor', tt('tile_style_info', 'Information')),
-    ]);
-    // After each repaint: what the tile really shows, so a colour the contrast
-    // guard moved says so instead of looking like the pick did not take.
-    ctx.afterPaint.push(() => {
-      const tile = tileEl(ctx.id);
-      const cs = tile ? getComputedStyle(tile) : null;
-      fields.forEach(([key, f]) => f.refresh(cs ? cs.getPropertyValue(COLORS[key][1]).trim() : ''));
-    });
-    return pane;
   }
 
   // ── Shell ─────────────────────────────────────────────────────────────────
@@ -222,27 +101,6 @@
     head.addEventListener('pointercancel', end);
   }
 
-  function tabs(pop, list) {
-    const bar = mk('div', 'tile-style-tabs');
-    bar.setAttribute('role', 'tablist');
-    list.forEach(([label, pane], i) => {
-      const b = mk('button', i === 0 ? 'active' : '', label);
-      b.type = 'button';
-      b.setAttribute('role', 'tab');
-      pane.hidden = i !== 0;
-      b.addEventListener('click', () => {
-        list.forEach(([, p]) => { p.hidden = p !== pane; });
-        bar.querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
-        b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      });
-      bar.appendChild(b);
-    });
-    pop.appendChild(bar);
-    const scroller = mk('div', 'tile-style-scroll');
-    list.forEach(([, pane]) => scroller.appendChild(pane));
-    pop.appendChild(scroller);
-  }
-
   function footer(ctx) {
     const foot = mk('div', 'tile-style-foot');
     const reset = mk('button', 'tile-style-btn', tt('tile_style_reset', 'Reset')); reset.type = 'button';
@@ -252,12 +110,13 @@
       setTileStyle(ctx.id, null);
       close();
     });
-    const copy = mk('button', 'tile-style-btn', tt('tile_style_copy', 'Copy style')); copy.type = 'button';
-    const paste = mk('button', 'tile-style-btn', tt('tile_style_paste', 'Paste style')); paste.type = 'button';
-    paste.disabled = !readClipboard();
+    const copy = mk('button', 'tile-style-btn', tt('tile_style_copy', 'Copy')); copy.type = 'button';
+    const paste = mk('button', 'tile-style-btn', tt('tile_style_paste', 'Paste')); paste.type = 'button';
+    // Nothing copied yet, nothing to paste.
+    paste.hidden = !readClipboard();
     copy.addEventListener('click', () => {
-      try { localStorage.setItem(COPY_KEY, JSON.stringify(buildStyle(ctx.work))); } catch (_) { return; }
-      paste.disabled = false;
+      try { localStorage.setItem(COPY_KEY, JSON.stringify(window.TileStyleWork.buildStyle(ctx.work))); } catch (_) { return; }
+      paste.hidden = false;
       if (window.XenonToast) window.XenonToast.show({ type: 'success', kicker: tt('tile_style_title', 'Widget style'), message: tt('tile_style_copied', 'Style copied. Open another widget and paste it.') });
     });
     paste.addEventListener('click', () => {
@@ -281,15 +140,15 @@
     close();
     const hs = (typeof hubSettings !== 'undefined' && hubSettings) || {};
     const pal = (typeof window.getEffectiveThemePalette === 'function' && window.getEffectiveThemePalette()) || {};
-    const work = workingCopy(tileStyleForId(getDashboardLayout(), id) || {});
+    const work = window.TileStyleWork.workingCopy(tileStyleForId(getDashboardLayout(), id) || {});
     const afterPaint = [];
     // Continuous inputs fire dozens of times a second: repaint only this tile
     // now, persist (store write, all-tile repaint, settings save) once it settles.
     let timer = null;
-    const persist = () => { timer = null; setTileStyle(id, buildStyle(work)); };
+    const persist = () => { timer = null; setTileStyle(id, window.TileStyleWork.buildStyle(work)); };
     const commit = () => {
       const el = tileEl(id);
-      if (el) applyTileStyle(el, buildStyle(work));
+      if (el) applyTileStyle(el, window.TileStyleWork.buildStyle(work));
       afterPaint.forEach((fn) => fn());
       clearTimeout(timer);
       timer = setTimeout(persist, 250);
@@ -307,7 +166,12 @@
         .finally(() => { btn.disabled = false; });
     };
     const leaveFor = (category) => { close(); if (typeof window.openSettings === 'function') window.openSettings(category); };
-    const ctx = { id, work, commit, cancel, hs, pal, afterPaint, TDP, tt, toast, busyPick, seedAccent: pal.accent, leaveFor };
+    const probe = window.TileStyleProbe.probeFor(tileEl(id), () => window.TileStyleWork.buildStyle(work));
+    // The Deck's case hides whatever lies behind it, unless it is set to none.
+    const cased = !!tileEl(id)?.querySelector('.deck-root:not([data-plate="none"])');
+    // So does the cover Media fills its panel with, but not a picture set as background.
+    const covered = cased || !!tileEl(id)?.querySelector('.media-panel.has-image');
+    const ctx = { id, tile: () => tileEl(id), probe, cased, covered, work, commit, cancel, hs, pal, afterPaint, TDP, tt, toast, busyPick, seedAccent: pal.accent, leaveFor };
 
     const overlay = mk('div', 'tile-style-overlay');
     overlay.addEventListener('pointerdown', (e) => { if (e.target === overlay) close(); });
@@ -317,39 +181,27 @@
     const head = mk('div', 'tile-style-head tile-style-drag', tt('tile_style_title', 'Widget style'));
     pop.appendChild(head);
     makeDraggable(pop, head, overlay);
-    const panes = [
-      [tt('tile_style_group_material', 'Material'), window.TileStyleMaterialPane.materialPane(ctx)],
-      [tt('tile_style_tab_colors', 'Colours'), colorsPane(ctx)],
-      [tt('tile_style_tab_bg', 'Background'), window.TileStyleDecorPanes.backgroundPane(ctx)],
-      [tt('tile_style_tab_decor', 'Decor'), window.TileStyleDecorPanes.decorPane(ctx)],
-      [tt('tile_style_tab_controls', 'Controls'), window.TileStyleControlsPane.controlsPane(ctx)],
+    const pages = [
+      window.TileStyleColorsPane.colorsPage(ctx),
+      window.TileStyleDecorPanes.backgroundPage(ctx),
+      window.TileStyleDecorPanes.decorPage(ctx),
+      window.TileStyleShapePane.shapePage(ctx),
+      window.TileStyleControlsPane.controlsPage(ctx),
     ];
     // Only a tab group has tabs to colour, one by one.
     const members = groupTabs(id);
-    if (members.length && window.TileStyleTabsPane) panes.push([tt('tile_style_tab_tabs', 'Tabs'), window.TileStyleTabsPane.tabsPane(ctx, members)]);
-    tabs(pop, panes);
+    if (members.length && window.TileStyleTabsPane) pages.push(window.TileStyleTabsPane.tabsPage(ctx, members));
+    window.TileStylePages.mount(ctx, pop, window.TileStyleMaterialPane.materialPane(ctx), pages);
     pop.appendChild(footer(ctx));
     overlay.appendChild(pop);
     placeAwayFrom(overlay, tileEl(id));
     document.body.appendChild(overlay);
     spotlight(tileEl(id));
-    // The shared dropdown instead of the native list, which the OS places and
-    // which drops off the bottom of the Edge. data-cs-fixed: this panel scrolls.
-    if (typeof window.initCustomSelect === 'function') {
-      pop.querySelectorAll('select').forEach((s) => {
-        if (s.dataset.csInit) return;
-        s.setAttribute('data-cs-fixed', '');
-        window.initCustomSelect(s);
-      });
-    }
     overlayEl = overlay;
     afterPaint.forEach((fn) => fn());
   }
 
-  if (typeof window !== 'undefined') {
-    window.openTileStyleEditor = open;
-    window.closeTileStyleEditor = close;
-    window.TileStyleWork = { workingCopy, buildStyle };
-  }
-  if (typeof module !== 'undefined' && module.exports) module.exports = { workingCopy, buildStyle };
+  window.openTileStyleEditor = open;
+  window.closeTileStyleEditor = close;
+  window.closeTileStyleEditor.onEscape = () => (!!overlayEl && window.TileStylePages.back(overlayEl)) || close();
 })();

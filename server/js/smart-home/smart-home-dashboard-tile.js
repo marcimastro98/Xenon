@@ -41,7 +41,6 @@
     pickRow.appendChild(el('span', 'sh-set-label', t('settings_ha_dash_pick', 'Dashboard')));
     const select = el('select', 'settings-select');
     select.setAttribute('data-custom-select', '');
-    select.setAttribute('data-cs-fixed', '');
     select.setAttribute('aria-label', t('settings_ha_dash_pick', 'Dashboard'));
     pickRow.appendChild(select);
     const loading = el('option', '', t('settings_ha_connecting', 'Connecting…'));

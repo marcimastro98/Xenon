@@ -28,12 +28,15 @@ interface BgBitEngine {
 interface BgBitState { hatched?: boolean; everywhere?: boolean; seed?: string; worn?: string[]; items?: { id?: string }[] }
 /** js/look/tile-decor-presets.js */
 declare var TileDecorPresets: typeof import('../../../server/js/look/tile-decor-presets.js');
+declare var TileDecorLight: typeof import('../../../server/js/look/tile-decor-light.js');
 /** js/look/tile-decor-schema.js */
 declare var TileDecorSchema: typeof import('../../../server/js/look/tile-decor-schema.js');
 /** js/look/tile-material.js */
 declare var TileMaterial: typeof import('../../../server/js/look/tile-material.js');
 /** js/look/tile-shape-presets.js */
 declare var TileShapePresets: typeof import('../../../server/js/look/tile-shape-presets.js');
+declare var TileShapeFrame: typeof import('../../../server/js/look/tile-shape-frame.js');
+declare var TileAsk: typeof import('../../../server/js/look/tile-ask.js');
 /** js/look/palette-model.js */
 declare var PaletteModel: typeof import('../../../server/js/look/palette-model.js');
 /** js/topbar/topbar-look.js */

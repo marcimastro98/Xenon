@@ -12,14 +12,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const SRC = readFileSync(new URL('../js/grid/dashboard-grid.js', import.meta.url), 'utf8');
+const SRC = ['page-room.js', 'dashboard-grid.js'].map((name) => readFileSync(new URL(`../js/grid/${name}`, import.meta.url), 'utf8')).join('\n');
 
 // Loads the classic script into a page with no window resize at all: only the
 // ResizeObserver the grid itself creates can tell it the box changed.
 function loadGrid() {
   const observers = [];
   const timers = [];
-  const box = { clientHeight: 576, clientWidth: 2532, closest: () => null };
+  const box = { clientHeight: 576, clientWidth: 2532, closest: () => null, classList: { toggle() {} } };
   const gridEl = { parentElement: box, style: {}, closest: () => null };
   const cellHeights = [];
   const grid = {
@@ -37,6 +37,7 @@ function loadGrid() {
     setTimeout: (fn) => { timers.push(fn); return timers.length; },
     clearTimeout: () => {},
     requestAnimationFrame: () => 0,
+    getComputedStyle: () => ({}),
     console,
   };
   vm.createContext(ctx);

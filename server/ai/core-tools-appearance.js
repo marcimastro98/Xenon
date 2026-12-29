@@ -1,5 +1,8 @@
 // The tools the assistant always has to change how the dashboard looks and what it prefers.
 
+const TileAsk = require('../js/look/tile-ask.js'); // the real names, so the tool never offers one that is gone
+const names = (list) => list.join(', ');
+
 function appearanceAiFunctions() {
   return [
         // ── Appearance & preferences (fine-grained dashboard customization) ──
@@ -22,10 +25,46 @@ function appearanceAiFunctions() {
           info_color: { type: 'STRING', description: 'Optional informational state colour as #RRGGBB' },
           contrast_guard: { type: 'BOOLEAN', description: 'Automatically repair unsafe text/control contrast (default true)' },
         } } },
-        { name: 'style_tile', description: 'Dress ONE tile, as the Material tab of its style window does: what it is made of and the colour of the glass. Use it when the user names a single tile ("clear glass on the music tile", "make the chat violet"); for the whole dashboard use customize_appearance. Works on every skin. Pass tile and at least one of material and tint. Applies live and saves with the layout. Its shape, pictures and frames stay in the style window: open layout mode for those.', parameters: { type: 'OBJECT', properties: {
-          tile: { type: 'STRING', description: 'The tile: its id when you know it (media is the music player; chat, calendar, agenda, tasks, notes, system, audio, mic, timer, weather) or just its name as shown on screen, in the user\'s language' },
+        { name: 'style_tile', description: 'Dress ONE tile: its material, colours, frame, stickers, pattern, glow, edge bar, shape and buttons, everything its style window has but the user\'s own pictures. Use it when the user names a single tile ("clear glass on the music tile", "a gold frame on the calendar", "make the chat look like a haunted house"); for the whole dashboard use customize_appearance. Pass tile and only the parts to change: the rest stays as it is. A ready look answers a plain request; for any other idea INVENT one, from the parts: a tint or a gradient (not both: the gradient covers the tint) in a colour that belongs to the subject and keeps the text readable, one frame OR one pattern OR one glow that says it best, a second only if it adds something, and at most 2 stickers, only things that belong there. Every colour from one family. Leave out what you would not miss: a tile is read all day. Applies live, saves with the layout, and every part can be changed by hand after.', parameters: { type: 'OBJECT', properties: {
+          tile: { type: 'STRING', description: 'The tile, by its id whenever one of these is meant: media (music, now playing), tasks (to-do list: attività, cose da fare, task), notes, calendar, agenda (the events of the day), timer, weather, chat (Bit), system (CPU, GPU, RAM), audio (volumes), mic, deck (the keys). Any other: its name as shown on screen, in the user\'s language. Never another tile in place of one you are not sure of' },
+          remove: { type: 'ARRAY', items: { type: 'STRING' }, description: 'Parts to take off first: colors, background, frame, stickers, pattern, glow, edge_bar, shape, buttons, or all (back to the theme). Use it before a new idea on a tile already dressed' },
           material: { type: 'STRING', description: 'One of: liquid (Liquid Glass), clear (nearly see-through), frosted (thick blur), solid (nothing shows through), none (no panel, only the content over the background), theme (back to what the theme gives)' },
           tint: { type: 'STRING', description: 'Colour of the glass as #RRGGBB, or "none" for the colour of the theme. On a dark look use a deep colour, so light text stays readable' },
+          opacity: { type: 'NUMBER', description: 'Panel opacity 0-1, when no material fits' },
+          text: { type: 'STRING', description: 'Text colour #RRGGBB, or "none"' },
+          accent: { type: 'STRING', description: 'Accent colour of this tile #RRGGBB, or "none"' },
+          gradient_from: { type: 'STRING', description: 'Background gradient, first colour #RRGGBB (needs gradient_to)' },
+          gradient_to: { type: 'STRING', description: 'Background gradient, second colour #RRGGBB' },
+          gradient_angle: { type: 'NUMBER', description: '0-360, 135 by default' },
+          look: { type: 'STRING', description: 'A ready look, replacing frame, stickers, pattern, glow and edge bar: ' + names(TileAsk.CHOICES.look) + ', or none' },
+          frame: { type: 'STRING', description: names(TileAsk.CHOICES.frame) + ', or none. hud and brackets are sci-fi, deco is art deco, ornate has curls, sengoku is samurai red and gold. It follows the shape of the tile' },
+          frame_color: { type: 'STRING', description: '#RRGGBB or "accent"; without it the frame keeps its own colour' },
+          frame_color2: { type: 'STRING', description: '#RRGGBB: the frame fades from frame_color to this' },
+          frame_width: { type: 'NUMBER', description: '8-40, 16 by default' },
+          stickers: { type: 'ARRAY', description: 'All the stickers of the tile, replacing those it has (max 8)', items: { type: 'OBJECT', properties: {
+            sticker: { type: 'STRING', description: names(TileAsk.STICKERS) },
+            place: { type: 'STRING', description: 'top-left, top, top-right, left, center, right, bottom-left, bottom, bottom-right (default). Elsewhere than the bottom it goes behind the content, since widgets keep buttons there. On a tile with a shape use only the bottom ones' },
+            size: { type: 'NUMBER', description: 'Percent of the tile width, 16 by default' },
+            color: { type: 'STRING', description: '#RRGGBB or "accent"; without it the sticker keeps its own colours' },
+            motion: { type: 'STRING', description: 'float, sway, spin, pulse or twinkle; at most one moving sticker a tile' },
+            behind: { type: 'BOOLEAN', description: 'Behind the content; always so in the center' },
+          }, required: ['sticker'] } },
+          pattern: { type: 'STRING', description: names(TileAsk.CHOICES.pattern) + ', or none. zigzag does for waves, noise for paper and grain' },
+          pattern_color: { type: 'STRING', description: '#RRGGBB or "accent"' },
+          pattern_opacity: { type: 'NUMBER', description: '1-100; 14 by default, over 30 it fights the text' },
+          pattern_size: { type: 'NUMBER', description: '4-96, 16 by default' },
+          pattern_fade: { type: 'STRING', description: 'Where it stays strongest: ' + names(TileAsk.CHOICES.pattern_fade) },
+          glow_color: { type: 'STRING', description: '#RRGGBB or "accent"' },
+          glow_inside: { type: 'NUMBER', description: '0-60' },
+          glow_around: { type: 'NUMBER', description: '0-40' },
+          edge_bar: { type: 'STRING', description: 'A coloured bar on one side: ' + names(TileAsk.CHOICES.edge_bar) + ', or none' },
+          edge_bar_color: { type: 'STRING', description: '#RRGGBB or "accent"' },
+          shape: { type: 'STRING', description: 'Silhouette: ' + names(TileAsk.CHOICES.shape) + ', or none for the rectangle. Diamond and circle leave little room: only for a tile with little in it' },
+          corners: { type: 'NUMBER', description: '0 square, 1 as the theme, 2 very round' },
+          border: { type: 'NUMBER', description: '0 none, 1 as the theme, 2 strong' },
+          shadow: { type: 'NUMBER', description: '0 none, 1 clear, 2 deep' },
+          buttons: { type: 'STRING', description: 'Its buttons: ' + names(TileAsk.CHOICES.buttons) + ', or none' },
+          buttons_color: { type: 'STRING', description: '#RRGGBB that reads clearly on the tint (light on a dark one), or "none"' },
         }, required: ['tile'] } },
         { name: 'create_dashboard_style', description: 'Build a COMPLETE custom dashboard theme from a description, apply it live, and save it as a named card in the Temi gallery so the user can switch back to it. Pass any subset: every field defaults to the current look. Use this when the user asks for a whole vibe/aesthetic rather than one colour ("crea un tema cyberpunk viola", "make me a warm minimalist theme", "un look pastello morbido e arrotondato"). Prefer create_preset kind "theme" when the theme needs its own light AND dark palettes, or when the user wants a code to share or to review before applying.', parameters: { type: 'OBJECT', properties: {
           name: { type: 'STRING', description: 'Short theme name for the gallery card (e.g. "Cyberpunk Viola")' },

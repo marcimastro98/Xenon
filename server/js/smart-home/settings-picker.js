@@ -107,7 +107,6 @@ window.SmartHomeSettingsPicker = (wrapper) => {
     row.appendChild(name);
     const select = el('select', 'settings-select');
     select.setAttribute('data-custom-select', '');
-    select.setAttribute('data-cs-fixed', '');
     select.setAttribute('aria-label', t('settings_ha_view', 'Show devices'));
     [['auto', 'settings_ha_view_auto', 'Automatic'], ['open', 'settings_ha_view_open', 'Always open'], ['compact', 'settings_ha_view_compact', 'Compact']].forEach(([v, key, fb]) => {
       const o = el('option', '', t(key, fb)); o.value = v; select.appendChild(o);

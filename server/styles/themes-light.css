@@ -51,6 +51,11 @@
 :root[data-appearance="light"] .panel {
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), var(--shadow-lg);
 }
+/* On a tile the outer shadow is the tile's: this one would be cut square, a notch at each
+   round corner (DashboardGrid.css). The case of the Deck draws its own. */
+:root[data-appearance="light"] :where(.grid-stack-item-content) > .panel:where(:not(.deck-panel)) {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
+}
 
 /* ── System panel ────────────────────────────────────────── */
 :root[data-appearance="light"] .section-title { color: var(--lt-strong); }

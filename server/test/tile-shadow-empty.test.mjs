@@ -40,10 +40,10 @@ const applyTileTokens = new Function('window', namesOf(LAYOUT, 'dashboard-layout
   + '\nreturn applyTileTokens;')({ PANEL_DROP_CSS: { dark: 'DROP', light: 'DROP' }, getEffectiveThemePalette: () => ({ tone: 'dark' }) });
 
 test('a fully transparent tile casts no shadow, and the border is left alone', () => {
-  const rule = GRID.indexOf('.grid-stack-item[data-tile-plain]:not([data-tile-shadow]) { box-shadow: none; }');
+  const rule = GRID.indexOf('.grid-stack-item[data-tile-plain]:not([data-tile-shadow])::before { box-shadow: none; }');
   assert.ok(rule >= 0, 'the empty-tile rule is gone');
   // It must come after the general rule it overrides.
-  assert.ok(rule > GRID.indexOf('.grid-stack-item { border-radius: var(--radius-tile, 16px); box-shadow: var(--panel-drop); }'));
+  assert.ok(rule > GRID.indexOf('border-radius: var(--radius-tile, 16px); box-shadow: var(--panel-drop);'));
   const block = GRID.slice(rule, GRID.indexOf('\n', rule));
   assert.doesNotMatch(block, /border/, 'the outline stays: it is a legitimate look');
 });
@@ -151,11 +151,11 @@ test('the slider still goes from 0 to 2, and a value set on it is kept', () => {
   assert.equal(clamp(1, 0, 2, 0), 1, 'someone who turns it on keeps it');
   assert.equal(clamp(1.6, 0, 2, 0), 1.6);
   // The per-tile slider has the same range and starts from the dashboard's own value.
-  assert.match(read('../js/look/tile-style-material-pane.js'), /fx\('shadowStrength', tt\('tile_style_shadow', 'Panel shadow'\), 0, 2, 0\.05, num\(hs\.tileShadowStrength, 0\), pct\)/);
+  assert.match(read('../js/look/tile-style-shape-pane.js'), /fx\('shadowStrength', tt\('tile_style_shadow', 'Panel shadow'\), 0, 2, 0\.05, num\(hs\.tileShadowStrength, 0\), pct, true\)/);
 });
 
 test('the Deck rule keys off the mark on a direct child of the grid item, and respects a chosen shadow', () => {
-  assert.match(DECKCSS, /\.grid-stack-item:not\(\[data-tile-shadow\]\):has\(> \.grid-stack-item-content > \[data-deck-bare\]\) \{ box-shadow: none; \}/);
+  assert.match(DECKCSS, /\.grid-stack-item:not\(\[data-tile-shadow\]\):has\(> \.grid-stack-item-content > \[data-deck-bare\]\)::before \{ box-shadow: none; \}/);
   // No deep walk: the child-only chain keeps the :has() cheap.
   assert.doesNotMatch(DECKCSS, /:has\([^)]*\.deck-root/);
 });

@@ -70,6 +70,12 @@
     return decorWork;
   }
 
+  // Over the content, for a tile whose content hides what is behind it.
+  function raise(decorWork) {
+    if (decorWork.pattern.kind) decorWork.pattern.layer = 'above';
+    decorWork.overlays.forEach((ov) => { ov.layer = 'above'; });
+  }
+
   // Everything a look owns is empty: what "None" in the looks row restores.
   function clearLook(decorWork) { return applyLook(decorWork, null); }
 
@@ -102,7 +108,7 @@
   }
 
   const _tileStyleDecorModel = {
-    decorWorkingCopy, overlayWork, applyLook, clearLook, compactDecor, controlsWorkingCopy, CONTROL_COLOR_KEYS,
+    decorWorkingCopy, overlayWork, applyLook, clearLook, raise, compactDecor, controlsWorkingCopy, CONTROL_COLOR_KEYS,
   };
   if (typeof window !== 'undefined') window.TileStyleDecorModel = _tileStyleDecorModel;
   if (typeof module !== 'undefined' && module.exports) module.exports = _tileStyleDecorModel;

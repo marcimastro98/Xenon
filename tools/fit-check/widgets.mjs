@@ -1,6 +1,6 @@
 // Does every widget stay readable and usable at every size? Each one is opened full of invented data on the
 // site's demo, then drawn at the sizes people give it, at the three interface scales and on a phone, and
-// probe.mjs lists what is cut, covered or out of reach. It came from Discord, December 2026: text cut at 130%
+// probe.mjs lists what is cut, covered or out of reach, lists.mjs the menus that do not open whole. It came from Discord, December 2026: text cut at 130%
 // and in short tiles, found by people and not by us. Run it for a new widget and for any change to one.
 //
 //   node tools/build-demo.mjs        (after every CSS or JS change)
@@ -21,6 +21,7 @@ import { initScript } from '../site-shots/scenes.mjs';
 import { answerRequest, moreDataFor, soloLayout } from '../site-shots/widgets.mjs';
 import { fixtureFor, fixtureScript } from '../tile-previews/fixtures.mjs';
 import { launchBrowser } from '../toast-gallery/shoot.mjs';
+import { readLists } from './lists.mjs';
 import { placeTile, readBox } from './probe.mjs';
 import { LOOKS, PHONE, SCALES, edgeAt, inTurns, tell } from './report.mjs';
 
@@ -34,7 +35,7 @@ export const FILLED_BY_THE_DEMO = ['media', 'agenda', 'mic', 'audio', 'system', 
 const JOBS = 4;
 const SETTLE_MS = 3200;
 const DRAW_MS = 400;
-const HIDE = '.demo-na,.xtoast-stack,#demo-badge,#demo-convert,.topbar-mini{display:none!important}*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation-duration:.01s!important;transition-duration:.01s!important}';
+const HIDE = '.demo-na,.xtoast-stack,#demo-badge,#demo-convert,.topbar-mini{display:none!important}*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation-duration:.01s!important;transition-duration:.01s!important}[popover]{transition:none!important}';
 
 export function widgetIds() {
   const source = readFileSync(path.join(HERE, '../../server/js/settings/allowed-values.js'), 'utf8');
@@ -62,7 +63,7 @@ export function parseArgs(argv, ids = widgetIds()) {
   return o;
 }
 
-async function openTile(browser, base, id, { lang, look, phone }) {
+export async function openTile(browser, base, id, { lang, look, phone }) {
   const ctx = await browser.newContext({ viewport: phone ? PHONE : edgeAt(1), deviceScaleFactor: 2, isMobile: phone, hasTouch: phone, locale: 'en-US', timezoneId: 'Europe/Rome' });
   const fixture = fixtureFor(id);
   const origin = new URL(base).origin;
@@ -90,6 +91,7 @@ async function checkTile(browser, base, id, setup, o) {
     await page.evaluate(placeTile, { id, cells, rows, wait: DRAW_MS });
     await page.mouse.move(1, 1);
     const read = await page.evaluate(readBox, { tile: id });
+    read.found.push(...await page.evaluate(readLists, { tile: id }));
     const where = [size, scale && `${scale * 100}%`, setup.lang !== 'en' && setup.lang, setup.look !== 'liquid' && setup.look].filter(Boolean).join(' ');
     out.push({ id, where, ...read });
     if (!o.shots || (o.shots !== 'all' && !read.found.length)) return;

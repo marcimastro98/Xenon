@@ -476,8 +476,8 @@
     const results = el('div', 'fw-results');
     box.appendChild(results);
     resultsHost = results;
-    renderResults(results);
 
+    input.addEventListener('focus', refreshResults);
     input.addEventListener('input', () => { searchQuery = input.value; scheduleSearch(); });
     input.addEventListener('keydown', async (e) => {
       if (e.key === 'Escape') { searchQuery = ''; input.value = ''; searchResults = []; searchResultsFor = ''; searchBusy = false; refreshResults(); return; }
@@ -525,7 +525,7 @@
       host.appendChild(item);
     });
   }
-  function refreshResults() { if (resultsHost && resultsHost.isConnected) renderResults(resultsHost); }
+  function refreshResults() { if (resultsHost?.isConnected) { renderResults(resultsHost); FloatBox.results(resultsHost, resultsHost.previousElementSibling); } }
   function scheduleSearch() {
     if (searchTimer) clearTimeout(searchTimer);
     const query = searchQuery.trim();

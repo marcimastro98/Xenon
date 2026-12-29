@@ -23,17 +23,17 @@
 .nw-add-ic { width: 17px; height: 17px; flex: 0 0 auto; opacity: 0.55; }
 /* Wrapper-scoped: theme-contract.css's `:is(input[type="text"], …)` outranks a
    bare class, so the unscoped version lost and the field drew in two colours. */
-.nw-add-field .nw-add-input { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; background: transparent; color: var(--text, #f0f3f1); font-size: 13.5px; }
+:root .nw-add .nw-add-field .nw-add-input { /* four deep: the light, comic and retro fields weigh three */ flex: 1 1 auto; min-width: 0; height: 100%; border: 0; background: transparent; color: var(--text, #f0f3f1); font-size: 13.5px; }
 .nw-add-input:focus { outline: none; }
 .nw-add-input::placeholder { color: var(--text, #f0f3f1); opacity: 0.4; }
 
 .nw-results:empty { display: none; }
 .nw-results {
-  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 20;
+  position: absolute; box-sizing: border-box; color: inherit; /* FloatBox.results() places it, past the edge of the tile too */
   display: flex; flex-direction: column; gap: 2px; padding: 6px; max-height: 260px; overflow-y: auto;
-  background: color-mix(in srgb, var(--panel, #12140f) 94%, transparent);
+  background: rgb(var(--panel-rgb)); /* solid: it opens over rows of text */
   border: 1px solid rgba(255,255,255,0.12); border-radius: 14px;
-  box-shadow: 0 18px 44px rgba(0,0,0,0.5); backdrop-filter: blur(20px);
+  box-shadow: 0 18px 44px rgba(0,0,0,0.5);
 }
 .nw-result { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; min-height: 42px;
   border: 0; border-radius: 9px; background: transparent; color: inherit; text-align: left; cursor: pointer; transition: background 0.12s; }
@@ -69,7 +69,7 @@
    dashboard. .settings-group clips its overflow, so the results list flows
    inline here instead of floating over the following rows. */
 .nw-manager { display: flex; flex-direction: column; gap: 10px; }
-.nw-manager .nw-results { position: static; margin-top: 6px; max-height: 240px; box-shadow: none; backdrop-filter: none; }
+.nw-manager .nw-results { position: static; margin-top: 6px; max-height: 240px; box-shadow: none; }
 .nw-manager .nw-follows:empty { display: none; }
 
 /* headline list */

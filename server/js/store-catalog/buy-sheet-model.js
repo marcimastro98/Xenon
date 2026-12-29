@@ -5,7 +5,7 @@
 (function (root) {
   const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
   // The Store's own defaults for an entry without a full preview (catColors).
-  const FALLBACK = { accent: '#1ed760', bg: '#0a0f0d', text: '#e9f2ee' };
+  const FALLBACK = { accent: '#6ee787', bg: '#0a0f0d', text: '#e9f2ee' };
   const NEUTRALS = ['#000000', '#ffffff'];
   const READABLE = 4.5; // WCAG AA for text on the paper
   const VISIBLE = 2;    // the accent still reads as a shape on the paper

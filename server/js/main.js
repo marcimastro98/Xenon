@@ -191,7 +191,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     // The style window goes first: it sits over layout mode, and leaving layout
     // mode under it left the window open on a dashboard no longer being edited.
-    if (typeof window.closeTileStyleEditor === 'function' && window.closeTileStyleEditor()) {
+    if (typeof window.closeTileStyleEditor === 'function' && window.closeTileStyleEditor.onEscape()) {
       e.preventDefault();
       return;
     }

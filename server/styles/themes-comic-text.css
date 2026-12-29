@@ -3,7 +3,6 @@
    destructive actions and tiny status marks, not entire everyday controls. */
 :root[data-style="comic"] :is(
   .settings-segment-btn.active, .settings-nav-btn.active,
-  .tile-style-tabs button.active,
   .deck-ed-tab.active, .deck-ed-segbtn.active,
   .deck-ed-trigbtn.active, .deck-pmenu-row.active
 ) {
@@ -179,6 +178,11 @@
   border-radius: 8px 12px 9px 11px / 11px 8px 12px 9px;
   box-shadow: 1px 1px 0 var(--comic-pencil), var(--panel-drop);
 }
+
+/* Corners the person chose, or a frame's: the sketch follows them. */
+:root[data-style="comic"] .grid-stack-item[data-tile-radius] > .grid-stack-item-content > .panel,
+:root[data-style="comic"] .grid-stack-item[data-tile-radius] > .grid-stack-item-content > .panel::before { border-radius: var(--radius-tile); }
+:root[data-style="comic"] .grid-stack-item:is([data-tile-shape], [data-tile-frame-step]) > .grid-stack-item-content > .panel::before { display: none; }
 
 /* A second imperfect pencil pass gives every current and future top-level tile
    the sketched outline the theme promises. It sits inside the box, so GridStack

@@ -99,7 +99,6 @@ function renderPageHotkeyRows() {
     const sel = document.createElement('select');
     sel.className = 'settings-select settings-pagehk-target';
     sel.setAttribute('data-custom-select', '');
-    sel.setAttribute('data-cs-fixed', '');   // Settings body scrolls; anchor the panel
     sel.setAttribute('aria-label', tr('settings_pagehk_target'));
     let known = false;
     for (const o of options) {

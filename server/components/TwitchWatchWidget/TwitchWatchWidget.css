@@ -128,13 +128,12 @@ body.layout-editing .tww-card--player.is-vacant { display: flex; }
 .tww-wrap.is-screen .tww-v-fill,
 .tww-wrap.is-screen .tww-stop { display: none; }
 
-/* The account menu: which account the player watches with. It opens upward
-   from the bar, over the picture, and is the only floating panel here, so it
-   carries its own dark surface whatever is behind it. */
-.tww-bar { position: relative; }
+/* The account menu: which account the player watches with. It opens
+   beside its button, over the page (js/custom-select/float-box.js), so it carries
+   its own dark surface whatever is behind it. */
 .tww-ib.is-anon { color: var(--text-dim, #8b91a1); }
 .tww-acct-pop {
-  display: none; position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 6;
+  display: none; z-index: 6;
   width: min(290px, calc(100cqw - 24px)); padding: 10px; border-radius: 12px;
   flex-direction: column; gap: 4px;
   background: rgba(12,12,16,0.97); border: 1px solid rgba(255,255,255,0.1);
@@ -156,7 +155,7 @@ body.layout-editing .tww-card--player.is-vacant { display: flex; }
   background: rgba(145,70,255,0.9); border: 0;
 }
 .tww-acct-login[hidden] { display: none; }
-.tww-wrap.is-overlay .tww-acct-pop { right: 18px; }
+.tww-wrap.is-overlay.is-idle .tww-acct-pop { opacity: 0; pointer-events: none; }
 
 .tww-blocked {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;

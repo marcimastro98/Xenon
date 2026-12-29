@@ -10,9 +10,9 @@
 // (see "Never put a filter on an element whose geometry animates" in the
 // rendering invariants).
 
-const _b64 = (s) => (typeof btoa === 'function' ? btoa(s) : Buffer.from(s).toString('base64'));
+const _light = typeof window !== 'undefined' && window.TileDecorLight ? window.TileDecorLight : require('./tile-decor-light.js');
 // Grain: white pixels whose alpha is the noise, used as a mask over the colour.
-const TILE_DECOR_NOISE_URL = 'data:image/svg+xml;base64,' + _b64(
+const TILE_DECOR_NOISE_URL = 'data:image/svg+xml;base64,' + _light.b64(
   '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>'
   + '<feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.4 0 0 0 -.45"/></filter><rect width="180" height="180" filter="url(#n)"/></svg>');
 
@@ -37,13 +37,7 @@ function tilePatternCss(p) {
     };
     case 'checker': return { image: `conic-gradient(${C} 25%, transparent 0 50%, ${C} 0 75%, transparent 0)`, size: `${s}px ${s}px` };
     case 'scanlines': return { image: `repeating-linear-gradient(0deg, ${C} 0 ${w}px, transparent ${w}px ${w * 3}px)` };
-    case 'zigzag': {
-      const h = s / 2;
-      return {
-        image: `linear-gradient(135deg, ${C} 25%, transparent 25%), linear-gradient(225deg, ${C} 25%, transparent 25%), linear-gradient(315deg, ${C} 25%, transparent 25%), linear-gradient(45deg, ${C} 25%, transparent 25%)`,
-        size: `${s}px ${s}px`, position: `-${h}px 0, -${h}px 0, 0 0, 0 0`,
-      };
-    }
+    case 'zigzag': return { mask: `url("${_light.zigzagUrl(s, w)}")`, maskSize: `${s}px ${s / 2}px`, fill: C };
     case 'noise': return { mask: `url("${TILE_DECOR_NOISE_URL}")`, fill: C };
     default: return null;
   }
@@ -79,7 +73,11 @@ function buildPatternLayer(p) {
   if (fade) setMask(wrap, fade);
   const ink = document.createElement('div');
   ink.className = 'tile-decor-pattern-ink';
-  if (css.mask) { setMask(ink, css.mask); ink.style.backgroundColor = css.fill; } else {
+  if (css.mask) {
+    setMask(ink, css.mask);
+    ink.style.backgroundColor = css.fill;
+    if (css.maskSize) ['-webkit-mask-size', 'mask-size'].forEach((prop) => { ink.style.setProperty(prop, css.maskSize); });
+  } else {
     ink.style.backgroundImage = css.image;
     if (css.size) ink.style.backgroundSize = css.size;
     if (css.position) ink.style.backgroundPosition = css.position;
@@ -93,7 +91,7 @@ function buildGlowLayer(glow) {
   const n = document.createElement('div');
   n.className = 'tile-decor-glow';
   n.setAttribute('aria-hidden', 'true');
-  n.style.boxShadow = `inset 0 0 ${glow.inner}px ${Math.round(glow.inner / 4)}px ${decorColorCss(glow.color, 'var(--accent)')}`;
+  n.style.boxShadow = _light.innerGlowShadow(glow.inner, decorColorCss(glow.color, 'var(--accent)'));
   return n;
 }
 
@@ -104,34 +102,49 @@ function buildBarLayer(bar) {
   n.setAttribute('aria-hidden', 'true');
   n.style.setProperty('--tile-bar-c', decorColorCss(bar.color, 'var(--accent)'));
   n.style.setProperty('--tile-bar-size', `${bar.size || 4}px`);
-  n.style.setProperty('--tile-bar-len', `${bar.length || 100}%`);
+  n.style.setProperty('--tile-bar-len', String(bar.length || 100));
   n.dataset.align = bar.align || 'center';
   return n;
 }
 
 // Frame: motion wrapper > glow (filter) > ink (the art, or the art's shape filled
-// with the chosen colour through a 9-slice mask).
-function buildFrameLayer(frame, src, cssUrl, repeatMode) {
-  const w = (typeof frame.width === 'number' && frame.width > 0) ? frame.width : 16;
+// with the chosen colour through a 9-slice mask). `art` is the preset's entry:
+// `repeat`, and `ink`, the colour the drawing is in ('text' follows the theme).
+function buildFrameLayer(frame, src, cssUrl, art = {}) {
+  const width = (typeof frame.width === 'number' && frame.width > 0) ? frame.width : 16;
+  const w = art.id ? Math.round(width * _light.FRAME_CORNER) : width;
+  const own = art.ink === 'text' ? 'var(--text)' : (art.ink || 'var(--accent)');
   const outer = document.createElement('div');
   outer.className = 'tile-decor-frame';
   outer.setAttribute('aria-hidden', 'true');
-  if (frame.inset) outer.style.inset = `${frame.inset}px`;
   if (frame.anim) outer.dataset.anim = frame.anim;
   const glow = document.createElement('div');
   glow.className = 'tile-decor-frame-glow';
   // On the inner layer: the pulse animates the outer one's opacity.
   if (typeof frame.opacity === 'number') glow.style.opacity = String(frame.opacity / 100);
-  if (frame.glow) glow.style.filter = `drop-shadow(0 0 ${frame.glow}px ${decorColorCss(frame.tint, 'var(--accent)')})`;
+  if (frame.glow) glow.style.filter = _light.artGlowFilter(frame.glow, decorColorCss(frame.tint, own));
   const ink = document.createElement('div');
   ink.className = 'tile-decor-frame-ink';
   // Dashes and dots repeat along an edge; stretched, they would smear.
-  const repeat = repeatMode === 'round' ? 'round' : 'stretch';
-  const tinted = !!frame.tint && tileMaskBoxSupported();
+  const repeat = art.repeat === 'round' ? 'round' : 'stretch';
+  const oneMask = tileMaskBoxSupported();
+  const tinted = !!(frame.tint || art.ink === 'text') && (oneMask || !!art.id);
   if (tinted) {
-    const c1 = decorColorCss(frame.tint);
-    ink.style.background = frame.tint2 ? `linear-gradient(135deg, ${c1}, ${frame.tint2})` : c1;
-    ink.style.setProperty('-webkit-mask-box-image', `${cssUrl(src)} 33% / ${w}px ${repeat}`);
+    const c1 = decorColorCss(frame.tint, own);
+    const paint = frame.tint2 ? `linear-gradient(135deg, ${c1}, ${frame.tint2})` : c1;
+    if (oneMask) {
+      ink.style.background = paint;
+      ink.style.setProperty('-webkit-mask-box-image', `${cssUrl(src)} 33.333% / ${w}px ${repeat}`);
+    } else {
+      ink.style.borderWidth = '0';
+      for (const style of _light.nineSliceLayers(src, w, repeat)) {
+        const layer = document.createElement('div');
+        layer.className = 'tile-decor-frame-ink';
+        layer.style.background = `${paint} border-box`;
+        for (const [prop, value] of Object.entries(style)) layer.style.setProperty(prop, value);
+        ink.appendChild(layer);
+      }
+    }
     ink.classList.add('is-tinted');
   } else {
     ink.style.borderImageSource = cssUrl(src);
@@ -140,12 +153,17 @@ function buildFrameLayer(frame, src, cssUrl, repeatMode) {
   }
   glow.appendChild(ink);
   outer.appendChild(glow);
-  return { node: outer, width: w };
+  return {
+    node: outer,
+    inset: (art.id ? 0 : Math.round(width * _light.FRAME_BAND)) + (frame.inset || 0),
+    step: art.id ? _light.frameStep(width, art.pad) : 0,
+  };
 }
 
 // The 9-slice mask that recolours a frame exists in Chromium (WebView2, Chrome)
-// and WebKit (Safari, the macOS app, WebKitGTK on Linux). Elsewhere the frame
-// keeps its own colours rather than turning into a solid block.
+// and WebKit (Safari, the macOS app, WebKitGTK on Linux). Elsewhere (Firefox) our
+// drawings use nine plain masks; a picture of the person's keeps its own colours
+// rather than turning into a solid block.
 let _maskBox = null;
 function tileMaskBoxSupported() {
   if (_maskBox == null) {
@@ -197,8 +215,9 @@ function buildOverlayNode(ov, src, cssUrl, anchorCss) {
     img.className = 'tile-decor-ov-img';
   }
   const filters = [];
-  if (ov.shadow) filters.push(`drop-shadow(0 ${Math.round(ov.shadow / 3)}px ${ov.shadow}px rgba(0, 0, 0, 0.45))`);
-  if (ov.glow) filters.push(`drop-shadow(0 0 ${ov.glow}px ${decorColorCss(ov.tint, 'var(--accent)')})`);
+  if (ov.shadow) filters.push(`drop-shadow(0 ${Math.round(ov.shadow / 3)}px ${ov.shadow}px rgba(0, 0, 0, 0.6))`);
+  // An untinted sticker glows white: the accent's green around a moon read as a mistake.
+  if (ov.glow) filters.push(_light.artGlowFilter(ov.glow, decorColorCss(ov.tint, '#fff8e1')));
   if (filters.length) art.style.filter = filters.join(' ');
   motion.appendChild(art);
   pos.appendChild(motion);

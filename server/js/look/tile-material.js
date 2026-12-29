@@ -20,7 +20,7 @@
   // text the theme already chose stays readable over them.
   const TINTS = Object.freeze({
     dark: ['#6d28d9', '#1d4ed8', '#0f766e', '#15803d', '#b45309', '#b91c1c', '#be185d', '#334155'],
-    light: ['#ede9fe', '#dbeafe', '#ccfbf1', '#dcfce7', '#fef3c7', '#fee2e2', '#fce7f3', '#e2e8f0'],
+    light: ['#ddd6fe', '#bfdbfe', '#99f6e4', '#bbf7d0', '#fde68a', '#fecaca', '#fbcfe8', '#cbd5e1'],
   });
 
   const own = (style, key) => (style && typeof style[key] === 'number' ? style[key] : null);

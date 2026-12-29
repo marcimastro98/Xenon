@@ -176,10 +176,10 @@
   // Only the Windows app has that window; a browser signs in on twitch.tv.
   const nativeLogin = () => !!(window.__XENON_NATIVE_CAPS__ && window.__XENON_NATIVE_CAPS__.twitchLogin === true);
   function openAccount(card, open) {
-    const pop = card.querySelector('.tww-acct-pop');
-    pop.classList.toggle('is-open', open);
-    card.querySelector('.tww-acct').setAttribute('aria-expanded', String(open));
-    if (open) view.wake();
+    const pop = card.querySelector('.tww-acct-pop'), btn = card.querySelector('.tww-acct');
+    pop.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open));
+    if (!open) { FloatBox.drop(pop); return; }
+    FloatBox.beside(pop, btn, { atEnd: true }); view.wake();
   }
 
   function watch(ch, stage) {

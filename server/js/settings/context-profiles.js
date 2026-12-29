@@ -183,7 +183,6 @@ function buildContextSelect(activity, dim, current, options) {
   const sel = document.createElement('select');
   sel.className = 'settings-select';
   sel.setAttribute('data-custom-select', '');
-  sel.setAttribute('data-cs-fixed', ''); // Settings body scrolls; anchor the panel
   let hasCurrent = false;
   for (const o of options) {
     const opt = document.createElement('option');

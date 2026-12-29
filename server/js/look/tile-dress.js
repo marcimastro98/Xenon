@@ -34,6 +34,12 @@
     return (hit && hit.id) || '';
   }
 
+  // The Deck's case and the cover Media fills its panel with hide what lies behind them.
+  function isCovered(id) {
+    const node = [...document.querySelectorAll('.grid-stack-item[gs-id]')].find((n) => n.getAttribute('gs-id') === id);
+    return !!node?.querySelector?.('.deck-root:not([data-plate="none"]), .media-panel.has-image');
+  }
+
   function sayNotFound(name) {
     window.XenonToast.show({
       type: 'error',
@@ -42,8 +48,9 @@
     });
   }
 
-  // material: an id of tile-material.js. tint: #RRGGBB, or "none" for the theme's colour.
-  function dress({ tile, material, tint }) {
+  // `ask`: the tile as the user calls it, and what to change (tile-ask.js).
+  function dress(ask) {
+    const { tile } = ask;
     const id = findTile(tile);
     if (!id) {
       sayNotFound(tile);
@@ -53,8 +60,7 @@
     window.closeTileStyleEditor();
     const { workingCopy, buildStyle } = window.TileStyleWork;
     const work = workingCopy(tileStyleForId(getDashboardLayout(), id) || {});
-    if (material) window.TileMaterial.applyMaterial(work, material);
-    if (tint) work.panel = tint === 'none' ? '' : tint;
+    window.TileAsk.apply(work, ask, { covered: isCovered(id) });
     setTileStyle(id, buildStyle(work));
     return true;
   }

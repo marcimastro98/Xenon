@@ -67,7 +67,7 @@ const { createCaptureGallery } = require('./screens/capture-gallery');
 const { createCaptureSend } = require('./screens/capture-send');
 const { createCaptureCopy } = require('./screens/capture-copy');
 require('./js/grid/page-target.js'); // which page "go to Streaming" means (shared with the pager); nothing is taken from it here, but it runs code when it loads
-const TileMaterial = require('./js/look/tile-material.js'); // the materials style_tile may name (shared with the style window)
+const TileAsk = require('./js/look/tile-ask.js'); // what style_tile may name (shared with the style window)
 require('./windows-tiles/tile-play'); // play_in_tile: a channel, video or page into its tile, claimed by one surface
 require('./ai/favorites-ai'); // edit_favorites: stocks, teams, news sources and topics by name
 require('./ai/settings-ai'); // change_setting: the allowlisted Settings switches
@@ -2412,7 +2412,7 @@ async function runAiTool(fnName, fnArgs, deps) {
       return { fnResult: refused, clientActions, pendingScreenImage };
     }
     const miss = fnName === 'go_to_page' ? goToPageMiss(fnArgs)
-      : fnName === 'style_tile' ? TileMaterial.requestMiss(fnArgs) : fnName === 'add_starter_page' ? require('./starter-presets/tool.js').requestMiss(fnArgs) : null;
+      : fnName === 'style_tile' ? TileAsk.requestMiss(fnArgs) : fnName === 'add_starter_page' ? require('./starter-presets/tool.js').requestMiss(fnArgs) : null;
     if (miss) return { fnResult: miss, clientActions, pendingScreenImage };
     // No dashboard: the driver page's Performance Mode does it (js/performance/driver-perf.js)
     // and its card on the screen says how it went.
@@ -5805,7 +5805,7 @@ const handleRequest = async (req, res) => {
         '  • Productivity: read/replace notes; list/create/complete/delete tasks (and clear all); list/create/delete calendar events (and clear all); start/list/delete countdown timers.' +
         '  • RGB lighting: set a manual colour, clear it, enable/disable reactive effects, configure event-flash effects, and turn the whole lighting bridge on/off.' +
         '  • System & apps: read live CPU/GPU/RAM/disk stats and individual sensors (e.g. CPU temp), open or close any app/website/file on Windows, lock the PC, and turn Performance Mode on/off.' +
-        '  • Appearance: change the theme/skin by name OR set exact semantic hex colours for the app canvas, panels, nested surfaces, controls, primary/muted text, borders, accent foreground and success/warning/error/info states via customize_appearance; Light/Dark/Auto seed a coherent palette and unsafe contrast is repaired by default. One tile on its own: style_tile sets its material (Liquid Glass, clear, frosted, solid, no panel, or back to the theme) and the colour of its glass, on any skin.' +
+        '  • Appearance: change the theme/skin by name OR set exact semantic hex colours for the app canvas, panels, nested surfaces, controls, primary/muted text, borders, accent foreground and success/warning/error/info states via customize_appearance; Light/Dark/Auto seed a coherent palette and unsafe contrast is repaired by default. One tile on its own: style_tile sets its material, colours, frame, stickers, pattern, glow, shape and buttons, from a ready look or one you invent for the idea.' +
         '  • Preferences: set the 12h/24h clock, temperature unit, interface language, weather location (auto or a manual city), and which widgets show on the focus lock screen, via configure_preferences.' +
         '  • Dashboard UI: navigate between dashboard pages, switch the Deck to one of its profiles, and open the weather / settings / app-switcher panels or the focus lock screen.' +
         '  • Screen vision: capture and analyse any monitor.' +

@@ -61,7 +61,7 @@
       F().toggleField({ label: tt('decor_flip', 'Flip'), get: () => ov.flip, set: (v) => { ov.flip = v; }, onChange: commit }),
       F().decorColorField({
         label: tt('decor_tint', 'Colour'), get: () => ov.tint, set: (v) => { ov.tint = v; }, onChange: commit,
-        tt, accentHex: ctx.pal.accent, emptyText: tt('decor_tint_own', 'Its own'),
+        tt, accentHex: ctx.pal.accent, emptyText: tt('decor_tint_own', 'Its own'), ownPicture: cssUrl(src),
       }),
       F().amountField({ label: tt('decor_glow', 'Glow'), min: 0, max: 24, step: 1, get: () => ov.glow, set: (v) => { ov.glow = v; }, format: px, onChange: commit }),
       F().amountField({ label: tt('decor_shadow', 'Shadow'), min: 0, max: 24, step: 1, get: () => ov.shadow, set: (v) => { ov.shadow = v; }, format: px, onChange: commit }),
@@ -73,12 +73,12 @@
         ],
         get: () => ov.anim, set: (v) => { ov.anim = v; }, onChange: commit,
       }),
-      F().choiceField({
+      !ctx.covered && F().choiceField({
         label: tt('decor_layer', 'Layer'),
         options: [['above', tt('decor_layer_above', 'Over the widget')], ['behind', tt('decor_layer_behind', 'Behind the widget')]],
         get: () => ov.layer, set: (v) => { ov.layer = v; }, onChange: commit,
       }),
-    ].forEach((f) => box.appendChild(f.row));
+    ].filter(Boolean).forEach((f) => { box.appendChild(f.row); });
     return box;
   }
 
@@ -142,6 +142,7 @@
         strip.appendChild(b);
       });
       count.textContent = `${list.length} / ${MAX}`;
+      head.hidden = !list.length;
       tools.hidden = sel < 0;
       settings.replaceChildren();
       if (sel >= 0) settings.appendChild(overlaySettings(ctx, list[sel], srcOf(list[sel])));
@@ -171,11 +172,11 @@
     );
     lib = library(ctx, (partial) => {
       if (list.length >= MAX) return;
-      list.push(Model.overlayWork(Object.assign({ x: 50, y: 50, size: 30 }, partial)));
+      list.push(Model.overlayWork(Object.assign({ x: 84, y: 80, size: 20 }, partial)));
       sel = list.length - 1; change();
     });
     const head = mk('div', 'decor-ov-head');
-    head.append(mk('div', 'tile-style-subhead', tt('decor_overlays', 'Overlays')), count);
+    head.appendChild(count);
     const bar = mk('div', 'decor-ov-bar');
     bar.append(strip, tools);
     pane.append(head, bar, settings, lib);

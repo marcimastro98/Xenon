@@ -143,6 +143,7 @@ declare var TileTextSize: {
 declare var DashboardGrid: DashboardGridApi;
 
 /** js/grid/dashboard-portrait.js: its exports plus the two that read the screen. */
+declare var PageRoom: typeof import('../../../server/js/grid/page-room.js');
 declare var DashboardPortrait: typeof import('../../../server/js/grid/dashboard-portrait.js') & {
   isActive(): boolean;
   /** The plan for this screen, or null when the screen is not vertical. */

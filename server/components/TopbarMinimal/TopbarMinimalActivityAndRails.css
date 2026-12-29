@@ -277,7 +277,7 @@ body.topbar-minimal .edge-rail.is-guide .topbtn { width: auto; padding: 0 14px 0
 body.topbar-minimal .edge-rail.is-guide .topbtn > span[data-i18n] { display: inline; color: var(--text); }
 /* Room beside the tiles (a narrow screen has none: it floats); 16px stand in the page's margin. */
 @media (min-width: 900px) {
-  body.edit-guide.topbar-minimal:not([data-panel]) .pager { margin-right: calc(var(--edit-guide-w, 0px) - 16px); }
+  body.edit-guide.topbar-minimal:not([data-panel]) .pager { margin-right: calc(var(--edit-guide-w, 0px) - 16px - var(--page-bleed-x)); }
 }
 /* Favorites stack under the main actions past a hairline divider */
 body.topbar-minimal .edge-rail .app-favorites {

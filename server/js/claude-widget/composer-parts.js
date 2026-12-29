@@ -12,7 +12,6 @@
   function composerSelect(cls, label, options, value, onChange) {
     const sel = document.createElement('select');
     sel.className = cls;
-    sel.setAttribute('data-cs-fixed', '');
     sel.setAttribute('aria-label', label);
     sel.title = label;
     options.forEach((o) => {

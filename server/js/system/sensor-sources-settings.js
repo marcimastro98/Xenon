@@ -125,7 +125,6 @@
       const select = el('select', 'settings-select');
       select.setAttribute('aria-label', t(key, fb));
       select.setAttribute('data-custom-select', '');
-      select.setAttribute('data-cs-fixed', '');
       select.addEventListener('change', () => save(metric, select.value));
       const note = el('span', 'settings-hint');
       note.hidden = true;

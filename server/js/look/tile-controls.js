@@ -37,6 +37,8 @@
     const set = (k, v) => { if (v) vars[k] = v; };
     // The colour a transparent variant is drawn in: the chosen one, else the accent.
     const ink = c.bg || c.border || 'var(--accent)';
+    // Words in the bare accent vanish on a light panel: the palette keeps a readable one.
+    const words = c.bg || c.border || 'var(--accent-ink, var(--accent))';
     if (variant === 'filled') {
       const bg = c.bg || 'var(--accent)';
       set('--tb-bg', bg);
@@ -45,12 +47,12 @@
       set('--tb-hover', c.hover || `color-mix(in srgb, ${bg} 84%, ${vars['--tb-text']})`);
     } else if (variant === 'soft') {
       set('--tb-bg', tint(ink, 18));
-      set('--tb-text', c.text || ink);
+      set('--tb-text', c.text || words);
       set('--tb-border', c.border || 'transparent');
       set('--tb-hover', c.hover || tint(ink, 30));
     } else if (variant === 'outline') {
       set('--tb-bg', 'transparent');
-      set('--tb-text', c.text || ink);
+      set('--tb-text', c.text || words);
       set('--tb-border', c.border || ink);
       set('--tb-hover', c.hover || tint(ink, 14));
     } else if (variant === 'ghost') {

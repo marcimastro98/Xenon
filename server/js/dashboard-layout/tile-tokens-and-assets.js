@@ -19,6 +19,12 @@ function applyTileTokens(el, style) {
       .forEach(([prop, base]) => el.style.setProperty(prop, `${+(base * style.radius).toFixed(2)}px`));
     any = true;
   }
+  // One of our frames brings its own corners, drawn as round as it is wide: the panel
+  // follows them, or they are cut across.
+  const frame = style.decor?.frame;
+  const framed = !!frame?.preset && !style.shape;
+  if (framed) el.style.setProperty('--radius-tile', `${frame.width || 16}px`);
+  if (framed || typeof style.radius === 'number') el.setAttribute('data-tile-radius', '');
   if (typeof style.glassBlur === 'number') {
     el.style.setProperty('--glass-blur', `${Math.round(style.glassBlur)}px`);
     // Opt-in, and only when there is a blur to apply: backdrop-filter is a
@@ -34,8 +40,11 @@ function applyTileTokens(el, style) {
   // own panel opacity (or the stock 0.94) so the strength reads consistently.
   const tp = (typeof style.panelAlpha === 'number') ? style.panelAlpha : 0.94;
   if (typeof style.borderStrength === 'number') {
-    el.style.setProperty('--panel-border-alpha', Math.min(0.4, (0.045 + tp * 0.08) * style.borderStrength).toFixed(3));
-    el.style.setProperty('--panel-border', 'rgba(255, 255, 255, var(--panel-border-alpha))');
+    // Above the theme's own strength it grows faster: twice a hairline is still a hairline.
+    const s = style.borderStrength;
+    el.style.setProperty('--panel-border-alpha', Math.min(0.6, (0.045 + tp * 0.08) * (s > 1 ? s * s : s)).toFixed(3));
+    // A skin with a border colour of its own keeps it (themes-retro.css).
+    el.style.setProperty('--panel-border', 'rgba(var(--tile-edge-rgb, var(--line-rgb, 255, 255, 255)), calc(var(--panel-border-alpha) * var(--tile-edge-gain, 1)))');
     any = true;
   }
   if (typeof style.shadowStrength === 'number') {
@@ -87,8 +96,8 @@ function setTileStyle(id, style) {
 
 // Downscale a raster image (shared rasterToCanvas core, utils/time-and-format.js) to keep
 // uploaded tile assets small; GIFs are kept as-is so their animation survives
-// (a canvas re-encode would flatten them). Any failure falls back to the
-// original file — the /tile-asset endpoint enforces the hard size cap.
+// (a canvas re-encode would flatten them). A file the browser cannot draw is refused
+// here: saved, it left an empty sticker or frame on the tile with nothing said.
 async function _tileDownscaleImage(file, maxEdge) {
   if (!file || file.type === 'image/gif') return file;
   // An animated WebP or APNG is sent as it is too: the canvas keeps one frame.
@@ -97,8 +106,9 @@ async function _tileDownscaleImage(file, maxEdge) {
     if (GifRead.animatedKind(head)) return file;
   }
   const cv = await rasterToCanvas(file, maxEdge);
-  if (!cv) return file;
-  const type = file.type === 'image/png' || file.type === 'image/webp' ? file.type : 'image/jpeg';
+  if (!cv) throw new Error(t('decor_picture_unreadable'));
+  // Only a photo becomes a JPEG: it has no see-through parts, and an SVG frame came out black.
+  const type = file.type === 'image/png' || file.type === 'image/jpeg' ? file.type : 'image/webp';
   return new Promise((resolve) => cv.toBlob(b => resolve(b || file), type, 0.9));
 }
 // Upload a tile decoration image and resolve its served /uploads/ URL.

@@ -342,7 +342,7 @@
   // pager exists, the window is the best guess there is.
   function pageBox() {
     const page = Array.from(document.querySelectorAll('.pager-page')).find((p) => p.clientHeight > 0);
-    if (page) return { width: page.clientWidth, height: page.clientHeight };
+    if (page) return window.PageRoom.of(page);
     return { width: window.innerWidth, height: window.innerHeight };
   }
 

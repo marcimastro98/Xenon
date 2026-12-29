@@ -80,7 +80,6 @@
 :where(:root[data-appearance="light"]) .tabgroup-tab.active,
 :where(:root[data-appearance="light"]) .layout-editing .tabgroup-tab.is-dragging,
 :root[data-appearance="light"] .tsf-chip.active,
-:root[data-appearance="light"] .tsf-choice-btn.active,
 :where(:root[data-appearance="light"]) .qbtn-layout,
 :where(:root[data-appearance="light"]) .layout-control-btn:hover,
 :where(:root[data-appearance="light"]) .layout-chip:hover,

@@ -150,9 +150,10 @@ test('at 150% a dropdown is as wide as its trigger and stays inside the window, 
     getBoundingClientRect() { return { height: 400 * zoom, left: px(this.style.left) * zoom, top: px(this.style.top) * zoom }; },
   };
   const trigger = { getBoundingClientRect: () => ({ left: 1008, top: 132, bottom: 192, width: 420 }) };
+  const window = { innerWidth: 1500, innerHeight: 900 };
+  vm.runInNewContext(read('../js/custom-select/float-box.js'), { window, document: { documentElement: { classList: { contains: () => false } } } });
   vm.runInNewContext(`${body}\npositionPanel();`, {
-    useFixed: true, collapsible: false, openedBelow: true, openedH: 0, panel, trigger,
-    bounds: () => ({ left: 0, top: 0, width: 1500, height: 900 }),
+    FloatBox: window.FloatBox, collapsible: false, openedBelow: true, openedH: 0, panel, trigger,
   });
   assert.equal(panel.style.minWidth, '280px', 'the trigger is 280 layout px');
   assert.equal(px(panel.style.maxWidth), 1000 - 16, 'the 1000 px page less its 8 px margins, as at 100%');

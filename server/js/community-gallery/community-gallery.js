@@ -1179,7 +1179,7 @@
     const listTitle = el('h2', null);
     listHead.appendChild(listTitle);
     const sortWrap = el('div', 'cgal-select');
-    const selSort = document.createElement('select'); selSort.className = 'cgal-select-el'; selSort.setAttribute('data-cs-fixed', '');
+    const selSort = document.createElement('select'); selSort.className = 'cgal-select-el';
     [['feat', t('gallery_sort_feat', 'Featured')], ['new', t('gallery_sort_new', 'Newest')],
      ['installs', t('gallery_sort_installs', 'Most downloaded')], ['rated', t('gallery_sort_rated', 'Top rated')],
      ['name', t('gallery_sort_name', 'Name A–Z')]]

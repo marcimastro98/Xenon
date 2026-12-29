@@ -55,7 +55,7 @@
    cards" (reported on Discord). deck.js and dashboard-tabgroups.js mark the tile, or
    the tab-group tile mounting the Deck, with data-deck-bare; a shadow the user set
    on that tile (data-tile-shadow) is kept. */
-.grid-stack-item:not([data-tile-shadow]):has(> .grid-stack-item-content > [data-deck-bare]) { box-shadow: none; }
+.grid-stack-item:not([data-tile-shadow]):has(> .grid-stack-item-content > [data-deck-bare])::before { box-shadow: none; }
 
 /* …and the header stays, as a ghost. It is the FACEPLATE's header, so on the one
    finish with no faceplate a full-strength profile name, page badge and pencil hung

@@ -33,14 +33,12 @@
   }
 
   // Upgrade every native <select> in `root` to the shared custom dropdown so the
-  // editor's pickers match the rest of the app. data-cs-fixed makes the panel
-  // float (the modal scrolls, which would otherwise clip an absolute panel). Safe
-  // to call repeatedly — already-initialised selects are skipped.
+  // editor's pickers match the rest of the app. Safe to call repeatedly:
+  // already-initialised selects are skipped.
   function enhanceSelects(root) {
     if (!root || typeof window.initCustomSelect !== 'function') return;
     root.querySelectorAll('select.deck-ed-input').forEach((s) => {
       if (s.dataset.csInit) return;
-      s.setAttribute('data-cs-fixed', '');
       window.initCustomSelect(s);
     });
   }

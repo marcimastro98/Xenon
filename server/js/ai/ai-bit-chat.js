@@ -156,7 +156,7 @@
 
   // ── Attach menu: a file, or the screen on every message ─────────────
   function closeAttachMenu() {
-    document.querySelectorAll('.ai-attach-menu').forEach((m) => m.remove());
+    document.querySelectorAll('.ai-attach-menu').forEach((m) => { FloatBox.drop(m); m.remove(); });
     document.querySelectorAll('.ai-attach-btn[aria-expanded="true"]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
   }
 
@@ -186,6 +186,7 @@
     );
     btn.setAttribute('aria-expanded', 'true');
     btn.parentElement.insertBefore(menu, btn.nextSibling);
+    FloatBox.beside(menu, btn);
     const first = menu.querySelector('button');
     if (first) first.focus();
   }

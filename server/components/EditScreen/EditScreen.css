@@ -4,7 +4,7 @@
 [hidden] { display: none !important; }
 
 :root { color-scheme: dark; }
-::selection { background: #1ed760; color: #0b0d10; }
+::selection { background: #6ee787; color: #0b0d10; }
 
 body {
   display: flex;
@@ -49,11 +49,11 @@ body {
 .es-keys select { width: 340px; max-width: 100%; }
 .es-keys input { width: 104px; padding: 0 10px; }
 .es-keys input[aria-invalid="true"] { border-color: #ff9b8f; }
-.es-keys .es-main { border-color: #1ed760; background: #1ed760; color: #0b0d10; }
+.es-keys .es-main { border-color: #6ee787; background: #6ee787; color: #0b0d10; }
 .es-keys :is(button, select, .es-back):hover { background: #2a2f36; }
-.es-keys .es-main:hover { background: #4be383; }
+.es-keys .es-main:hover { background: #8ceda0; }
 .es-keys :is(button, .es-back):active { transform: scale(0.97); }
-.es-keys :is(button, select, input, .es-back):focus-visible { outline: 2px solid #1ed760; outline-offset: 2px; }
+.es-keys :is(button, select, input, .es-back):focus-visible { outline: 2px solid #6ee787; outline-offset: 2px; }
 
 .es-stage {
   display: grid;

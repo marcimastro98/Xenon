@@ -378,7 +378,7 @@ test('the stacking rules leave `display` on tiles alone', () => {
   assert.notEqual(at, -1, 'the item rule was not located — did the scope class change?');
   const itemRule = bare.slice(at);
   const block = itemRule.slice(0, itemRule.indexOf('}'));
-  assert.ok(block.includes('position: static'), 'the item rule was not located');
+  assert.ok(block.includes('position: relative'), 'a tile must hold its own frame, picture and glow, or they spread over the page');
   assert.equal(/(^|[;{\s])display\s*:/.test(block), false,
     'setting display on a grid item would un-hide inactive tab-group members');
 

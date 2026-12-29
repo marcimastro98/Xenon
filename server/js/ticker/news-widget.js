@@ -96,15 +96,14 @@
     const results = el('div', 'nw-results');
     box.appendChild(results);
     resultsHost = results;
-    renderResults(results);
 
     // Several add boxes can exist at once (two News tiles, or a tile plus the
     // Settings mount). The one being typed in owns the results list, otherwise
     // an async search would land in whichever box was painted last.
-    input.addEventListener('focus', () => { resultsHost = results; });
+    input.addEventListener('focus', () => { resultsHost = results; refreshResults(); });
     input.addEventListener('input', () => { resultsHost = results; searchQuery = input.value; scheduleSearch(); });
     input.addEventListener('keydown', async (e) => {
-      if (e.key === 'Escape') { searchQuery = ''; input.value = ''; searchResults = []; searchResultsFor = ''; searchBusy = false; refreshResults(); return; }
+      if (e.key === 'Escape') { searchQuery = input.value = searchResultsFor = ''; searchResults = []; searchBusy = false; refreshResults(); return; }
       if (e.key !== 'Enter') return;
       e.preventDefault();
       const raw = input.value.trim();
@@ -157,7 +156,7 @@
     topic.addEventListener('click', () => addTopic(q));
     host.appendChild(topic);
   }
-  function refreshResults() { if (resultsHost && resultsHost.isConnected) renderResults(resultsHost); }
+  function refreshResults() { if (resultsHost?.isConnected) { renderResults(resultsHost); FloatBox.results(resultsHost, resultsHost.previousElementSibling); } }
   function scheduleSearch() {
     if (searchTimer) clearTimeout(searchTimer);
     const query = searchQuery.trim();

@@ -68,7 +68,7 @@ test('the floors match the sheets of Liquid Glass, and the samples show the same
 
 test('with no blur the style window is solid, or the tiles read through its text', () => {
   assert.ok(EDIT.includes(':root[data-style="liquid"] body.low-power-gpu .tile-style-overlay .tile-style-pop { background: rgb(var(--panel-rgb)); }'));
-  const reduced = cut(EDIT, '@media (prefers-reduced-transparency: reduce) {', '.tile-style-tabs');
+  const reduced = cut(EDIT, '@media (prefers-reduced-transparency: reduce) {', '.tile-style-btn');
   assert.ok(reduced.includes('.tile-style-overlay .tile-style-pop { background: rgb(var(--panel-rgb)); }'));
 });
 
@@ -86,7 +86,7 @@ test('the page loads the materials before the panes that use them, and the Liqui
 
 test('Escape closes the style window before it leaves layout mode', () => {
   const handler = MAIN.slice(MAIN.indexOf("if (e.key === 'Escape') {"));
-  const style = handler.indexOf('window.closeTileStyleEditor()');
+  const style = handler.indexOf('window.closeTileStyleEditor.onEscape()');
   const layout = handler.indexOf('setDashboardLayoutEditMode(false)');
   assert.ok(style >= 0 && layout > style);
   assert.match(handler.slice(style, layout), /e\.preventDefault\(\);\s+return;/);

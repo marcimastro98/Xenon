@@ -15,11 +15,12 @@ function clearTileShape(el, content) {
   if (el._xenonShapeOwnClip) { el._xenonShapeOwnClip.remove(); delete el._xenonShapeOwnClip; }
   delete el._xenonShapeGeo;
   delete el._xenonShapeClipPath;
+  delete el._xenonShapeFrame;
   if (content) content.querySelectorAll(':scope > .tile-shape-outline').forEach(n => n.remove());
 }
 
 // Build the clip + outline for one tile from its (already-normalized) shape.
-function buildTileShape(el, content, shape, borderStrength) {
+function buildTileShape(el, content, shape, style) {
   const geo = tileShapeGeometry(shape);
   if (!geo || !content) return;
   let clipId = '';
@@ -44,7 +45,7 @@ function buildTileShape(el, content, shape, borderStrength) {
     el.style.setProperty('--tile-clip', `url(#${clipId})`);
   }
   el.style.setProperty('--tile-shape-stroke',
-    String(typeof borderStrength === 'number' ? Math.max(0, borderStrength) : 1));
+    String(typeof style?.borderStrength === 'number' ? Math.max(0, style.borderStrength) : 1));
 
   // The outline: the same path, stroked, above the decorative overlays so the
   // edge of the tile is never covered by a corner image. preserveAspectRatio
@@ -59,6 +60,13 @@ function buildTileShape(el, content, shape, borderStrength) {
   path.setAttribute('d', geo.d);
   svg.appendChild(path);
   content.appendChild(svg);
+
+  // Our frames follow the outline; the cut-in-nine picture is for rectangles.
+  const frame = window.TileShapeFrame?.build(style?.decor?.frame, geo.d, geo.fit);
+  if (frame) {
+    content.appendChild(frame.node);
+    el._xenonShapeFrame = frame;
+  }
 
   el._xenonShapeGeo = geo;
   const ro = tileShapeObserver();
@@ -83,7 +91,7 @@ function applyTileStyle(el, style, opts) {
   delete el._xenonThemeOverrides;
   ['--bg', '--surface', '--surface-alt', '--surface-raised', '--surface-subtle', '--surface-strong',
     '--control-bg', '--input-bg', '--hover-bg', '--active-bg', '--selection-bg', '--selection-text',
-    '--surface-rgb', '--surface-alt-rgb', '--control-rgb', '--accent', '--green', '--accent-rgb',
+    '--surface-rgb', '--surface-alt-rgb', '--control-rgb', '--accent', '--accent-ink', '--green', '--accent-rgb',
     '--panel-rgb', '--panel-soft-rgb', '--panel-alpha', '--text', '--text-muted', '--text-dim',
     '--muted-text', '--dim-text', '--line', '--line-rgb', '--border', '--divider', '--on-accent',
     '--color-success', '--color-warn', '--color-danger', '--color-info',
@@ -221,6 +229,7 @@ function applyTileEffects(el, content, style, colorsOnly) {
   el.removeAttribute('data-tile-plain');
   el.removeAttribute('data-tile-thin');
   el.removeAttribute('data-tile-shadow');
+  el.removeAttribute('data-tile-radius');
   let any = false;
   if (style) any = applyTileTokens(el, style);
   if (window.TileTextSize?.paint(el, style)) any = true;
@@ -237,7 +246,7 @@ function applyTileEffects(el, content, style, colorsOnly) {
   // as styled — a tile is not styled by the user because the widget in it has a
   // shape.
   const shape = (style && style.shape) || packageShapeFor(el);
-  if (shape && !colorsOnly) buildTileShape(el, content, shape, style && style.borderStrength);
+  if (shape && !colorsOnly) buildTileShape(el, content, shape, style);
   if (style && style.shape) any = true;
   return any;
 }

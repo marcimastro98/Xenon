@@ -20,21 +20,21 @@
   /** The page a grid draws, in the model's terms, or null when its tiles are not at their places (a stacked page). */
   function read(gridEl) {
     const grid = gridEl?.gridstack;
-    const box = gridEl?.parentElement;
+    const { height } = window.PageRoom.of(gridEl?.parentElement);
     const pageId = grid && window.DashboardGrid.pageOfGrid(gridEl);
-    if (!pageId || gridEl.classList.contains('grid-stack-static') || !box.clientHeight) return null;
+    if (!pageId || gridEl.classList.contains('grid-stack-static') || !height) return null;
     const tiles = itemsOf(gridEl).map((el) => {
       const { x, y, w, h } = el.gridstackNode;
       return { id: el.getAttribute('gs-id'), x, y, w, h };
     });
     const cols = window.DashboardGrid.GRID_COLUMNS;
-    const drawn = Math.max(1, Math.round(box.clientHeight / grid.getCellHeight()), ...tiles.map((t) => t.y + t.h));
+    const drawn = Math.max(1, Math.round(height / grid.getCellHeight()), ...tiles.map((t) => t.y + t.h));
     const page = window.ArrangeModel.finer({ cols, rows: drawn, tiles });
     const colPx = gridEl.clientWidth / cols;
-    const rowPx = box.clientHeight / page.rows;
+    const rowPx = height / page.rows;
     const inCells = ({ w, h }) => ({ w: w / colPx, h: h / rowPx });
     return {
-      ...page, id: pageId, el: gridEl, width: gridEl.clientWidth, height: box.clientHeight,
+      ...page, id: pageId, el: gridEl, width: gridEl.clientWidth, height,
       drawnHeight: drawn * grid.getCellHeight(),   // taller than the page where its rows are at their least
       minW: Math.min(12, Math.max(3, Math.ceil(LEAST.w / colPx))), minH: Math.min(Math.ceil(page.rows / 2), Math.max(4, Math.ceil(LEAST.h / rowPx))),
       core: { least: inCells(KEYS.least), most: inCells(KEYS.most) },

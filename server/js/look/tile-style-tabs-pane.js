@@ -1,4 +1,4 @@
-// The Tabs tab of the per-tile style editor, shown only for a tab group: the
+// The tabs page of the per-tile style editor, shown only for a tab group: the
 // bar's background and, for each of the group's tabs, its colours when it is
 // selected and when it is not. The group tile repaints on every change
 // (dashboard-tabgroups/group-tile.js paintGroupTabs). `ctx` is the editor's.
@@ -40,5 +40,15 @@
     return pane;
   }
 
-  window.TileStyleTabsPane = { tabsPane };
+  function tabsPage(ctx, members) {
+    const { work, tt } = ctx;
+    const set = () => !!work.tabs.barBg || Object.values(work.tabs.items).some((item) => Object.values(item).some(Boolean));
+    return {
+      title: tt('tile_style_tab_tabs', 'Tabs'),
+      value: () => (set() ? tt('tile_style_changed', 'Changed') : tt('tile_style_from_theme', 'Theme')),
+      build: () => tabsPane(ctx, members),
+    };
+  }
+
+  window.TileStyleTabsPane = { tabsPage };
 })();

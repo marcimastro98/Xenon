@@ -1,13 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { readFileSync } from './browser-source.mjs';
 
 // Floating menus stay inside the window, also under the interface scale (CSS zoom), where the trigger's rect
 // (on-screen px) and the menu's own size (layout px) are different units.
 //
-// Two menus: the shared dropdown panel (custom-select.js) and the Deck's profile popover (deck/grid-fit.js).
+// Two menus: the shared dropdown panel (custom-select.js, placed with custom-select/float-box.js) and the Deck's
+// profile popover (deck/grid-fit.js).
 
 const CS = readFileSync(new URL('../js/custom-select.js', import.meta.url), 'utf8');
+const FLOAT = (() => {
+  const ctx = vm.createContext({ window: { innerWidth: 1000, innerHeight: 800 } });
+  vm.runInContext(readFileSync(new URL('../js/custom-select/float-box.js', import.meta.url), 'utf8'), ctx);
+  return ctx.window.FloatBox;
+})();
 const DECK = readFileSync(new URL('../js/deck/deck.js', import.meta.url), 'utf8');
 
 test('every clamp in the dropdown reads that box', () => {
@@ -16,7 +23,8 @@ test('every clamp in the dropdown reads that box', () => {
   // The old code clamped against window.innerWidth/innerHeight directly.
   assert.doesNotMatch(body, /window\.innerWidth|window\.innerHeight/,
     'positionPanel must go through bounds(), so that every clamp has one box');
-  assert.match(body, /const b = bounds\(\);/);
+  assert.match(body, /const b = FloatBox\.bounds\(\);/);
+  assert.deepEqual({ ...FLOAT.bounds() }, { left: 0, top: 0, width: 1000, height: 800 });
   // Top and bottom edges both come from the box.
   assert.match(body, /Math\.max\(b\.top \+ edge/);
   assert.match(body, /b\.top \+ b\.height - edge - h/);
@@ -27,22 +35,29 @@ test('the dropdown converts between layout and on-screen pixels', () => {
   // (layout) are different units. Mixing them silently mis-sizes the panel.
   const at = CS.indexOf('function positionPanel(');
   const body = CS.slice(at, CS.indexOf('\n  function open()', at));
-  assert.match(body, /probe\.height \/ panel\.offsetHeight/, 'the ratio is measured, not read off a transform');
+  assert.match(body, /const scale = FloatBox\.scaleOf\(panel\);/);
+  assert.equal(FLOAT.scaleOf({ offsetHeight: 200, getBoundingClientRect: () => ({ height: 250 }) }), 1.25,
+    'the ratio is measured, not read off a transform');
   assert.match(body, /\(panel\.scrollHeight \+ panel\.offsetHeight - panel\.clientHeight\) \* scale/,
     'the natural height, the panel border included, becomes on-screen pixels');
   assert.match(body, /maxHeight = Math\.ceil\(h \/ scale\) \+ 'px'/, 'and max-height goes back to layout pixels, rounded up');
-  // The self-correcting second pass has to divide by it too, or it undershoots
-  // by exactly the scale factor and never lands.
-  assert.match(body, /\(wantLeft - got\.left\) \/ scale/);
-  assert.match(body, /\(wantTop - got\.top\) \/ scale/);
+  assert.match(body, /FloatBox\.moveTo\(panel, wantLeft, wantTop, scale\);/);
 });
 
-test('with no scaling the dropdown behaves exactly as before', () => {
-  const at = CS.indexOf('function positionPanel(');
-  const body = CS.slice(at, CS.indexOf('\n  function open()', at));
-  // scale falls back to 1 on a zero-height measurement, so dividing is always safe
-  // and is a no-op at 100%.
-  assert.match(body, /panel\.offsetHeight > 0 \? \(probe\.height \/ panel\.offsetHeight\) \|\| 1 : 1/);
+test('under a scaled box the panel still lands where it was meant to', () => {
+  // The self-correcting second pass has to divide by the scale too, or it undershoots by exactly that factor.
+  const scale = 1.25, origin = { left: 40, top: 60 };
+  const box = { style: {}, getBoundingClientRect: () => ({
+    left: origin.left + parseFloat(box.style.left) * scale, top: origin.top + parseFloat(box.style.top) * scale,
+  }) };
+  FLOAT.moveTo(box, 300, 200, scale);
+  const got = box.getBoundingClientRect();
+  assert.ok(Math.abs(got.left - 300) < 0.01 && Math.abs(got.top - 200) < 0.01, JSON.stringify(got));
+});
+
+test('with no scaling, or a box not measured yet, the ratio is 1', () => {
+  assert.equal(FLOAT.scaleOf({ offsetHeight: 200, getBoundingClientRect: () => ({ height: 200 }) }), 1);
+  assert.equal(FLOAT.scaleOf({ offsetHeight: 0, getBoundingClientRect: () => ({ height: 0 }) }), 1);
 });
 
 test('the Deck profile popover clamps to the window in layout pixels', () => {

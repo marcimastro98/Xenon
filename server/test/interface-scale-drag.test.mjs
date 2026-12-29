@@ -142,7 +142,7 @@ for (const [name, zoom] of [['at 150%', Z], ['at 150% in a widget at 200%', Z * 
 
 test('at 150% the widget style window stays put on grab and moves with the finger', () => {
   const src = read('../js/look/tile-style-editor.js');
-  const body = src.slice(src.indexOf('  function makeDraggable('), src.indexOf('  function tabs('));
+  const body = src.slice(src.indexOf('  function makeDraggable('), src.indexOf('  function footer('));
   const { mkEl } = makeDom();
   const window = { innerWidth: 1500, innerHeight: 900, XenonPageZoom };
   const makeDraggable = vm.runInNewContext(body + '\nmakeDraggable', { window });

@@ -330,8 +330,8 @@
     const results = el('div', 'sw-results');
     box.appendChild(results);
     resultsHost = results;
-    renderResults(results);
 
+    input.addEventListener('focus', refreshResults);
     input.addEventListener('input', () => {
       searchQuery = input.value;
       scheduleSearch();            // updates ONLY the dropdown, keeps focus + caret
@@ -401,7 +401,7 @@
     });
   }
 
-  function refreshResults() { if (resultsHost && resultsHost.isConnected) renderResults(resultsHost); }
+  function refreshResults() { if (resultsHost?.isConnected) { renderResults(resultsHost); FloatBox.results(resultsHost, resultsHost.previousElementSibling); } }
 
   function scheduleSearch() {
     if (searchTimer) clearTimeout(searchTimer);

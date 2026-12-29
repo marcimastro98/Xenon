@@ -31,6 +31,12 @@
     tail.reset.hidden = !own;
   }
 
+  // A computed colour ("rgb(1, 2, 3)") as the hex the fields speak.
+  function toHex(color) {
+    const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/.exec(color || '');
+    return rgb ? `#${rgb.slice(1, 4).map((n) => Number(n).toString(16).padStart(2, '0')).join('')}` : (color || '').toLowerCase();
+  }
+
   // { label, get, set, theme, onChange, tt } → a swatch that is always live.
   // refresh(effective) also says when the contrast guard moved the colour.
   function colorField(o) {
@@ -50,9 +56,10 @@
       const own = o.get();
       swatch.value = own || o.theme || '#000000';
       showValue(tail, !!own, own, o.tt);
-      const moved = !!(own && effective && effective.toLowerCase() !== own.toLowerCase());
+      const shown = toHex(effective);
+      const moved = !!(own && shown && shown !== own.toLowerCase());
       note.hidden = !moved;
-      if (moved) note.textContent = `${o.tt('tile_style_adjusted', 'Adjusted for readability')} ${effective}`;
+      if (moved) note.textContent = `${o.tt('tile_style_adjusted', 'Adjusted for readability')} ${shown}`;
     }
     row.append(swatch, text, tail.value, tail.reset);
     refresh();
@@ -119,7 +126,7 @@
     c2.addEventListener('input', pick);
     function refresh() {
       const on = !!(o.obj.c1 && o.obj.c2);
-      c1.value = o.obj.c1 || o.seed1 || '#1ed760';
+      c1.value = o.obj.c1 || o.seed1 || '#6ee787';
       c2.value = o.obj.c2 || o.seed2 || '#101216';
       tail.value.textContent = on ? '' : o.tt('decor_none', 'None');
       tail.value.classList.toggle('is-theme', !on);
@@ -181,7 +188,10 @@
     function refresh() {
       const v = o.get();
       const isAccent = v === 'accent';
-      swatch.value = (v && !isAccent) ? v : (o.accentHex || '#888888');
+      swatch.value = (v && !isAccent) ? v : ((!v && o.ownHex?.()) || o.accentHex || '#888888');
+      const picture = v ? '' : (o.ownPicture || '');
+      swatch.classList.toggle('is-picture', !!picture);
+      swatch.style.backgroundImage = picture;
       accent.classList.toggle('active', isAccent);
       accent.setAttribute('aria-pressed', String(isAccent));
       tail.value.textContent = v ? (isAccent ? '' : v) : (o.emptyText || o.tt('decor_color_auto', 'Auto'));
@@ -223,6 +233,20 @@
     return { row, refresh };
   }
 
+  // A closed row that opens on its settings; `value()`, when given, is what they are now.
+  // { title, value? } → { fold, body, refresh }
+  function foldField(o) {
+    const fold = mk('details', 'tsm-fold');
+    const summary = mk('summary');
+    const value = mk('span', 'tsp-value');
+    summary.append(mk('span', 'tsp-label', o.title), value);
+    const body = mk('div', 'tsm-fold-body');
+    fold.append(summary, body);
+    const refresh = () => { value.textContent = o.value ? o.value() : ''; };
+    refresh();
+    return { fold, body, refresh };
+  }
+
   function section(title) {
     const wrap = mk('div', 'tsf-section');
     wrap.appendChild(mk('div', 'tile-style-subhead', title));
@@ -230,6 +254,6 @@
   }
 
   window.TileStyleFields = {
-    colorField, rangeField, amountField, gradientField, toggleField, selectField, decorColorField, choiceField, section,
+    colorField, rangeField, amountField, gradientField, toggleField, selectField, decorColorField, choiceField, foldField, section,
   };
 })();

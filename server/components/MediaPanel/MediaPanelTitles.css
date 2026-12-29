@@ -88,12 +88,6 @@
   text-overflow: ellipsis;
 }
 
-.media-source-picker .cs-panel {
-  left: auto;
-  right: 0;
-  max-width: min(280px, 100cqw - 16px);
-}
-
 .media-source-picker .cs-option {
   max-width: 260px;
   overflow: hidden;
