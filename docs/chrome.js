@@ -7,8 +7,6 @@
    - The Download key points at the visitor's own installer (permanent asset
      names, no API call) and says which system it is for; a phone or tablet,
      which can run none of them, is sent to the install section of the home.
-   - While a page's own key is in view it is the main action, and the bar's
-     Download stays a plain word until the key has gone by, as on the home.
    - The bar wears the page's sheet until the sheet has gone by, as on the home,
      and the page's contents mark the section on screen.
    Dependency-free and safe to load on any page: it does nothing without #xh. */
@@ -134,19 +132,6 @@
   if (os === 'macos' || os === 'linux') {
     Array.prototype.forEach.call(document.querySelectorAll('[data-dl-file]'), function (b) { b.textContent = target.slice(BASE.length); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-dl-win]'), function (w) { w.hidden = true; });
-  }
-
-  // One main action in view: the bar's Download fills only while none of the page's own keys
-  // is on screen. A page can hold keys it has not shown yet, so each one is watched.
-  var pageKeys = document.querySelectorAll('.pg-key');
-  var barKey = document.getElementById('xh-dl');
-  if (pageKeys.length && barKey && 'IntersectionObserver' in window) {
-    var onScreen = new Set();
-    var keyWatch = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { onScreen[e.isIntersecting ? 'add' : 'delete'](e.target); });
-      barKey.classList.toggle('lit', !onScreen.size);
-    }, { rootMargin: '-64px 0px 0px 0px' });
-    Array.prototype.forEach.call(pageKeys, function (k) { keyWatch.observe(k); });
   }
 
   // A page published in the visitor's own language says so, once, as a link at

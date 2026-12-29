@@ -578,7 +578,7 @@ html[data-strip] body::before { content: ""; display: block; height: 44px; }
 [data-sheet] .xh:not(.off) > .xh-w :is(.xh-brand, .xh-nav a, .xh-mk, .xh-mk:hover, .xh-menu, .xh-lang > summary, .lang-btn) { color: var(--sheet-ink); }
 [data-sheet] .xh:not(.off) > .xh-w :is(.xh-mk, .xh-menu, .xh-lang > summary, .lang-btn):hover { background: color-mix(in oklab, currentColor 13%, transparent); }
 [data-sheet] .xh:not(.off) > .xh-w .xh-beta { color: inherit; border-color: currentColor; }
-[data-sheet] .xh:not(.off) > .xh-w .xh-dl { --main: var(--sheet-ink); --main-ink: var(--sheet); --main-hover: color-mix(in oklab, var(--sheet-ink) 84%, var(--sheet)); --bar-word: var(--sheet-ink); }
+[data-sheet] .xh:not(.off) > .xh-w .xh-dl { --main: var(--sheet-ink); --main-ink: var(--sheet); --main-hover: color-mix(in oklab, var(--sheet-ink) 84%, var(--sheet)); }
 [data-sheet] .xh:not(.off) > .xh-w .mark-i .bb { fill: var(--sheet-ink); }
 [data-sheet] .xh:not(.off) > .xh-w .mark-i .bf { fill: var(--sheet); }
 /* guide.css spaces every li; the bar and the footer keep their own rhythm. */
@@ -699,10 +699,6 @@ html[data-strip] body::before { content: ""; display: block; height: 44px; }
 }
 .xh-dl:hover { background: var(--main-hover); border-color: var(--main-hover); color: var(--main-ink); }
 .xh-dl:active { transform: translateY(2px) scale(.985); }
-/* A page's own key is the main action while it is in view: this one stays a plain word in
-   the same box until the key has gone by (docs/chrome.js), so nothing moves when it fills. */
-body:is([data-own-key], :has(.pg-key)) .xh-dl:not(.lit) { background: none; border-color: transparent; color: var(--bar-word, var(--bone-0)); }
-body:is([data-own-key], :has(.pg-key)) .xh-dl:not(.lit):hover { background: color-mix(in oklab, currentColor 13%, transparent); }
 /* The phone and tablet menu: an icon in the bar, a sheet over the page. The
    sheet is fixed to the viewport, not to the header, because on a phone the
    header is not sticky: opening the menu from a page that had scrolled a little

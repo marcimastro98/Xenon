@@ -138,7 +138,7 @@
 <script src="/steps.js" defer></script>
 <script src="/chrome.js" defer></script>
 </head>
-<body data-sheet="green" data-own-key data-track-view="thanks_view">
+<body data-sheet="green" data-track-view="thanks_view">
 
 <!-- xenon:header -->
 <header class="xh" id="xh">
@@ -759,7 +759,7 @@ const I18N = {
     const ICON = '<img src="/images/brand/icon-256.png" width="256" height="256" alt="">';
     const PIC = {
       get: () => '<div class="sc-bar"><span class="sc-url"></span><span class="sc-dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m-5-5 5 5 5-5M5 20h14"/></svg></span><span class="sc-me"></span></div>' +
-        '<div class="sc-pop">' + ICON + '<b>' + esc(file || 'Xenon-Setup-x64.exe') + '</b><span class="sc-load"><i></i></span><span class="sc-open">' + esc(XT('t.pic.open')) + '</span></div>' + CURSOR,
+        '<div class="sc-pop">' + ICON + '<b>' + esc(shown) + '</b><span class="sc-load"><i></i></span><span class="sc-open">' + esc(XT('t.pic.open')) + '</span></div>' + CURSOR,
       blue: () => '<b>' + esc(XT('t.pic.blue')) + '</b><i></i><span class="sc-more">' + esc(XT('t.pic.more')) + '</span>' +
         '<div class="sc-keys"><span>' + esc(XT('t.pic.run')) + '</span><u></u></div>' + CURSOR,
       bit: () => '<img src="/images/steps/bit-setup.svg" width="80" height="76" alt=""><b>' + esc(XT('t.pic.setup')) + '</b><span class="sc-load is-app"><i></i></span>',
@@ -767,19 +767,22 @@ const I18N = {
         '<div class="sc-foot"><span>' + esc(XT('t.pic.next')) + '</span><u></u></div></div>' + CURSOR,
       mac: () => '<div class="sc-app">' + ICON + 'Xenon</div><div><svg class="sc-dir" viewBox="0 0 64 64"><path fill="#2E8FD8" d="M6 12h20l6 7h26v34H6z"/><path fill="#6CC4FA" d="M6 24h52v29H6z"/></svg>' + esc(XT('t.pic.apps')) + '</div>' +
         '<svg class="sc-to" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-6-6 6 6-6 6"/></svg>' + CURSOR,
-      term: () => '<code>' + esc(COMMAND[file]) + '</code>',
+      term: () => '<code>' + esc(COMMAND[shown]) + '</code>',
       menu: () => ICON + 'Xenon' + CURSOR,
     };
 
     let file = null;
     try { file = new URLSearchParams(location.search).get('f'); } catch (e) { /* old browser */ }
     if (!Object.prototype.hasOwnProperty.call(ASSETS, file)) file = null;
-    // No file (someone opened the page directly): the Windows steps are the
-    // likeliest ones, and the download line points at the download page.
-    const os = file ? ASSETS[file] : 'win';
+    // No file (someone opened the page directly): the steps are the ones of the computer in
+    // front of them, and the download line points at the download page.
+    const HERE = String((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '');
+    const OWN = /Mac/i.test(HERE) ? 'Xenon-macOS-universal.dmg' : /Linux/i.test(HERE) ? 'Xenon-Linux-x86_64.AppImage' : 'Xenon-Setup-x64.exe';
     // A phone, a tablet or a Chromebook, decided in the <head>. Nothing is
     // downloaded there; the page offers to send the link to a computer.
     const HANDHELD = document.documentElement.hasAttribute('data-handheld');
+    const shown = file || (HANDHELD ? 'Xenon-Setup-x64.exe' : OWN);   // the file of the pictures
+    const os = ASSETS[shown];
     // What the send actions share: the download page, which offers every
     // platform, since the file tapped here may not be the one the computer needs.
     const SEND_URL = 'https://xenon-app.com/download.html';
@@ -837,8 +840,7 @@ const I18N = {
     function render() { renderToast(); renderTitle(); renderAway(); renderSteps(); }
     window.__thanksRender = render;
 
-    // The ways to get the link onto a computer. On a computer they go before chrome.js
-    // looks for the page's keys, so the bar's Download stays a plain word. Each carries its own
+    // The ways to get the link onto a computer, gone on a computer. Each carries its own
     // data-track="send_to_pc" and data-track-method, which analytics.js reads
     // on click.
     if (!HANDHELD) $('away').remove();

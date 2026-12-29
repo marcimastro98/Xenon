@@ -93,3 +93,14 @@ test('the steps are those of the installer since 5.1.0: it carries everything an
   // Before it, a first launch asked to press "Complete setup" and downloaded Node.js in a terminal window.
   for (const l of LANGS) for (const [k, v] of Object.entries(words[l])) if (k.startsWith('t.s.')) assert.doesNotMatch(v, /Node\.js|Complete setup/, `${l} ${k}`);
 });
+
+// The Windows steps used to greet a Mac too, when the page was opened without a file (28 Dec 2026).
+test('opened without a file, the steps are the ones of the computer in front of you', () => {
+  const pick = page.slice(page.indexOf('    const HERE = '), page.indexOf('    // A phone, a tablet or a Chromebook, decided in the <head>.'));
+  const own = (navigator) => runInNewContext(`${pick}; OWN;`, { navigator });
+  assert.equal(own({ platform: 'MacIntel' }), 'Xenon-macOS-universal.dmg');
+  assert.equal(own({ platform: 'Linux x86_64' }), 'Xenon-Linux-x86_64.AppImage');
+  assert.equal(own({ platform: 'Win32' }), 'Xenon-Setup-x64.exe');
+  assert.equal(own({ platform: '', userAgentData: { platform: 'macOS' } }), 'Xenon-macOS-universal.dmg');
+  assert.equal(own({}), 'Xenon-Setup-x64.exe');
+});

@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseColor, over, contrastRatio, contrastNeeded, problems, PAGE_LIB, auditPage } from '../../tools/site-review/checks.mjs';
 import { parseArgs, pageUrl, allowRequest, DEFAULTS } from '../../tools/site-review/review.mjs';
-import { isMainKey, screenProblems, pagesFor } from '../../tools/site-review/actions.mjs';
+import { barProblems, isMainKey, screenProblems, pagesFor } from '../../tools/site-review/actions.mjs';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { DOCS_DIR } from '../../tools/site-shots/serve.mjs';
@@ -130,4 +130,12 @@ test('the walk covers the top pages, the folders and a language', () => {
   const it = pagesFor('it');
   assert.equal(it[0], '/it/');
   assert.ok(it.includes('/it/download.html'));
+});
+
+test("the bar's Download is filled on every screen, and does not compete with the page's key", () => {
+  const key = (more) => ({ text: 'Download', filled: true, pressed: false, size: 16, weight: 700, ...more });
+  assert.deepEqual(screenProblems('/', [key({ inBar: true }), key()]), []);
+  assert.equal(screenProblems('/', [key(), key()]).length, 1);
+  assert.deepEqual(barProblems('/', [key({ inBar: true })]), []);
+  assert.equal(barProblems('/', [key({ inBar: true, filled: false }), key()]).length, 1, 'a plain word');
 });

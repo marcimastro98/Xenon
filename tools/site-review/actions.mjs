@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-// What a visitor can press, read off the rendered pages: the screen holds one filled key at
-// most, wherever the page is scrolled, and the bar's Download fills once the page's own key
-// has gone by. It needs a browser because the bar's key changes with what is on screen.
+// What a visitor can press, read off the rendered pages: under the bar the screen holds one
+// filled key at most, wherever the page is scrolled, and the bar's Download is always filled.
 // Outside requests are blocked, so nothing is sent anywhere.
 //
 //   node tools/site-review/actions.mjs              every page in English, desktop and phone
@@ -18,7 +17,6 @@ const FOLDER_PAGES = ['/catalog/', '/create/', '/submit/', '/submit/status/', '/
 const NOT_A_PAGE = /^google/;
 const DESK = { width: 1440, height: 900 };
 const PHONE = { width: 390, height: 844 };
-const KEY_CLEAR = 24;
 
 // A main key is a filled action in the site's key type. A filled tab or card is a choice,
 // and the small cookie buttons belong to the browser's first visit, not to the page.
@@ -27,7 +25,7 @@ export function isMainKey(control) {
 }
 
 export function screenProblems(where, controls) {
-  const keys = controls.filter(isMainKey);
+  const keys = controls.filter((control) => isMainKey(control) && !control.inBar);
   if (keys.length < 2) return [];
   return [`${where}: ${keys.length} filled keys on one screen: ${keys.map((k) => `"${k.text}"`).join(', ')}`];
 }
@@ -55,6 +53,7 @@ function readScreen() {
       text: (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40),
       filled: !clear(css.backgroundColor),
       pressed: el.hasAttribute('aria-pressed'),
+      inBar: !!bar && bar.contains(el),
       size: parseFloat(css.fontSize),
       weight: Number(css.fontWeight),
     }];
@@ -73,17 +72,9 @@ async function walkPage(page, url) {
   return found;
 }
 
-// The page's own key gone by, the bar's Download has to be the one filled key.
-async function barTakesOver(page, url) {
-  const top = await page.evaluate(() => {
-    const key = [...document.querySelectorAll('.pg-key')].find((k) => k.getBoundingClientRect().width);
-    return key && document.getElementById('xh-dl') ? key.getBoundingClientRect().bottom + scrollY : null;
-  });
-  if (top == null) return [];
-  await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top + KEY_CLEAR);
-  await page.waitForTimeout(300);
-  const keys = (await page.evaluate(readScreen)).filter(isMainKey);
-  return keys.length ? [] : [`${url}: past the page's key nothing is filled, the bar's Download should be`];
+// The bar's Download, on the screens wide enough to show it.
+export function barProblems(url, controls) {
+  return controls.some((control) => control.inBar && isMainKey(control)) ? [] : [`${url}: the bar's Download is not a filled key`];
 }
 
 async function open(browser, viewport, base, url, visit) {
@@ -112,7 +103,7 @@ async function main() {
     for (const url of pages) {
       problems.push(...await open(browser, DESK, base, url, async (page) => [
         ...await walkPage(page, url),
-        ...await barTakesOver(page, url),
+        ...barProblems(url, await page.evaluate(readScreen)),
       ]));
       problems.push(...await open(browser, PHONE, base, url, async (page) => screenProblems(`${url} on a phone`, await page.evaluate(readScreen))));
     }

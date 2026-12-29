@@ -111,7 +111,7 @@ html.hh:root :is(.xf-col, .ft-col) h2 { font-family: var(--f-text, var(--sans));
 html.hh .hd, html.hh .xh { box-shadow: 0 2px 0 var(--hh-keyline); }
 
 /* ── The cut-out buttons ───────────────────────────────────────────────── */
-html.hh :is(.key, .hd-dl.lit, .mkey, .xh-dl, .xh-key, .tier.pick .tier-go, .hh-go) {
+html.hh :is(.key, .hd-dl, .mkey, .xh-dl, .xh-key, .tier.pick .tier-go, .hh-go) {
   background: var(--hh-pumpkin); background-image: none;
   color: var(--hh-lamp);
   border: 2px solid var(--hh-lamp); border-radius: 6px;
@@ -119,12 +119,12 @@ html.hh :is(.key, .hd-dl.lit, .mkey, .xh-dl, .xh-key, .tier.pick .tier-go, .hh-g
   filter: none;
   transition: transform .1s ease-out, box-shadow .1s ease-out, background-color .15s;
 }
-html.hh :is(.key, .hd-dl.lit, .mkey, .xh-dl, .xh-key, .hh-go):hover,
+html.hh :is(.key, .hd-dl, .mkey, .xh-dl, .xh-key, .hh-go):hover,
 html.hh .tier.pick:hover .tier-go {
   background: var(--hh-pumpkin-hi); color: var(--hh-lamp); filter: none;
   transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--hh-keyline);
 }
-html.hh :is(.key, .hd-dl.lit, .mkey, .xh-dl, .xh-key, .hh-go):active,
+html.hh :is(.key, .hd-dl, .mkey, .xh-dl, .xh-key, .hh-go):active,
 html.hh .tier.pick:active .tier-go {
   transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--hh-keyline);
 }
@@ -223,8 +223,8 @@ html.hh :is(.ft, .xf) a:hover { color: var(--bone-0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.hh :is(.key, .hd-dl.lit, .mkey, .xh-dl, .xh-key, .tier-go, .hh-go) { transition: none; }
-  html.hh :is(.key, .hd-dl.lit, .mkey, .xh-dl, .xh-key, .hh-go):is(:hover, :active),
+  html.hh :is(.key, .hd-dl, .mkey, .xh-dl, .xh-key, .tier-go, .hh-go) { transition: none; }
+  html.hh :is(.key, .hd-dl, .mkey, .xh-dl, .xh-key, .hh-go):is(:hover, :active),
   html.hh .tier.pick:is(:hover, :active) .tier-go { transform: none; }
 }
 @media (forced-colors: active) {

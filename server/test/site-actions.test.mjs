@@ -139,13 +139,11 @@ test('a sheet holds one key and one outlined key at most', () => {
   assert.ok(seen > 50, `${seen} action rows`);
 });
 
-test('Download in the bar steps back while the page has its own key in view', () => {
-  assert.match(site, /body:is\(\[data-own-key\], :has\(\.pg-key\)\) \.xh-dl:not\(\.lit\) \{[^}]*background: none/);
-  assert.match(chrome, /querySelectorAll\('\.pg-key'\)/, 'a hidden key must not count as gone by');
-  assert.match(home, /document\.querySelectorAll\('main \.key'\)\.forEach\(\(k\) => keys\.observe\(k\)\)/, 'the home steps back for its last key too');
-  for (const page of ['docs/thanks.html', 'docs/submit/index.html', 'docs/catalog/index.html']) assert.match(read(page), /<body[^>]*data-own-key/, `${page} draws its own key`);
-  assert.match(chrome, /toggle\('lit', !/);
-  assert.match(rule(site, '.xh-dl'), /background: var\(--main\)/, 'with no key on the page it is the main action');
+// Until 28 Dec 2026 it was a plain word while the page's own key was in view, and nobody saw it was a key.
+test('Download in the bar is a filled key on every page, wherever the page is', () => {
+  assert.match(rule(site, '.xh-dl'), /background: var\(--main\)/);
+  assert.match(home, /\.key, \.hd-dl, \.mkey \{\s*background: var\(--main\)/);
+  for (const [name, text] of [['site.css', site], ['chrome.js', chrome], ['the home', home]]) assert.doesNotMatch(text, /-dl:not\(|toggle\('lit'|-dl\.lit/, `${name} makes it plain`);
 });
 
 test('a key on a guide names the system in every language, a handheld keeps the plain name', () => {
