@@ -25,18 +25,22 @@ function widget() {
   const said = [];
   let due = [];
   const page = { ...plain, style: { overflowY: 'visible' } };
-  reportUpSwipes({
-    parent: { postMessage: (m) => said.push(m) }, innerHeight: 400, document: { scrollingElement: page },
+  const handed = [];
+  const win = {
+    MessageChannel: class { port1 = { postMessage: (m) => said.push(m) }; port2 = {}; },
+    crypto: { getRandomValues: (a) => a.fill(7) },
+    parent: { postMessage: (m, _to, ports = []) => handed.push([m.type, m.key, ports.length]) }, innerHeight: 400, document: { scrollingElement: page },
     getComputedStyle: (el) => ({ touchAction: 'auto', overflowY: 'visible', ...el.style }),
     setTimeout: (fn) => due.push(fn), addEventListener: (name, fn) => { on[name] = fn; },
-  });
+  };
+  reportUpSwipes(win);
   const finger = (name, x, y, timeStamp, more = {}) => {
     const e = { isTrusted: true, touches: [{ clientX: x, clientY: y }], timeStamp, target: page, defaultPrevented: false, ...more };
     on[name](e);
     return e;
   };
   return {
-    said, page, finger,
+    said, page, finger, win, handed,
     swipe({ y = 380, up = 80, dx = 0, ms = 150, start = {}, move = {} } = {}) {
       finger('touchstart', 50, y, 0, start);
       finger('touchmove', 50 + dx, y - up, ms, move);
@@ -50,7 +54,25 @@ test('a quick swipe up in a widget is reported once, with how far from its botto
   const w = widget();
   assert.equal(w.swipe(), 1);
   w.finger('touchmove', 50, 100, 200);
-  assert.deepEqual(w.said, [{ xenonSdk: 1, type: 'swipe_up', from: 20 }]);
+  assert.deepEqual(w.said, [20]);
+  assert.deepEqual(w.handed, [['swipe_port', '7-7-7-7', 1]], 'the window itself carries the port once, never a swipe');
+});
+
+test('the page says goodbye with its key, and only when it really goes', () => {
+  const w = widget();
+  w.finger('pagehide', 0, 0, 0, { isTrusted: false });
+  assert.equal(w.handed.length, 1);
+  w.finger('pagehide', 0, 0, 0);
+  assert.deepEqual(w.handed[1], ['swipe_bye', '7-7-7-7', 0]);
+});
+
+test('a widget that replaces the timer or the channel afterwards is not handed the report', () => {
+  const w = widget();
+  const stolen = [];
+  w.win.setTimeout = (fn) => stolen.push(fn);
+  w.win.MessageChannel = null;
+  assert.equal(w.swipe(), 1);
+  assert.equal(stolen.length, 0);
 });
 
 test('a short, slow, sideways or two-finger move in a widget is not a swipe up', () => {
@@ -106,10 +128,19 @@ function dashboard({ usageMode = 'both', canSwipe = true } = {}) {
     window, URL, hubSettings: { usageMode },
     document: { createElement: () => button, body: { appendChild() {}, classList: { toggle: (name, on) => { if (on) page.add(name); else page.delete(name); } } }, querySelectorAll: () => Object.values(frames) },
   });
-  const handle = window.NativeBridgeHomeHandle({ EDGE_ZONE: 96, goHome: () => { gone += 1; }, canSwipe: () => canSwipe, tr: (_key, en) => en });
+  const ports = {};
+  const post = (name, type, key, ports = []) => win.message({ source: frames[name].contentWindow, ports, data: { xenonSdk: 1, type, key } });
+  const hand = (name, key = 'first') => {
+    const port = { close() { this.onmessage = null; } };
+    post(name, 'swipe_port', key, [port]);
+    return port;
+  };
+  const handle = window.NativeBridgeHomeHandle({ EDGE_ZONE: 96, goHome: () => { gone += 1; }, canSwipe: () => canSwipe, frameSwipes: window.NativeBridgeFrameSwipes(), tr: (_key, en) => en });
   return {
     button, handle, page, gone: () => gone,
-    say: (name, from = 20, timeStamp = 10000) => win.message({ source: frames[name].contentWindow, timeStamp, data: { xenonSdk: 1, type: 'swipe_up', from } }),
+    say: (name, from = 20) => (ports[name] ??= hand(name)).onmessage?.({ data: from }),
+    hand,
+    bye: (key) => win.message({ source: null, ports: [], data: { xenonSdk: 1, type: 'swipe_bye', key } }),
   };
 }
 
@@ -144,16 +175,32 @@ test('a swipe from a widget counts only from the bottom of the screen, with the 
   assert.equal(scaled.gone(), 1, '120 of its pixels are 60 on the screen');
 });
 
-test('the swipe turned off, layout editing or a widget that keeps asking put nothing away', () => {
+test('the swipe turned off or the layout being edited puts nothing away', () => {
   const off = dashboard({ canSwipe: false });
   off.say('tile');
   assert.equal(off.gone(), 0);
+});
+
+test('a widget cannot make a swipe up: only the port its page handed over first is heard', () => {
   const d = dashboard();
-  d.say('tile', 20, 10000);
-  d.say('tile', 20, 11000);
+  const real = d.hand('tile');
+  d.bye('a guess');
+  d.hand('tile', 'forged').onmessage?.({ data: 20 });
+  assert.equal(d.gone(), 0);
+  real.onmessage({ data: 20 });
   assert.equal(d.gone(), 1);
-  d.say('tile', 20, 14000);
-  assert.equal(d.gone(), 2);
+});
+
+test('a widget page that reloads is heard again, and still only on its first port', () => {
+  const d = dashboard();
+  const old = d.hand('tile');
+  d.bye('first');
+  assert.equal(old.onmessage, null);
+  const fresh = d.hand('tile', 'second');
+  d.hand('tile', 'forged').onmessage?.({ data: 20 });
+  assert.equal(d.gone(), 0);
+  fresh.onmessage({ data: 20 });
+  assert.equal(d.gone(), 1);
 });
 
 test('the handle answers a swipe even with the swipe turned off', () => {

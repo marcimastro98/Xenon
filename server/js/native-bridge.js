@@ -379,12 +379,12 @@
   // the dashboard back: the webview stays alive inside it. Both ways go through the
   // same custom-scheme channel the update flow uses.
   //
-  // Toggleable from Settings → General (`swipeHomeGesture`, `homeHandle`); settings.js
-  // pushes both, and setHomeGestureEnabled below also has the shell apply or lift the
-  // Windows edge-swipe block. Each works without the other.
+  // Settings → General has `swipeHomeGesture` and `homeHandle`, each without the other; settings.js
+  // pushes both, and setHomeGestureEnabled has the shell apply or lift Windows' edge-swipe block.
   let homeGestureEnabled = true; // dashboard setting, pushed by settings.js
   let homeGestureShellSignal = null; // last state signalled to the shell
   let homeHandle = null, homeHandleShown = true, showDesktop = () => false; // set by initNativeHomeGesture
+  const frameSwipes = isNative ? window.NativeBridgeFrameSwipes?.() : null; // from here on: a widget can load before init
   function setHomeHandle(on) { homeHandleShown = on !== false; homeHandle?.show(homeHandleShown); }
 
   // Never while the document is still loading: assigning location.href then (even to a
@@ -710,7 +710,7 @@
     const stop = () => { tracking = false; };
 
     homeHandle = window.NativeBridgeHomeHandle?.({
-      EDGE_ZONE, goHome, tr, canSwipe: () => homeGestureEnabled && !inHome() && !document.body.classList.contains('layout-editing'),
+      EDGE_ZONE, goHome, tr, frameSwipes, canSwipe: () => homeGestureEnabled && !inHome() && !document.body.classList.contains('layout-editing'),
     });
     setHomeHandle(homeHandleShown);
     showDesktop = () => { goHome(); return true; };

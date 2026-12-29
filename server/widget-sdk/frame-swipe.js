@@ -2,6 +2,7 @@
 // A finger inside a widget's frame never reaches the dashboard's own listeners, so swiping up to the
 // desktop did nothing when it began over a widget. The frame reports the swipe and how far from its
 // own bottom edge it began, nothing else; the dashboard decides (js/native-bridge/home-handle.js).
+// It speaks on a port handed over before the widget's first line, so a widget cannot make a swipe up.
 
 // Runs in the widget's page, ahead of its own code (frame-scripts.js puts it there as text).
 function reportUpSwipes(window) {
@@ -12,6 +13,12 @@ function reportUpSwipes(window) {
   const DRIFT = 90;
   const MAX_MS = 600;
   let start = null;
+  // Bound now: a widget that replaces these later would otherwise be handed the port, or the report.
+  const channel = new window.MessageChannel();
+  const tell = channel.port1.postMessage.bind(channel.port1);
+  const later = window.setTimeout.bind(window);
+  const key = window.crypto.getRandomValues(new Uint32Array(4)).join('-');
+  host.postMessage({ xenonSdk: 1, type: 'swipe_port', key }, '*', [channel.port2]);
 
   // A list with more to scroll, or a control that takes vertical drags for itself, keeps the finger.
   const keepsTheFinger = (target) => {
@@ -40,11 +47,13 @@ function reportUpSwipes(window) {
     const from = window.innerHeight - start.y;
     start = null;
     // After the widget's own listeners: one that used the move for itself has cancelled it by then.
-    window.setTimeout(() => { if (!e.defaultPrevented) host.postMessage({ xenonSdk: 1, type: 'swipe_up', from }, '*'); }, 0);
+    later(() => { if (!e.defaultPrevented) tell(from); }, 0);
   }, listening);
   const stop = () => { start = null; };
   window.addEventListener('touchend', stop, listening);
   window.addEventListener('touchcancel', stop, listening);
+  // The next page in this frame hands over a port of its own: only now may the dashboard take it.
+  window.addEventListener('pagehide', (e) => { if (e.isTrusted) host.postMessage({ xenonSdk: 1, type: 'swipe_bye', key }, '*'); }, listening);
 }
 
 module.exports = { reportUpSwipes, FRAME_SWIPE_SOURCE: `(${reportUpSwipes})(window);` };

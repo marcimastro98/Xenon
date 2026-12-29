@@ -13,11 +13,30 @@ window.NativeBridgeWidgetFrame = (source) => {
   return null;
 };
 
-window.NativeBridgeHomeHandle = ({ EDGE_ZONE, goHome, canSwipe, tr }) => {
-  // A widget can send the message without a finger, so one that keeps asking must not make
-  // the dashboard impossible to stay on.
-  const FRAME_REST_MS = 3000;
+// Swipes are heard only on the port each widget page hands over before the widget's own code runs. Any
+// later port is the widget's own, until that page says goodbye with the key it came with: then the
+// first port is again the next page's. A widget never sees the key, and a port dies with its page.
+window.NativeBridgeFrameSwipes = () => {
+  const heardFrames = new WeakSet();
+  const pages = new Map();   // key -> what to do when that page goes: its goodbye no longer names its frame
+  let heard = null;
+  window.addEventListener('message', (e) => {
+    const d = e.data;
+    if (d?.xenonSdk !== 1 || typeof d.key !== 'string') return;
+    if (d.type === 'swipe_bye') {
+      pages.get(d.key)?.();
+      pages.delete(d.key);
+    } else if (d.type === 'swipe_port' && e.source && e.ports[0] && !heardFrames.has(e.source)) {
+      const { source, ports: [port] } = e;
+      heardFrames.add(source);
+      port.onmessage = (m) => heard?.(source, m.data);
+      pages.set(d.key, () => { port.close(); heardFrames.delete(source); });
+    }
+  });
+  return { listen: (fn) => { heard = fn; } };
+};
 
+window.NativeBridgeHomeHandle = ({ EDGE_ZONE, goHome, canSwipe, frameSwipes, tr }) => {
   const handle = document.createElement('button');
   handle.type = 'button';
   handle.id = 'xenon-home-handle';
@@ -29,17 +48,14 @@ window.NativeBridgeHomeHandle = ({ EDGE_ZONE, goHome, canSwipe, tr }) => {
   handle.addEventListener('click', goHome);
   document.body.appendChild(handle);
 
-  let lastFrameSwipe = -Infinity;
-  window.addEventListener('message', (e) => {
-    const d = e.data;
-    if (d?.xenonSdk !== 1 || d.type !== 'swipe_up' || !Number.isFinite(d.from) || !e.source || !canSwipe()) return;
-    const frame = window.NativeBridgeWidgetFrame(e.source);
-    if (!frame || e.timeStamp - lastFrameSwipe < FRAME_REST_MS) return;
+  frameSwipes.listen((source, from) => {
+    if (!Number.isFinite(from) || !canSwipe()) return;
+    const frame = window.NativeBridgeWidgetFrame(source);
+    if (!frame) return;
     // The frame counts in its own pixels: a scaled tile draws them larger or smaller.
     const box = frame.getBoundingClientRect();
-    const began = box.bottom - d.from * (box.height / (frame.clientHeight || box.height));
+    const began = box.bottom - from * (box.height / (frame.clientHeight || box.height));
     if (began < window.innerHeight - EDGE_ZONE || began > window.innerHeight || box.right <= 0 || box.left >= window.innerWidth) return;
-    lastFrameSwipe = e.timeStamp;
     goHome();
   });
 
