@@ -387,7 +387,7 @@
       clearTimeout(scrollSettleTimer);
       const settle = (waits) => { scrollSettleTimer = setTimeout(() => {
         const stops = pages.filter(p => p.active !== false && p.element).map(stopOf);
-        if (waits < SETTLE_MAX_WAITS && !restsOnPage(viewport.scrollLeft, stops)) { settle(waits + 1); return; }
+        if (gestures?.panning() || (waits < SETTLE_MAX_WAITS && !restsOnPage(viewport.scrollLeft, stops))) { settle(waits + 1); return; }
         setCurrentIndex(nearestActiveIndex());
         // Park AFTER setCurrentIndex: the xenon:page-change replay (custom-widget)
         // runs with everything unparked, so returning frames have real boxes.

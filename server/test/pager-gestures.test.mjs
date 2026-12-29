@@ -143,10 +143,13 @@ test('while the mouse drags, the page follows it with no smooth scrolling and no
   const r = rig();
   r.pointer('pointerdown', { pointerType: 'mouse', target: r.viewport, clientX: 500 });
   assert.equal(r.classes.has('is-panning'), false, 'not on a plain click');
+  assert.equal(r.api.panning(), false);
   r.pointer('pointermove', { clientX: 300 });
   assert.equal(r.classes.has('is-panning'), true);
+  assert.equal(r.api.panning(), true, 'also while it is held still');
   r.pointer('pointerup', {});
   assert.equal(r.classes.has('is-panning'), false);
+  assert.equal(r.api.panning(), false);
   const css = readFileSync(new URL('../components/DashboardPager/DashboardPager.css', import.meta.url), 'utf8');
   const rule = css.match(/\.pager\.is-panning \{([^}]*)\}/)?.[1] || '';
   assert.match(rule, /scroll-snap-type: none/);
@@ -156,6 +159,7 @@ test('while the mouse drags, the page follows it with no smooth scrolling and no
 test('the pager asks the gestures first and loads them before itself', () => {
   const pager = readFileSync(new URL('../js/grid/dashboard-pager.js', import.meta.url), 'utf8');
   assert.match(pager, /if \(!swipeEnabled \|\| gestures\?\.ownsWheel\(ev\)\) return;/);
+  assert.match(pager, /if \(gestures\?\.panning\(\) \|\| \(waits < SETTLE_MAX_WAITS/, 'no page is parked while one is dragged');
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(html.indexOf('js/grid/pager-gestures.js') < html.indexOf('js/grid/dashboard-pager.js'));
 });

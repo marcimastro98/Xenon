@@ -47,7 +47,8 @@
   }
 
   // pager: { enabled(), interactive, startIndex(), goFrom(index, step), goNearest() }.
-  // Returns { ownsWheel(ev) }, which the pager's wheel listener asks first.
+  // Returns { ownsWheel(ev) }, which the pager's wheel listener asks first, and { panning() }: a page
+  // held still under the mouse is not at rest, and parking the others then would blank them in view.
   function bind(viewport, pager) {
     let touch = null;          // the one finger down: where, on which page, whether it made wheel events
     let liftedAt = -Infinity;
@@ -104,7 +105,7 @@
     viewport.addEventListener('pointerup', endPan);
     viewport.addEventListener('pointercancel', endPan);
 
-    return { ownsWheel };
+    return { ownsWheel, panning: () => !!pan?.held };
   }
 
   if (typeof window !== 'undefined') window.PagerGestures = { bind };
