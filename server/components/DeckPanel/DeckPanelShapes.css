@@ -9,6 +9,9 @@
 .deck-root[data-shape="circle"] .deck-key-cycle { left: 13%; bottom: 11%; }
 .deck-root[data-shape="circle"] .deck-key .deck-label { max-width: 78%; }
 .deck-root[data-shape="circle"] .deck-key.has-image .deck-label { left: 11%; right: 11%; }
+/* A whole picture stands clear of its name: no veil under it, which would show its corners. */
+.deck-root[data-shape="circle"]:not([data-capstyle="vivid"]) .deck-key.has-image.fit-contain .deck-label { background: none; }
+.deck-root[data-shape="circle"] .deck-key.has-image:not(.is-large, [data-labelpos="top"]) .deck-label { padding-bottom: calc(var(--deck-cell, 76px) * .1); }
 
 /* ── Faceplates that are not a material (the materials: DeckPanelPlates.css) ── */
 /* Theme: the body is the dashboard's own tile surface (the same --panel colour,

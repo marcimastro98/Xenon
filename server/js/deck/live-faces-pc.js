@@ -80,14 +80,19 @@ window.DeckLiveFacesPc = ({ el, tr, stateSnapshot }) => {
     tick: true,
     make(card) {
       const time = el('div', 'deck-card-big');
-      time.append(el('span', 'deck-card-time'), el('span', 'deck-card-half'));
+      const digits = el('span', 'deck-card-time');
+      digits.append(el('span', 'deck-card-hour-of'), el('span', 'deck-card-between'), el('span', 'deck-card-minute-of'));   // apart: a tall key stacks them
+      time.append(digits, el('span', 'deck-card-half'));
       card.append(time, el('div', 'deck-card-sub'));
     },
     paint(card) {
       const now = new Date();
       const parts = new Intl.DateTimeFormat(locale(), timeParts()).formatToParts(now);
-      say(part(card, 'half'), parts.find((p) => p.type === 'dayPeriod')?.value || '');
-      say(part(card, 'time'), parts.filter((p) => p.type !== 'dayPeriod').map((p) => p.value).join('').trim());
+      const partOf = (type) => parts.find((p) => p.type === type)?.value || '';
+      say(part(card, 'half'), partOf('dayPeriod'));
+      say(part(card, 'hour-of'), partOf('hour'));
+      say(part(card, 'between'), parts[parts.findIndex((p) => p.type === 'hour') + 1]?.value || ':');
+      say(part(card, 'minute-of'), partOf('minute'));
       say(part(card, 'sub'), new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(now));
     },
   };
@@ -115,7 +120,13 @@ window.DeckLiveFacesPc = ({ el, tr, stateSnapshot }) => {
       card.classList.toggle('is-quiet', !ok);
       say(part(card, 'big'), ok ? warmth(d.tempC) : '--');
       say(part(card, 'sub'), ok ? [d.condition, d.location].filter(Boolean).join(', ') : tr('weather_unavailable', ''));
-      if (!ok) return;
+      if (!ok) {
+        part(card, 'hours').replaceChildren();
+        const sky = part(card, 'sky');
+        sky.dataset.sky = '';
+        sky.innerHTML = window.WeatherGlyphs?.cloud || '';   // a fixed drawing, never data
+        return;
+      }
       card.dataset.sky = glyph(part(card, 'sky'), d);
       const hours = part(card, 'hours');
       const next = (d.hourly || []).slice(1, 6);
@@ -185,6 +196,7 @@ window.DeckLiveFacesPc = ({ el, tr, stateSnapshot }) => {
       card.classList.toggle('is-running', entry?.status === 'running');
       say(part(card, 'sub'), key.title || name);
       say(part(card, 'big'), text || '--:--');
+      card.style.setProperty('--chars', String((text || '--:--').length));   // as large as its own digits allow
       const left = entry?.status === 'running' ? (entry.endsAt - Date.now()) / 1000 : entry?.remainingSecs;
       const done = entry?.total ? 1 - Math.max(0, Math.min(1, left / entry.total)) : 0;
       card.style.setProperty('--done', done.toFixed(4));

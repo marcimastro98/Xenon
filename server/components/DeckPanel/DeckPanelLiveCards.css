@@ -14,12 +14,12 @@
   color: #f3f5fa; text-align: left; font-variant-numeric: normal;
 }
 .deck-card > * { position: relative; }
-.deck-card :is(.deck-card-title, .deck-card-sub, .deck-card-name, .deck-card-big, .deck-card-event > b) {
+:is(.deck-card-title, .deck-card-sub, .deck-card-name, .deck-card-event b) {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.deck-card-big { font-weight: 650; line-height: 1; letter-spacing: -.03em; }
-.deck-card-title { font-weight: 650; font-size: clamp(12px, min(calc(11cqmin * var(--xe-cu, 1)), calc(7cqmax * var(--xe-cu, 1))), 26px); line-height: 1.2; }
-.deck-card-sub { font-size: clamp(11px, min(calc(9cqmin * var(--xe-cu, 1)), calc(5.6cqmax * var(--xe-cu, 1))), 19px); line-height: 1.25; opacity: .78; }
+.deck-card-big { white-space: nowrap; font-weight: 650; line-height: 1; letter-spacing: -.03em; }
+.deck-card-title { font-weight: 650; font-size: clamp(12px, min(calc(11cqmin * var(--xe-cu, 1)), calc(7cqmax * var(--xe-cu, 1))), 40px); line-height: 1.2; }
+.deck-card-sub { font-size: clamp(11px, min(calc(9cqmin * var(--xe-cu, 1)), calc(5.6cqmax * var(--xe-cu, 1))), 28px); line-height: 1.25; opacity: .78; }
 .deck-card-track { height: clamp(3px, 2.4cqmin, 6px); border-radius: 9px; background: rgba(255, 255, 255, .22); overflow: hidden; }
 .deck-card-track > i { display: block; height: 100%; border-radius: inherit; background: currentColor; transform-origin: 0 50%; transform: scaleX(var(--done, 0)); }
 
@@ -31,6 +31,8 @@
   background: linear-gradient(180deg, rgba(5, 7, 12, .12), rgba(5, 7, 12, .28) 38%, rgba(5, 7, 12, .9));
 }
 .deck-card-foot { position: absolute !important; z-index: 1; left: var(--deck-pad); right: var(--deck-pad); bottom: var(--deck-pad); display: grid; gap: clamp(4px, 3.4cqmin, 12px); }
+
+.deck-card-foot > * { min-width: 0; }
 
 /* ── Music ── */
 .deck-card.is-music:not(.has-length) .deck-card-track { display: none; }
@@ -50,7 +52,8 @@
   .is-music .deck-card-track { grid-row: 2; grid-column: 1 / -1; }
   .is-music .deck-card-transport { gap: 4px; }
 }
-@container (max-width: 210px) and (max-height: 150px) { .is-music .deck-card-transport { display: none; } }
+@container (max-width: 240px) and (max-height: 150px) { .is-music .deck-card-btn:not(.is-play) { display: none; } }
+@container (max-width: 150px) and (max-height: 150px) { .is-music .deck-card-transport { display: none; } }
 @container (max-width: 120px) { .is-music .deck-card-btn:not(.is-play) { display: none; } .is-music .deck-card-transport { justify-content: center; } }
 
 /* A tall card has the height for a second line of the title. */
@@ -76,7 +79,7 @@
 .deck-card-meterhead { display: flex; justify-content: space-between; gap: 6px; font-size: clamp(10.5px, min(calc(9cqmin * var(--xe-cu, 1)), calc(5cqw * var(--xe-cu, 1))), 18px); }
 .deck-card-meterhead > * { min-width: 0; font-size: inherit; }
 .deck-card-name { font-weight: 650; }
-.is-pc .deck-card-big { position: relative; font-size: clamp(15px, min(calc(24cqh * var(--xe-cu, 1)), calc(8.6cqw * var(--xe-cu, 1))), 60px); }
+.is-pc .deck-card-big { position: relative; font-size: clamp(15px, min(calc(24cqh * var(--xe-cu, 1)), calc(8.6cqw * var(--xe-cu, 1))), 92px); }
 .is-pc.is-one .deck-card-big { font-size: clamp(20px, min(calc(38cqh * var(--xe-cu, 1)), calc(26cqw * var(--xe-cu, 1))), 92px); }
 .deck-card-graph { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 46%; }
 .deck-card-graph .line { fill: none; stroke: var(--line); stroke-width: 2; vector-effect: non-scaling-stroke; opacity: .75; }
@@ -91,7 +94,7 @@
 /* ── The clock ── */
 .deck-card.is-clock { display: grid; align-content: center; justify-items: center; gap: calc(var(--deck-pad) * .5); padding: var(--deck-pad); text-align: center; }
 .is-clock .deck-card-big { font-size: min(calc(25cqw * var(--xe-cu, 1)), calc(52cqh * var(--xe-cu, 1))); font-weight: 600; }
-.deck-card-half { margin-left: .22em; font-size: .3em; letter-spacing: 0; opacity: .74; }
+.deck-card-half { margin-left: .22em; font-size: max(9px, .3em); letter-spacing: 0; opacity: .74; }
 .deck-card-half:empty { display: none; }
 .is-clock .deck-card-sub { max-width: 100%; font-size: clamp(9.5px, min(calc(7.4cqw * var(--xe-cu, 1)), calc(13cqh * var(--xe-cu, 1))), 26px); }
 
@@ -121,29 +124,30 @@
 /* An event that does not fit whole wraps to a column of its own, out of sight. */
 .deck-card.is-agenda { padding: var(--deck-pad); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); align-items: center; }
 .deck-card-list { display: flex; flex-flow: column wrap; align-content: flex-start; gap: clamp(5px, 4cqh, 14px); max-height: 100%; overflow: hidden; }
-.deck-card-event { flex: none; width: 100%; display: grid; min-width: 0; font-size: clamp(10.5px, calc(8cqmin * var(--xe-cu, 1)), 20px); }
+.deck-card-event { flex: none; width: 100%; display: grid; min-width: 0; font-size: clamp(11px, calc(8cqmin * var(--xe-cu, 1)), 34px); }
 .deck-card-event:not(:first-child) { opacity: .74; }
 .deck-card-event > .deck-card-sub { font-size: .84em; }
 .deck-card-event > b { font-weight: 600; }
 /* Low and wide: the next two, or the next one, in words that fill the height. */
-.deck-key[data-wide] > .is-agenda .deck-card-event { font-size: clamp(12.5px, calc(15cqh * var(--xe-cu, 1)), 22px); }
+.deck-key[data-wide] > .is-agenda .deck-card-event { font-size: clamp(12.5px, min(calc(15cqh * var(--xe-cu, 1)), calc(6cqw * var(--xe-cu, 1))), 34px); }
 .is-agenda.is-quiet .deck-card-event { opacity: .74; }
 .is-agenda.is-quiet .deck-card-event > b { font-weight: 500; white-space: normal; }
 
 /* ── The timer ── */
-.deck-card.is-timer { display: grid; align-content: center; gap: calc(var(--deck-pad) * .6); padding: var(--deck-pad); }
-.is-timer .deck-card-big { font-size: min(calc(24cqw * var(--xe-cu, 1)), calc(44cqh * var(--xe-cu, 1))); }
+.deck-card.is-timer { display: grid; align-content: center; gap: min(calc(var(--deck-pad) * .6), 7px); padding: var(--deck-pad); }
+.is-timer .deck-card-big { font-size: min(calc(calc(165cqw * var(--xe-cu, 1)) / var(--chars, 7)), calc(44cqh * var(--xe-cu, 1))); }
 .is-timer .deck-card-track { color: var(--tint); }
 
 /* ── Discord ── */
+/* The card has a margin, so 100cqw and 100cqh are already what is inside it. */
 .deck-card.is-discord { display: flex; flex-direction: column; justify-content: space-between; gap: calc(var(--deck-pad) * .5); padding: var(--deck-pad); background: linear-gradient(170deg, #353b8f, #1c1f4d); }
 .is-discord.is-quiet { justify-content: flex-end; }
 .is-discord.is-muted .deck-card-sub { color: #ff9ba5; opacity: 1; }
 .deck-card-people { --gap: clamp(5px, 4cqmin, 14px); display: grid; grid-template-columns: repeat(var(--cols, 1), auto); place-content: center; flex: 1; min-height: 0; gap: var(--gap); padding: 3px; }
 .deck-card-person {
-  --across: calc((100cqw - 2 * var(--deck-pad) - 6px + var(--gap)) / var(--cols, 4) - var(--gap));
-  --down: calc((100cqh - 2 * var(--deck-pad) - 6px - clamp(38px, 27cqmin, 64px) * var(--xe-cu, 1)) / var(--rows, 1) - var(--gap));
-  position: relative; width: clamp(20px, min(var(--across), var(--down)), 120px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  --across: calc((100cqw - 6px + var(--gap)) / var(--cols, 4) - var(--gap));
+  --down: calc((100cqh - 6px - var(--words, clamp(38px, 27cqmin, 84px)) * var(--xe-cu, 1)) / var(--rows, 1) - var(--gap));
+  position: relative; width: clamp(20px, min(var(--across), var(--down)), 190px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
   background: #5865f2; font-weight: 700; font-size: clamp(11px, calc(10cqmin * var(--xe-cu, 1)), 30px);
 }
 .deck-card-person img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
@@ -155,9 +159,9 @@
 .deck-key[data-wide] > .is-discord { flex-direction: row-reverse; align-items: center; }
 .deck-key[data-wide] > .is-discord > .deck-card-people { grid: auto / auto-flow auto; min-width: 0; overflow: hidden; }
 .deck-key[data-wide] > .is-discord > .deck-card-words { flex: 0 1 32%; min-width: 0; }
-.deck-key[data-wide] > .is-discord .deck-card-title { font-size: clamp(13px, calc(16cqh * var(--xe-cu, 1)), 24px); }
-.deck-key[data-wide] > .is-discord .deck-card-sub { font-size: clamp(11.5px, calc(12cqh * var(--xe-cu, 1)), 18px); }
-.deck-key[data-wide] > .is-discord .deck-card-person { flex: none; width: min(44cqh, 12.5cqw); }
+.deck-key[data-wide] > .is-discord .deck-card-title { font-size: clamp(13px, calc(16cqh * var(--xe-cu, 1)), 34px); }
+.deck-key[data-wide] > .is-discord .deck-card-sub { font-size: clamp(11.5px, calc(12cqh * var(--xe-cu, 1)), 26px); }
+.deck-key[data-wide] > .is-discord .deck-card-person { flex: none; width: min(70cqh, calc(60cqw / max(var(--count, 1), 4) - var(--gap)), 150px); }
 
 /* ── A device of the home: filled up to its level ── */
 .deck-card.is-home { display: flex; flex-direction: column; justify-content: space-between; padding: var(--deck-pad); }
@@ -166,18 +170,18 @@
   background: linear-gradient(100deg, #a8660a, #cb8a1e); transition: transform .25s ease;
 }
 .deck-card.is-home.is-lit { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .75); }
-.deck-card-glyph { font-size: clamp(18px, calc(30cqmin * var(--xe-cu, 1)), 64px); line-height: 1; }
+.deck-card-glyph { font-size: clamp(18px, calc(30cqmin * var(--xe-cu, 1)), 120px); line-height: 1; }
 .deck-card-glyph svg, .deck-card-glyph img { display: block; width: 1em; height: 1em; fill: currentColor; object-fit: contain; }
 .is-home .deck-card-sub { opacity: 1; }
-.deck-key[data-wide] > .is-home .deck-card-title { font-size: clamp(13px, calc(17cqh * var(--xe-cu, 1)), 26px); }
-.deck-key[data-wide] > .is-home .deck-card-sub { font-size: clamp(12px, calc(14cqh * var(--xe-cu, 1)), 20px); }
+.deck-key[data-wide] > .is-home .deck-card-title { font-size: clamp(13px, calc(17cqh * var(--xe-cu, 1)), 38px); }
+.deck-key[data-wide] > .is-home .deck-card-sub { font-size: clamp(12px, calc(14cqh * var(--xe-cu, 1)), 28px); }
 .deck-key[data-wide] > .is-home { flex-direction: row; justify-content: flex-start; align-items: center; gap: var(--deck-pad); }
 .deck-key[data-wide] > .is-home .deck-card-words { min-width: 0; }
 
 /* ── Claude Code ── */
 .deck-card.is-claude { display: flex; flex-direction: column; justify-content: center; gap: calc(var(--deck-pad) * .6); padding: var(--deck-pad); background: linear-gradient(165deg, #4a2f25, #1d1613); }
 .deck-card.is-claude.is-waiting { background: linear-gradient(165deg, #a35a1c, #3b2110); }
-.deck-card-limit { display: grid; grid-template-columns: 2em minmax(0, 1fr) 3em; align-items: center; gap: 6px; font-size: clamp(9.5px, calc(7cqmin * var(--xe-cu, 1)), 17px); color: #f0b095; }
+.deck-card-limit { display: grid; grid-template-columns: 2em minmax(0, 1fr) 3em; align-items: center; gap: 6px; font-size: clamp(10px, calc(7.5cqmin * var(--xe-cu, 1)), 28px); color: #f0b095; }
 .deck-card-limit b { text-align: right; color: #f3f5fa; }
 .deck-card-limit.is-hot { color: #ff7d6b; }
 .deck-card-limit[hidden] { display: none; }

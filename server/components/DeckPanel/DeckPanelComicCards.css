@@ -35,3 +35,7 @@
 .deck-root[data-capstyle="vivid"] .deck-card-btn.is-play { color: var(--comic-ink); background: var(--comic-yellow); box-shadow: 0 0 0 2px var(--comic-ink), 2px 3px 0 1px var(--comic-pencil); }
 .deck-root[data-capstyle="vivid"] .deck-card-pill { background: var(--comic-red); color: #fff; border: 1.5px solid var(--comic-ink); }
 .deck-root[data-capstyle="vivid"] .deck-card-pill.is-rec { background: var(--comic-paper); color: var(--comic-ink); }
+/* With nothing to say: the drawing in ink on the key's own colour. */
+.deck-root[data-capstyle="vivid"] .deck-card-mark { color: var(--comic-ink); }
+.deck-root[data-capstyle="vivid"] .deck-card:is(.is-music, .is-obs).is-quiet { background: var(--comic-dots), color-mix(in oklab, var(--tint) 45%, #fff); }
+.deck-root[data-capstyle="vivid"] .deck-key[data-low] > .is-quiet > .deck-card-foot { left: calc(var(--deck-pad) * 1.7 + 36cqh); top: 0; padding: 0 var(--deck-pad); border-top: 0; border-left: 2px solid var(--comic-ink); }

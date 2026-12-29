@@ -14,14 +14,41 @@
 }
 .deck-root[data-shape="circle"] .deck-grid.has-large { --deck-cell-w: var(--deck-cell); --deck-cell-h: var(--deck-cell); }
 .deck-root[data-shape="circle"] .deck-key.is-large { --key-r: calc(var(--deck-cell) / 2); border-radius: var(--key-r); }
-/* The readings start past the curve of the key: half its height on a low key, a quarter on a tall one. */
-.deck-root[data-shape="circle"] .is-pc { --curve: 10cqh; }
-@container (min-aspect-ratio: 3/2) { .deck-root[data-shape="circle"] .is-pc { --curve: 21cqh; } }
-.deck-root[data-shape="circle"] .is-pc .deck-card-meter:first-child { padding-left: max(var(--deck-pad), var(--curve)); }
-.deck-root[data-shape="circle"] .is-pc .deck-card-meter:last-child { padding-right: max(var(--deck-pad), var(--curve)); }
-.deck-key.is-large { --ico-scale: 1.45; font-size: max(10px, calc(var(--deck-cell-f, var(--deck-cell, 76px)) * .17)); }
-.deck-key.is-large[data-icosize="sm"] { --ico-scale: 1; }
-.deck-key.is-large[data-icosize="lg"] { --ico-scale: 2; }
+/* On a round corner the margin is what the curve takes at 45 degrees, and a little more. */
+.deck-root[data-shape="circle"] .deck-key > .deck-card { --deck-pad: clamp(9px, calc(var(--deck-cell, 90px) * .17), 44px); }
+/* What a large key says grows with its shorter side: --grow is 1 on one cell across, about 2 on four. */
+.deck-key.is-large {
+  --grow: calc(min(var(--key-w), var(--key-h)) * .35 + .65);
+  --ico-scale: calc(1.45 * var(--grow)); font-size: max(10px, calc(var(--deck-cell-f, var(--deck-cell, 76px)) * .17 * var(--grow)));
+}
+.deck-key.is-large[data-icosize="sm"] { --ico-scale: calc(1.1 * var(--grow)); }
+.deck-key.is-large[data-icosize="lg"] { --ico-scale: calc(1.9 * var(--grow)); }
+/* A name has the whole width before it has to shrink, and a third line before it ends in dots. */
+.deck-key.is-large .deck-label { --label-room: calc(5.4em * var(--key-w) / var(--grow)); -webkit-line-clamp: 3; line-clamp: 3; }
+/* The figure of a sensor or a timer is what the key was made large for. */
+.deck-key.is-large:not(.is-slider) { --live: calc(var(--deck-cell-f, var(--deck-cell, 76px)) * (min(var(--key-w), var(--key-h)) * .07 + .1)); }
+.deck-key.is-large:not(.is-slider) .deck-key-live { top: calc(var(--live) * .35); font-size: max(12px, var(--live)); line-height: 1.15; }
+.deck-key.is-large.has-live:not(.is-slider) { padding-top: calc(max(12px, var(--live)) * 1.5); }
+.deck-key.is-large[data-labelpos="top"].has-live:not(.is-slider) { padding-top: 6px; padding-bottom: calc(max(12px, var(--live)) * 1.5); }
+.deck-key.is-large[data-labelpos="top"]:not(.is-slider) .deck-key-live { top: auto; bottom: calc(var(--live) * .35); }
+.deck-key.is-slider.is-large .deck-key-live { font-size: 1em; }
+/* A neon tube runs along the edge: the figure starts inside it. */
+.deck-root[data-capstyle="neon"] .deck-key.has-live:not(.is-slider, [data-low], [data-labelpos="top"]) .deck-key-live { top: calc(var(--tube-in) + var(--tube) + 3px); }
+.deck-root[data-capstyle="neon"] .deck-key.has-live[data-labelpos="top"]:not(.is-slider, [data-low]) .deck-key-live { bottom: calc(var(--tube-in) + var(--tube) + 3px); }
+/* Three things on one small cell: they stand closer. */
+.deck-key.has-live:not(.is-large, .is-slider, .has-card) { gap: 2px; padding-bottom: 3px; }
+.deck-key.has-live:not(.is-large, .is-slider, .has-card, [data-icosize]) { --ico-scale: .84; }
+.deck-root[data-shape="circle"] .deck-key.is-large.has-live:not(.is-slider, [data-low], [data-labelpos="top"]) .deck-key-live { top: calc(var(--deck-cell, 76px) * .1); }
+/* One row high: the figure stands beside the icon, as tall as the key allows. */
+.deck-key[data-low].has-live:not(.is-slider, .has-card) { --live: calc(var(--deck-cell-f, var(--deck-cell, 76px)) * .3); padding: 6px 46% 6px 6px; }
+.deck-key[data-low]:not(.is-slider, .has-card) .deck-key-live { inset: 0 5% 0 50%; display: grid; align-items: center; }
+/* The margin of a whole picture follows the short side (a share of the width left a wide key a stamp), and
+   the picture stops where its name begins. */
+.deck-key.is-large.has-image.fit-contain .deck-ico img { padding: calc(var(--deck-cell, 76px) * .09 * var(--grow)); }
+.deck-key.has-image.fit-contain:has(> .deck-label:not(:empty)) .deck-ico { bottom: calc(var(--deck-cell, 76px) * .2 * var(--grow, 1)); }
+.deck-key.has-image.fit-contain:has(> .deck-label:not(:empty)) .deck-ico img { padding-bottom: 2px; }
+.deck-key.has-image.fit-contain[data-labelpos="hidden"] .deck-ico { bottom: 0; }
+.deck-key.has-image.fit-contain[data-labelpos="top"]:has(> .deck-label:not(:empty)) .deck-ico { top: calc(var(--deck-cell, 76px) * .2 * var(--grow, 1)); bottom: 0; }
 
 /* The size being chosen, over the keys it will take. A page of small keys has no fixed places: the
    ghost names its cell there too. */
@@ -38,23 +65,34 @@
 .deck-grid:not(.has-large):has(> .deck-size-ghost) > .deck-key { grid-area: var(--key-y) / var(--key-x); }
 
 /* A tall fader: its name on top, the track under it, so the two never cross. Studio fills the whole key. */
-.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider.is-large[data-orient="v"] { justify-content: flex-start; padding-top: 7%; }
+.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider.is-large { --edge: calc(var(--deck-cell, 76px) * .1); justify-content: flex-start; padding-top: var(--edge); }
+.deck-root[data-capstyle="neon"] .deck-key.is-slider.is-large { --edge: calc(var(--tube-in) + var(--tube) + 6px); }
 .deck-root:not([data-capstyle="studio"]) .deck-key.is-slider.is-large[data-orient="v"] .deck-slider { inset: 22% 26% 7%; }
-.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider.is-large[data-orient="v"] .deck-key-live { bottom: 12%; }
+.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider.is-large[data-orient="v"]:not([data-low]) .deck-key-live { bottom: 12%; }
+.deck-root[data-shape="circle"]:not([data-capstyle="studio"]) .deck-key.is-slider.is-large { --edge: calc(var(--deck-cell, 76px) * .19); }
 /* A wide one the same way: name, track, figure. */
-.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider.is-large[data-orient="h"] { justify-content: flex-start; padding-top: 7%; }
-.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider.is-large[data-orient="h"] .deck-slider { inset: 42% 9% 34%; }
+.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider.is-large[data-orient="h"] .deck-slider { inset: 40% 12%; }
+.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider.is-large[data-orient="h"]:not([data-low]) .deck-key-live { bottom: var(--edge); }
+/* One row high there is no room for three lines: the name and the figure stand at the two sides. */
+.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider[data-low] { flex-direction: row; align-items: flex-start; justify-content: space-between; padding: calc(var(--edge) + 2px) 7% 0; }
+.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider[data-low] .deck-key-live { position: relative; inset: auto; flex: none; transform: none; }
+.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider[data-low] .deck-label { max-width: 72%; text-align: left; }
+.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider[data-low][data-orient="h"] .deck-slider { inset: 54% 7% 20%; }
+.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider[data-low][data-orient="v"] { align-items: center; padding: 0 7%; }
+.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider[data-low][data-orient="v"] .deck-label { max-width: 40%; --label-room: calc(2.1em * var(--key-w)); }
+.deck-root:not([data-capstyle="studio"]) .deck-key.is-slider[data-low][data-orient="v"] .deck-slider { inset: 14% 34% 14% auto; width: 14%; }
 
-/* Inside a neon tube all three stand clear of it. */
-.deck-root[data-capstyle="neon"] .deck-key.is-slider[data-orient="h"] .deck-key-live { bottom: calc(var(--tube-in) + var(--tube) + 5px); }
-.deck-root[data-capstyle="neon"] .deck-key.is-slider.is-large[data-orient="h"] .deck-slider { inset: 38% 10% 40%; }
+/* Inside a neon tube a small one stands clear of it too. */
+.deck-root[data-capstyle="neon"] .deck-key.is-slider:not(.is-large)[data-orient="h"] .deck-key-live { bottom: calc(var(--tube-in) + var(--tube) + 5px); }
 .deck-key-live:empty { display: none; }
 /* On a small fader the words stand on the track: its colour is deep enough for white. */
 @supports (color: oklch(from red l c h)) {
   .deck-root:not([data-capstyle="studio"], [data-capstyle="vivid"]) .deck-key.is-slider:not(.is-large) .deck-slider-fill { background: oklch(from var(--key-accent, var(--accent, #2b6cff)) min(l, .52) c h); }
 }
 /* The comic prints the figure on a slip of paper, no wider than the figure. */
-.deck-root[data-capstyle="vivid"] .deck-key.is-slider .deck-key-live { left: 50%; right: auto; width: max-content; padding: 0 8px; border-radius: 4px; transform: translateX(-50%); }
+.deck-root[data-capstyle="vivid"] .deck-key.is-slider:not([data-low]) .deck-key-live, .deck-root[data-capstyle="vivid"] .deck-key.is-large:not(.is-slider, [data-low]) .deck-key-live { left: 50%; right: auto; width: max-content; padding: 0 8px; border-radius: 4px; transform: translateX(-50%); }
+.deck-root[data-capstyle="vivid"] .deck-key.is-slider[data-low] .deck-key-live { width: max-content; padding: 0 8px; border-radius: 4px; }
+.deck-root[data-capstyle="vivid"] .deck-key[data-low]:not(.is-slider) .deck-key-live { inset: auto 8% auto auto; align-self: center; width: max-content; padding: 0 10px; border-radius: 5px; }
 
 /* On a phone the tile grows with its rows (PhoneView.css): while it is edited, by the toolbar and the pages
    under the keys too, so they keep the size a finger needs. */

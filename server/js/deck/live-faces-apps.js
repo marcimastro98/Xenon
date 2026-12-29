@@ -91,7 +91,7 @@ window.DeckLiveFacesApps = ({ el, tr, safeIconSrc, fillGlyphIcon, stateSnapshot 
       const scene = d.obsScene || '';
       const quiet = !scene && !d.obsStreaming && !d.obsRecording;
       card.classList.toggle('is-quiet', quiet);
-      picture(card, last.preview?.scene === scene ? last.preview?.image : '');
+      picture(card, scene && last.preview?.scene === scene ? last.preview?.image : '');
       for (const [cls, on, words, from] of [['live', d.obsStreaming, tr('deck_card_live', 'IN ONDA'), since.live], ['rec', d.obsRecording, 'REC', since.rec]]) {
         const pill = card.querySelector('.deck-card-pill.is-' + cls);
         pill.hidden = !on;
@@ -134,6 +134,7 @@ window.DeckLiveFacesApps = ({ el, tr, safeIconSrc, fillGlyphIcon, stateSnapshot 
       if (box.dataset.names !== names) { box.dataset.names = names; box.replaceChildren(...people.map(person)); }
       const cols = people.length < 2 ? 1 : people.length < 5 ? 2 : 3;   // as large as they can be, in even rows
       box.style.setProperty('--cols', String(cols));
+      box.style.setProperty('--count', String(people.length || 1));
       box.style.setProperty('--rows', String(Math.ceil(people.length / cols)));
       people.forEach((m, i) => {
         box.children[i].classList.toggle('is-speaking', !!m.speaking);

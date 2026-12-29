@@ -20,6 +20,17 @@
   box-shadow: 2px 2px 0 var(--comic-pencil);
   filter: none;
 }
+/* On a large key it follows the cell: a share of the width of a wide one covered the whole key. */
+.deck-root[data-capstyle="vivid"] .deck-key.is-large:not(.has-image, .is-slider, .has-card) .deck-ico {
+  width: calc(max(22px, var(--deck-cell, 76px) * .39) * var(--ico-scale, 1));
+}
+.deck-root[data-capstyle="vivid"] .deck-key[data-low]:not(.has-image, .is-slider, .has-card) .deck-ico {
+  width: calc(var(--deck-cell, 76px) * .32 * var(--ico-scale, 1));
+}
+/* A figure over it takes a third of a small key. */
+.deck-root[data-capstyle="vivid"] .deck-key.has-live:not(.is-large, .has-image, .is-slider, .has-card) .deck-ico {
+  width: calc(var(--deck-cell, 76px) * .36 * var(--ico-scale, 1));
+}
 .deck-root[data-capstyle="vivid"] .deck-key:not(.has-image, .is-slider, .has-card) .deck-ico :is(img, svg),
 .deck-root[data-capstyle="vivid"] .deck-key:not(.has-image, .is-slider, .has-card) .deck-ico.is-img-small img {
   max-width: 72%;
@@ -49,7 +60,9 @@
   line-height: 1.05;
   text-shadow: none !important;
 }
+.deck-root[data-capstyle="vivid"] .deck-key:not(.has-card) .deck-label.is-bold { font-weight: 800; }
 .deck-root[data-capstyle="vivid"] .deck-key.has-image .deck-label {
+  position: absolute;
   left: 5px;
   right: 5px;
   bottom: 5px;
@@ -144,14 +157,15 @@
 }
 .deck-root[data-capstyle="vivid"] .deck-np {
   filter: none;
-  background: color-mix(in srgb, var(--comic-cyan) 16%, var(--comic-paper)) !important;
+  background: color-mix(in srgb, var(--deck-np-accent, var(--comic-cyan)) 16%, var(--comic-paper)) !important;
   border: 2px solid var(--comic-ink);
   border-radius: 9px 13px 8px 12px / 12px 8px 13px 9px;
   box-shadow: 3px 3px 0 var(--comic-pencil), inset 1px 1px 0 color-mix(in srgb, white 70%, transparent);
 }
 .deck-root[data-capstyle="vivid"] .deck-np.is-idle { filter: none; }
-.deck-root[data-capstyle="vivid"] .deck-np-bg,
-.deck-root[data-capstyle="vivid"] .deck-np-userbg { opacity: .1 !important; filter: grayscale(.45) contrast(.8); }
+.deck-root[data-capstyle="vivid"] .deck-np-bg { opacity: .1 !important; filter: grayscale(.45) contrast(.8); }
+.deck-root[data-capstyle="vivid"] .deck-np-userbg { filter: saturate(.85) contrast(.92); }
+.deck-root[data-capstyle="vivid"] .deck-np-userbg::after { background: var(--comic-paper); opacity: calc(.4 + var(--deck-np-userdim, .4) * .6); }
 .deck-root[data-capstyle="vivid"] .deck-np::before,
 .deck-root[data-capstyle="vivid"] .deck-np.has-accent::before {
   background: radial-gradient(circle, color-mix(in srgb, var(--comic-pencil) 45%, transparent) 0 .7px, transparent .9px) 0 0 / 8px 8px;
@@ -181,7 +195,7 @@
 }
 .deck-root[data-capstyle="vivid"] .deck-np-vol-fill,
 .deck-root[data-capstyle="vivid"] .deck-np.has-accent .deck-np-vol-fill {
-  background: var(--comic-red);
+  background: var(--deck-np-accent, var(--comic-red));
   box-shadow: none;
 }
 .deck-root[data-capstyle="vivid"] .deck-np-btn,
@@ -191,7 +205,7 @@
   border: 1.5px solid var(--comic-ink);
   box-shadow: 1.5px 1.5px 0 var(--comic-pencil);
 }
-.deck-root[data-capstyle="vivid"] .deck-np-btn.primary { background: var(--comic-yellow); }
+.deck-root[data-capstyle="vivid"] .deck-np-btn.primary { background: color-mix(in srgb, var(--deck-np-accent, var(--comic-yellow)) 70%, var(--comic-paper)); }
 
 /* The profile menu is portaled to body, outside .deck-root. */
 :root[data-style="comic"] .deck-pmenu {

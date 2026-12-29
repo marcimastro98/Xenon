@@ -85,6 +85,12 @@
 .deck-root[data-capstyle="neon"] .deck-key .deck-ico { filter: drop-shadow(0 0 1.5px var(--neon)) drop-shadow(0 0 7px var(--neon)); }
 .deck-root[data-capstyle="neon"] .deck-key .deck-ico :is(svg, img) { filter: none; }
 .deck-root[data-capstyle="neon"] .deck-key .deck-label { text-shadow: none; filter: drop-shadow(0 0 1.5px var(--neon)) drop-shadow(0 0 5px var(--neon)); max-width: 84%; }   /* a shadow of the text would be cut at the label's box */
+/* The two colours of the gas, on the wall behind the tube. */
+.deck-root[data-capstyle="neon"] .deck-key.has-gradient {
+  --kg-c1: color-mix(in srgb, var(--key-accent, #2b6cff) 34%, #07080c);
+  --kg-c2: color-mix(in srgb, var(--key-accent2, #7aa2ff) 30%, #07080c);
+  background: linear-gradient(118deg, rgba(255, 255, 255, .055), transparent 34%), var(--kg-face);
+}
 .deck-root[data-capstyle="neon"] .deck-key.has-gradient::before {
   box-shadow:
     -1px -1px 2px 1px var(--key-accent, #2b6cff), 1px 1px 2px 1px var(--key-accent2, #7aa2ff),
@@ -129,9 +135,11 @@
 .deck-root[data-capstyle="glass"] .deck-key.has-accent { --stain: var(--key-accent, #2b6cff); }
 .deck-root[data-capstyle="glass"] .deck-key.has-gradient {
   --stain-far: var(--key-accent2, #7aa2ff);
+  --kg-c1: color-mix(in srgb, var(--key-accent, #2b6cff) 40%, transparent);
+  --kg-c2: color-mix(in srgb, var(--stain-far) 40%, transparent);
   background:
     radial-gradient(120% 80% at 14% -12%, rgba(255, 255, 255, .17), transparent 60%),
-    linear-gradient(142deg, color-mix(in srgb, var(--key-accent, #2b6cff) 40%, transparent), color-mix(in srgb, var(--stain-far) 40%, transparent)),
+    var(--kg-face),
     rgba(12, 16, 26, .34);
 }
 .deck-root[data-capstyle="glass"] .deck-key.is-empty {

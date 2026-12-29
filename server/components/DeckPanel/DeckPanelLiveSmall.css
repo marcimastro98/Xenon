@@ -22,8 +22,8 @@
 /* ── Discord: the people alone, in all the room there is ── */
 @container (max-width: 80px) or ((max-height: 80px) and (max-aspect-ratio: 17/10)) {
   .is-discord .deck-card-words { display: none; }
-  .is-discord .deck-card-people { padding: 0; --gap: 4px; }
-  .is-discord .deck-card-person { width: clamp(7px, min(var(--across), calc((100cqh - 2 * var(--deck-pad)) / var(--rows, 1) - var(--gap))), 60px); font-size: 7px; line-height: 1; min-height: 0; }
+  .is-discord .deck-card-people { padding: 0; --gap: 4px; --words: 0px; }
+  .is-discord .deck-card-person { width: clamp(7px, min(var(--across), var(--down)), 60px); font-size: clamp(9px, calc(14cqmin * var(--xe-cu, 1)), 18px); line-height: 1; min-height: 0; }
   .is-discord .deck-card-person.is-speaking { box-shadow: 0 0 0 2px #3ddc84; }
 }
 
@@ -31,12 +31,14 @@
 
 /* ── The PC: a reading on one line, then the processor alone ── */
 @container (max-width: 150px) { .deck-card-meterhead .deck-card-sub { display: none; } }
+@container (max-height: 120px) { .is-pc .deck-card-graph { height: 36%; } }
+@container (max-height: 80px) { .is-pc .deck-card-graph { display: none; } }
 @container (max-height: 60px) {
   .is-pc .deck-card-meter { flex-direction: row; align-items: center; justify-content: center; gap: 4px; padding: 0 4px; }
   .is-pc .deck-card-meterhead { flex: none; }
   .is-pc .deck-card-meterhead .deck-card-sub, .is-pc .deck-card-graph { display: none; }
 }
-@container (max-width: 120px) or ((max-width: 175px) and (max-height: 60px)) { .is-pc .deck-card-meter:not(:first-child) { display: none; } }
+@container ((max-width: 120px) and (max-height: 190px)) or ((max-width: 175px) and (max-height: 60px)) { .is-pc .deck-card-meter:not(:first-child) { display: none; } }
 @container (max-width: 74px) { .is-pc .deck-card-meterhead { display: none; } }
 
 @container (max-height: 60px) { .is-pc .deck-card-meter > .deck-card-big { font-size: clamp(13px, calc(42cqh * var(--xe-cu, 1)), 20px); } }
@@ -55,5 +57,107 @@
 @container (max-height: 60px) { .is-timer .deck-card-title, .is-claude .deck-card-limit { display: none; } }
 
 /* A wide fader keeps its figure whole: the name gives way. */
-.deck-root[data-capstyle="studio"] .deck-key.is-slider.is-large[data-orient="h"] .deck-key-live { flex: none; }
-.deck-root[data-capstyle="studio"] .deck-key.is-slider.is-large[data-orient="h"] .deck-label { min-width: 0; flex: 0 1 auto; }
+.deck-root[data-capstyle="studio"] .deck-key.is-slider.is-large[data-orient="h"]:not([data-tall]) .deck-key-live { flex: none; }
+.deck-root[data-capstyle="studio"] .deck-key.is-slider.is-large[data-orient="h"]:not([data-tall]) .deck-label { min-width: 0; flex: 0 1 auto; }
+
+/* ── One cell across ── the words take a second line, and what stood side by side is stacked. A card with a
+   margin counts only what is inside it, so 80px here is a key of about 105. */
+@container (max-width: 130px) and (min-height: 78px) and (max-height: 149px) {
+  .is-music .deck-card-title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  .is-music .deck-card-sub { display: none; }
+}
+@container (max-width: 130px) and (max-aspect-ratio: 5/4) {
+  .is-clock .deck-card-big { font-size: min(calc(33cqw * var(--xe-cu, 1)), calc(52cqh * var(--xe-cu, 1))); text-align: center; }
+  .is-clock .deck-card-half:not(:empty) { display: block; margin: .2em 0 0; }
+  :is(.is-clock, .is-claude) .deck-card-sub, :is(.is-home, .is-claude) .deck-card-title { white-space: normal; text-wrap: balance; }
+  .is-weather .deck-card-now { flex-direction: column; gap: 2cqh; margin: auto; text-align: center; }
+  .is-weather .deck-card-sky { width: min(40cqh, 62cqw); }
+  .is-weather .deck-card-big { font-size: min(calc(38cqh * var(--xe-cu, 1)), calc(42cqw * var(--xe-cu, 1))); }
+  .is-weather .deck-card-now .deck-card-sub { white-space: normal; text-wrap: balance; }
+  .is-agenda .deck-card-event { font-size: clamp(11.5px, calc(14cqw * var(--xe-cu, 1)), 20px); }
+  .is-agenda .deck-card-event > .deck-card-sub { white-space: normal; font-size: max(10px, .8em); }
+  .is-agenda .deck-card-event > b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow-wrap: break-word; hyphens: auto; }
+  .deck-card-limit { grid-template-columns: minmax(0, 1fr) auto; gap: 3px 4px; font-size: clamp(10px, calc(13cqw * var(--xe-cu, 1)), 18px); }
+  .deck-card-limit > .deck-card-track { grid-row: 2; grid-column: 1 / -1; }
+}
+@container (max-width: 130px) and (max-height: 130px) and (max-aspect-ratio: 5/4) {
+  .is-weather .deck-card-now .deck-card-sub, .is-claude .deck-card-title { display: none; }
+  .is-claude .deck-card-sub { opacity: 1; font-weight: 600; }
+}
+@container (max-width: 60px) { .is-clock .deck-card-sub { display: none; } .is-claude .deck-card-sub { font-size: 10.5px; } }
+@container (max-width: 60px) and (max-height: 60px) { .is-agenda:not(.is-quiet) .deck-card-event > .deck-card-sub { display: none; } }
+/* And tall: the hour over the minutes, the people in one column. */
+@container (max-width: 150px) and (max-aspect-ratio: 3/5) {
+  .is-clock .deck-card-big { font-size: min(calc(62cqw * var(--xe-cu, 1)), calc(27cqh * var(--xe-cu, 1))); }
+  .is-clock :is(.deck-card-hour-of, .deck-card-minute-of) { display: block; line-height: .98; }
+  .is-clock .deck-card-between { display: none; }
+  .is-clock .deck-card-sub { font-size: clamp(10px, calc(12cqw * var(--xe-cu, 1)), 18px); }
+  .is-discord .deck-card-people { grid-template-columns: auto; }
+  .is-discord .deck-card-person { --across: 74cqw; --rows: var(--count, 1); }
+}
+/* The readings of a tall narrow key, one under the other. */
+.deck-key[data-slim] > .is-pc { grid-auto-flow: row; grid-auto-rows: minmax(0, 1fr); }
+.deck-key[data-slim] > .is-pc .deck-card-meter { display: flex; gap: 2px; padding: clamp(6px, 7cqw, 14px); }
+.deck-key[data-slim] > .is-pc .deck-card-meterhead { display: flex; font-size: clamp(10.5px, calc(9cqw * var(--xe-cu, 1)), 18px); }
+.deck-key[data-slim] > .is-pc .deck-card-big { font-size: min(calc(12cqh * var(--xe-cu, 1)), calc(32cqw * var(--xe-cu, 1)), 92px); }
+.deck-key[data-slim] > .is-pc .deck-card-graph { height: 36%; }
+.deck-root[data-shape="circle"] .deck-key[data-slim] > .is-pc .deck-card-meter { padding-inline: var(--deck-pad); }
+.deck-root[data-shape="circle"] .deck-key[data-slim] > .is-pc .deck-card-meter:first-child { padding-top: var(--deck-pad); }
+@container (max-height: 190px) { .deck-key[data-slim] > .is-pc .deck-card-meter[data-metric="ram"] { display: none; } }
+
+/* On a round key the middle is the widest place. */
+@container (max-width: 80px) {
+  .deck-root[data-shape="circle"] .deck-card-pills { left: 0; right: 0; top: max(8px, 13cqh); justify-content: center; }
+  .deck-root[data-shape="circle"] .is-agenda .deck-card-event { text-align: center; }
+}
+@container (max-width: 130px) and (max-height: 130px) {
+  .deck-root[data-shape="circle"] .deck-card-pills { left: 0; right: 0; top: max(8px, 13cqh); justify-content: center; }
+}
+@container (max-width: 66px) { .deck-root[data-shape="circle"] .deck-card-pill.is-live:not([hidden]) + .is-rec { display: none; } }
+
+/* ── One row high and wide ── larger words, and the next events side by side. */
+@container (max-height: 120px) and (min-aspect-ratio: 5/2) {
+  :is(.is-music, .is-obs) .deck-card-title { font-size: clamp(13px, calc(17cqh * var(--xe-cu, 1)), 20px); }
+  .is-music .deck-card-sub { font-size: clamp(11px, calc(13cqh * var(--xe-cu, 1)), 16px); }
+  .deck-key[data-wide] > :is(.is-home, .is-discord) .deck-card-title { font-size: clamp(13px, calc(25cqh * var(--xe-cu, 1)), 26px); }
+  .deck-key[data-wide] > :is(.is-home, .is-discord) .deck-card-sub { font-size: clamp(11.5px, calc(19cqh * var(--xe-cu, 1)), 20px); }
+  .deck-key[data-wide] > .is-agenda .deck-card-event { font-size: clamp(12.5px, calc(26cqh * var(--xe-cu, 1)), 24px); }
+}
+@container (max-height: 120px) and (min-width: 270px) {
+  .is-agenda:not(.is-quiet) .deck-card-list { column-gap: 4%; }
+  .is-agenda:not(.is-quiet) .deck-card-event { width: 48%; }
+}
+
+/* ── Nothing to say: no song, no call, OBS closed, no event ── the key keeps its colour and its icon, and
+   the words say why. */
+.deck-card-mark {
+  display: none; position: absolute !important; inset: 0 0 34%; place-items: center; pointer-events: none;
+  font-size: clamp(20px, calc(32cqmin * var(--xe-cu, 1)), 130px); line-height: 1; color: color-mix(in oklab, var(--tint) 55%, #fff);
+}
+.deck-card-mark :is(svg, img) { display: block; width: 1em; height: 1em; fill: currentColor; object-fit: contain; }
+.is-quiet > .deck-card-mark { display: grid; }
+.is-music.is-quiet > .deck-card-mark { bottom: 44%; }
+.deck-card:is(.is-music, .is-obs).is-quiet { background: linear-gradient(165deg, color-mix(in oklab, var(--tint) 34%, #171b25), color-mix(in oklab, var(--tint) 13%, #0f121a)); }
+.deck-card:is(.is-music, .is-obs).is-quiet::after { display: none; }
+.is-obs.is-quiet .deck-card-sub { white-space: normal; text-wrap: balance; }
+.is-discord.is-quiet > .deck-card-people { display: none; }
+.deck-key.has-card > .is-discord.is-quiet { flex-direction: column; align-items: flex-start; justify-content: flex-end; }
+.deck-key.has-card > .is-discord.is-quiet > .deck-card-words { flex: none; max-width: 100%; }
+.deck-card.is-agenda.is-quiet { align-items: end; }
+@container (max-width: 80px) or ((max-height: 60px) and (max-aspect-ratio: 17/10)) { :is(.is-music, .is-obs, .is-discord).is-quiet > .deck-card-mark { bottom: 0; } }
+@container (max-width: 80px) and (min-height: 100px) { .is-music.is-quiet > .deck-card-mark { bottom: 44%; } }
+@container (max-width: 100px) and (max-height: 100px) and (min-width: 61px) and (min-height: 61px) { .is-agenda.is-quiet > .deck-card-mark { display: none; } }
+@container (max-width: 130px) and (max-height: 130px) { .is-obs.is-quiet .deck-card-sub { display: none; } }
+/* Too small for the sentence: the icon alone. */
+@container (max-width: 60px) or ((max-width: 130px) and (max-height: 60px)) {
+  .is-agenda.is-quiet > .deck-card-list, .is-weather.is-quiet .deck-card-sub { display: none; }
+  .is-agenda.is-quiet > .deck-card-mark { bottom: 0; }
+}
+@container (max-width: 150px) and (max-aspect-ratio: 5/4) { .is-quiet > .deck-card-mark { font-size: calc(44cqw * var(--xe-cu, 1)); } }
+/* One row high the icon stands before the words. */
+.deck-key[data-low] > .is-quiet > .deck-card-mark { inset: 0 auto 0 var(--deck-pad); font-size: calc(36cqh * var(--xe-cu, 1)); }
+.deck-key[data-low] > :is(.is-discord, .is-agenda).is-quiet > .deck-card-mark { font-size: calc(48cqh * var(--xe-cu, 1)); }   /* these count without their margin */
+.deck-key[data-low] > :is(.is-discord, .is-agenda).is-quiet { padding-left: calc(var(--deck-pad) * 1.7 + var(--deck-cell, 90px) * .36); }
+.deck-key[data-low] > .is-discord.is-quiet { justify-content: center; }
+.deck-key[data-low] > .is-agenda.is-quiet { align-items: center; }
+.deck-key[data-low] > .is-quiet > .deck-card-foot { left: calc(var(--deck-pad) * 1.7 + 36cqh); top: 0; bottom: 0; align-content: center; }

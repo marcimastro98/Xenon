@@ -92,7 +92,7 @@
   background:
     radial-gradient(circle at 14% 18%, color-mix(in srgb, var(--comic-pencil) 44%, transparent) 0 .6px, transparent .8px) 0 0 / 10px 10px,
     linear-gradient(103deg, transparent 0 48%, color-mix(in srgb, var(--comic-yellow) 18%, transparent) 48% 52%, transparent 52%),
-    var(--deck-comic-board) !important;
+    color-mix(in srgb, var(--deck-comic-board) calc(var(--deck-plate-alpha, 1) * 100%), transparent) !important;
   border: 2px solid var(--comic-ink) !important;
   border-radius: 14px 20px 13px 18px / 18px 13px 20px 14px;
   box-shadow:
@@ -101,8 +101,8 @@
     inset -2px -2px 0 color-mix(in srgb, var(--comic-pencil) 48%, transparent) !important;
 }
 /* The comic board repaints .deck-device itself, so the base chassis layer would
-   cover it. Dropping the layer also drops the transparency knob here, which is
-   correct: this theme draws its own object, not a moulded plastic body. */
+   cover it. The board and the paper under the keys fade with the transparency
+   themselves; the ink stays. */
 .deck-root[data-capstyle="vivid"] .deck-device::after { display: none; }
 .deck-root[data-capstyle="vivid"] .deck-device::before {
   inset: 4px;
@@ -152,7 +152,7 @@
   background:
     linear-gradient(112deg, color-mix(in srgb, var(--comic-cyan) 14%, transparent), transparent 38%),
     linear-gradient(292deg, color-mix(in srgb, var(--comic-red) 12%, transparent), transparent 42%),
-    var(--deck-comic-paper) !important;
+    color-mix(in srgb, var(--deck-comic-paper) calc(var(--deck-well-alpha, 1) * 100%), transparent) !important;
   border: 2px solid var(--comic-ink);
   border-radius: 11px 16px 10px 14px / 15px 10px 16px 11px;
   box-shadow:
@@ -197,13 +197,11 @@
 }
 .deck-root[data-capstyle="vivid"] .deck-well-bg {
   z-index: 0;
-  opacity: .16;
-  filter: grayscale(.25) contrast(.75) brightness(1.35);
-  mix-blend-mode: multiply;
+  filter: saturate(.85) contrast(.92);
 }
 .deck-root[data-capstyle="vivid"] .deck-well-bg::after {
-  background: var(--comic-paper);
-  opacity: .52;
+  background: var(--comic-paper);   /* the darkness of the other styles is paper laid over it here */
+  opacity: calc(.25 + var(--deck-well-dim, .3) * .75);
 }
 .deck-root[data-capstyle="vivid"] .deck-grid { z-index: 2; }
 

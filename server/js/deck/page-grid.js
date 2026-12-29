@@ -38,6 +38,8 @@
     node.classList.toggle('is-large', cell.w > 1 || cell.h > 1);
     node.toggleAttribute('data-wide', cell.w > cell.h);
     node.toggleAttribute('data-tall', cell.h > cell.w);
+    node.toggleAttribute('data-low', cell.w > 1 && cell.h === 1);
+    node.toggleAttribute('data-slim', cell.w < 3 && cell.h > cell.w);
   }
 
   function shape(grid, { cols, rows, large }) {

@@ -11,7 +11,7 @@
 .deck-root[data-plate="studio"]:not([data-capstyle="vivid"]) .deck-well:not(:has(> .deck-well-bg)) { padding: 0; }
 .deck-root[data-plate="studio"]:not([data-capstyle="vivid"]) .deck-well.is-swiping:not(:has(> .deck-well-bg)) { padding: 0; }
 
-.deck-root[data-capstyle="studio"] { --deck-radius: clamp(10px, calc(var(--deck-key-min, 76px) * .21), 26px); }
+.deck-root[data-capstyle="studio"]:not([data-shape="square"]) { --deck-radius: clamp(10px, calc(var(--deck-key-min, 76px) * .21), 26px); }
 .deck-root[data-capstyle="studio"] .deck-key {
   --ink: #e9ecf3; --rubber: #232833;
   background:
@@ -34,9 +34,9 @@
 /* A colour lightened until it reads on the dark key, whatever it is. */
 .deck-root[data-capstyle="studio"] .deck-key.has-accent .deck-ico { color: color-mix(in oklab, var(--key-accent, #2b6cff) 62%, #fff); }
 .deck-root[data-capstyle="studio"] .deck-key.has-gradient {
-  background: url("../../assets/deck/grain.png") 0 0 / 64px, linear-gradient(150deg,
-    color-mix(in oklab, var(--key-accent, #2b6cff) 46%, #161a22),
-    color-mix(in oklab, var(--key-accent2, #7aa2ff) 26%, #161a22));
+  --kg-c1: color-mix(in oklab, var(--key-accent, #2b6cff) 46%, #161a22);
+  --kg-c2: color-mix(in oklab, var(--key-accent2, #7aa2ff) 34%, #161a22);
+  background: url("../../assets/deck/grain.png") 0 0 / 64px, var(--kg-face);
 }
 .deck-root[data-capstyle="studio"] .deck-key.is-on:not(.has-card) {
   --lamp: color-mix(in oklab, var(--key-on, var(--accent, #7aa2ff)) 88%, #0d1016);
@@ -51,6 +51,7 @@
     0 2px 0 color-mix(in srgb, var(--lamp) 45%, #000),
     0 0 18px color-mix(in srgb, var(--key-on, var(--accent, #7aa2ff)) 48%, transparent);
 }
+.deck-root[data-capstyle="studio"] .deck-key.is-on.has-gradient:not(.has-card) { background: url("../../assets/deck/grain.png") 0 0 / 64px, var(--kg-face); }
 .deck-root[data-capstyle="studio"] .deck-key.is-on:not(.has-card) :is(.deck-ico, .deck-label) { color: #fff; }
 /* A light colour is taken down until the white word on it reads. */
 @supports (color: oklch(from red l c h)) {
@@ -63,7 +64,7 @@
 }
 .deck-root[data-capstyle="studio"] .deck-key:active,
 .deck-root[data-capstyle="studio"] .deck-key.is-pressed { transform: translateY(2px) scale(.97); filter: brightness(1.22); }
-.deck-root[data-capstyle="studio"] .deck-label { font-weight: 550; }
+.deck-root[data-capstyle="studio"] .deck-label:not(.is-bold) { font-weight: 550; }
 
 /* What a large key shows is set into the pad: the same lit edge over it. */
 .deck-root[data-capstyle="studio"] .deck-key.has-card:not(.is-on)::before {
@@ -76,6 +77,8 @@
 .deck-root[data-capstyle="studio"] .deck-key.is-slider .deck-slider-fill { background: linear-gradient(180deg, rgba(255, 255, 255, .14), transparent 30%, rgba(0, 0, 0, .16)), color-mix(in oklab, var(--key-accent, var(--accent, #2b6cff)) 74%, #0d1016); }
 .deck-root[data-capstyle="studio"] .deck-key.is-slider .deck-label { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
 .deck-root[data-capstyle="studio"] .deck-key.is-slider .deck-key-live { background: none; border: 0; box-shadow: none; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
-.deck-root[data-capstyle="studio"] .deck-key.is-slider.is-large[data-orient="h"] { flex-direction: row; justify-content: space-between; padding: 0 9%; }
-.deck-root[data-capstyle="studio"] .deck-key.is-slider.is-large[data-orient="h"] .deck-key-live { position: relative; inset: auto; padding: 0; font-size: 1.15em; }
-.deck-root[data-capstyle="studio"] .deck-key.is-slider.is-large[data-orient="h"] .deck-label { max-width: 70%; }
+.deck-root[data-capstyle="studio"] .deck-key.is-slider.is-large[data-orient="h"]:not([data-tall]) { flex-direction: row; justify-content: space-between; padding: 0 9%; }
+.deck-root[data-capstyle="studio"] .deck-key.is-slider.is-large[data-orient="h"]:not([data-tall]) .deck-key-live { position: relative; inset: auto; padding: 0; font-size: 1.15em; }
+.deck-root[data-capstyle="studio"] .deck-key.is-slider.is-large[data-orient="h"]:not([data-tall]) .deck-label { max-width: 70%; }
+/* Any other large one: the value right under the name. */
+.deck-root[data-capstyle="studio"] .deck-key.is-slider.is-large:is([data-orient="v"], [data-tall]) .deck-key-live { position: relative; inset: auto; font-size: 1.15em; }

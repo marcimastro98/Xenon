@@ -181,15 +181,15 @@ body.perf-mode .deck-key.is-glint::after { display: none; }
 .deck-label[data-fit="10.5"] { --label-em: 10.5; }
 .deck-key .deck-label {
   flex: 0 0 auto;
-  font-size: max(var(--label-min, 8.5px), clamp(.68em, calc(6.2em / var(--label-em, 1)), 1em));
+  font-size: max(var(--label-min, 8.5px), clamp(.68em, calc(var(--label-room, 6.2em) / var(--label-em, 1)), 1em));
   max-width: 100%; overflow: hidden; hyphens: auto; overflow-wrap: break-word; line-height: 1.15;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; text-wrap: balance;
   font-weight: 600; letter-spacing: .01em; text-shadow: 0 1px 2px rgba(0,0,0,.7);
 }
 /* Per-key label styling: weight, size preset, position (top / hidden). */
 .deck-key .deck-label.is-bold { font-weight: 800; }
-.deck-key[data-labelsize="sm"] .deck-label { font-size: clamp(.6em, calc(6.2em / var(--label-em, 1)), .82em); }
-.deck-key[data-labelsize="lg"] .deck-label { font-size: clamp(.84em, calc(6.2em / var(--label-em, 1)), 1.24em); }
+.deck-key[data-labelsize="sm"] .deck-label { font-size: max(var(--label-min, 8.5px), clamp(.6em, calc(var(--label-room, 6.2em) / var(--label-em, 1)), .82em)); }
+.deck-key[data-labelsize="lg"] .deck-label { font-size: max(var(--label-min, 8.5px), clamp(.84em, calc(var(--label-room, 6.2em) / var(--label-em, 1)), 1.24em)); }
 .deck-key[data-labelpos="top"] .deck-label { order: -1; }
 .deck-key[data-labelpos="hidden"] .deck-label { display: none; }
 /* Hover lift (pointer devices only) + press depression for tactile feel.

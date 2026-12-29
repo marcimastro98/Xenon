@@ -9,6 +9,7 @@ window.DeckLiveCards = (kit) => {
   const FACES = { ...pc.faces, ...apps.faces, now: strip.face };
   const Data = window.DeckLiveData;
   const TICK_MS = 1000;
+  const WITH_MARK = ['music', 'obs', 'discord', 'agenda'];   // with nothing to say these show their icon
   let timer = 0;
 
   /** Puts the card on a key's node, over its icon and name. */
@@ -19,10 +20,18 @@ window.DeckLiveCards = (kit) => {
     const card = document.createElement('div');
     card.className = 'deck-card is-' + id;
     face.make(card, key);
+    if (WITH_MARK.includes(id)) card.appendChild(mark(id, key));
     node.classList.add('has-card');
     node.dataset.show = id;
     node.appendChild(card);
     watch(card, id, key);
+  }
+
+  function mark(id, key) {
+    const node = document.createElement('div');
+    node.className = 'deck-card-mark';
+    kit.fillGlyphIcon(node, key.icon || { type: 'builtin', value: window.DeckLiveCardsModel.CARDS[id].icon });
+    return node;
   }
 
   /** Keeps a node drawn by its face current while it is on screen: a card, or the strip's 'now'. */

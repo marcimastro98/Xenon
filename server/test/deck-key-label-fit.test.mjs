@@ -59,9 +59,15 @@ test('every page that draws the Deck loads the step before it', () => {
   assert.match(read('../js/layers/layer-tiles.js'), /deck: \{[\s\S]*?js: \['shared\/src\/format\.js',/);
 });
 
-test('the key shrinks a long title to two thirds at most, at every label size', () => {
+test('the key shrinks a long title to two thirds at most, at every label size, and never under 8.5px', () => {
   const css = read('../components/DeckPanel/DeckPanelKeys.css');
-  assert.match(css, /\.deck-key \.deck-label \{[^}]*font-size: max\(var\(--label-min, 8\.5px\), clamp\(\.68em, calc\(6\.2em \/ var\(--label-em, 1\)\), 1em\)\);/);
-  assert.match(css, /\[data-labelsize="sm"\] \.deck-label \{ font-size: clamp\(\.6em, calc\(6\.2em \/ var\(--label-em, 1\)\), \.82em\); \}/);
-  assert.match(css, /\[data-labelsize="lg"\] \.deck-label \{ font-size: clamp\(\.84em, calc\(6\.2em \/ var\(--label-em, 1\)\), 1\.24em\); \}/);
+  const size = (least, most) => `font-size: max(var(--label-min, 8.5px), clamp(${least}, calc(var(--label-room, 6.2em) / var(--label-em, 1)), ${most}));`;
+  assert.match(css, /\.deck-key \.deck-label \{[^}]*font-size:/);
+  assert.ok(css.includes(size('.68em', '1em')));
+  assert.ok(css.includes(`[data-labelsize="sm"] .deck-label { ${size('.6em', '.82em')} }`));
+  assert.ok(css.includes(`[data-labelsize="lg"] .deck-label { ${size('.84em', '1.24em')} }`));
+});
+
+test('a wide key gives its title more room', () => {
+  assert.match(read('../components/DeckPanel/DeckPanelSizes.css'), /\.deck-key\.is-large \.deck-label \{ --label-room: calc\(5\.4em \* var\(--key-w\)/);
 });

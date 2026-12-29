@@ -24,6 +24,7 @@
   --big: calc(var(--ed-cap) * 1.55); --deck-cell: calc(var(--big) / max(var(--key-w), var(--key-h)));
   --deck-cell-f: calc(var(--ed-cap-f, var(--ed-cap)) * 1.55 / max(var(--key-w), var(--key-h)));
   width: calc(var(--deck-cell) * var(--key-w)); height: calc(var(--deck-cell) * var(--key-h));
+  border-radius: min(var(--deck-radius), calc(var(--deck-cell) * .22));   /* the key is drawn smaller here, its corner too */
 }
 
 /* Its two faces, one over the other: side by side a large key left the window. */
