@@ -1,6 +1,6 @@
 // The first run in the app that draws widgets, on an invented monitor and Xeneon Edge
 // (tools/app-shots/scenes.mjs spreads these in). `step` says how far it goes: 'preset' is
-// "What do you use it for?" (`pick` taps one of its rows), 'key' the last one, "press the
+// "What do you use it for?" (`pick` taps one of its rows; `all` opens every layout as a picture first), 'key' the last one, "press the
 // key"; 'gear' is what the PC's hardware can do (the scene's `routes` say what was found; `on` taps
 // those switches); `late` waits past the 20 s after which that step offers another key; `done` is the moment after the press; `end` waits for the dialog to go, so the shot is
 // the dashboard the answers made (`mode` picks the first answer). `lang` shows it in another
@@ -9,7 +9,7 @@
 // the page, so it takes its options as the scene's `arg`, never from a closure.
 /* global setLang */
 
-async function firstRun({ step = '', pick = '', mode = '', late = false, done = false, end = false, live = false, lang = '', screens = 'edge', on = [] } = {}) {
+async function firstRun({ step = '', all = false, pick = '', mode = '', late = false, done = false, end = false, live = false, lang = '', screens = 'edge', on = [] } = {}) {
   const MAIN = { id: 'M1', name: 'DELL U2723QE', primary: true, width: 2560, height: 1440, x: 0, y: 0 };
   const DESKS = {
     edge: [MAIN, { id: 'M2', name: 'XENEON EDGE', edge: true, width: 2560, height: 720, x: 0, y: 1440 }],
@@ -30,7 +30,8 @@ async function firstRun({ step = '', pick = '', mode = '', late = false, done = 
   if (!step) return null;
   if (mode) { document.querySelector(`.ua-card[data-mode="${mode}"]`).click(); await pause(300); }
   await next(); // "What do you use it for?"
-  if (pick) { document.querySelector(`.ua-card[data-preset="${pick}"]`).click(); await pause(600); }
+  if (all) { document.querySelector('.uap-more').click(); await pause(600); }
+  if (pick) { document.querySelector(`[data-preset="${pick}"]`).click(); await pause(600); }
   if (step === 'preset') return null;
   await next(); // the key, or what the PC's hardware can do
   if (step === 'gear') {
@@ -106,6 +107,9 @@ export const firstRunScenes = {
   'first-run-old-shell': { sizes: ['desk'], open: noWidgetsFirstRun, arg: { shell: true } },
   'first-run': { sizes: ['desk', 'phone', 'edge'], open: firstRun, arg: {} },
   'first-run-preset': { sizes: ['desk', 'phone', 'edge', 'small-side'], open: firstRun, arg: { step: 'preset' } },
+  'first-run-preset-all': { sizes: ['desk', 'phone', 'edge', 'small-side', 'laptop'], open: firstRun, arg: { step: 'preset', mode: 'both', all: true, pick: 'music' } },
+  'first-run-preset-all-de': { sizes: ['desk', 'edge'], open: firstRun, arg: { step: 'preset', mode: 'both', all: true, pick: 'news', lang: 'de' } },
+  'first-run-preset-all-widgets': { sizes: ['desk'], open: firstRun, arg: { step: 'preset', mode: 'widgets', all: true, pick: 'football' } },
   'first-run-preset-gaming': { sizes: ['desk', 'edge'], open: firstRun, arg: { step: 'preset', pick: 'gaming' } },
   'first-run-preset-de': { sizes: ['desk', 'phone'], open: firstRun, arg: { step: 'preset', pick: 'work', lang: 'de' } },
   'first-run-key': { sizes: ['desk', 'phone', 'edge'], open: firstRun, arg: { step: 'key' } },

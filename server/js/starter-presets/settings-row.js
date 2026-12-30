@@ -1,6 +1,6 @@
 'use strict';
 
-// Settings → General → Dashboard: "Starter layouts". The first run's five layouts
+// Settings → General → Dashboard: "Starter layouts". The first run's layouts
 // (packages/core/src/starter-presets.js) for somebody who already has their dashboard: one tap
 // and the layout comes as a new page, with a card to keep it or take it back
 // (js/starter-presets/starter-page.js). Built here because index.html only shrinks, and only
@@ -49,7 +49,7 @@
       key.type = 'button';
       key.className = 'settings-btn';
       key.dataset.starter = id;
-      key.textContent = name;   // a product name: the same in every language
+      key.textContent = name;
       key.addEventListener('click', () => add(id, keys));
       return key;
     });

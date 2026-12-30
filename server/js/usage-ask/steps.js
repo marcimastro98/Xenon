@@ -76,7 +76,8 @@
     return window.UsageAskPreset.run(overlay.querySelector('.ua-right'), {
       ...kit, facts: known, widgetsOnly: answer.usage === 'widgets',
       picked: chosen,
-      onPick: (picked) => { chosen = picked.id; picture.preset(picked.picture, window.UsageAskPlan.deskPick(answer, picked, window.UsageAskPlan.shownNow())); },
+      onPick: (picked) => { chosen = picked.id; },
+      onLook: (seen) => picture.preset(seen.picture, window.UsageAskPlan.deskPick(answer, seen, window.UsageAskPlan.shownNow())),
     });
   }
 

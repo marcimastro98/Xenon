@@ -55,10 +55,12 @@
     return { T, facts };
   }
 
-  // The layouts by name, for the row that offers them; [] where the table did not arrive.
+  const nameOf = (T, id) => tr('starter_name_' + id, T.NAMES[id]);
+
+  // The layouts this PC can have, by name, for the row that offers them; [] where the table did not arrive.
   async function names() {
-    const { T } = await tableNow();
-    return T ? T.IDS.map((id) => ({ id, name: T.NAMES[id] })) : [];
+    const { T, facts } = await tableNow();
+    return T ? T.offered(facts).map((id) => ({ id, name: nameOf(T, id) })) : [];
   }
 
   // The places as the items of a page preset (js/presets/dashboard-presets.js).
@@ -93,7 +95,7 @@
     const made = T.resolve(id, facts);
     const layout = getDashboardLayout();
     const theirs = layout.widgets.deck && structuredClone(layout.widgets.deck);
-    const res = window.DashboardPresets.insertPreset(layout, { kind: 'page', name: T.NAMES[made.id], data: { items: items(made.page) } });
+    const res = window.DashboardPresets.insertPreset(layout, { kind: 'page', name: nameOf(T, made.id), data: { items: items(made.page) } });
     if (!res.ok) return { error: res.full ? 'full' : 'failed' };
     if (made.deck) ownDeck(layout, theirs, res.pageId);
     const landed = tilesOn(layout, res.pageId).length;
@@ -208,7 +210,7 @@
     let came = '';
     const started = window.LookTrial.trial({
       words: {
-        line: tr('starter_page_line', 'This is the {name} page.').replace('{name}', T.NAMES[id]),
+        line: tr('starter_page_line', 'This is the {name} page.').replace('{name}', nameOf(T, id)),
         keep: tr('starter_page_keep', 'Keep it'),
         back: tr('starter_page_back', 'Put it back as it was'),
       },

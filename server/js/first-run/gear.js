@@ -14,7 +14,7 @@
   const DRAWING = Object.freeze(['js/light-fx/pump-art.js', 'js/light-fx/pump-scene.js', 'js/first-run/gear-case.js', 'js/first-run/gear-picture.js', 'js/first-run/gear-rows.js']);
   // What the real lights do while they are tried, and the picture with them.
   const LOOK = Object.freeze({ style: 'turn', palette: Object.freeze(['#ff3d8b', '#ffb13d', '#4dffa8', '#4d8dff']), speed: 40 });
-  const PUMP_TRIES = 15;
+  const PUMP_TRIES = 30;   // the very first start took 11 s on a real PC, the next ones 1.5
   const PUMP_EVERY_MS = 1000;
 
   let reading = null;

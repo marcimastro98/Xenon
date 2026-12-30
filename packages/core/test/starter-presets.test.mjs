@@ -10,7 +10,7 @@ const presets = require('../src/starter-presets.js');
 const { DASHBOARD_WIDGET_IDS, DEFAULT_DASHBOARD_LAYOUT } = require('../../../server/grid/layout-defaults.js');
 const { normalizeDashboardLayout } = require('../../../server/grid/layout-normalize.js');
 
-const ALL = { can: { fanControl: true, powerStatus: true, frameStats: true }, found: ['discord', 'gaming', 'watts'] };
+const ALL = { can: { fanControl: true, powerStatus: true, frameStats: true }, found: ['discord', 'gaming', 'watts', 'code'] };
 const NONE = { can: {}, found: [] };
 const fresh = () => normalizeDashboardLayout(structuredClone(DEFAULT_DASHBOARD_LAYOUT));
 
@@ -89,11 +89,25 @@ test('the advice: a streamer app, then games, then OBS, then work, then a PC wit
   assert.equal(presets.advise({ can: {}, found: ['work', 'gaming'] }), 'gaming');
   assert.equal(presets.advise({ can: { fanControl: true }, found: ['work'] }), 'work');
   assert.equal(presets.advise({ can: { fanControl: true }, found: ['discord'] }), 'monitoring');
+  assert.equal(presets.advise({ can: {}, found: ['work', 'code'] }), 'coding', 'an editor for code says more than an office app');
+  assert.equal(presets.advise({ can: {}, found: ['work', 'code', 'gaming'] }), 'gaming');
   assert.equal(presets.advise(NONE), 'essentials');
 });
 
+test('a PC is offered the layouts it can have, the ones that suit it first', () => {
+  const none = presets.offered(NONE);
+  assert.deepEqual(none.slice(0, 4), ['essentials', 'gaming', 'monitoring', 'work']);
+  assert.deepEqual(presets.IDS.filter((id) => !none.includes(id)), ['friends', 'cooling', 'coding'], 'each is made around what this PC has not');
+  const all = presets.offered(ALL);
+  assert.deepEqual(all.slice(0, 4), ['gaming', 'friends', 'coding', 'monitoring']);
+  assert.deepEqual([...all].sort(), [...presets.IDS].sort(), 'every one, once');
+  for (const facts of [ALL, NONE, null, { can: {}, found: ['streaming', 'work'] }]) assert.equal(presets.offered(facts)[0], presets.advise(facts), 'the advised one leads');
+  assert.ok(!presets.offered({ can: {}, found: ['discord'] }).slice(0, 4).includes('friends'), 'Discord alone is not a player');
+});
+
 test('app names become signs, and what ships with the system says nothing', () => {
-  assert.deepEqual(presets.signsOf(['OBS Studio (64bit)', 'Steam', 'Visual Studio Code', 'Discord']), ['streaming', 'gaming', 'work', 'discord']);
+  assert.deepEqual(presets.signsOf(['OBS Studio (64bit)', 'Steam', 'Visual Studio Code', 'Discord']), ['streaming', 'gaming', 'work', 'code', 'discord']);
+  assert.deepEqual(presets.signsOf(['Slack', 'Claude']), ['work'], 'an assistant anyone can have says nothing about code');
   assert.deepEqual(presets.signsOf(['Streamlabs Desktop']), ['streaming', 'streamer']);
   assert.deepEqual(presets.signsOf(['Xbox', 'Microsoft Teams', 'Outlook', 'Steam Deck Tools', 'Codec Pack', 'Discordia']), []);
   assert.deepEqual(presets.signsOf([null, 7, '  steam  ']), ['gaming']);

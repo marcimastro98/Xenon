@@ -45,7 +45,7 @@ export const DASHBOARDS = [
 ];
 // The starter layouts as a PC that has everything gets them, on a wide screen, an Edge and a screen stood upright.
 // Essentials is the default layout: the pictures above are its own. Kept smaller than those:
-// there are fifteen, and they only have to tell one layout from another. The last is PC
+// there are dozens, and they only have to tell one layout from another. The last is PC
 // monitoring on a PC with no fans to read.
 export const PRESET_PICTURES = [...starter.IDS.filter((id) => id !== 'essentials'), 'monitoring-weather'];
 // The last field is how many large keys the Deck's tile holds at that shape (measured in the app,
@@ -55,12 +55,11 @@ export const PRESET_SHAPES = [
   ['edge', { width: 2560, height: 720, scale: 1 }, 1280, { cols: 6, rows: 2 }],
   ['tall', { width: 1080, height: 1920, scale: 1 }, 320, { cols: 8, rows: 2 }],   // drawn small: an upright screen is the narrow one of the picture
 ];
-// The desktop widgets only a starter layout places, shot like the three above.
-export const PRESET_WIDGETS = [
-  ['tasks', { x: 0, y: 0.1, w: 0.33, h: 0.5 }],
-  ['calendar', { x: 0.335, y: 0.1, w: 0.33, h: 0.5 }],
-];
-const EVERYTHING = { can: { fanControl: true, frameStats: true }, found: ['discord', 'watts'] };
+// The desktop widgets only a starter layout places, shot like the three of the default, three to a page.
+const SIDE_BY_SIDE = [0, 0.335, 0.67].map((x) => ({ x, y: 0.1, w: 0.33, h: 0.5 }));
+export const PRESET_WIDGETS = ['tasks', 'calendar', 'timer', 'discord', 'fans', 'lyrics', 'news', 'stocks', 'football']
+  .map((name, i) => [name, SIDE_BY_SIDE[i % SIDE_BY_SIDE.length]]);
+const EVERYTHING = { can: { fanControl: true, frameStats: true }, found: ['discord', 'watts', 'code'] };
 const FACTS = { 'monitoring-weather': { can: {}, found: [] } };
 export const DESK = ['desk', 1280];
 // The same desktop as a Mac shows it (menu bar, Dock): the first question shows it on macOS.
@@ -166,9 +165,10 @@ async function shootBasics(browser, base, tmp, save) {
 }
 
 async function shootPresets(browser, base, tmp, save, only) {
-  if (!only) {
-    const layer = await shootWidgets(browser, base, tmp, PRESET_WIDGETS);
-    for (const [name, rect] of PRESET_WIDGETS) await save(`widget-${name}`, await toWebp(browser, layer, WIDGET_WIDTH, rect));
+  for (let at = 0; !only && at < PRESET_WIDGETS.length; at += SIDE_BY_SIDE.length) {
+    const plan = PRESET_WIDGETS.slice(at, at + SIDE_BY_SIDE.length);
+    const layer = await shootWidgets(browser, base, tmp, plan);
+    for (const [name, rect] of plan) await save(`widget-${name}`, await toWebp(browser, layer, WIDGET_WIDTH, rect));
   }
   for (const id of PRESET_PICTURES.filter((p) => !only || p === only)) {
     for (const [shape, viewport, width, room] of PRESET_SHAPES) {

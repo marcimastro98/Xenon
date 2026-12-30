@@ -729,12 +729,12 @@ test('layouts that never come: after the moment, the key, and the first run goes
   assert.ok(d.document.querySelector('.uak'), 'on to the key');
 });
 
-test('Continue leads to the five layouts; nothing is placed or saved before the second answer', async () => {
+test('Continue leads to the first four layouts; nothing is placed or saved before the second answer', async () => {
   const d = load({ presets: true });
   d.U.maybeStart();
   await go(d);
   assert.equal(d.document.querySelector('.ua-head h2').textContent, 'What do you use it for?');
-  assert.deepEqual(presetRows(d).map((c) => c.dataset.preset), ['essentials', 'gaming', 'work', 'streaming', 'monitoring']);
+  assert.deepEqual(presetRows(d).map((c) => c.dataset.preset), ['essentials', 'gaming', 'monitoring', 'work']);
   assert.equal(presetOn(d).dataset.preset, 'essentials');
   assert.equal(presetRows(d)[0].querySelector('.ua-rec').textContent, 'Recommended');
   assert.equal(d.document.querySelector('.ua-left').inert, true, 'the screens are no longer there to tap');
@@ -746,7 +746,7 @@ test('the layout this PC suggests comes first and starts chosen', async () => {
   const d = load({ presets: true, found: ['gaming', 'work'], displays: [MAIN, SIDE] });
   d.U.maybeStart();
   await go(d);
-  assert.deepEqual(presetRows(d).map((c) => c.dataset.preset), ['gaming', 'essentials', 'work', 'streaming', 'monitoring']);
+  assert.deepEqual(presetRows(d).map((c) => c.dataset.preset), ['gaming', 'monitoring', 'essentials', 'work']);
   assert.equal(presetOn(d).dataset.preset, 'gaming');
   assert.equal(presetRows(d).filter((c) => c.querySelector('.ua-rec')).length, 1);
 });
@@ -814,7 +814,7 @@ test('the layouts: arrows move and wrap, Enter confirms, a held Enter does not',
   await settle(60);
   assert.equal(d.U.isOpen(), true, 'the Enter still held from the first answer');
   d.key('ArrowUp');
-  assert.equal(presetOn(d).dataset.preset, 'monitoring');
+  assert.equal(presetOn(d).dataset.preset, 'work', 'round to the last one');
   d.key('ArrowDown');
   d.key('ArrowDown');
   assert.equal(presetOn(d).dataset.preset, 'gaming');
@@ -837,11 +837,60 @@ test('the picture follows the row: the layout on the dashboard, its widgets on t
   assert.ok(face('C').querySelectorAll('.ua-dash').every((img) => img.src.endsWith('dash-edge.webp')), 'Essentials is the default page');
 });
 
+// ── Every layout, as a picture ──
+const pics = (d) => d.document.querySelectorAll('.uap-pic');
+const dash = (d, id) => monitor(d, id).querySelector('.ua-dash').src.split('/').pop();
+const mouse = (node, type) => node._handlers[type].forEach((run) => run({ pointerType: 'mouse' }));
+
+test('See all: every layout this PC can have, as a picture, the chosen one still chosen, and back', async () => {
+  const d = load({ presets: true, displays: [MAIN, SIDE] });
+  d.U.maybeStart();
+  pick(d, 'both');
+  await go(d);
+  presetRows(d)[1].click();
+  const more = d.document.querySelector('.uap-more');
+  assert.equal(more.textContent, 'See all 10', 'no Discord, no fans, no editor: three are left out');
+  more.click();
+  assert.deepEqual([pics(d).length, presetRows(d).length], [10, 0]);
+  assert.deepEqual(pics(d).filter((p) => p.classList.contains('is-on')).map((p) => p.dataset.preset), ['gaming']);
+  assert.equal(pics(d).find((p) => p.dataset.preset === 'news').querySelector('img').src.split('/').pop(), 'preset-news-wide.webp');
+  pics(d).find((p) => p.dataset.preset === 'football').click();
+  assert.equal(d.document.querySelector('.uap-line').textContent, 'football, news, media, chat');
+  more.click();
+  assert.equal(presetOn(d).dataset.preset, 'essentials', 'not among the four: the advised one');
+});
+
+test('the mouse over a layout shows it on the big picture, and leaving it brings back the chosen one', async () => {
+  const d = load({ presets: true, displays: [MAIN, SIDE] });
+  d.U.maybeStart();
+  pick(d, 'both');
+  await go(d);
+  d.document.querySelector('.uap-more').click();
+  const screen = [MAIN, SIDE].map((s) => s.id).find((id) => monitor(d, id).dataset.show === 'dash');
+  const before = dash(d, screen);
+  const music = pics(d).find((p) => p.dataset.preset === 'music');
+  mouse(music, 'pointerenter');
+  assert.match(dash(d, screen), /^preset-music-/);
+  mouse(music, 'pointerleave');
+  assert.equal(dash(d, screen), before);
+  await go(d);
+  assert.equal(d.marks.at(-1), 'start.preset.essentials', 'looking is not choosing');
+});
+
+test('widgets only: a picture is the widgets on the desktop, and two layouts with the same ones are one', async () => {
+  const d = load({ presets: true });
+  d.U.maybeStart();
+  await go(d);
+  d.document.querySelector('.uap-more').click();
+  assert.equal(pics(d).filter((p) => ['gaming', 'streaming'].includes(p.dataset.preset)).length, 1);
+  assert.deepEqual(pics(d).find((p) => p.dataset.preset === 'news').querySelectorAll('img').map((i) => i.src.split('/').pop()), ['desk-plain.webp', 'widget-news.webp', 'widget-stocks.webp']);
+});
+
 test('with the key step: the layouts first, then the key, and only then anything moves', async () => {
   const d = load({ presets: true, key: true });
   d.U.maybeStart();
   await go(d);
-  assert.equal(presetRows(d).length, 5);
+  assert.equal(presetRows(d).length, 4);
   await go(d);
   assert.ok(d.document.querySelector('.uak'), 'the key step took the column');
   assert.deepEqual(d.log, []);
@@ -871,7 +920,7 @@ test('the whole first run: where, what for, the key, and only then anything move
   d.U.maybeStart();
   pick(d, 'both');
   await go(d);
-  assert.equal(presetRows(d).length, 5);
+  assert.equal(presetRows(d).length, 4);
   await go(d);
   assert.ok(d.document.querySelector('.uak'), 'the key step took the column');
   assert.deepEqual(d.log, []);

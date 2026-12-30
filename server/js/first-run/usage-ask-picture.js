@@ -14,9 +14,9 @@
   // The starter layouts with a picture of their own, and at which shapes (tools/first-run-shots).
   // Essentials is the default layout, so the dashboard's own pictures are its. PC monitoring has a
   // second one for a PC with no fans to read (starter-presets.js PICTURES): they are not promised.
-  const PRESETS = Object.freeze(['gaming', 'work', 'streaming', 'monitoring', 'monitoring-weather']);
+  const PRESETS = Object.freeze(['gaming', 'work', 'streaming', 'monitoring', 'friends', 'cooling', 'coding', 'study', 'music', 'news', 'football', 'home', 'monitoring-weather']);
   const PRESET_SHAPES = Object.freeze(['wide', 'edge', 'tall']);
-  const WIDGET_PICTURES = Object.freeze(['weather', 'media', 'system', 'tasks', 'calendar']);
+  const WIDGET_PICTURES = Object.freeze(['weather', 'media', 'system', 'tasks', 'calendar', 'timer', 'discord', 'fans', 'lyrics', 'news', 'stocks', 'football']);
 
   function el(tag, className, ...kids) {
     const n = document.createElement(tag);
@@ -67,6 +67,16 @@
   function deskName(shape) {
     if (shape !== 'wide') return 'desk-plain';
     return window.XenonPlatform === 'darwin' ? 'desk-mac' : 'desk';
+  }
+
+  // One layout in small, for the list of them all (js/usage-ask/preset-step.js): its dashboard, or with
+  // no dashboard its widgets on the desktop. `made`: the layout as this PC gets it.
+  function thumb(made, widgetsOnly) {
+    const n = el('span', 'ua-thumb', ...(widgetsOnly
+      ? [pic('desk-plain'), el('span', 'ua-thumb-desk', ...widgetPics(made.desk))]
+      : [pic(dashName(made.picture, 'wide'))]));
+    n.setAttribute('aria-hidden', 'true');
+    return n;
   }
 
   function face(shape) {
@@ -149,5 +159,5 @@
     return { node, draw, paint, preset };
   }
 
-  window.UsageAskPicture = { create };
+  window.UsageAskPicture = { create, thumb };
 })();

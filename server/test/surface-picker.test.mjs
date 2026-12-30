@@ -223,7 +223,7 @@ test('after Continue a browser asks what Xenon is used for too, and the dashboar
   assert.equal(titleOf(d), 'What do you use it for?');
   assert.equal($(d, '.ua-step').getAttribute('aria-label'), 'Step 2 of 2');
   assert.deepEqual(d.surfaces, [], 'nothing is stored before the last answer');
-  assert.ok(uses(d).includes('gaming') && uses(d).includes('work') && uses(d).includes('streaming'));
+  assert.ok(uses(d).includes('gaming') && uses(d).includes('work') && $(d, '.uap-more'));
   rows(d).find((c) => c.dataset.preset === 'work').click();
   $(d, '.ua-go').click();
   await settle();

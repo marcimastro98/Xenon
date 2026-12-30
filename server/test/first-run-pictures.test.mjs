@@ -17,8 +17,9 @@ const DIR = path.join(SERVER, 'assets', 'first-run');
 const MAX_BYTES = 48 * 1024;
 // The twelve pictures of the starter layouts (wide, Edge, upright) took it from 256 KB (27 Nov 2026),
 // and a Gaming Deck with every slot filled a little more (28 Nov 2026), and a Mac's own desktop (29 Nov 2026),
-// and PC monitoring as a PC with no fans to read gets it (25 Dec 2026).
-const MAX_TOTAL_BYTES = 528 * 1024;
+// and PC monitoring as a PC with no fans to read gets it (25 Dec 2026), and eight more layouts with
+// their desktop widgets (30 Dec 2026).
+const MAX_TOTAL_BYTES = 1056 * 1024;
 
 const names = [
   ...DASHBOARDS.map(([name]) => name),
@@ -95,7 +96,8 @@ test('a starter layout shows only pictures that exist, and every one made is sho
   assert.deepEqual(list('WIDGET_PICTURES'), [...WIDGETS, ...PRESET_WIDGETS].map(([name]) => name));
   // Every desktop widget a layout places has its picture, so no layout draws an empty desktop.
   const starter = createRequire(import.meta.url)('../../packages/core/src/starter-presets.js');
-  const facts = [{ can: {}, found: [] }, { can: {}, found: ['watts'] }, { can: { fanControl: true }, found: ['watts'] }];
+  const everything = { can: { fanControl: true }, found: ['watts', 'discord', 'code'] };
+  const facts = [everything, { can: {}, found: [] }, { can: {}, found: ['watts'] }, { can: { fanControl: true }, found: ['watts'] }];
   for (const id of starter.IDS) {
     for (const f of facts) assert.ok(['essentials', ...PRESET_PICTURES].includes(starter.resolve(id, f).picture), `${id}: a picture for every PC`);
     for (const widget of starter.PRESETS[id].desk) assert.ok(names.includes(`widget-${widget}`), `${id}: ${widget}`);

@@ -1,6 +1,6 @@
 /* The first run's second question: "What do you use it for?" (js/usage-ask/preset-step.js).
-   The rows are the first question's own (UsageAskQuestion.css); there are five of them, so
-   each sits a little closer and all five still fit a 2560x720 Edge without scrolling. */
+   The rows are the first question's own (UsageAskQuestion.css), a little closer, so that the four
+   and "See all" fit a 2560x720 Edge without scrolling. "See all" turns them into pictures. */
 
 .uap-cards { gap: 5px; }
 .uap-cards .ua-card { padding: 9px 14px; }
@@ -11,3 +11,77 @@
   .uap-cards .ua-card { padding: 6px 12px; }
   .uap-cards .ua-row-title b { font-size: 15.5px; }
 }
+
+/* ── Every layout, as a picture ───────────────────────────── */
+.uap-cards.is-all { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.uap-pic {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 5px 5px 7px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--sp-well);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+.uap-pic:hover { background: var(--sp-well-hover); }
+.uap-pic.is-on { background: var(--sp-on); box-shadow: 0 0 0 2px var(--wn-main); }
+.uap-pic:focus-visible { outline: none; }
+.ua-overlay.is-keyed .uap-pic:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 4px; }
+.uap-pic .ua-ring { position: absolute; top: 10px; right: 10px; visibility: hidden; }
+.uap-pic.is-on .ua-ring { visibility: visible; background: var(--wn-main); box-shadow: none; }
+.uap-pic.is-on .ua-ring::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  width: 6px;
+  height: 11px;
+  border: solid var(--wn-main-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg);
+}
+.ua-thumb { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 6px; background: var(--sp-well); }
+.ua-thumb > .ua-pic { width: 100%; height: 100%; object-fit: cover; }
+.ua-thumb-desk { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 4%; padding: 0 5%; }
+.ua-thumb-desk > .ua-pic { flex: 0 1 30%; width: 30%; min-width: 0; height: auto; border-radius: 3px; }
+.uap-name { display: flex; flex-direction: column; padding: 0 3px; min-width: 0; }
+.uap-name b { font-size: 13.5px; font-weight: 700; line-height: 1.25; color: var(--sp-text); overflow-wrap: anywhere; }
+.uap-name .ua-rec { font-size: 12.5px; }
+
+/* What the one being looked at brings: room for two lines, so nothing moves as it changes. */
+.uap-line { margin: 10px 2px 0; min-height: 2.8em; font-size: 13.5px; line-height: 1.4; color: var(--sp-muted); }
+.uap-line[hidden], .uap-more[hidden] { display: none; }
+.uap-more {
+  align-self: stretch;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--sp-well);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--sp-text);
+  cursor: pointer;
+}
+.uap-more:hover { background: var(--sp-well-hover); }
+.uap-more:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 2px; }
+
+@media (max-height: 760px) and (min-width: 901px) {
+  .uap-cards.is-all { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .uap-pic { padding: 4px 4px 5px; gap: 3px; }
+  .uap-pic .ua-ring { transform: scale(0.8); top: 5px; right: 5px; }
+  .uap-name b { font-size: 12.5px; }
+  .uap-line { margin-top: 6px; }
+  .uap-more { min-height: 40px; margin-top: 6px; }
+}
+@media (max-width: 900px) { .uap-cards.is-all { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .uap-cards.is-all { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .uap-pic { transition: none; } }

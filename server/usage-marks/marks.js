@@ -41,6 +41,7 @@ const START = Object.freeze([
   'mode.dashboard', 'mode.widgets', 'mode.both', 'edit', 'widget', 'settings', 'store', 'phone',
   // The starter layout picked at the first run (packages/core/src/starter-presets.js IDS).
   'preset.essentials', 'preset.gaming', 'preset.work', 'preset.streaming', 'preset.monitoring',
+  'preset.friends', 'preset.cooling', 'preset.coding', 'preset.study', 'preset.music', 'preset.news', 'preset.football', 'preset.home',
 ]);
 const SUPPORT = Object.freeze(['support.sheet', 'support.go']);
 const DROP = Object.freeze(['drop.stage', 'drop.card', 'drop.open']);

@@ -20,10 +20,11 @@
    * to the full row. desk: the desktop widgets, in the order they are placed. deck: the Deck a
    * Deck tile of the page starts with (ready-decks.js). */
   const ROW = 8;
-  const IDS = Object.freeze(['essentials', 'gaming', 'work', 'streaming', 'monitoring']);
-  // Product names: the same in every language.
+  const IDS = Object.freeze(['essentials', 'gaming', 'work', 'streaming', 'monitoring', 'friends', 'cooling', 'coding', 'study', 'music', 'news', 'football', 'home']);
+  // In English, as the docs and Bit call them; the person reads `starter_name_<id>` in their language.
   const NAMES = Object.freeze({
     essentials: 'Essentials', gaming: 'Gaming', work: 'Work', streaming: 'Streaming', monitoring: 'PC monitoring',
+    friends: 'Gaming with friends', cooling: 'Cooling', coding: 'Coding', study: 'Study', music: 'Music', news: 'News and markets', football: 'Football', home: 'Home',
   });
 
   const PRESETS = Object.freeze({
@@ -57,6 +58,45 @@
       // The numbers stay in sight; Bit's chat waits behind the disk, to ask what they mean.
       desk: ['system', 'weather'],
     },
+    friends: {
+      page: [
+        { widget: 'discord', x: 0, w: 8, or: 'audio' }, { widget: 'perf', x: 8, w: 8, h: 4 }, { widget: 'deck', x: 8, y: 4, w: 8, h: 4 },
+        { tabs: ['media', 'chat'], x: 16, w: 8 },
+      ],
+      desk: ['discord', 'media'],
+      hud: true,
+      deck: 'gaming',
+    },
+    cooling: {
+      page: [
+        { widget: 'fans', x: 0, w: 9, or: 'weather' }, { widget: 'system', x: 9, w: 8 }, { tabs: ['power', 'chat'], x: 17, w: 7 },
+      ],
+      desk: ['fans', 'system'],
+    },
+    coding: {
+      page: [{ tabs: ['tasks', 'notes'], x: 0, w: 8 }, { widget: 'chat', x: 8, w: 8 }, { widget: 'system', x: 16, w: 8, h: 4 }, { widget: 'media', x: 16, y: 4, w: 8, h: 4 }],
+      desk: ['tasks', 'system'],
+    },
+    study: {
+      page: [{ widget: 'timer', x: 0, w: 8, h: 4 }, { widget: 'tasks', x: 0, y: 4, w: 8, h: 4 }, { widget: 'calendar', x: 8, w: 8 }, { tabs: ['notes', 'chat'], x: 16, w: 8 }],
+      desk: ['timer', 'tasks', 'calendar'],
+    },
+    music: {
+      page: [{ widget: 'media', x: 0, w: 9 }, { widget: 'lyrics', x: 9, w: 8 }, { tabs: ['audio', 'chat'], x: 17, w: 7 }],
+      desk: ['media', 'lyrics'],
+    },
+    news: {
+      page: [{ widget: 'news', x: 0, w: 9 }, { widget: 'stocks', x: 9, w: 8 }, { tabs: ['calendar', 'chat'], x: 17, w: 7 }],
+      desk: ['news', 'stocks'],
+    },
+    football: {
+      page: [{ widget: 'football', x: 0, w: 9 }, { widget: 'news', x: 9, w: 8 }, { tabs: ['media', 'chat'], x: 17, w: 7 }],
+      desk: ['football', 'news'],
+    },
+    home: {
+      page: [{ widget: 'weather', x: 0, w: 8 }, { widget: 'calendar', x: 8, w: 8 }, { tabs: ['media', 'notes', 'chat'], x: 16, w: 8 }],
+      desk: ['weather', 'calendar', 'media'],
+    },
   });
 
   // A tile that needs something this PC may not have: a capability the server probes
@@ -69,6 +109,16 @@
     discord: (facts) => facts.found.includes('discord'),
   });
 
+  // A layout made around one of those tiles is not offered where the tile cannot be, nor Coding to
+  // somebody with no program to write code in: the rest suits anyone.
+  const OFFERED = Object.freeze({
+    friends: NEEDS.discord,
+    cooling: NEEDS.fans,
+    coding: (facts) => facts.found.includes('code'),
+  });
+  // The first ones a person sees, after the advised one and what their apps say; the rest is one tap away.
+  const FIRST = Object.freeze(['gaming', 'monitoring', 'essentials', 'work']);
+
   // What an installed app says about the person, by its name as the system lists it. Only apps
   // someone chose to install: what ships with the system (Xbox, Teams, Outlook) says nothing.
   // 'streamer' is the strong half of 'streaming': apps made only for going live. OBS alone is
@@ -78,6 +128,7 @@
     streamer: /^(streamlabs|streamer\.bot|twitch studio|xsplit)\b/i,
     gaming: /^(steam|epic games launcher|gog galaxy|battle\.net|riot client|ea app|ea|ubisoft connect|lutris|heroic games launcher|heroic)$/i,
     work: /^(visual studio code|code|visual studio \d{4}|intellij idea|pycharm|webstorm|rider|slack|zoom|zoom workplace|notion|obsidian|figma|word|excel|powerpoint|libreoffice writer|libreoffice calc)\b/i,
+    code: /^(visual studio code|code|visual studio \d{4}|intellij idea|pycharm|webstorm|rider|cursor|windsurf|zed|codex)\b/i,
     discord: /^discord( ptb| canary)?$/i,
   });
 
@@ -98,8 +149,21 @@
   function advise(facts) {
     const f = cleanFacts(facts);
     if (f.found.includes('streamer')) return 'streaming';
-    for (const id of ['gaming', 'streaming', 'work']) if (f.found.includes(id)) return id;
+    for (const id of ['gaming', 'streaming']) if (f.found.includes(id)) return id;
+    if (f.found.includes('code')) return 'coding';
+    if (f.found.includes('work')) return 'work';
     return f.can.fanControl === true ? 'monitoring' : 'essentials';
+  }
+
+  // Every layout this PC can have, the ones that suit it most first: the advised one, those its apps
+  // speak of, the ones most people choose, then the others as the table has them.
+  function offered(facts) {
+    const f = cleanFacts(facts);
+    const signs = [
+      ...(f.found.includes('gaming') && f.found.includes('discord') ? ['friends'] : []),
+      ...['streaming', 'coding'].filter((id) => f.found.includes(id === 'coding' ? 'code' : id)),
+    ];
+    return [...new Set([advise(f), ...signs, ...FIRST, ...IDS])].filter((id) => !OFFERED[id] || OFFERED[id](f));
   }
 
   const has = (widget, f) => !NEEDS[widget] || NEEDS[widget](f);
@@ -178,5 +242,5 @@
     return true;
   }
 
-  return Object.freeze({ IDS, NAMES, PRESETS, SIGNS, ROW, signsOf, advise, resolve, deskActions, firstPage });
+  return Object.freeze({ IDS, NAMES, PRESETS, SIGNS, ROW, signsOf, advise, offered, resolve, deskActions, firstPage });
 });

@@ -78,9 +78,10 @@ function load({ placed = [], pages = 1, can = {}, found = [], table = true, copi
 const card = (d) => d.document.body.querySelector('.wn-look');
 const tap = async (d, key) => { d.document.body.querySelector('.wn-look-' + key).click(); await settle(); };
 
-test('the row offers the five layouts by their names, in the table\'s order', async () => {
+test('the row offers the layouts this PC can have, by their names, the ones that suit it first', async () => {
   const d = load();
-  assert.deepEqual(Array.from(await d.page.names(), (n) => n.name), ['Essentials', 'Gaming', 'Work', 'Streaming', 'PC monitoring']);
+  assert.deepEqual(Array.from(await d.page.names(), (n) => n.name).slice(0, 5), ['Essentials', 'Gaming', 'PC monitoring', 'Work', 'Streaming']);
+  assert.ok(!(await d.page.names()).some((n) => n.id === 'friends'), 'made around Discord, which is not here');
 });
 
 test('a layout comes as a new page with its tiles, shown, with the card', async () => {
@@ -251,10 +252,10 @@ test('the row is built the first time Settings open, never before', async () => 
   assert.equal(s.keys().length, 0);
   assert.deepEqual(s.log, [], 'a page that never opens Settings never asks for the table');
   await s.open();
-  assert.deepEqual(s.keys().map((k) => k.textContent), ['Essentials', 'Gaming', 'Work', 'Streaming', 'PC monitoring']);
+  assert.deepEqual(s.keys().map((k) => k.textContent), presets.IDS.map((id) => presets.NAMES[id]));
   s.overlay.hidden = true;
   await s.open();
-  assert.equal(s.keys().length, 5, 'opening again builds nothing twice');
+  assert.equal(s.keys().length, presets.IDS.length, 'opening again builds nothing twice');
   assert.deepEqual(s.log, ['names']);
 });
 
