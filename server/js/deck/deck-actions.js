@@ -9,11 +9,11 @@ const ACTION_CATALOG = [
   { type: 'openFile', group: 'launch', labelKey: 'deck_act_openFile', params: [{ name: 'path', kind: 'path' }] },
   { type: 'runScript', group: 'launch', labelKey: 'deck_act_runScript', params: [{ name: 'path', kind: 'path' }, { name: 'window', kind: 'select', options: ['visible', 'hidden'] }] },
   { type: 'openStoreApp', group: 'launch', requires: 'powershell', labelKey: 'deck_act_openStoreApp', params: [{ name: 'appId', kind: 'storeApp' }] },
-  // Launch a Steam game by its numeric AppID via the steam://rungameid/<id> deep
-  // link, which goes through the Steam client and its overlay.
-  // The id is validated to digits-only in the server registry before use.
+  // A Steam game by its AppID (digits only, checked in the registry): steam://rungameid/<id>.
   { type: 'launchSteamGame', group: 'launch', labelKey: 'deck_act_launchSteamGame', params: [{ name: 'gameId', kind: 'text' }] },
   { type: 'openUrl',  group: 'launch', labelKey: 'deck_act_openUrl',  params: [{ name: 'url',  kind: 'url'  }] },
+  // Another app's own link (obsidian://, shortcuts://, fluent://): checked in actions/registry-app-link.js.
+  { type: 'openAppLink', group: 'launch', labelKey: 'deck_act_openAppLink', params: [{ name: 'link', kind: 'text', maxLen: 2000 }] },
   // `keys`, not `powershell`: sending a combo is a CAPABILITY, and since v4.11.0
   // it exists on macOS (helper `keys`) and on X11/ydotool Linux too. Spelling it
   // `powershell` hid a working key on two platforms — the exact trap the
@@ -274,7 +274,7 @@ function actionSpec(type) {
 // them empty (preset-share.js), and the FIRST one listed is what the action
 // cannot run without; a webhook's body or a third audio device are extras.
 const PERSONAL_PARAMS = Object.freeze({
-  openApp: ['path'], openFile: ['path'],
+  openApp: ['path'], openFile: ['path'], openAppLink: ['link'],
   phoneCall: ['number'], phoneMessage: ['number'],
   webhook: ['url', 'body'],
   haAlarm: ['code'],

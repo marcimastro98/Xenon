@@ -62,8 +62,8 @@ window.DeckMadeDecks = (wrapper) => {
 
   // Action types the assistant may not put on a key. It can be talked into things by what it reads,
   // and a key it builds is pressed later by a person who trusts its title ("Mute" that runs a
-  // script): scripts, typed text and webhooks are added by the person, in the Deck editor.
-  const AI_DECK_REFUSED = new Set(['runScript', 'typeText', 'webhook']);
+  // script): scripts, typed text, webhooks and app links are added by the person, in the Deck editor.
+  const AI_DECK_REFUSED = new Set(['runScript', 'typeText', 'webhook', 'openAppLink']);
   const AI_KEY_MODES = ['momentary', 'repeat'];
   const AI_LOOK_FIELDS = ['litRing', 'dimOff'];
 

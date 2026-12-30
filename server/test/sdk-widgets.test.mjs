@@ -273,7 +273,7 @@ test('CSP: keeps the sandbox and blocks all network', () => {
 
 test('action categories only expose the intended low-risk deck actions', () => {
   const allTypes = Object.values(sdk.SDK_ACTION_CATEGORIES).flat();
-  const forbidden = ['openApp', 'openFile', 'openStoreApp', 'hotkey', 'webhook'];
+  const forbidden = ['openApp', 'openFile', 'openStoreApp', 'openAppLink', 'hotkey', 'webhook'];
   for (const type of forbidden) {
     assert.equal(allTypes.includes(type), false, `${type} must not be reachable from SDK widgets`);
   }

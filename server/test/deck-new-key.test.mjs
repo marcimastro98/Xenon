@@ -105,10 +105,19 @@ test('the new words are in every language', () => {
   for (const key of ['deck_new_title', 'deck_new_first', 'deck_new_which_app', 'deck_new_app_search', 'deck_new_app_path', 'deck_new_no_app', 'deck_new_app_gone', 'deck_new_add', 'deck_new_missing', 'deck_slot_add']) assert.deepEqual(languagesWith(key), all, key);
 });
 
+test('a key for an app link takes the name of the app, and waits for the link', () => {
+  const spec = DA.actionSpec('openAppLink');
+  const t = (key) => key;
+  assert.equal(autoTitle(spec, { link: 'obsidian://open?vault=Notes' }, '', t), 'Obsidian');
+  assert.equal(autoTitle(spec, { link: '' }, '', t), 'deck_act_openAppLink');
+  assert.equal(missingParam(spec, { link: '' }), 'link');
+  assert.equal(missingParam(spec, { link: 'obsidian://open' }), '');
+});
+
 test('a paired phone is not offered what it may not add, and never sees the PC\'s apps', () => {
   const remote = require('../paired/remote-actions.js');
   const types = remote.pcOnlyTypes(DA.ACTION_CATALOG);
-  for (const type of ['openApp', 'openUrl', 'hotkey', 'typeText', 'runScript']) assert.ok(types.includes(type), type);
+  for (const type of ['openApp', 'openUrl', 'openAppLink', 'hotkey', 'typeText', 'runScript']) assert.ok(types.includes(type), type);
   for (const type of ['media', 'volume', 'micMute', 'screenshot']) assert.ok(!types.includes(type), type);
   const server = engineSource();
   const guarded = server.slice(server.indexOf('const CSRF_MUTATION_PATHS = new Set(['));

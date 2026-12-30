@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const reg = require('../actions/registry.js');
+const { appLink } = require('../actions/registry-app-link.js');
 
 test('isHttpUrl / isAllowedAppPath', () => {
   assert.equal(reg.isHttpUrl('https://x.com'), true);
@@ -543,6 +544,34 @@ test('run launchSteamGame validates the AppID and launches via the steam:// deep
   // A valid AppID builds the canonical rungameid URL.
   assert.deepEqual(await reg.createRegistry(deps).run({ type: 'launchSteamGame', gameId: '1086940' }), { ok: true });
   assert.deepEqual(calls, ['steam://rungameid/1086940']);
+});
+
+test('an app link keeps its text, and what would break out of it is encoded', () => {
+  assert.equal(appLink(' obsidian://open?vault=Notes&file=Today '), 'obsidian://open?vault=Notes&file=Today');
+  assert.equal(appLink('fluent://v1/actions/run?id=fixGrammar&text=Hi%20there'), 'fluent://v1/actions/run?id=fixGrammar&text=Hi%20there');
+  // Windows puts the link between quotes on the app's own command line.
+  assert.equal(appLink('shortcuts://run-shortcut?name=My Shortcut" --x'), 'shortcuts://run-shortcut?name=My%20Shortcut%22%20--x');
+});
+
+test('an app link is refused when it is no link, or opens files, scripts or shared folders', () => {
+  for (const bad of ['', '   ', null, 'obsidian', 'obsidian://', 'C:\\x\\a.exe', 'c://x', '--args://x', '://x', 'app://a\nb', 'app://a\u0000b']) {
+    assert.equal(appLink(bad), '', JSON.stringify(bad));
+  }
+  for (const scheme of ['file', 'FILE', 'smb', 'afp', 'javascript', 'vbscript', 'data', 'search-ms', 'ms-msdt', 'ms-officecmd', 'ms-appinstaller', 'shell']) {
+    assert.equal(appLink(scheme + '://host/x'), '', scheme);
+  }
+});
+
+test('run openAppLink checks the link first, and says when nothing opened it', async () => {
+  const calls = [];
+  const deps = { openExternal: (u) => { calls.push(u); return Promise.resolve(); } };
+  assert.deepEqual(await reg.createRegistry(deps).run({ type: 'openAppLink', link: 'file:///Applications/Calculator.app' }), { ok: false, error: 'bad_app_link' });
+  assert.deepEqual(await reg.createRegistry(deps).run({ type: 'openAppLink', link: '' }), { ok: false, error: 'bad_app_link' });
+  assert.deepEqual(calls, []);
+  assert.deepEqual(await reg.createRegistry(deps).run({ type: 'openAppLink', link: 'obsidian://open?vault=Notes' }), { ok: true });
+  assert.deepEqual(calls, ['obsidian://open?vault=Notes']);
+  const nobody = { openExternal: () => Promise.reject(new Error('Command failed: open')) };
+  assert.deepEqual(await reg.createRegistry(nobody).run({ type: 'openAppLink', link: 'nobody://x' }), { ok: false, error: 'app_link_failed' });
 });
 
 test('run sdkMacro: resolves steps via deps, runs them in order, skips nested macros', async () => {

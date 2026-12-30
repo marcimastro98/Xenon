@@ -18,7 +18,7 @@
     "deck.h.actions": "动作",
     "deck.actions.p1": "按键编辑器把动作分成若干类别。作用于电脑的动作在运行前，会由 Xenon 服务器对照它允许的动作列表进行检查。运行失败的按键会闪红光；如果电脑报告了错误，还会显示一条简短的消息说明原因。",
     "deck.actions.p2": "需要其他应用或账号的类别，比如 OBS、Discord 或 Home Assistant，在你到“设置”中连接之前会保持锁定，并显示提示。",
-    "deck.act.system": "<strong>应用、文件和链接。</strong>打开应用、文件或文件夹、网址或 Microsoft Store 应用，按 AppID 启动 Steam 游戏，运行脚本，或者锁定电脑。",
+    "deck.act.system": "<strong>应用、文件和链接。</strong>打开应用、文件或文件夹、网址、其他应用的链接或 Microsoft Store 应用，按 AppID 启动 Steam 游戏，运行脚本，或者锁定电脑。",
     "deck.act.keys": "<strong>键盘。</strong>发送 Ctrl+Shift+M 这样的快捷键，或者输入一段保存好的文字。在 Windows 上，Xenon 会先切回你刚才在用的应用，让按键落到那里。",
     "deck.act.webhook": "<strong>Webhook。</strong>用 GET 或 POST 调用任何 http 或 https 地址，可以附带 JSON 请求体。",
     "deck.act.audio": "<strong>音频和媒体。</strong>播放、暂停和切换曲目，静音麦克风，设置、调高、调低音量或静音，设置某个应用的音量或将其静音，打开分应用混音器，选择输出设备，或者用一个按键在两个设备之间来回切换。",

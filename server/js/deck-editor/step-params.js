@@ -222,7 +222,7 @@ window.DeckEditorStepParams = (wrapper) => {
         } else {
           ctrl = input('text', step.params[p.name] || '');
           // Helpful example placeholders so it's obvious what to enter per param.
-          ctrl.placeholder = p.labelKey === 'deck_param_app_args' ? '' : { path: step.type === 'openFile' ? 'C:\\...\\photo.jpg' : 'C:\\...\\app.exe', file: 'C:\\...\\sound.mp3', url: 'https://example.com', keys: 'ctrl+shift+m', args: '{"key":"value"}', gameId: '1086940', message: t('deck_ph_message'), text: t('deck_ph_text') }[p.name] || '';
+          ctrl.placeholder = p.labelKey === 'deck_param_app_args' ? '' : { path: step.type === 'openFile' ? 'C:\\...\\photo.jpg' : 'C:\\...\\app.exe', file: 'C:\\...\\sound.mp3', url: 'https://example.com', link: 'obsidian://open?vault=Notes', keys: 'ctrl+shift+m', args: '{"key":"value"}', gameId: '1086940', message: t('deck_ph_message'), text: t('deck_ph_text') }[p.name] || '';
         }
         step.params[p.name] = ctrl.value;                 // seed the default
         const write = () => { step.params[p.name] = ctrl.value; };

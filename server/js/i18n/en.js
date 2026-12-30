@@ -9421,4 +9421,9 @@ module.exports = {
   deck_info_showDesktop: 'Puts the Xenon app away and shows the desktop. The round Xenon button brings it back.',
   cw_act_desktop: 'Put the Xenon app away and show the desktop',
   deck_err_xenon_closed: 'the Xenon app is not open on this PC',
+  deck_act_openAppLink: 'Open app link',
+  deck_param_link: 'App link',
+  deck_info_openAppLink: 'Opens a link that belongs to an app, such as obsidian:// or shortcuts://, to run something inside it. The app has to be installed on this PC.',
+  deck_err_bad_app_link: 'that is not a link Xenon can open: it starts with the name of the app, like obsidian://',
+  deck_err_app_link_failed: 'the link did not open: check that its app is installed',
 };

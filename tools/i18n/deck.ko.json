@@ -18,7 +18,7 @@
     "deck.h.actions": "액션",
     "deck.actions.p1": "키 편집기는 액션을 카테고리별로 나눠 보여 줍니다. PC에서 실행되는 액션은 실행되기 전에 Xenon 서버가 허용된 액션 목록과 대조해 확인합니다. 실패한 키는 빨간색으로 깜박이고, PC가 오류를 보고하면 짧은 메시지로 그 내용을 알려 줍니다.",
     "deck.actions.p2": "OBS, Discord, Home Assistant처럼 다른 앱이나 계정이 필요한 카테고리는 설정에서 연결하기 전까지 안내 문구와 함께 잠겨 있습니다.",
-    "deck.act.system": "<strong>앱, 파일, 링크.</strong> 앱, 파일이나 폴더, 웹 주소, Microsoft Store 앱을 열고, AppID로 Steam 게임을 실행하고, 스크립트를 실행하거나 PC를 잠급니다.",
+    "deck.act.system": "<strong>앱, 파일, 링크.</strong> 앱, 파일이나 폴더, 웹 주소, 다른 앱의 링크, Microsoft Store 앱을 열고, AppID로 Steam 게임을 실행하고, 스크립트를 실행하거나 PC를 잠급니다.",
     "deck.act.keys": "<strong>키보드.</strong> Ctrl+Shift+M 같은 단축키를 보내거나 저장해 둔 텍스트를 입력합니다. Windows에서는 Xenon이 먼저 사용하던 앱을 다시 앞으로 가져오므로 키가 그 앱에 전달됩니다.",
     "deck.act.webhook": "<strong>웹훅.</strong> 모든 http나 https 주소를 GET 또는 POST로 호출하며, JSON 본문을 넣을 수도 있습니다.",
     "deck.act.audio": "<strong>오디오와 미디어.</strong> 곡 재생, 일시정지, 건너뛰기, 마이크 음소거, 볼륨 설정, 올리기, 내리기, 음소거, 앱 하나의 볼륨 설정이나 음소거, 앱별 믹서 열기, 출력 장치 선택, 또는 키 하나로 두 출력 장치 사이를 오가기.",

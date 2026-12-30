@@ -24,7 +24,7 @@
 
   // The icon a new key starts with: its action's, or its category's.
   const ICONS = {
-    openApp: 'computer', openStoreApp: 'computer', openFile: 'folder', openUrl: 'globe', launchSteamGame: 'gamepad',
+    openApp: 'computer', openStoreApp: 'computer', openFile: 'folder', openUrl: 'globe', openAppLink: 'arrowRight', launchSteamGame: 'gamepad',
     hotkey: 'keyboard', typeText: 'keyboard', lockWorkstation: 'lock', closeApp: 'close', powerMode: 'power', dnd: 'moon',
     media: 'play', micMute: 'mic', appMixer: 'headset', audioDevice: 'headset', audioDeviceToggle: 'headset',
     screenshot: 'screenshot', record: 'record', replay: 'replay', timelapse: 'timelapse', gallery: 'image',
@@ -39,7 +39,7 @@
   };
   const MEDIA_ICONS = { next: 'next', previous: 'prev' };
   // Free text these actions cannot do without; every other text field may stay empty.
-  const NEEDS_TEXT = new Set(['timerStart:minutes', 'spotifyPlaylist', 'spotifyPlayUri', 'twitchTitle', 'hotkey', 'typeText', 'launchSteamGame', 'phoneCall', 'phoneMessage', 'claudeAsk', 'twitchChat', 'sbSendMessage', 'haCallService']);
+  const NEEDS_TEXT = new Set(['timerStart:minutes', 'spotifyPlaylist', 'spotifyPlayUri', 'twitchTitle', 'hotkey', 'typeText', 'launchSteamGame', 'openAppLink', 'phoneCall', 'phoneMessage', 'claudeAsk', 'twitchChat', 'sbSendMessage', 'haCallService']);
   // Where in Settings a service is set up.
   const SETUP_IN = {
     obs: 'streaming', stream: 'streaming', streamerbot: 'streaming', discord: 'streaming', spotify: 'streaming',
@@ -54,6 +54,10 @@
     if (picked) return picked;
     if (spec.type === 'openUrl') {
       try { return new URL(/^\w+:/.test(params.url) ? params.url : 'https://' + params.url).hostname.replace(/^www\./, ''); } catch { /* not an address yet */ }
+    }
+    if (spec.type === 'openAppLink') {
+      const app = /^\s*([a-z][a-z0-9+.-]+):/i.exec(params.link || '')?.[1];
+      if (app) return app[0].toUpperCase() + app.slice(1);
     }
     if (spec.type === 'hotkey' && params.keys) return params.keys;
     if (spec.type === 'media' && params.cmd) return t('deck_opt_' + params.cmd);

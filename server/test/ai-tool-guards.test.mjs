@@ -115,9 +115,9 @@ test('a Codex approval never hides part of the command either', () => {
   assert.ok(b.requestPermission(perm('Bash', { command: 'npm test' })));
 });
 
-test('a Deck the assistant builds holds no scripts, typed text or webhooks', () => {
+test('a Deck the assistant builds holds no scripts, typed text, webhooks or app links', () => {
   const deck = read('../js/deck/made-decks.js');
-  assert.match(deck, /const AI_DECK_REFUSED = new Set\(\['runScript', 'typeText', 'webhook'\]\);/);
+  assert.match(deck, /const AI_DECK_REFUSED = new Set\(\['runScript', 'typeText', 'webhook', 'openAppLink'\]\);/);
   assert.match(deck, /if \(AI_DECK_REFUSED\.has\(action\.type\)\) \{ refused\.add\(action\.type\); return false; \}/);
   assert.doesNotMatch(SERVER, /\{type:"typeText",text:"brb"\}/, 'the tool description no longer suggests one');
 });

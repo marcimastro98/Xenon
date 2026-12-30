@@ -16,7 +16,7 @@ const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\
 test('safe actions run, risky ones wait on the card, sounds play in the page', () => {
   assert.equal(run.plan({ type: 'vmBusMute', bus: '0', mode: 'toggle' }).mode, 'run');
   assert.deepEqual(run.plan({ type: 'vmBusMute', bus: '0', mode: 'toggle', extra: 'x' }).action, { type: 'vmBusMute', bus: '0', mode: 'toggle' }, 'only the params the spec allows');
-  for (const type of ['runScript', 'typeText', 'hotkey', 'phoneCall', 'lockWorkstation', 'webhook', 'twitchChat', 'obsStream', 'discordCamera', 'discordScreen', 'haLock', 'haCallService', 'sdkHandler']) {
+  for (const type of ['runScript', 'openAppLink', 'typeText', 'hotkey', 'phoneCall', 'lockWorkstation', 'webhook', 'twitchChat', 'obsStream', 'discordCamera', 'discordScreen', 'haLock', 'haCallService', 'sdkHandler']) {
     assert.equal(run.plan({ type }).mode, 'confirm', type);
   }
   assert.equal(run.plan({ type: 'playSound', file: 'packs/a1/x.mp3' }).mode, 'client');
@@ -29,6 +29,14 @@ test('a program started through the Deck always waits on the card', () => {
   assert.deepEqual(run.describe(shell.action).map((r) => r.name), ['path', 'args'], 'the card shows what would run');
   assert.equal(run.plan({ type: 'openApp', path: 'C:/Users/x/Downloads/setup.exe' }).mode, 'confirm');
   assert.equal(run.plan({ type: 'openStoreApp', appId: 'Microsoft.WindowsCalculator_8wekyb3d8bbwe!App', name: 'Calculator' }).mode, 'confirm');
+});
+
+test('an app link waits on the card, whole: one too long to show is refused', () => {
+  const link = 'fluent://v1/actions/run?id=fixGrammar';
+  const asked = run.plan({ type: 'openAppLink', link });
+  assert.equal(asked.mode, 'confirm');
+  assert.deepEqual(run.describe(asked.action), [{ name: 'link', value: link }]);
+  assert.equal(run.plan({ type: 'openAppLink', link: link + '&text=' + 'x'.repeat(200) }).error, 'link_too_long');
 });
 
 test('what a tool returns is data, and the prompt says so', () => {

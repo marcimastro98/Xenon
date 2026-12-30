@@ -18,7 +18,7 @@
     "deck.h.actions": "Azioni",
     "deck.actions.p1": "L'editor dei tasti divide le azioni in categorie. Prima che parta, un'azione che agisce sul PC viene confrontata dal server di Xenon con l'elenco delle azioni consentite. Un tasto che fallisce lampeggia di rosso, e quando il PC segnala un errore, un breve messaggio dice quale.",
     "deck.actions.p2": "Le categorie che richiedono un'altra app o un account, come OBS, Discord o Home Assistant, restano bloccate con un suggerimento finché non le colleghi in Impostazioni.",
-    "deck.act.system": "<strong>App, file e link.</strong> Apri un'app, un file o una cartella, un indirizzo web o un'app del Microsoft Store, avvia un gioco Steam dal suo AppID, esegui uno script o blocca il PC.",
+    "deck.act.system": "<strong>App, file e link.</strong> Apri un'app, un file o una cartella, un indirizzo web, il link di un'altra app o un'app del Microsoft Store, avvia un gioco Steam dal suo AppID, esegui uno script o blocca il PC.",
     "deck.act.keys": "<strong>Tastiera.</strong> Manda una scorciatoia come Ctrl+Shift+M, o scrivi un testo salvato. Su Windows, Xenon riporta prima in primo piano l'app che stavi usando, così i tasti arrivano lì.",
     "deck.act.webhook": "<strong>Webhook.</strong> Chiama qualsiasi indirizzo http o https con GET o POST, con un corpo JSON facoltativo.",
     "deck.act.audio": "<strong>Audio e media.</strong> Riproduci, metti in pausa e salta i brani, metti in muto il microfono, imposta, alza, abbassa o metti in muto il volume, regola o metti in muto una singola app, apri il mixer per app, scegli un dispositivo di uscita o alterna tra due con lo stesso tasto.",

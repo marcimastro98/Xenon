@@ -9405,4 +9405,9 @@ module.exports = {
   deck_info_showDesktop: 'Xenon アプリをしまってデスクトップを表示します。丸い Xenon ボタンで戻ります。',
   cw_act_desktop: 'Xenon アプリをしまってデスクトップを表示する',
   deck_err_xenon_closed: 'この PC で Xenon アプリが開いていません',
+  deck_act_openAppLink: 'アプリのリンクを開く',
+  deck_param_link: 'アプリのリンク',
+  deck_info_openAppLink: 'obsidian:// や shortcuts:// など、アプリ専用のリンクを開いて、そのアプリの中の操作を実行します。アプリがこの PC にインストールされている必要があります。',
+  deck_err_bad_app_link: 'Xenon が開けるリンクではありません。obsidian:// のようにアプリの名前で始まります',
+  deck_err_app_link_failed: 'リンクを開けませんでした。アプリがインストールされているか確認してください',
 };

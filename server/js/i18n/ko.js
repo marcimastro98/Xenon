@@ -9405,4 +9405,9 @@ module.exports = {
   deck_info_showDesktop: 'Xenon 앱을 치우고 바탕화면을 보여 줍니다. 둥근 Xenon 버튼을 누르면 돌아옵니다.',
   cw_act_desktop: 'Xenon 앱을 치우고 바탕화면 보기',
   deck_err_xenon_closed: '이 PC에서 Xenon 앱이 열려 있지 않습니다',
+  deck_act_openAppLink: '앱 링크 열기',
+  deck_param_link: '앱 링크',
+  deck_info_openAppLink: 'obsidian:// 또는 shortcuts://처럼 앱에 속한 링크를 열어 그 앱의 기능을 실행합니다. 이 PC에 앱이 설치되어 있어야 합니다.',
+  deck_err_bad_app_link: 'Xenon이 열 수 있는 링크가 아닙니다. obsidian://처럼 앱 이름으로 시작합니다',
+  deck_err_app_link_failed: '링크가 열리지 않았습니다. 해당 앱이 설치되어 있는지 확인하세요',
 };

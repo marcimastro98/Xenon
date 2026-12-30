@@ -342,6 +342,14 @@ test('sanitize strips runScript (local-only) from a shared profile but keeps oth
   assert.deepEqual(key.triggers.hold.steps[1].action, { type: 'micMute', mode: 'toggle' });
 });
 
+test('an app link never travels in a shared profile: the key arrives waiting for its own', () => {
+  const prof = sanitizeDeckProfile(rawProfile({
+    triggers: { tap: { type: 'openAppLink', link: 'shortcuts://run-shortcut?name=Home' } },
+  }), DEPS);
+  assert.deepEqual(firstKey(prof).triggers.tap, { type: 'openAppLink', link: '' });
+  assert.equal(DEPS.actions.needsSetup(firstKey(prof).triggers.tap), true);
+});
+
 test('sanitize rebuilds actions onto the catalog spec (params coerced, extras dropped)', () => {
   const prof = sanitizeDeckProfile(rawProfile({
     triggers: { tap: { type: 'media', cmd: 'format-c', __proto__evil: 1, extra: 'smuggled' } },

@@ -9405,4 +9405,9 @@ module.exports = {
   deck_info_showDesktop: '收起 Xenon 应用并显示桌面。点圆形的 Xenon 按钮即可返回。',
   cw_act_desktop: '收起 Xenon 应用并显示桌面',
   deck_err_xenon_closed: '这台电脑上没有打开 Xenon 应用',
+  deck_act_openAppLink: '打开应用链接',
+  deck_param_link: '应用链接',
+  deck_info_openAppLink: '打开某个应用自己的链接，例如 obsidian:// 或 shortcuts://，在该应用中执行操作。此电脑上必须已安装该应用。',
+  deck_err_bad_app_link: '这不是 Xenon 可以打开的链接：它以应用名称开头，例如 obsidian://',
+  deck_err_app_link_failed: '链接未能打开：请检查对应的应用是否已安装',
 };

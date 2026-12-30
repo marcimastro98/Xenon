@@ -15,7 +15,7 @@ const { CLIENT_ACTIONS } = require('../js/deck/deck-shortcuts.js');
 
 const CONFIRM_TYPES = new Set([
   // Code, keystrokes and files the user did not pick by hand.
-  'runScript', 'typeText', 'hotkey', 'openFile', 'openApp', 'openStoreApp', 'sdkMacro', 'sdkHandler', 'claudeAsk',
+  'runScript', 'typeText', 'hotkey', 'openFile', 'openApp', 'openStoreApp', 'openAppLink', 'sdkMacro', 'sdkHandler', 'claudeAsk',
   // The PC, the phone and the remote session.
   'lockWorkstation', 'closeApp', 'phoneCall', 'phoneMessage', 'remoteDisconnect', 'remoteBlock',
   // Sent to other people or to the internet; in a call, the room and the screen.
@@ -51,6 +51,8 @@ function plan(raw) {
   if (CAPABILITY_TYPES.has(type)) return { ok: false, error: 'use_dedicated_tool', hint: 'Use this action\'s own tool if you have one; if you do not, it is not something you can run.' };
   const action = HIDDEN_TYPES.has(type) ? null : validateAction(raw);
   if (!action) return { ok: false, error: 'unknown_action', hint: 'Call deck_action_catalog for the exact action types and their params.' };
+  // The card cuts a long value: nobody may say yes to the end of a link they were not shown.
+  if (action.type === 'openAppLink' && action.link.length > VALUE_MAX) return { ok: false, error: 'link_too_long', hint: 'The confirmation card cannot show a link this long: tell the user to put it on a Deck key, in the Deck editor.' };
   if (CONFIRM_TYPES.has(action.type)) return { mode: 'confirm', action };
   if (CLIENT_TYPES.has(action.type)) return { mode: 'client', action };
   return { mode: 'run', action };

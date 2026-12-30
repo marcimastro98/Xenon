@@ -43,7 +43,7 @@ test('every action type the Deck knows is classified, and the free list holds no
   for (const t of ra.FREE) assert.ok(types.includes(t), t + ' is not a Deck action');
   for (const t of ra.PC_ONLY) assert.ok(types.includes(t), t);
   // The powerful ones must not be free.
-  for (const t of ['openApp', 'openFile', 'runScript', 'typeText', 'hotkey', 'webhook', 'openUrl', 'openStoreApp',
+  for (const t of ['openApp', 'openFile', 'runScript', 'typeText', 'hotkey', 'webhook', 'openUrl', 'openAppLink', 'openStoreApp',
     'launchSteamGame', 'haLock', 'haAlarm', 'haCover', 'haCallService', 'haScript', 'haButton', 'obsStream',
     'obsRecord', 'twitchChat', 'ytBroadcast', 'sbDoAction', 'sdkHandler', 'sdkMacro', 'claudeAsk', 'windowMove', 'closeApp',
     'remoteBlock', 'usageMode', 'desktopWallpaper', 'bugReport', 'sendCapture']) {

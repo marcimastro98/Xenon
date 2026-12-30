@@ -23,6 +23,7 @@ const {
 } = require('./registry-app-paths.js');
 const { isBlockedOpenPath, isRunnableScriptPath } = require('./registry-open-paths.js');
 const { runWindowAction } = require('./registry-app-window.js');
+const { runAppLink } = require('./registry-app-link.js');
 const { runSonarAction } = require('./registry-sonar.js');
 // deps: { fileExists(path)->bool, openExternal(path)->Promise,
 //         mediaAction(cmd)->Promise, micMute(mode)->Promise<{muted}>, volume(mode)->Promise,
@@ -150,9 +151,7 @@ function createRegistry(deps) {
           return { ok: true };
         }
         case 'launchSteamGame': {
-          // Launch a Steam game by AppID via its registered protocol handler.
-          // Digits-only validation before interpolation → injection-safe; the URL
-          // is handed to the same shell launcher openUrl uses (openExternal).
+          // Digits only before it goes into the steam:// link, so nothing else can ride along.
           const id = action.gameId.trim();
           if (!isSteamAppId(id)) return { ok: false, error: 'bad_app_id' };
           await d.openExternal('steam://rungameid/' + id);
@@ -164,6 +163,7 @@ function createRegistry(deps) {
           await d.openExternal(url);
           return { ok: true };
         }
+        case 'openAppLink': return await runAppLink(action, d);
         case 'webhook': {
           const url = normalizeUrl(action.url);
           if (!url) return { ok: false, error: 'bad_url' };

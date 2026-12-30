@@ -21,6 +21,8 @@
     needs_pc: ['deck_err_needs_pc', 'from a phone or tablet this works only as a key already set up on the PC'],
     pc_only: ['deck_err_pc_only', 'this works only on the PC itself'],
     bad_app_path: ['deck_err_bad_app_path', 'that is not something this system can launch'],
+    bad_app_link: ['deck_err_bad_app_link', 'that is not a link Xenon can open: it starts with the name of the app, like obsidian://'],
+    app_link_failed: ['deck_err_app_link_failed', 'the link did not open: check that its app is installed'],
     launch_failed: ['deck_err_launch_failed', 'the app would not start'],
     no_notification: ['deck_err_no_notification', 'there is no notification to open'],
     not_launchable: ['deck_err_not_launchable', 'that app cannot be opened from here, open it yourself'],
