@@ -13,13 +13,14 @@
 
   const FIELDS = {
     words(about, value, change) {
+      let good = value;   // as they were when the field was last left
       const box = input({ type: 'text', maxLength: window.FirstMakeKit.WORDS_MAX, value, autocomplete: 'off', spellcheck: false });
       box.addEventListener('input', () => change('words', box.value));
       box.addEventListener('focus', () => box.select());
       box.addEventListener('change', () => {
-        if (box.value.trim()) return;
-        box.value = value;
-        change('words', value);
+        if (box.value.trim()) { good = box.value; return; }
+        box.value = good;
+        change('words', good);
       });
       return field(t(about.ask), box);
     },

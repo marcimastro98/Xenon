@@ -51,7 +51,7 @@
     for (const [option, value] of Object.entries(values)) {
       if (!await run({ type: 'widgetOption', widget: id, option, value: String(value) })) return false;
     }
-    if (!await allowed(id)) return null;
+    if (!wanted() || !await allowed(id)) return null;   // nobody is asked once they have left
     // The engine reads the permission from the saved settings: they are there before it draws.
     if (typeof flushHubSettingsToServer === 'function') await flushHubSettingsToServer().catch((e) => console.warn('[first-make] settings not saved yet', e));
     if (!wanted()) return null;

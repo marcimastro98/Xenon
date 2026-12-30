@@ -142,6 +142,12 @@ test('left while it was being kept: nothing is placed', async () => {
   p.seen.esc();
   await settle(30);
   assert.ok(!p.seen.actions.includes('dashboard my-neon'));
+  assert.ok(!p.seen.actions.includes('nothing to ask'), 'nor allowed');
+  const drink = await pick(await opened({}, { preset: 'cooling' }));
+  drink.one('.ua-go').click();
+  drink.seen.esc();
+  await settle(30);
+  assert.ok(!drink.seen.actions.includes('asked my-drink'), 'nobody is there to answer');
 });
 
 test('no words, or a day already gone, go back to the last good ones', async () => {
@@ -152,6 +158,9 @@ test('no words, or a day already gone, go back to the last good ones', async () 
   type(words, '  ');
   type(day, '2020-01-01');
   assert.deepEqual([words.value, day.value], [first, good]);
+  type(words, 'The sea');
+  type(words, '');
+  assert.equal(words.value, 'The sea', 'their own, not the ones it started with');
 });
 
 test('going back to the three puts the keyboard on the one it came from', async () => {
