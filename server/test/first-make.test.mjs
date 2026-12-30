@@ -1,16 +1,17 @@
 // How a widget is made, right after the first run (js/first-run/first-make.js): with Bit, with Xenon Maker, with
-// code, each one played beside the real widget it builds, which can be kept on the dashboard or on the desktop.
+// code: Bit and code build a real widget, which can be kept on the dashboard or on the desktop; Maker is a recording.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
+import { statSync } from 'node:fs';
 import { readFileSync } from './browser-source.mjs';
 import { appStrings } from './i18n-source.mjs';
 import { makeDom, settle } from './mini-dom.mjs';
 
 const require = createRequire(import.meta.url);
 const src = (name) => readFileSync(new URL(`../js/first-run/${name}.js`, import.meta.url), 'utf8');
-const [KIT, FIELDS, STAGE, WAYS, KEEP, MAKE] = ['first-make-kit', 'first-make-fields', 'first-make-stage', 'first-make-ways', 'first-make-keep', 'first-make'].map(src);
+const [KIT, FIELDS, STAGE, WAYS, KEEP, VIEW, MAKE] = ['first-make-kit', 'first-make-fields', 'first-make-stage', 'first-make-ways', 'first-make-keep', 'first-make-view', 'first-make'].map(src);
 const starter = require('../../packages/core/src/starter-presets.js');
 const { EXAMPLE_WIDGETS } = require('../widget-sdk/example-widgets.js');
 const manifestOf = (id) => require(`../sdk-example/${id}/manifest.json`);
@@ -24,6 +25,7 @@ function page({ layers = true, remote = false, safeMode = false, usageMode = 'da
     const node = make(tag);
     node.focus = () => { document.activeElement = node; };
     if (tag === 'iframe') node.contentWindow = { said: [], postMessage(msg) { this.said.push(plain(msg)); } };
+    if (tag === 'video') Object.assign(node, { playing: false, play() { this.playing = true; return Promise.resolve(); }, pause() { this.playing = false; } });
     return node;
   };
   const listeners = {};
@@ -65,7 +67,7 @@ function page({ layers = true, remote = false, safeMode = false, usageMode = 'da
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  [KIT, FIELDS, STAGE, WAYS, KEEP, MAKE].forEach((code) => vm.runInContext(code, ctx));
+  [KIT, FIELDS, STAGE, WAYS, KEEP, VIEW, MAKE].forEach((code) => vm.runInContext(code, ctx));
   const root = () => document.querySelector('.fm-overlay');
   const one = (sel) => root()?.querySelector(sel);
   return {
@@ -106,16 +108,34 @@ test('each way is shown at work, says it is a demonstration, and leads to the re
   p.skip();
   assert.deepEqual([p.one('.is-mine').textContent, p.one('.fm-form').hidden], ['a sign: GG', false]);
   assert.equal(p.one('.fm-note').children[0].textContent, 'fm_bit_note');
-  await go(p, 'maker');
-  assert.deepEqual([p.one('.fm-form').inert, p.all('.fm-pieces i').length, p.all('.fm-layers li').length], [true, 5, 5]);
-  p.skip();
-  assert.deepEqual([p.one('.fm-form').inert, p.all('.fm-pieces .is-in').length], [false, 5]);
-  assert.deepEqual([p.one('.fm-link').textContent, p.one('.fm-note').children[0].textContent], ['xenon-app.com/maker', 'fm_maker_note']);
   await go(p, 'code');
   p.skip();
   assert.equal(p.one('.fm-link').href, 'https://xenon-app.com/create/#mcp');
   p.all('.fm-color input')[0]._handlers.change.forEach((fn) => fn());
   assert.equal(p.one('.fm-file mark').textContent, '#ff4fa3', 'the file has the color they picked');
+});
+
+test('Xenon Maker is the real one, recorded: nothing to install or keep, and "Done" goes on as finished', async () => {
+  let finished;
+  const p = await opened({}, { onClose: (how) => { finished = how; } });
+  await go(p, 'maker');
+  const film = p.one('.fm-film');
+  assert.deepEqual([film.playing, film.muted, film.loop, film.controls, p.one('.fm-stage'), p.one('.fm-form')], [true, true, true, true, null, null]);
+  assert.deepEqual([p.one('.fm-link').textContent, p.one('.fm-note').children[0].textContent], ['xenon-app.com/maker', 'fm_maker_note']);
+  assert.deepEqual([p.one('.ua-go').textContent, p.one('.fm-leave').hidden, p.seen.installed], ['gear_card_done', true, ['my-neon']]);
+  await go(p, 'bit');
+  assert.deepEqual([film.playing, p.one('.fm-leave').hidden], [false, false], 'stopped where they left it');
+  await go(p, 'maker');
+  await p.press(p.one('.ua-go'));
+  assert.deepEqual([p.root(), finished], [null, true]);
+});
+
+test('the files of the recording are where the page asks for them', () => {
+  const ctx = { window: {}, t: (k) => k };
+  vm.runInNewContext(KIT, ctx);
+  let weight = 0;
+  for (const file of Object.values(ctx.window.FirstMakeKit.WAYS.maker.film)) weight += statSync(new URL(`../${file}`, import.meta.url)).size;
+  assert.ok(weight > 0 && weight <= 200 * 1024, `it ships in every update: ${weight} bytes`);
 });
 
 test('the tools it shows are those of the MCP server, and the keys of the file are the widget\'s own', async () => {
@@ -130,10 +150,10 @@ test('nothing is left running by the way they go away from, and what they wrote 
   const p = await opened();
   p.skip();
   type(p.one('.fm-input'), 'Movie night');
-  await go(p, 'maker');
+  await go(p, 'code');
   await go(p, 'bit');
   assert.equal(p.one('.fm-input').value, 'Movie night');
-  assert.deepEqual(p.seen.installed, ['my-neon', 'my-countdown'], 'each one once');
+  assert.deepEqual(p.seen.installed, ['my-neon', 'my-drink'], 'each one once');
   p.seen.esc();
   assert.equal(p.timers.size, 0);
 });
@@ -199,7 +219,7 @@ test('left while it was being kept: nothing is placed', async () => {
 test('gone to another way while one is being kept: it is kept, and the keys are those of the one on show', async () => {
   const p = await opened();
   p.one('.ua-go').click();
-  await go(p, 'maker');
+  await go(p, 'code');
   assert.ok(p.seen.actions.includes('dashboard my-neon'));
   assert.deepEqual([p.one('.ua-go').textContent, p.one('.fm-said').textContent], ['fm_keep_dash', '']);
   await go(p, 'bit');
@@ -266,7 +286,7 @@ test('coming back to one already kept leaves the keyboard on the ways', async ()
   const p = await opened();
   await keep(p);
   assert.equal(p.document.activeElement.textContent, 'gear_card_done');
-  await go(p, 'maker');
+  await go(p, 'code');
   const input = p.all('.fm-tab input')[0];
   input.focus();
   await go(p, 'bit');
@@ -274,13 +294,13 @@ test('coming back to one already kept leaves the keyboard on the ways', async ()
   assert.equal(p.one('.fm-leave').hidden, true, '"Done" is there');
 });
 
-test('no words, or a day already gone, go back to the last good ones', async () => {
-  const p = await go(await opened(), 'maker');
-  const [words, day] = p.all('.fm-input');
-  const [first, good] = [words.value, day.value];
+test('no words go back to the last good ones', async () => {
+  const p = await opened();
+  p.skip();
+  const words = p.one('.fm-input');
+  const first = words.value;
   type(words, '  ');
-  type(day, '2020-01-01');
-  assert.deepEqual([words.value, day.value], [first, good]);
+  assert.equal(words.value, first);
   type(words, 'The sea');
   type(words, '');
   assert.equal(words.value, 'The sea', 'their own, not the ones it started with');
@@ -289,12 +309,12 @@ test('no words, or a day already gone, go back to the last good ones', async () 
 test('one that cannot be installed says so, and the next way is still there', async () => {
   const p = await opened({ broken: true });
   assert.deepEqual([p.one('.fm-said').textContent, p.one('.fm-said').className], ['fm_fail', 'fm-said is-bad']);
-  await go(p, 'maker');
+  await go(p, 'code');
   assert.equal(p.one('.fm-said').textContent, 'fm_fail');
   p.seen.broken = false;
   await keep(p);
   await settle(60);
-  assert.deepEqual([p.one('.fm-said').textContent, p.seen.installed], ['fm_done_dash', ['my-countdown']], 'the key tries again, and keeps it');
+  assert.deepEqual([p.one('.fm-said').textContent, p.seen.installed], ['fm_done_dash', ['my-drink']], 'the key tries again, and keeps it');
   p.seen.esc();
   assert.equal(p.timers.size, 0);
 });
@@ -415,15 +435,14 @@ test('the page waits for it, never for ever, and hears when it is over', async (
 
 test('what it changes are options the widgets have, on widgets that ship with Xenon', () => {
   const { FirstMakeKit: K } = page().ctx;
-  for (const [way, { pkg, fields, start }] of Object.entries(K.WAYS)) {
+  for (const [way, { pkg, fields, start, film }] of Object.entries(K.WAYS)) {
+    if (film) continue;
     assert.ok(EXAMPLE_WIDGETS[pkg], pkg);
     const ids = manifestOf(pkg).options.map((o) => o.id);
     for (const id of [...fields, ...Object.keys(start(''))]) assert.ok(ids.includes(id), `${pkg}: ${id}`);
     assert.ok(K.COLORS.some((c) => c.color === start('').color), way + ': its color is one of those shown');
   }
   for (const id of starter.IDS) assert.ok(K.WAYS.bit.start(id).words, id);
-  assert.ok(K.dayOf(K.nextSaturday(new Date(2027, 0, 2))) === '2027-01-09', 'a Saturday counts to the next one');
-  assert.equal(K.dayOf(K.nextSaturday(new Date(2026, 11, 30))), '2027-01-02');
 });
 
 test('the "+" panel lists the examples the server installs, with their own words', () => {
@@ -440,4 +459,19 @@ test('its words are there in every language', () => {
   for (const way of ['bit', 'maker', 'code']) used.add(`fm_${way}_note`);
   assert.ok(used.size > 20);
   for (const [code, own] of Object.entries(appStrings())) for (const key of used) assert.ok(own[key], `${code} ${key}`);
+});
+
+test('the window says when it covers the page: after its fade, never when it will not come', async () => {
+  const p = page();
+  assert.equal(p.M.covering(), null, 'nothing is coming');
+  p.M.expect(Promise.resolve(true));
+  let covered;
+  const said = p.M.covering().then((v) => { covered = v; });
+  await settle();
+  assert.equal(covered, undefined, 'there, but still fading in');
+  p.fire(280);
+  await said;
+  assert.equal(covered, true);
+  p.M.expect(Promise.resolve(false));
+  assert.equal(await p.M.covering(), false);
 });

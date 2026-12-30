@@ -1,9 +1,9 @@
 'use strict';
 
-// How each way of making a widget works, played beside the stage (js/first-run/first-make.js): a sentence
-// said to Bit in its chat, the layers of Xenon Maker put in place one by one, Claude Code that builds one
-// through Xenon's MCP. A few seconds, once; then the few things the person can change are theirs. It is a
-// demonstration and says so: no AI is asked. A tap on it goes straight to the end.
+// How each way of making a widget works (js/first-run/first-make.js): a sentence said to Bit in its chat, the
+// real Xenon Maker recorded at work, Claude Code that builds one through Xenon's MCP. A few seconds; with Bit
+// and with code the few things the person can change are then theirs, and a tap goes straight to the end. Those
+// two are demonstrations and say so: no AI is asked.
 (() => {
   const TYPING_STEPS = 14;
   const TYPING_MS = 45;
@@ -46,27 +46,6 @@
     ] };
   }
 
-  // The parts of the countdown, named by the browser in the person's language.
-  function layerNames() {
-    const lang = document.documentElement.lang || 'en';
-    const names = new Intl.DisplayNames([lang], { type: 'dateTimeField' });
-    return [t('fm_title_layer'), ...['day', 'hour', 'minute', 'second'].map((field) => names.of(field))];
-  }
-
-  // The layers go in the list and on the canvas together; then the properties of what was made.
-  function maker({ stage, form }) {
-    const list = makeEl('ol', 'fm-layers');
-    const rows = layerNames().map((name) => hidden(makeEl('li', '', name)));
-    list.append(...rows);
-    const node = add(makeEl('div', 'fm-tool'), add(makeEl('div', 'fm-side-list'), makeEl('b', '', t('fm_layers')), list), form);
-    form.inert = true;
-    const pick = (n) => { for (const [i, row] of rows.entries()) row.classList.toggle('is-on', i === n); };
-    return { node, pieces: rows.length, steps: [
-      ...rows.map((row, n) => [n ? 380 : 350, () => { appear(row); pick(n); stage.land(n); }]),
-      [600, () => { pick(-1); form.inert = false; stage.build(); }],
-    ] };
-  }
-
   // What is asked, the tools it calls, and the piece of the file that holds the color.
   function code({ stage, form, values }) {
     const line = makeEl('p', 'fm-typed');
@@ -91,19 +70,27 @@
     };
   }
 
-  const PLAYS = { bit, maker, code };
+  // Xenon Maker: no stand-in, the real one at work, over and over. With reduced motion it waits to be played.
+  function film({ src, poster }) {
+    const video = makeEl('video', 'fm-film');
+    Object.assign(video, { src, poster, muted: true, loop: true, playsInline: true, controls: true, controlsList: 'nodownload nofullscreen noremoteplayback', disablePictureInPicture: true});
+    video.setAttribute('aria-label', t('fm_maker_film'));
+    return { node: video, stage: null, heard: () => {}, finish: () => {}, play: () => { if (!still()) video.play()?.catch(() => {}); }, stop: () => video.pause() };
+  }
+
+  const PLAYS = { bit, code };
 
   /**
    * One way, ready to play.
-   * @param {'bit' | 'maker' | 'code'} id
+   * @param {'bit' | 'code'} id
    * @param {{ stage: () => any, form: any, values: any, face?: any }} kit `stage` is asked for once it is known how many
    *   pieces it needs, `face` is Bit's place in its chat
    */
   function create(id, { stage, ...kit }) {
-    const late = { build: () => made.stage.build(), land: (n) => made.stage.land(n) };
+    const late = { build: () => made.stage.build() };
     const finish = () => { line.finish(); made.stage.now(); };
     const made = PLAYS[id]({ ...kit, stage: late });
-    made.stage = stage({ pieces: made.pieces });
+    made.stage = stage();
     made.node.dataset.way = id;
     const line = timeline(made.steps);
     // A tap where nothing is to be pressed: they have seen enough.
@@ -111,5 +98,5 @@
     return { node: made.node, stage: made.stage, heard: made.heard || (() => {}), play: line.play, finish, stop: () => { line.stop(); made.stage.stop(); } };
   }
 
-  window.FirstMakeWays = Object.freeze({ create });
+  window.FirstMakeWays = Object.freeze({ create, film });
 })();

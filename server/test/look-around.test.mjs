@@ -7,12 +7,13 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 
 // The module with everything it reaches replaced: what the PC has is the test's to say.
-function load({ available = true, apps = ['iCUE.exe'], devices = [], boards = 0, enabled = false, wanted = false, provided = [] }) {
+function load({ available = true, apps = ['iCUE.exe'], devices = [], boards = 0, enabled = false, wanted = false, provided = [], installed = false }) {
   const calls = [];
   const bridge = { config: { enabled }, connected: false, enumerating: false, devices: [] };
   const fakes = {
     '../lights/bridge-state.js': { bridge },
     '../lights/session.js': { connect() { calls.push('connect'); bridge.connected = true; bridge.devices = devices; } },
+    '../lights/icue-here.js': { icueHere: () => installed },
     '../lights/sdk-load.js': { disconnect() { calls.push('disconnect'); } },
     '../lights/paint-rules.js': { shouldConnect: () => wanted },
     '../lights/sdk-write.js': { getDevices: () => bridge.devices },
@@ -76,4 +77,14 @@ test('a board Xenon could drive but was not told to is found and not ready', asy
   try {
     assert.deepEqual(await look.lookAround(), { count: 1, names: [], place: 'case', ready: false, on: false });
   } finally { restore(); }
+});
+
+test('iCUE installed and closed is said beside the board, since its lights stay unseen', async () => {
+  for (const [installed, apps, said] of [[true, [], 'closed'], [false, [], undefined]]) {
+    const { look, calls, restore } = load({ installed, apps, boards: 1 });
+    try {
+      const found = await look.lookAround();
+      assert.deepEqual([found.ready, found.icue, calls], [false, said, []]);
+    } finally { restore(); }
+  }
 });

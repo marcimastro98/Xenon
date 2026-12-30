@@ -149,6 +149,7 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
     await stage('4-birth', 'birth', stageOn);
     seen.handoff = device ? null : await handoff(page);
     if (seen.stages.at(-1).open === 'birth') seen.talk = await meet(stageOn, (name) => shot(name, stageOn), { hubDown, desk });
+    if (seen.handoff && mode !== 'phone') seen.handoff.bare = await page.evaluate(() => window.__journeyHandoff?.bare === true);
     if (mode === 'dashboard' || mode === 'both') { await page.waitForTimeout(TILES_WAIT_MS); seen.tiles = await page.evaluate(readTiles); } // before the widget made next takes a page of its own
     if (mode !== 'phone') seen.make = await followMake(page, shot, mode !== 'widgets', make);
     await page.waitForTimeout(ROOM_WAIT_MS); // nothing else opens by itself

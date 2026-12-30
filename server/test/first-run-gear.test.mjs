@@ -33,7 +33,7 @@ function page(answers = {}, files = ['first-run/gear.js']) {
     },
   });
   for (const f of files) vm.runInContext(src(f), ctx);
-  return { window, Gear: window.XenonGear, calls, opened };
+  return { window, ctx, Gear: window.XenonGear, calls, opened };
 }
 
 test('only what was found and is not used yet is offered', async () => {
@@ -191,15 +191,21 @@ const settle = () => new Promise((r) => { setTimeout(r, 20); });
 
 function rows(gear, answers = {}, picks = [], from = null) {
   const p = from || page(answers, ['first-run/gear.js', 'first-run/gear-rows.js']);
+  // The pump's screen is a frame of its own (gear-picture.js): here only that it is asked to redraw.
+  const dressed = [];
+  p.window.XenonGearPicture = { glassOf: () => ({ glass: el('span', 'fg-glass'), dress: () => dressed.push(p.Gear.chosen('pump')) }) };
+  p.window.XenonGearCase = { pixelsOf: () => 480 };
   const said = [];
   const made = p.window.XenonGearRows.create(gear, { tr: (_k, words) => words, el, picks, onPick: (ids) => said.push(plain(ids)) });
-  return { ...p, made, said, row: (id) => made.node.kids.find((r) => r.dataset.gear === id) };
+  const under = (id) => made.node.kids.find((k) => k.dataset.for === id);
+  const chips = (id) => deep(under(id)).filter((n) => n.tag === 'input');
+  return { ...p, made, said, dressed, chips, under, row: (id) => made.node.kids.find((r) => r.dataset.gear === id), list: () => made.node.kids.filter((k) => k.dataset.gear) };
 }
 
 test('a row for each thing found, off until tapped, naming this PC\'s own hardware', () => {
   const r = rows({ pump: PUMP, lights: LIGHTS, fans: null });
-  assert.deepEqual(r.made.node.kids.map((k) => k.dataset.gear), ['pump', 'lights']);
-  assert.ok(r.made.node.kids.every((k) => k.attrs['aria-checked'] === 'false' && k.attrs.role === 'switch'));
+  assert.deepEqual(r.list().map((k) => k.dataset.gear), ['pump', 'lights']);
+  assert.ok(r.list().every((k) => k.attrs['aria-checked'] === 'false' && k.attrs.role === 'switch'));
   assert.match(lineOf(r.row('pump')), /^CORSAIR iCUE LINK LCD:/);
   assert.match(lineOf(r.row('lights')), /^Hub, K70\./);
   assert.equal(r.calls.length, 0, 'nothing is tried by itself');
@@ -272,6 +278,106 @@ test('fans say nothing changes yet and touch nothing; back through Back they are
 test('a device\'s name is printed as it is, whatever is in it', () => {
   const r = rows({ pump: { ...PUMP, model: "A $& B $' C" }, lights: null, fans: null });
   assert.ok(lineOf(r.row('pump')).startsWith("A $& B $' C:"));
+});
+
+test('each live part has its choices under its switch, the first one on; the fans have none', () => {
+  const r = rows({ pump: PUMP, lights: LIGHTS, fans: { count: 3, on: false } });
+  assert.deepEqual(r.made.node.kids.map((k) => k.dataset.gear || `under ${k.dataset.for}`), ['pump', 'under pump', 'lights', 'under lights', 'fans']);
+  for (const id of ['pump', 'lights']) assert.deepEqual(r.chips(id).map((c) => c.checked), [true, ...Array(r.Gear.CHOICES[id].length - 1).fill(false)], id);
+  assert.equal(r.calls.length, 0, 'showing them asks nothing');
+});
+
+const NO_SCREEN = { ok: true, screens: {} };
+
+test('a face picked for the pump is kept as its own, and shown at once', async () => {
+  const r = rows({ pump: PUMP, lights: null, fans: null }, { '/pump': (body) => (body ? { ok: true } : NO_SCREEN) });
+  r.chips('pump')[1].on();
+  await settle();
+  const face = plain(r.Gear.CHOICES.pump[1].show);
+  assert.deepEqual(r.calls.slice(1).map((c) => c[1]), [{ screen: 'pump', setup: 'game' }, { screen: 'pump', patch: { base: face } }, { screen: 'pump', show: face, minutes: 1 }]);
+  assert.deepEqual([r.chips('pump')[1].checked, r.dressed.at(-1)], [true, 1], 'the picture follows');
+});
+
+test('turned on with nothing picked it shows the face on screen here; a pump set up before is left as it is', async () => {
+  for (const [screens, saved] of [[{}, true], [{ pump: { set: true } }, false]]) {
+    const { Gear, calls } = page({ '/pump': (body) => (body ? { ok: true } : { ok: true, screens }), '/actions/run': (a) => (a.type === 'pumpGet' ? { direct: { state: 'drawing' } } : { ok: true }) });
+    await Gear.flip('pump');
+    assert.equal(calls.some((c) => c[1]?.patch), saved);
+    assert.ok(calls.findIndex((c) => c[1]?.type === 'pumpDirect') > calls.findIndex((c) => c[0] === '/pump'), 'before it starts drawing');
+  }
+});
+
+test('a look picked for the lights reaches the real ones only while they are on', async () => {
+  const r = rows({ pump: null, lights: LIGHTS, fans: null }, LIT);
+  r.chips('lights')[1].on();
+  await settle();
+  assert.equal(r.calls.length, 0, 'off: only the picture changes');
+  r.row('lights').on();
+  await settle();
+  assert.deepEqual(r.calls.find((c) => c[0] === '/api/lighting/animation')[1], plain(r.Gear.CHOICES.lights[1].show));
+  r.chips('lights')[2].on();
+  await settle();
+  assert.deepEqual(r.calls.at(-1), ['/api/lighting/animation', plain(r.Gear.CHOICES.lights[2].show)]);
+});
+
+test('lights that cannot light yet keep the look picked, for when they are set up', async () => {
+  const r = rows({ pump: null, lights: { ...LIGHTS, ready: false }, fans: null }, LIT);
+  r.chips('lights')[3].on();
+  await settle();
+  assert.deepEqual(r.calls, [['/api/lighting/animation', plain(r.Gear.CHOICES.lights[3].show)]]);
+});
+
+test('off, on again and another look before the engine answers: how they were is not lost', async () => {
+  const sent = [];
+  let release;
+  const held = new Promise((r) => { release = r; });
+  const was = { enabled: false, animation: { style: 'none' } };
+  let now = was;
+  const p = page({
+    '/api/lighting/status': () => now,
+    '/api/lighting/animation': (body) => { now = { enabled: now.enabled, animation: body }; return { ok: true }; },
+    '/api/lighting/effects': (body) => { sent.push(body); return { ok: true, devices: [{}] }; },
+  });
+  await p.Gear.flip('lights');
+  const answer = p.ctx.fetch;
+  // The answer to "as they were" is slow: the switch and a look are tapped before it comes.
+  p.ctx.fetch = async (path, opts) => {
+    const res = await answer(path, opts);
+    if (path === '/api/lighting/effects' && JSON.parse(opts.body).animation) await held;
+    return res;
+  };
+  const off = p.Gear.flip('lights');
+  await p.Gear.flip('lights');
+  const picked = p.Gear.choose('lights', 3);
+  release();
+  await Promise.all([off, picked]);
+  await p.Gear.flip('lights');
+  assert.deepEqual(sent.at(-1), { enabled: false, lightsOut: false, animation: was.animation });
+});
+
+test('a pump already set up keeps its own face, and no other is marked as on it', async () => {
+  const answers = { '/pump': (body) => (body ? { ok: true } : { ok: true, screens: { lcd: { set: true } } }),
+    '/actions/run': (body) => (body.type === 'pumpGet' ? { ok: true, direct: { state: 'drawing' } } : { ok: true }) };
+  const r = rows({ pump: PUMP, lights: null, fans: null }, answers);
+  assert.equal(r.chips('pump')[0].checked, true);
+  r.row('pump').on();
+  await settle();
+  assert.deepEqual(r.chips('pump').map((c) => c.checked), [false, false, false]);
+  r.chips('pump')[1].on();
+  await settle();
+  assert.deepEqual(r.chips('pump').map((c) => c.checked), [false, true, false]);
+});
+
+test('every look offered is an effect Xenon has, and every face one a pump draws', () => {
+  const { Gear } = page();
+  const Fx = require('../js/light-fx/light-fx.js');
+  const Faces = require('../js/pump/pump-faces.js');
+  const ids = Fx.LIST.map((e) => e.id);
+  for (const { show } of Gear.CHOICES.lights) assert.ok(ids.includes(show.style), show.style);
+  for (const { show } of Gear.CHOICES.pump) {
+    const kept = Faces.normalizeFace(plain(show));
+    assert.deepEqual([kept.face, kept.bg || null, kept.items || null], [show.face, show.bg || null, show.items ? plain(show.items) : null]);
+  }
 });
 
 // ── After the first run ──────────────────────────────────────────

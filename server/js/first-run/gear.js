@@ -14,6 +14,23 @@
   const DRAWING = Object.freeze(['js/light-fx/pump-art.js', 'js/light-fx/pump-scene.js', 'js/first-run/gear-case.js', 'js/first-run/gear-picture.js', 'js/first-run/gear-rows.js']);
   // What the real lights do while they are tried, and the picture with them.
   const LOOK = Object.freeze({ style: 'turn', palette: Object.freeze(['#ff3d8b', '#ffb13d', '#4dffa8', '#4d8dff']), speed: 40 });
+  // What can be picked right there for a live part: a face for the pump's screen, a look for the lights.
+  // The first is what a part shows when nothing was picked. Load and memory, not temperatures: every PC
+  // gives them before anything is set up, so no face says "no reading".
+  const DUSK = Object.freeze(['#ffb08a', '#7fd6c9', '#ff3b30', '#141a33']);   // the colours of that background
+  const CHOICES = Object.freeze({
+    pump: Object.freeze([
+      { key: 'gear_face_clock', words: 'Clock', show: { face: 'clock', style: 'digital', seconds: false, date: true, weather: false, colors: DUSK, bg: 'art:dusk', size: 'big' } },
+      { key: 'gear_face_sensors', words: 'PC load', show: { face: 'sensors', style: 'rings', readings: ['cpu', 'ram'], colors: DUSK, bg: 'art:dusk', size: 'big' } },
+      { key: 'gear_face_picture', words: 'Moving picture', show: { face: 'picture', items: ['art:aurora'] } },
+    ]),
+    lights: Object.freeze([
+      { key: 'gear_look_turn', words: 'Turning colours', show: LOOK },
+      { key: 'gear_look_rainbow', words: 'Rainbow', show: { style: 'rainbow', palette: LOOK.palette, speed: 40 } },
+      { key: 'gear_look_breathe', words: 'Breathing', show: { style: 'breathe', palette: ['#4d8dff'], speed: 40 } },
+      { key: 'gear_look_fire', words: 'Flames', show: { style: 'fire', palette: ['#ff3d00', '#ffb13d'], speed: 50 } },
+    ]),
+  });
   const PUMP_TRIES = 30;   // the very first start took 11 s on a real PC, the next ones 1.5
   const PUMP_EVERY_MS = 1000;
 
@@ -59,8 +76,27 @@
     return drawing.then(() => !!(window.XenonGearPicture && window.XenonGearRows));
   }
 
+  // ── What a part shows ──────────────────────────────────────────
+  const chosen = { pump: 0, lights: 0 };
+  const choice = (id) => CHOICES[id][chosen[id]].show;
+
+  // The pump keeps what was picked as its own face, shown now even while a song is on. `always` false:
+  // a pump somebody already set up is left as it is, and none of ours is then marked as on it.
+  let kept = false;
+  async function dressPump(always) {
+    const now = await ask('/pump');
+    if (!now?.ok) return;
+    const id = Object.keys(now.screens || {})[0] || 'pump';
+    if (now.screens?.[id]?.set !== true) await ask('/pump', { screen: id, setup: 'game' });
+    else if (!always) { kept = true; heard('pump'); return; }
+    const show = choice('pump');
+    await ask('/pump', { screen: id, patch: { base: show } });
+    await ask('/pump', { screen: id, show, minutes: 1 });
+  }
+
   // ── Trying it for real ─────────────────────────────────────────
-  let before = null;   // how the lights were, kept until they are back to it
+  let before = null;       // how the lights were, kept until they are back to it
+  let restoring = null;    // putting them back, while the engine has not answered
 
   async function lights(on) {
     if (on) {
@@ -70,14 +106,18 @@
         before = { enabled: now.enabled === true, lightsOut: now.lightsOut === true, animation: now.animation || { style: 'none' } };
       }
       // The look first: turned on before it, the lights would flash another colour.
-      if (!await ask('/api/lighting/animation', LOOK)) return false;
+      if (!await ask('/api/lighting/animation', choice('lights'))) return false;
       const lit = await ask('/api/lighting/effects', { enabled: true });
       return !!lit && (lit.devices?.length > 0 || lit.providers?.some((p) => p.devices?.length));
     }
     if (!before) return true;
     // As settings, whole: the animation's own route would take its colour from the palette.
-    if (!await ask('/api/lighting/effects', before)) return false;
-    before = null;
+    restoring = ask('/api/lighting/effects', before);
+    const back = await restoring;
+    restoring = null;
+    if (!back) return false;
+    // Switched on again meanwhile: what to go back to is still how they were, not what is lit by now.
+    if (!tryOf('lights').wanted) before = null;
     return true;
   }
 
@@ -87,6 +127,7 @@
   // Xenon opens a page of its own for the pump, so the first picture takes a few seconds.
   async function pump(on, wanted) {
     if (!on) return (await act({ type: 'pumpDirect', on: 'off' }))?.ok === true;
+    await dressPump(false);   // before: its first picture is the face on show here
     if ((await act({ type: 'pumpDirect', on: 'on' }))?.ok !== true) return false;
     for (let i = 0; i < PUMP_TRIES && wanted(); i++) {
       await pause(PUMP_EVERY_MS);   // first: the state read at once is still the one from before
@@ -137,6 +178,19 @@
     heard(id);
   }
 
+  /**
+   * Picks what a part shows: the pictures follow, and the real one too. Lights that cannot light yet
+   * keep the look (`keep`) for when they are set up; those that can, only while their switch is on.
+   */
+  async function choose(id, n, keep = false) {
+    chosen[id] = n;
+    if (id === 'pump') kept = false;
+    heard(id);
+    if (id === 'pump') { await dressPump(true); return; }
+    await restoring;   // the look after "as they were", never under it
+    if (keep || tryOf(id).wanted) await ask('/api/lighting/animation', choice(id));
+  }
+
   // ── The rest, on its own page ──────────────────────────────────
   const PAGE = Object.freeze({ pump: 'screens', lights: 'lighting', fans: 'airflow' });
 
@@ -152,5 +206,5 @@
     if (typeof openSettings === 'function') openSettings(PAGE[id]);
   }
 
-  window.XenonGear = { PARTS, LOOK, read, toShow, isLive, prepare, tryOf, listen, flip, pagesOf, openPage };
+  window.XenonGear = { PARTS, LOOK, CHOICES, read, toShow, isLive, prepare, tryOf, listen, flip, choose, chosen: (id) => (id === 'pump' && kept ? -1 : chosen[id]), choice, pagesOf, openPage };
 })();

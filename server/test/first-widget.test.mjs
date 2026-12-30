@@ -20,6 +20,8 @@ function page({ available = true, guiding = true, seen = false, made = true, bit
   const idle = [];
   const overlays = [];
   let now = 1000;
+  const heard = {};
+  const due = [];
   const box = (node, left, top, width, height) => {
     node.getBoundingClientRect = () => ({ left, top, width, height, right: left + width, bottom: top + height });
     return node;
@@ -48,7 +50,7 @@ function page({ available = true, guiding = true, seen = false, made = true, bit
     setInterval: (fn) => { timers.add(fn); return fn; },
     clearInterval: (fn) => timers.delete(fn),
     requestAnimationFrame: (fn) => fn(),
-    addEventListener() {},
+    addEventListener: (type, fn) => { (heard[type] ||= []).push(fn); },
     makeEl: (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls || '' }, text === undefined ? {} : { textContent: text }),
     EditDashboard: { available: () => state.available, guiding: () => state.guiding },
     BitAiSwitch: { isOn: () => !bitOff },
@@ -56,13 +58,13 @@ function page({ available = true, guiding = true, seen = false, made = true, bit
     XenonInterrupts: { registerOverlay: (sel) => overlays.push(sel), whenIdle: (fn, opts) => idle.push({ fn, opts }), busy: (opts) => state.busy || (state.idle && !opts?.away) || overlays.some((sel) => document.querySelector(sel)) },
     // `made`: the first widget of one's own was offered already, the guide is what is left.
     XenonHints: { once: async (id, show) => { if (id === 'make') return !made && show(); hints.push(id); return !seen && show(); } },
-    XenonFirstMake: { open: async (how) => { makes.push(how); return true; } },
+    XenonFirstMake: { open: async (how) => { makes.push(how); return true; }, expect: (opening) => due.push(opening) },
   };
   ctx.window = ctx;
   vm.runInNewContext(CODE, ctx);
   const root = () => document.querySelector('.fw-coach');
   return {
-    ctx, document, state, edit, addChip, done, first, newPage, tile, timers, idle, root,
+    ctx, due, born: () => (heard['xenon-bit-birth'] || []).forEach((fn) => fn()), document, state, edit, addChip, done, first, newPage, tile, timers, idle, root,
     look: (ms = 300) => { now += ms; [...timers].forEach((fn) => fn()); },
     edits(on) { document.body.classList.toggle('layout-editing', on); if (!on) state.guiding = false; this.look(); },
     title: () => root()?.querySelector('.bm-title').textContent,
@@ -85,6 +87,25 @@ test('by itself once, when nothing else is on screen, and only while the guide i
   assert.equal((await started({ seen: true })).root(), null);
   assert.equal((await started({ guiding: false })).root(), null);
   assert.equal(page({ available: false }).ctx.FirstWidget.show(), false, 'no dashboard to edit here');
+});
+
+test('Bit born: the widget step takes the stage\'s place at once, and says so before anything is awaited', async () => {
+  makes.length = 0;
+  const p = page({ made: false });
+  let meeting = true;
+  p.ctx.BitCompanion = { meeting: () => meeting };
+  p.born();
+  await settle();
+  assert.deepEqual([makes.length, p.due.length], [0, 0], 'its stage is still up');
+  meeting = false;
+  p.born();
+  assert.equal(p.due.length, 1, 'said at once: the stage asks in the same breath');
+  await settle();
+  assert.equal(makes.length, 1);
+  p.idle[0].fn();
+  p.born();
+  await settle();
+  assert.deepEqual([makes.length, p.due.length], [1, 1], 'once');
 });
 
 test('a widget of their own comes first; the guide after it, and only if they went to the end', async () => {

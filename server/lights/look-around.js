@@ -11,6 +11,7 @@ const { shouldConnect } = require('./paint-rules.js');
 const { getDevices } = require('./sdk-write.js');
 const { isAvailable } = require('./sdk-dll.js');
 const external = require('./lighting-external.js');
+const { icueHere } = require('./icue-here.js');
 const { probe } = require('../lighting-native/board-probe.js');
 
 const LOOK_MS = 2200;
@@ -56,7 +57,8 @@ function summary(devices) {
 
 /**
  * { count, names, place: 'desk'|'case', ready, on }, or null. `ready`: they light up at once; a board
- * Xenon could drive but was not told to (board-probe.js) is found and not ready.
+ * Xenon could drive but was not told to (board-probe.js) is found and not ready. `icue: 'closed'` with
+ * it where iCUE is installed and not open.
  */
 async function lookAround() {
   const on = bridge.config.enabled === true;
@@ -64,7 +66,10 @@ async function lookAround() {
   if (!known().length) await listIcue();
   const found = summary(known());
   if (found) return { ...found, on };
-  return (await probe.refresh()) > 0 ? { count: 1, names: [], place: 'case', ready: false, on } : null;
+  if (!((await probe.refresh()) > 0)) return null;
+  // iCUE installed and closed: its lights are there and unseen, which the person can change.
+  const closed = icueHere() && !(await icueRuns());
+  return { count: 1, names: [], place: 'case', ready: false, on, ...(closed ? { icue: 'closed' } : {}) };
 }
 
 module.exports = { lookAround, summary, HOLD_MS };

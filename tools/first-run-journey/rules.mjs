@@ -53,6 +53,7 @@ export function problems(seen, asked) {
   if (gap == null && !onPhone && seen.stages.some((s) => s.want === 'birth')) out.push('the question never gave way to Bit\'s birth');
   else if (gap > GAP_MS) out.push(`the dashboard showed for ${gap} ms between the question and Bit's birth`);
   for (const what of seen.handoff?.over || []) out.push(`over Bit's birth: ${what}`);
+  if (seen.handoff?.bare) out.push('the dashboard showed between Bit\'s birth and the widget step');
   for (const [when, state] of [['after', seen.after], ['reload', seen.reload]]) {
     if (!state) { out.push(`${when}: nothing was read`); continue; }
     if (state.firstRun) out.push(`${when}: the first run is on screen again`);

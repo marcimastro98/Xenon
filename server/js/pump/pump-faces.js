@@ -31,7 +31,7 @@
   // of the moving pictures the face page draws itself ('art:aurora'). Never a URL
   // from elsewhere: the face page loads no host but ours.
   const UPLOAD_RE = /^\/uploads\/[A-Za-z0-9_-][A-Za-z0-9._-]{0,110}\.[A-Za-z0-9]{2,5}$/;
-  const OWN_ART = Object.freeze(['art:aurora', 'art:ember', 'art:tide', 'art:orbit']);
+  const OWN_ART = Object.freeze(['art:aurora', 'art:ember', 'art:tide', 'art:orbit', 'art:dusk']);
   const isPicture = (p) => typeof p === 'string' && (UPLOAD_RE.test(p) || OWN_ART.includes(p));
 
   // A Store widget as the face ({ face: 'widget', id }): the dashboard's own sandbox runs it

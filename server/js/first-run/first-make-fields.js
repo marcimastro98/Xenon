@@ -1,7 +1,7 @@
 'use strict';
 
-// What the person changes on the widget of js/first-run/first-make.js: its words, its day, its color. Each
-// field says at once what it holds, and what makes no sense (no words, a day already gone) goes back to the
+// What the person changes on the widget of js/first-run/first-make.js: its words, its color. Each
+// field says at once what it holds, and what makes no sense (no words) goes back to the
 // last good one as the field is left.
 (() => {
   function field(words, control) {
@@ -23,17 +23,6 @@
         change('words', good);
       });
       return field(t(about.ask), box);
-    },
-    day(_about, value, change) {
-      let good = value;
-      const box = input({ type: 'date', value, min: window.FirstMakeKit.dayOf(new Date()) });
-      box.addEventListener('input', () => {
-        if (box.value < box.min) return;   // an empty one too
-        good = box.value;
-        change('day', good);
-      });
-      box.addEventListener('blur', () => { box.value = good; });
-      return field(t('fm_f_day'), box);
     },
     color(_about, value, change) {
       const box = makeEl('fieldset', 'fm-field fm-colors');

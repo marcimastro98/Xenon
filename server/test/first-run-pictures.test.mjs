@@ -18,8 +18,8 @@ const MAX_BYTES = 48 * 1024;
 // The twelve pictures of the starter layouts (wide, Edge, upright) took it from 256 KB (27 Nov 2026),
 // and a Gaming Deck with every slot filled a little more (28 Nov 2026), and a Mac's own desktop (29 Nov 2026),
 // and PC monitoring as a PC with no fans to read gets it (25 Dec 2026), and eight more layouts with
-// their desktop widgets (30 Dec 2026).
-const MAX_TOTAL_BYTES = 1056 * 1024;
+// their desktop widgets (30 Dec 2026), and Gaming as a PC without Discord gets it (30 Dec 2026).
+const MAX_TOTAL_BYTES = 1120 * 1024;
 
 const names = [
   ...DASHBOARDS.map(([name]) => name),

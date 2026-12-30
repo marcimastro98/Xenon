@@ -133,5 +133,7 @@
     };
   }
 
-  window.XenonGearCase = { SIDE, FANS_MAX, partsOf, headOf };
+  const pixelsOf = (pump) => HEADS[headOf(pump)].px;
+
+  window.XenonGearCase = { SIDE, FANS_MAX, partsOf, headOf, pixelsOf };
 })();

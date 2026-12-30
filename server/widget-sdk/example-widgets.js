@@ -8,7 +8,7 @@ const EXAMPLE_WIDGETS = {
   'teleprompter': 'teleprompter',
   'github-stars': 'github-stars',
   'ha-room': 'ha-room',
-  // The three a new install can make in the first minutes (js/first-run/first-make.js).
+  // Widgets of one's own to start from: a new install makes the neon and the drink (js/first-run/first-make.js).
   'my-neon': 'my-neon',
   'my-countdown': 'my-countdown',
   'my-drink': 'my-drink',

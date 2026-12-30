@@ -14,7 +14,7 @@
   // The starter layouts with a picture of their own, and at which shapes (tools/first-run-shots).
   // Essentials is the default layout, so the dashboard's own pictures are its. PC monitoring has a
   // second one for a PC with no fans to read (starter-presets.js PICTURES): they are not promised.
-  const PRESETS = Object.freeze(['gaming', 'work', 'streaming', 'monitoring', 'friends', 'cooling', 'coding', 'study', 'music', 'news', 'football', 'home', 'monitoring-weather']);
+  const PRESETS = Object.freeze(['gaming', 'work', 'streaming', 'monitoring', 'cooling', 'coding', 'study', 'music', 'news', 'football', 'home', 'monitoring-weather', 'gaming-media']);
   const PRESET_SHAPES = Object.freeze(['wide', 'edge', 'tall']);
   const WIDGET_PICTURES = Object.freeze(['weather', 'media', 'system', 'tasks', 'calendar', 'timer', 'discord', 'fans', 'lyrics', 'news', 'stocks', 'football']);
 

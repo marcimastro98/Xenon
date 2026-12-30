@@ -405,7 +405,7 @@ test("widgets in the app's own window: the page waits for the first widget of th
     d.ctx.addEventListener = (type, fn) => { if (type === 'xenon-bit-birth') told.push(fn); };
     d.ctx.BitCompanion = { meeting: () => meeting };
     d.ctx.XenonHints = { seen: async () => seen, once: async (_id, show) => show() };
-    d.ctx.XenonFirstMake = { hold: () => steps.push('hold'), letGo: () => steps.push('let go'), open: async (how) => { steps.push('open'); assert.deepEqual([how.dash, how.preset], [false, 'gaming']); return opens; } };
+    d.ctx.XenonFirstMake = { expect() {}, hold: () => steps.push('hold'), letGo: () => steps.push('let go'), open: async (how) => { steps.push('open'); assert.deepEqual([how.dash, how.preset], [false, 'gaming']); return opens; } };
     d.U.maybeStart();
     pick(d, 'widgets');
     await go(d);
@@ -788,7 +788,7 @@ test('a row names the tiles this PC really gets: the page, or the widgets where 
   const full = load({ presets: true, displays: [MAIN, SIDE], can: { fanControl: true }, found: ['discord'] });
   full.U.maybeStart();
   await go(full);
-  assert.equal(presetBody(full, 'gaming'), 'perf, deck, media, discord, chat');
+  assert.equal(presetBody(full, 'gaming'), 'perf, deck, discord, media, chat');
   const widgets = load({ presets: true });
   widgets.U.maybeStart();
   await go(widgets);

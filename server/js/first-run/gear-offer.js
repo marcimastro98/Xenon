@@ -41,7 +41,7 @@
     Gear().read(true).then(async (all) => {
       const gear = left(all);
       if (!gear || !await Gear().prepare() || !body.isConnected) return;
-      const picture = window.XenonGearPicture.create(gear, t);
+      const picture = window.XenonGearPicture.create(gear);
       const rows = window.XenonGearRows.create(gear, { tr: t, el: makeEl, onPick: (ids) => picture.pick(ids) });
       const box = makeEl('div', 'fg-card');
       box.append(picture.node, rows.node);

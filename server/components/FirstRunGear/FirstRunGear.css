@@ -7,7 +7,8 @@
   --fg-muted: var(--sp-muted, var(--wn-text-2, #bdbdbd));
   --fg-well: var(--sp-well, var(--wn-paper-3, #333333));
   --fg-hover: var(--sp-well-hover, var(--wn-rule, #464646));
-  --fg-focus: var(--sp-focus, var(--wn-main, #6ee787));
+  --fg-focus: var(--sp-focus, var(--wn-text, #6ee787));
+  --fg-pad: 14px;   /* a row's inset, and of what stands under it */
 }
 .ua-overlay[data-step="gear"] :is(.ua-stage, .ua-hint, .ua-place) { display: none; }
 
@@ -35,13 +36,6 @@
 .fg-glass > iframe { display: block; border: 0; transform: scale(var(--fit, 0)); transform-origin: 0 0; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
 .fg-glass.is-in > iframe { opacity: 1; }
 
-.fg-caption { display: grid; justify-items: center; margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; text-align: center; color: var(--fg-text); }
-
-/* What the pump shows now: the lines lie on each other, one shown. */
-.fg-face-label { font-size: 13px; color: var(--fg-muted); }
-.fg-face { grid-area: 2 / 1; opacity: 0; text-wrap: balance; transition: opacity 0.18s ease; }
-.fg-face.is-on { opacity: 1; transition: opacity 0.24s ease 0.2s; }   /* after the one before is gone */
-
 /* The lights on the desk: a keyboard, its light spilling from under dark keys and through their letters. */
 .fg-keys { container-type: inline-size; display: grid; gap: 1cqw; width: min(100%, 720px); padding: 2.6cqw; box-sizing: border-box; border-radius: 14px; background: linear-gradient(#2c2f36, #15171b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 26px 60px rgba(3, 4, 10, 0.55); }
 .fg-keyrow { display: flex; gap: 1cqw; }
@@ -55,7 +49,7 @@
   gap: 14px;
   width: 100%;
   min-height: 64px;
-  padding: 12px 14px;
+  padding: 12px var(--fg-pad);
   border: 0;
   border-radius: 10px;
   background: var(--fg-well);
@@ -83,7 +77,32 @@
 .fg-row.is-on .fg-knob::after { transform: translateX(18px); }
 .fg-row.is-busy { cursor: progress; }
 
+/* ── What a part shows, under its switch ──────────────────── */
+.fg-choose { display: flex; align-items: center; gap: 18px; min-width: 0; padding: 2px var(--fg-pad) 8px; }
+.fg-choose > .fg-glass { position: relative; top: auto; left: auto; flex: none; width: clamp(104px, calc(11vw * var(--xe-vp, 1)), 148px); margin: 5px; transform: none; box-shadow: 0 0 0 4px #17191e, 0 0 0 5px rgba(255, 255, 255, 0.16); }
+.fg-picks { display: grid; gap: 7px; min-width: 0; }
+.fg-label { font-size: 14px; font-weight: 700; color: var(--fg-muted); }
+.fg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fg-chip { position: relative; display: block; cursor: pointer; }
+.fg-chip > input { position: absolute; opacity: 0; pointer-events: none; }
+.fg-chip > span { display: grid; align-items: center; min-height: 44px; box-sizing: border-box; padding: 6px 13px; border-radius: 22px; background: var(--fg-well); font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--fg-text); }
+.fg-chip:hover > span { background: var(--fg-hover); }
+/* The ring in the colour of the words: it shows on a dark sheet and on a light one. */
+.fg-chip > input:checked + span { background: var(--fg-hover); box-shadow: inset 0 0 0 2px var(--fg-text); }
+.fg-chip > input:focus-visible + span { outline: 2px solid var(--fg-text); outline-offset: 2px; }
+.fg-more { margin: 0; font-size: 14px; line-height: 1.4; color: var(--fg-muted); text-wrap: pretty; }
+
+/* The first run's sheet is never taller than the window: the rows give way and scroll, "Continue" stays. */
+@media (min-width: 901px) {
+  .ua-overlay[data-step="gear"] .ua-right { max-height: calc(calc(100dvh * var(--xe-vp, 1)) - 32px); box-sizing: border-box; }
+  .ua-overlay[data-step="gear"] .fg-rows { min-height: 0; margin-inline: -4px; padding: 3px 4px; overflow: hidden auto; }
+}
+
 /* ── Bit's card ───────────────────────────────────────────── */
+/* The same in the card: its middle scrolls, its keys stay. */
+.bm-card:has(.fg-card) { display: flex; flex-direction: column; }
+.bm-card:has(.fg-card) > * { flex: none; }
+.bm-card:has(.fg-card) > .bm-body { flex: 0 1 auto; min-height: 0; overflow: hidden auto; }
 .fg-card { margin-top: 14px; }
 .bm-card:has(.fg-card) .bm-foot { padding-right: 18px; }   /* Done ends where the rows do */
 .fg-card .fg-pic { --side: min(300px, calc(34vh * var(--xe-vp, 1))); gap: 8px; }
@@ -96,13 +115,30 @@
 /* An Edge, or a window as short: everything a little closer. */
 @media (max-height: 760px) and (min-width: 901px) {
   .ua-overlay .fg-pic { --side: min(560px, calc(76dvh * var(--xe-vp, 1))); }
-  .fg-row { min-height: 56px; padding: 9px 12px; }
+  .fg-pic, .fg-rows { --fg-pad: 12px; }
+  .fg-row { min-height: 56px; padding-block: 9px; }
+}
+/* Wide and not tall (an Edge, a laptop): the pump and the lights side by side, each with what it shows
+   under it, so it all fits without scrolling. */
+@media (max-height: 959px) and (min-width: 1200px) {
+  .ua-overlay[data-step="gear"] .ua-box { grid-template-columns: minmax(340px, 1fr) minmax(0, 860px); }
+  .bm-card.is-open:has(.fg-card) { width: min(1180px, calc(calc(100vw * var(--xe-vp, 1)) - 48px)); }
+  :is(.ua-overlay, .fg-card) .fg-rows:has([data-gear="pump"]):has([data-gear="lights"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+  :is(.ua-overlay, .fg-card) .fg-rows:has([data-gear="pump"]):has([data-gear="lights"]) > [data-gear="pump"] { grid-area: 1 / 1; }
+  :is(.ua-overlay, .fg-card) .fg-rows:has([data-gear="pump"]):has([data-gear="lights"]) > [data-for="pump"] { grid-area: 2 / 1; align-self: start; }
+  :is(.ua-overlay, .fg-card) .fg-rows:has([data-gear="pump"]):has([data-gear="lights"]) > [data-gear="lights"] { grid-area: 1 / 2; }
+  :is(.ua-overlay, .fg-card) .fg-rows:has([data-gear="pump"]):has([data-gear="lights"]) > [data-for="lights"] { grid-area: 2 / 2; align-self: start; }
+  :is(.ua-overlay, .fg-card) .fg-rows:has([data-gear="pump"]):has([data-gear="lights"]) > [data-gear="fans"] { grid-area: 3 / 1 / 4 / -1; }
+  :is(.ua-overlay, .fg-card) .fg-row { align-items: flex-start; }   /* the two titles on one line */
+  :is(.ua-overlay, .fg-card) .fg-choose { gap: 12px; }
+  :is(.ua-overlay, .fg-card) .fg-choose > .fg-glass { width: 112px; }
 }
 @media (max-width: 900px) {
   .ua-overlay .fg-pic { --side: min(260px, calc(34dvh * var(--xe-vp, 1))); }
-  .fg-caption { font-size: 14px; }
+  .fg-choose { gap: 12px; }
+  .fg-choose > .fg-glass { width: 96px; }
   .fg-card .fg-pic { --side: min(210px, calc(26vh * var(--xe-vp, 1))); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fg-glass > iframe, .fg-face, .fg-face.is-on, .fg-knob, .fg-knob::after, .fg-row { transition: none; }
+  .fg-glass > iframe, .fg-knob, .fg-knob::after, .fg-row { transition: none; }
 }

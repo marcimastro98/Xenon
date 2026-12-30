@@ -41,7 +41,7 @@ const START = Object.freeze([
   'mode.dashboard', 'mode.widgets', 'mode.both', 'edit', 'widget', 'settings', 'store', 'phone',
   // The starter layout picked at the first run (packages/core/src/starter-presets.js IDS).
   'preset.essentials', 'preset.gaming', 'preset.work', 'preset.streaming', 'preset.monitoring',
-  'preset.friends', 'preset.cooling', 'preset.coding', 'preset.study', 'preset.music', 'preset.news', 'preset.football', 'preset.home',
+  'preset.cooling', 'preset.coding', 'preset.study', 'preset.music', 'preset.news', 'preset.football', 'preset.home',
   // What this PC's own hardware can do (js/usage-ask/gear-step.js): shown, and something of it left on.
   'gear', 'gear.on',
   // A widget of one's own, right after the first run (js/first-run/first-make.js): shown, kept, put on the desktop.

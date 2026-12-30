@@ -13,7 +13,7 @@
 // --mode phone brings a phone in for real, over the local network; --phone is how that step ends (phone.mjs).
 // With a dashboard it then follows Bit's guide to the first widget, on the real buttons (first-widget.mjs).
 // --screens: the stand-in shell's screens, a monitor with an Edge (default) or `one`, a laptop alone (journey.mjs).
-// --make neon|count|drink is the widget of their own made right after (make.mjs).
+// --make neon|drink is the widget of their own made right after (make.mjs).
 // --later <id> goes on past the first run: that starter layout from Settings, then "Put it back" (later.mjs).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

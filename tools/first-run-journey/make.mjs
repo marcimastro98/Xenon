@@ -1,19 +1,21 @@
 // "How a widget is made" (server/js/first-run/first-make.js), followed as a person follows it: the three ways looked at
-// one after the other, then the one they stop on: their words, a color, "Put it on...", the desktop too where there is a
-// dashboard, Done. The drink, made with code, asks for its permission.
+// one after the other (the Maker's is a recording), then the one they stop on: their words, a color, "Put it on...", the
+// desktop too where there is a dashboard, Done. The drink, made with code, asks for its permission.
 const STEP_MS = 20000;
 const PLAYED_MS = 7000;   // a way plays to its end, and every letter lights
 export const WORDS = 'GOOD GAME';
 const CHANGED = { words: 'WELL PLAYED', color: '#ff3b3b' };   // once it is kept, right before Done
-export const KINDS = { neon: 'my-neon', count: 'my-countdown', drink: 'my-drink' };
-const WAYS = { neon: 'bit', count: 'maker', drink: 'code' };
+export const KINDS = { neon: 'my-neon', drink: 'my-drink' };
+const WAYS = { neon: 'bit', drink: 'code' };
 
 // What the step shows: nothing of it may leave its window, and nothing in it may be cut.
 const read = (page) => page.evaluate(() => {
   const root = document.querySelector('.fm-overlay');
   const box = root.querySelector('.fm-box').getBoundingClientRect();
   const cut = [...root.querySelectorAll('b, span, p, h2, button, label, li, pre')].filter((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).display !== 'inline').map((n) => n.textContent.trim().slice(0, 40));
-  return { way: root.dataset.way, built: !!root.querySelector('.fm-stage.is-up'), inside: box.left >= 0 && box.right <= innerWidth, cut, bad: root.querySelector('.fm-said.is-bad')?.textContent || '' };
+  const film = root.querySelector('.fm-film');
+  const built = root.dataset.way === 'maker' ? !!film && !film.paused && film.videoWidth > 0 : !!root.querySelector('.fm-stage.is-up');
+  return { way: root.dataset.way, built, inside: box.left >= 0 && box.right <= innerWidth, cut, bad: root.querySelector('.fm-said.is-bad')?.textContent || '' };
 });
 
 // It reads the PC: Xenon asks, over the step. First a no, which leaves everything as it was, then a yes.
@@ -39,7 +41,7 @@ export async function followMake(page, shot, dash, kind = 'neon') {
   const way = WAYS[kind];
   const step = async (name, on) => { steps[name] = { ...await read(page), on }; await shot('4-make-' + name); };
   await page.waitForSelector('.fm-overlay', { timeout: STEP_MS });
-  for (const one of [...Object.values(WAYS).filter((other) => other !== way), way]) {
+  for (const one of ['maker', ...Object.values(WAYS).filter((other) => other !== way), way]) {
     await page.locator(`.fm-tab input[value="${one}"]`).check();
     await page.waitForTimeout(PLAYED_MS);
     await step(one, one);

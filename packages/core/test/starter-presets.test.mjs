@@ -54,7 +54,7 @@ test('a PC that lacks something loses the tile, not the place', () => {
   assert.equal(gaming.hud, false);
   assert.ok(gaming.page.every((p) => p.type === 'widget'));
   const full = presets.resolve('gaming', ALL);
-  assert.deepEqual(full.tiles, ['perf', 'deck', 'media', 'discord', 'chat']);
+  assert.deepEqual(full.tiles, ['perf', 'deck', 'discord', 'media', 'chat']);
   assert.equal(full.hud, true);
   // Fans and power both missing: the place takes the weather.
   assert.deepEqual(presets.resolve('monitoring', NONE).tiles, ['system', 'weather', 'disk', 'chat']);
@@ -73,7 +73,8 @@ test('the picture of a preset is the one of what this PC gets', () => {
   assert.equal(picture('monitoring', { can: { fanControl: true }, found: [] }), 'monitoring', 'fans without watts');
   assert.equal(picture('monitoring', { can: {}, found: ['watts'] }), 'monitoring-weather', 'the weather leads, Energy is a tab');
   assert.equal(picture('monitoring', NONE), 'monitoring-weather');
-  for (const id of presets.IDS.filter((p) => p !== 'monitoring')) assert.equal(picture(id, NONE), id);
+  assert.deepEqual([picture('gaming', ALL), picture('gaming', NONE)], ['gaming', 'gaming-media'], 'no Discord in the picture of a PC without it');
+  for (const id of presets.IDS.filter((p) => !['monitoring', 'gaming'].includes(p))) assert.equal(picture(id, NONE), id);
 });
 
 test('an unknown id is Essentials, and bad facts are no facts', () => {
@@ -97,12 +98,11 @@ test('the advice: a streamer app, then games, then OBS, then work, then a PC wit
 test('a PC is offered the layouts it can have, the ones that suit it first', () => {
   const none = presets.offered(NONE);
   assert.deepEqual(none.slice(0, 4), ['essentials', 'gaming', 'monitoring', 'work']);
-  assert.deepEqual(presets.IDS.filter((id) => !none.includes(id)), ['friends', 'cooling', 'coding'], 'each is made around what this PC has not');
+  assert.deepEqual(presets.IDS.filter((id) => !none.includes(id)), ['cooling', 'coding'], 'each is made around what this PC has not');
   const all = presets.offered(ALL);
-  assert.deepEqual(all.slice(0, 4), ['gaming', 'friends', 'coding', 'monitoring']);
+  assert.deepEqual(all.slice(0, 4), ['gaming', 'coding', 'monitoring', 'essentials']);
   assert.deepEqual([...all].sort(), [...presets.IDS].sort(), 'every one, once');
   for (const facts of [ALL, NONE, null, { can: {}, found: ['streaming', 'work'] }]) assert.equal(presets.offered(facts)[0], presets.advise(facts), 'the advised one leads');
-  assert.ok(!presets.offered({ can: {}, found: ['discord'] }).slice(0, 4).includes('friends'), 'Discord alone is not a player');
 });
 
 test('app names become signs, and what ships with the system says nothing', () => {
@@ -117,8 +117,8 @@ test('app names become signs, and what ships with the system says nothing', () =
 test('the desktop widgets are layerPlace actions; the frame counter only shows in a game', () => {
   const spot = { surface: 'desktop', position: 'top-right', size: 'medium' };
   const actions = presets.deskActions(presets.resolve('gaming', ALL), spot);
-  assert.deepEqual(actions.slice(0, 2), [{ type: 'layerPlace', widget: 'system', ...spot }, { type: 'layerPlace', widget: 'media', ...spot }]);
-  assert.deepEqual(actions[2], { type: 'layerPlace', widget: 'perf', surface: 'overlay', position: 'top-left', size: 'hud', show: 'gaming' });
+  assert.deepEqual(actions.slice(0, 3), ['system', 'discord', 'media'].map((widget) => ({ type: 'layerPlace', widget, ...spot })), 'Discord too, where it is');
+  assert.deepEqual(actions[3], { type: 'layerPlace', widget: 'perf', surface: 'overlay', position: 'top-left', size: 'hud', show: 'gaming' });
   assert.equal(presets.deskActions(presets.resolve('gaming', NONE), spot).length, 2);
 });
 

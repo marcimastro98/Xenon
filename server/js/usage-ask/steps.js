@@ -115,7 +115,9 @@
     Make.hold();
     return () => new Promise((over) => {
       const start = async () => {
-        const up = await window.XenonHints.once('make', () => Make.open({ preset: chosen, dash: false, onClose: over }));
+        const opening = window.XenonHints.once('make', () => Make.open({ preset: chosen, dash: false, onClose: over }));
+        Make.expect(opening);
+        const up = await opening;
         if (!up) { Make.letGo(); over(); }
       };
       const born = () => window.BitCompanion?.meeting?.() !== true;

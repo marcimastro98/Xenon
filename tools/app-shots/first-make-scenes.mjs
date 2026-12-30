@@ -28,7 +28,6 @@ const EVERY = ['desk', 'phone', 'edge', 'small-side', 'laptop'];
 export const firstMakeScenes = {
   'first-make-asking': { sizes: ['desk', 'phone'], open: firstMake, arg: { at: 1400 } },
   'first-make-bit': { sizes: EVERY, open: firstMake, arg: { words: 'Movie night' } },
-  'first-make-layers': { sizes: ['desk', 'phone'], open: firstMake, arg: { way: 'maker', at: 1900 } },
   'first-make-maker': { sizes: EVERY, open: firstMake, arg: { way: 'maker' } },
   'first-make-tools': { sizes: ['desk', 'phone'], open: firstMake, arg: { way: 'code', at: 3300 } },
   'first-make-code': { sizes: EVERY, open: firstMake, arg: { way: 'code', dash: false } },

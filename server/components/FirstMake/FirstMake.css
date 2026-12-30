@@ -34,10 +34,10 @@
 .fm-tab > input:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 1px; }
 
 /* ── One way at work, and what it builds ──────────────────── */
-.fm-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; min-height: 368px; }
+.fm-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; min-height: clamp(368px, calc(54vh * var(--xe-vp, 1)), 460px); }
 .fm-tool { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 16px; border-radius: 16px; background: var(--sp-well); }
 .fm-tool [hidden] { display: none; }
-.fm-tool .fm-form, .fm-chat > *, .fm-calls > li, .fm-layers > li, .fm-file { animation: fm-come 220ms ease-out; }
+.fm-tool .fm-form, .fm-chat > *, .fm-calls > li, .fm-file { animation: fm-come 220ms ease-out; }
 @keyframes fm-come { from { opacity: 0; transform: translateY(8px); } }
 .fm-typed { min-height: 48px; margin: 0; padding: 12px 14px; border-radius: 10px; background: #14121a; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
 .fm-typed:not(.is-sent)::after { content: ''; display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -0.2em; background: var(--wn-main); }
@@ -52,15 +52,9 @@
 .fm-answer > .sp-bit { flex: none; width: 48px; height: 52px; }
 [data-way="bit"] > .fm-typed, [data-way="bit"] > .fm-form { margin-top: auto; }
 
-/* Xenon Maker: its layers, and what one of them has */
-.fm-tool[data-way="maker"] { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; }
-.fm-side-list > b { display: block; font-size: 14px; font-weight: 600; line-height: normal; }
-[data-way="maker"] > .fm-form { justify-content: space-between; }
-.fm-layers { display: grid; gap: 1px; margin: 7px 0 0; padding: 0; list-style: none; }
-.fm-layers > li { align-content: center; min-height: 61px; padding: 4px 10px; border-bottom: 1px solid var(--sp-line); font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
-.fm-layers > li::first-letter { text-transform: uppercase; }
-.fm-layers > .is-on { border-radius: 8px; border-color: transparent; background: var(--sp-on); font-weight: 600; }
-.fm-form[inert] { opacity: 0.45; }
+/* Xenon Maker: the real one, recorded, across both columns. It takes the room the other ways take,
+   so the tabs never move under a finger. */
+.fm-film { grid-column: 1 / -1; display: block; width: 100%; height: 0; min-height: 100%; object-fit: contain; border-radius: 16px; background: #0f1113; box-shadow: 0 0 0 1px var(--sp-line); }
 
 /* Code: the tools called, and a piece of the file */
 .fm-calls { display: grid; grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: 6px; margin: 0; padding: 0 2px; list-style: none; font: 14px/1.4 "Cascadia Mono", Menlo, Consolas, monospace; color: var(--sp-muted); }
@@ -78,13 +72,6 @@
 .is-building > .fm-blocks > i { background: color-mix(in srgb, var(--wn-main) 26%, transparent); animation: fm-land 300ms cubic-bezier(0.2, 1.3, 0.4, 1) calc(var(--n) * 16ms) backwards; }
 @keyframes fm-land { from { opacity: 0; transform: translateY(-60px) scale(0.6); } }
 .is-up > .fm-blocks > i { opacity: 0; transition: opacity 180ms ease calc(var(--n) * 7ms); }
-
-/* The countdown's own places: its title, then four numbers. */
-.fm-pieces { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 2fr; gap: 10px; padding: 22% 6%; pointer-events: none; }
-.fm-pieces > i { border-radius: 8px; background: #2b2735; opacity: 0; transform: translate(-60%, 40%) rotate(-10deg); transition: opacity 160ms ease, transform 320ms cubic-bezier(0.2, 1.2, 0.4, 1); }
-.fm-pieces > i:first-child { grid-column: 1 / -1; justify-self: center; width: 46%; }
-.fm-pieces > .is-in { opacity: 1; transform: none; }
-.is-up > .fm-pieces { opacity: 0; transition: opacity 240ms ease; }
 
 /* ── What can be changed ──────────────────────────────────── */
 .fm-form { display: flex; flex-direction: column; gap: 16px; }
@@ -135,9 +122,8 @@
   .fm-body { grid-template-columns: minmax(0, 1fr); gap: 12px; min-height: 0; }
   .fm-stage { order: -1; aspect-ratio: 16 / 9; }
   .fm-tool { min-height: 330px; padding: 12px; }
-  .fm-tool[data-way="maker"] { grid-template-columns: minmax(0, 1fr); align-content: start; }
-  .fm-layers { grid-template-columns: repeat(5, auto); overflow: hidden; }
-  .fm-layers > li { min-height: 0; padding: 7px 6px; font-size: 13px; text-align: center; }
+  /* Narrow: the middle of the editor, where the widget changes, large enough to see. */
+  .fm-film { height: auto; min-height: 0; aspect-ratio: 1; object-fit: cover; object-position: 43% 50%; }
   .fm-foot { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .fm-foot > .ua-acts { grid-area: auto; flex-wrap: wrap; }
   .fm-foot .ua-acts > * { flex: 1 1 200px; }
@@ -150,13 +136,12 @@
   .fm-line, .fm-note { font-size: 13px; }
   .fm-body { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 10px; min-height: 0; }
   .fm-tool { padding: 12px; }
-  .fm-tool[data-way="maker"] { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; }
-  .fm-layers > li { min-height: 44px; padding: 6px; font-size: 13px; }
+  .fm-film { height: calc(58vh * var(--xe-vp, 1)); min-height: 0; }
   .fm-form { gap: 10px; }
   .fm-input { height: 44px; }
   .fm-colors { gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fm-tool *, .fm-blocks > i { animation: none !important; }
-  .fm-tab, .fm-pieces, .fm-pieces > i, .is-up > .fm-blocks > i { transition: none; }
+  .fm-tab, .is-up > .fm-blocks > i { transition: none; }
 }

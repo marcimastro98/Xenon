@@ -47,7 +47,7 @@ export const DASHBOARDS = [
 // Essentials is the default layout: the pictures above are its own. Kept smaller than those:
 // there are dozens, and they only have to tell one layout from another. The last is PC
 // monitoring on a PC with no fans to read.
-export const PRESET_PICTURES = [...starter.IDS.filter((id) => id !== 'essentials'), 'monitoring-weather'];
+export const PRESET_PICTURES = [...starter.IDS.filter((id) => id !== 'essentials'), 'monitoring-weather', 'gaming-media'];
 // The last field is how many large keys the Deck's tile holds at that shape (measured in the app,
 // js/starter-presets/starter-page.js deckRoom): the picture's Deck fills it as a new one would.
 export const PRESET_SHAPES = [
@@ -60,7 +60,7 @@ const SIDE_BY_SIDE = [0, 0.335, 0.67].map((x) => ({ x, y: 0.1, w: 0.33, h: 0.5 }
 export const PRESET_WIDGETS = ['tasks', 'calendar', 'timer', 'discord', 'fans', 'lyrics', 'news', 'stocks', 'football']
   .map((name, i) => [name, SIDE_BY_SIDE[i % SIDE_BY_SIDE.length]]);
 const EVERYTHING = { can: { fanControl: true, frameStats: true }, found: ['discord', 'watts', 'code'] };
-const FACTS = { 'monitoring-weather': { can: {}, found: [] } };
+const FACTS = { 'monitoring-weather': { can: {}, found: [] }, 'gaming-media': { can: { frameStats: true }, found: [] } };
 export const DESK = ['desk', 1280];
 // The same desktop as a Mac shows it (menu bar, Dock): the first question shows it on macOS.
 export const DESK_MAC = ['desk-mac', 1280];

@@ -21,11 +21,11 @@
    * to the full row. desk: the desktop widgets, in the order they are placed. deck: the Deck a
    * Deck tile of the page starts with (ready-decks.js). */
   const ROW = 8;
-  const IDS = Object.freeze(['essentials', 'gaming', 'work', 'streaming', 'monitoring', 'friends', 'cooling', 'coding', 'study', 'music', 'news', 'football', 'home']);
+  const IDS = Object.freeze(['essentials', 'gaming', 'work', 'streaming', 'monitoring', 'cooling', 'coding', 'study', 'music', 'news', 'football', 'home']);
   // In English, as the docs and Bit call them; the person reads `starter_name_<id>` in their language.
   const NAMES = Object.freeze({
     essentials: 'Essentials', gaming: 'Gaming', work: 'Work', streaming: 'Streaming', monitoring: 'PC monitoring',
-    friends: 'Gaming with friends', cooling: 'Cooling', coding: 'Coding', study: 'Study', music: 'Music', news: 'News and markets', football: 'Football', home: 'Home',
+    cooling: 'Cooling', coding: 'Coding', study: 'Study', music: 'Music', news: 'News and markets', football: 'Football', home: 'Home',
   });
 
   const PRESETS = Object.freeze({
@@ -36,9 +36,9 @@
     gaming: {
       page: [
         { widget: 'perf', x: 0, w: 8, h: 4 }, { widget: 'deck', x: 0, y: 4, w: 8, h: 4 },
-        { tabs: ['media', 'discord'], x: 8, w: 8 }, { widget: 'chat', x: 16, w: 8 },
+        { tabs: ['discord', 'media'], x: 8, w: 8 }, { widget: 'chat', x: 16, w: 8 },
       ],
-      desk: ['system', 'media'],
+      desk: ['system', 'discord', 'media'],
       hud: true,
       deck: 'gaming',
     },
@@ -58,15 +58,6 @@
       page: [{ widget: 'system', x: 0, w: 8 }, { tabs: ['fans', 'power'], x: 8, w: 8, or: 'weather' }, { tabs: ['disk', 'chat'], x: 16, w: 8 }],
       // The numbers stay in sight; Bit's chat waits behind the disk, to ask what they mean.
       desk: ['system', 'weather'],
-    },
-    friends: {
-      page: [
-        { tabs: ['discord', 'audio'], x: 0, w: 8 }, { widget: 'perf', x: 8, w: 8, h: 4 }, { widget: 'deck', x: 8, y: 4, w: 8, h: 4 },
-        { tabs: ['media', 'chat'], x: 16, w: 8 },
-      ],
-      desk: ['discord', 'media'],
-      hud: true,
-      deck: 'gaming',
     },
     cooling: {
       page: [
@@ -119,7 +110,6 @@
   // A layout made around one of those tiles is not offered where the tile cannot be, nor Coding to
   // somebody with no program to write code in: the rest suits anyone.
   const OFFERED = Object.freeze({
-    friends: NEEDS.discord,
     cooling: NEEDS.fans,
     coding: (facts) => facts.found.includes('code'),
   });
@@ -167,7 +157,6 @@
   function offered(facts) {
     const f = cleanFacts(facts);
     const signs = [
-      ...(f.found.includes('gaming') && f.found.includes('discord') ? ['friends'] : []),
       ...['streaming', 'coding'].filter((id) => f.found.includes(id === 'coding' ? 'code' : id)),
     ];
     return [...new Set([advise(f), ...signs, ...FIRST, ...IDS])].filter((id) => !OFFERED[id] || OFFERED[id](f));
@@ -188,10 +177,11 @@
     return { type: 'group', members, byMedia: spot.byMedia === true, ...box };
   }
 
-  // A place led by its `or` looks different: the name of the picture of the first run that is this
+  // A place led by something else looks different: the name of the picture of the first run that is this
   // PC's (tools/first-run-shots/shoot.mjs makes one of each).
   const PICTURES = Object.freeze({
     monitoring: (tiles) => (tiles.includes('fans') ? 'monitoring' : 'monitoring-weather'),
+    gaming: (tiles) => (tiles.includes('discord') ? 'gaming' : 'gaming-media'),
   });
 
   // A preset as this PC gets it: { id, page: [places], desk: [widget ids], hud, deck, tiles, picture }.

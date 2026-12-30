@@ -147,7 +147,7 @@
     if (step) finish();
     const ids = offered(ctx);
     host.querySelector('.ua-head h2').textContent = ctx.tr('usage_preset_title', 'What do you use it for?');
-    const sub = ctx.el('p', 'ua-sub', ctx.tr('usage_preset_sub', 'It sets what Xenon starts with. You can change everything later.'));
+    const sub = ctx.el('p', 'ua-sub', ctx.tr('usage_preset_sub', 'Sample widgets to start from. Then add as many as you like, customize them or create your own.'));
     const cards = ctx.el('div', 'ua-cards uap-cards');
     cards.setAttribute('role', 'radiogroup');
     cards.setAttribute('aria-labelledby', 'ua-title');

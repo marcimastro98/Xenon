@@ -9,7 +9,8 @@ export const NAME = 'Nova';
 
 /** Init script: when the first question went, when the stage came, and what came over the stage. */
 export function watchHandoff() {
-  const seen = { asked: false, askGoneAt: 0, birthAt: 0, over: [] };
+  const seen = { asked: false, askGoneAt: 0, birthAt: 0, over: [], bare: false };
+  let stageGone = 0;
   window.__journeyHandoff = seen;
   const look = () => {
     const ask = document.querySelector('.ua-overlay');
@@ -18,6 +19,9 @@ export function watchHandoff() {
     if (ask) seen.asked = true;
     if (seen.asked && !ask && !seen.askGoneAt) seen.askGoneAt = t;
     if (birth && !seen.birthAt) seen.birthAt = t;
+    // After the stage, the widget step: where it comes, it is there already when the stage goes, fully in.
+    const make = document.querySelector('.fm-overlay');
+    if (seen.birthAt && !birth && !stageGone) { stageGone = t; seen.bare = !make || Number(getComputedStyle(make).opacity) < 0.99; }
     if (!birth) return;
     for (const n of document.querySelectorAll('.bm-card, .bm-stage, .xtoast')) {
       const what = n.className.split(' ')[0] + ': ' + (n.textContent || '').trim().slice(0, 60);

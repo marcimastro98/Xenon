@@ -834,6 +834,7 @@
         "server/components/FirstWidget/**",
         "server/components/FirstMake/**",
         "server/assets/first-run/**",
+        "server/assets/first-make/**",
         "server/assets/phone/**",
         "server/js/first-run/**",
         "tools/first-run-journey/**",

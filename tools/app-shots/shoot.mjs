@@ -33,6 +33,7 @@ export const VIEWPORTS = [
   // A tablet upright and a small laptop screen: the sizes between a phone and a desk.
   { name: 'tablet', width: 820, height: 1180, isMobile: true, hasTouch: true, extra: true },
   { name: 'laptop', width: 1280, height: 720, extra: true },
+  { name: 'laptop-hd', width: 1366, height: 768, extra: true },
 ];
 
 // The sizes a scene is shot at: the ones it names, or every size that is not an extra.

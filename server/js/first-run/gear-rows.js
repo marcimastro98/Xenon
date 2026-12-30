@@ -25,16 +25,55 @@
     if (id === 'lights') {
       const names = gear.lights.names.join(', ');
       if (!gear.lights.ready) {
-        return [tr('gear_lights_title', 'Your lights'), tr('gear_lights_board', 'The lights on your motherboard and what is plugged into it, with music, games and temperatures.'),
+        const what = tr('gear_lights_board', 'Motherboard, RAM, LED strips, fans, keyboard, mouse: colours in time with music, games and temperatures.');
+        return [tr('gear_lights_title', 'Your lights'), gear.lights.icue === 'closed' ? `${what} ${tr('gear_lights_icue', 'Open iCUE and I see your CORSAIR lights too.')}` : what,
           tr('gear_lights_board_on', 'Next: you tell Xenon what is plugged in. The page opens when you finish here.')];
       }
       return [tr('gear_lights_title', 'Your lights'),
         names ? fill(tr('gear_lights_text', '{names}. Tap and they light up now.'), { names }) : tr('gear_lights_text_plain', 'Tap and they light up now.'),
-        fill(tr('gear_lights_on', 'Look at your PC. More effects in Settings, {page}.'), { page: pageName('lights', tr) })];
+        tr('gear_lights_on', 'Look at your PC.')];
     }
     return [tr('gear_fans_title', 'Your fans'),
       tr('gear_fans_text', 'Quiet when you work, ready when you play: Xenon can run them by itself.'),
       tr('gear_fans_on', 'Nothing changes yet: the page opens when you finish here, and you start it when you like.')];
+  }
+
+  /**
+   * Under a live part's switch: what it shows, to be picked right there, and that there is much more
+   * later. A pump's screen is drawn large beside it, the one in the case being small.
+   */
+  function choosing(gear, id, { tr, el }) {
+    const Gear = window.XenonGear;
+    const box = el('div', 'fg-choose');
+    box.dataset.for = id;
+    const screen = id === 'pump' ? window.XenonGearPicture.glassOf(gear.pump, window.XenonGearCase.pixelsOf(gear.pump)) : null;
+    const words = el('div', 'fg-picks');
+    const label = el('span', 'fg-label', id === 'pump' ? tr('gear_face_label', 'What the pump shows') : tr('gear_look_label', 'How they light up'));
+    label.id = `fg-label-${id}`;
+    const chips = el('div', 'fg-chips');
+    chips.setAttribute('role', 'radiogroup');
+    chips.setAttribute('aria-labelledby', label.id);
+    const inputs = Gear.CHOICES[id].map((choice, n) => {
+      const chip = el('label', 'fg-chip');
+      const input = el('input', '');
+      input.type = 'radio';
+      input.name = `fg-${id}`;
+      input.addEventListener('change', () => Gear.choose(id, n, id === 'lights' && !Gear.isLive(gear, id)));
+      chip.append(input, el('span', '', tr(choice.key, choice.words)));
+      chips.append(chip);
+      return input;
+    });
+    const more = el('p', 'fg-more', id === 'pump'
+      ? tr('gear_pump_more', 'This is only the start: later you add your own photos and GIFs, change the style or make a face of your own.')
+      : fill(tr('gear_lights_more', 'Many more effects, and your own colours, are in Settings, {page}.'), { page: pageName('lights', tr) }));
+    words.append(label, chips, more);
+    box.append(...(screen ? [screen.glass] : []), words);
+    const paint = () => {
+      inputs.forEach((input, n) => { input.checked = Gear.chosen(id) === n; });
+      screen?.dress();
+    };
+    paint();
+    return { box, paint };
   }
 
   /**
@@ -108,13 +147,23 @@
       return b;
     }
 
+    // A part's row, and what can be picked for it where there is something to pick.
+    function part(id) {
+      const b = row(id);
+      if (id === 'fans') return [b];
+      const choose = choosing(gear, id, { tr, el });
+      const redraw = paints.get(id);
+      paints.set(id, () => { redraw(); choose.paint(); });
+      return [b, choose.box];
+    }
+
     // Every row again: what a page is for is said anew when another is picked.
     function changed() {
       onPick(picked());
       for (const paint of paints.values()) paint();
     }
 
-    node.append(...shown.map(row));
+    node.append(...shown.flatMap(part));
     Gear.listen(changed);
     return { node, picks: picked };
   }

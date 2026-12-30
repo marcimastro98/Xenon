@@ -768,7 +768,7 @@
   // of the moving pictures the face page draws itself ('art:aurora'). Never a URL
   // from elsewhere: the face page loads no host but ours.
   const UPLOAD_RE = /^\/uploads\/[A-Za-z0-9_-][A-Za-z0-9._-]{0,110}\.[A-Za-z0-9]{2,5}$/;
-  const OWN_ART = Object.freeze(['art:aurora', 'art:ember', 'art:tide', 'art:orbit']);
+  const OWN_ART = Object.freeze(['art:aurora', 'art:ember', 'art:tide', 'art:orbit', 'art:dusk']);
   const isPicture = (p) => typeof p === 'string' && (UPLOAD_RE.test(p) || OWN_ART.includes(p));
 
   // A Store widget as the face ({ face: 'widget', id }): the dashboard's own sandbox runs it
@@ -2203,13 +2203,30 @@
 
 /* ── server/js/pump/face-art.js ── */
 // The moving pictures Xenon draws itself for the Picture face (face-picture.js
-// runs the loop): Aurora, Ember, Tide and Orbit. Each is cheap on purpose, a few
+// runs the loop): Aurora, Ember, Tide, Orbit and Dusk. Each is cheap on purpose, a few
 // paths a frame on a canvas no bigger than the pump. Joins window.PumpFaceKit.
 (() => {
   'use strict';
 
   const Kit = window.PumpFaceKit;
   const TAU = Math.PI * 2;
+
+  // Dusk: Xenon's own background, the dashboard's first wallpaper, coming very slowly nearer and back.
+  Kit.add('art', 'dusk', (ctx, w, h) => {
+    const picture = new Image();
+    picture.src = '/assets/wallpapers/dusk.webp';
+    return {
+      frame(t) {
+        ctx.fillStyle = '#10131f';
+        ctx.fillRect(0, 0, w, h);
+        if (!picture.complete || !picture.naturalWidth) return;
+        const scale = Math.max(w / picture.naturalWidth, h / picture.naturalHeight) * (1.06 + 0.05 * Math.sin(t * 0.12));
+        const wide = picture.naturalWidth * scale;
+        const high = picture.naturalHeight * scale;
+        ctx.drawImage(picture, (w - wide) / 2, (h - high) / 2, wide, high);
+      },
+    };
+  });
 
   // Aurora: three ribbons of light drifting over a night sky.
   Kit.add('art', 'aurora', (ctx, w, h) => {

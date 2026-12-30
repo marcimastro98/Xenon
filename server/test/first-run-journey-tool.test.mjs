@@ -111,7 +111,7 @@ test('the arguments are read, and a wrong one starts nothing', () => {
   assert.equal(readArgs(['copy', '3057', '--mode', 'phone', '--phone', 'hide']).phone, 'hide');
   assert.throws(() => readArgs(['copy', '3057', '--phone', 'maybe']), /--phone is one of keep, hide, later/);
   assert.equal(readArgs(['copy', '3057', '--make', 'drink']).make, 'drink');
-  assert.throws(() => readArgs(['copy', '3057', '--make', 'cake']), /--make is one of neon, count, drink/);
+  assert.throws(() => readArgs(['copy', '3057', '--make', 'cake']), /--make is one of neon, drink/);
   assert.throws(() => readArgs(['copy', '3057', '--desk', 'maybe']), /--desk is yes or no/);
   assert.equal(readArgs(['copy', '3057', '--later', 'work']).later, 'work');
   assert.throws(() => readArgs(['copy', '3057', '--later', 'work', '--mode', 'widgets']), /needs a dashboard/);

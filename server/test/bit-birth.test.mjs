@@ -369,6 +369,49 @@ test('its last answer: it is marked done, the other Bits come back, and it flies
   assert.equal(r.document.querySelector('canvas'), null);
 });
 
+test('declined or closed with a window coming, the stage stays until it covers', async () => {
+  const r = rig({});
+  let there;
+  r.ctx.XenonFirstMake = { covering: () => new Promise((resolve) => { there = resolve; }) };
+  r.ctx.BitAiSwitch = { decline: () => {} };
+  r.tell(egg());
+  r.birth.open();
+  r.document.querySelector('.bbirth-skip').click();
+  await new Promise((done) => setImmediate(done));
+  assert.ok(r.document.querySelector('.bbirth'), 'still whole');
+  there(true);
+  await new Promise((done) => setImmediate(done));
+  assert.equal(r.document.querySelector('.bbirth'), null);
+});
+
+test('the window that follows takes the screen first: the stage waits for it, and then has no bar to fly to', async () => {
+  const kept = {};
+  const r = rig({ answers: { '/api/bit/hatch': { ok: true, bit: born(kept) }, '/api/bit/prefs': (body) => ({ ok: true, bit: born(Object.assign(kept, body)) }) } });
+  const chip = r.ctx.makeEl('button');
+  chip.append(r.ctx.makeEl('svg'));
+  r.ctx.document.body.append(chip);
+  r.ctx.BitCompanion = { spots: () => ({ chip }) };
+  let there;
+  const opening = new Promise((resolve) => { there = resolve; });
+  r.ctx.XenonFirstMake = { covering: () => opening };
+  r.tell(egg());
+  r.birth.open();
+  r.stage().querySelector('[data-hatch]').click();
+  await r.settle();
+  r.runTimers();
+  r.tick(700);
+  submit(r.stage().querySelector('.bbirth-name'));
+  await r.settle();
+  await pastSite(r);
+  const before = r.drawn.length;
+  assert.ok(r.stage(), 'the window is not there yet: the stage stays');
+  assert.equal(r.stage().classList.contains('is-leaving'), false);
+  there(true);   // it says so once it is over the stage (first-make.test.mjs)
+  await r.settle();
+  assert.equal(r.stage(), null);
+  assert.equal(r.drawn.length, before, 'it did not fly to a bar that is under the window');
+});
+
 test('in the app it asks one thing more: whether it goes onto the other screens', async () => {
   const kept = {};
   const shell = { active: 'edge', displays: [{ id: 'edge', x: 0, y: 0 }, { id: 'left', x: -1920, y: 0, primary: true, name: 'Left' }, { id: 'right', x: 1920, y: 0, name: 'Right' }] };

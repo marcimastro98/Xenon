@@ -18,7 +18,7 @@
 
   // Enter goes on, unless it is on a switch or Back, which have their own press.
   function onKey(e) {
-    if (e.key !== 'Enter' || e.repeat || e.target?.closest?.('.fg-row, .ua-back, .ua-go')) return;
+    if (e.key !== 'Enter' || e.repeat || e.target?.closest?.('.fg-row, .fg-choose, .ua-back, .ua-go')) return;
     e.preventDefault();
     finish();
   }
@@ -30,7 +30,7 @@
     const { tr, el, gear } = ctx;
     host.querySelector('.ua-head h2').textContent = tr('gear_title', 'Look what your PC can do');
     const sub = el('p', 'ua-sub', tr('gear_sub', 'I found these in your PC. Try them: a second tap puts everything back.'));
-    const picture = window.XenonGearPicture.create(gear, tr);
+    const picture = window.XenonGearPicture.create(gear);
     const rows = window.XenonGearRows.create(gear, { tr, el, picks: ctx.picks, onPick: (ids) => picture.pick(ids) });
     const go = el('button', 'ua-go', tr('usage_ask_go', 'Continue'));
     go.type = 'button';

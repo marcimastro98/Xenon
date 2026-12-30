@@ -163,6 +163,23 @@
     return btn?.querySelector('svg') ? btn : null;
   }
 
+  // The page goes on under the stage: the other Bits come back and what waited for it opens. False in
+  // "widgets only": the page leaves for the hidden driver page (layers-shell.js), stage and all.
+  function letGo(u) {
+    u.phase = 'leaving';
+    u.free = true;
+    tell();
+    return window.LayersShell?.leaving?.() !== true;
+  }
+
+  // Out with no Bit to fly anywhere (declined, or an egg that did not boot): at once when nothing is coming.
+  function dismiss(u) {
+    if (ui !== u || u.phase === 'leaving' || !letGo(u)) return;
+    const next = window.XenonFirstMake?.covering?.();
+    if (next) next.then(() => { if (ui === u) close(); });
+    else close();
+  }
+
   // Done: the room's own setup asks nothing more (prefs.setup), the other Bits come back, and this one
   // flies to its place while the stage fades.
   async function leave() {
@@ -172,11 +189,12 @@
     const out = await post('/api/bit/prefs', { setup: true, met: true });
     if (ui !== u) return;
     if (out.ok) told(out);
-    u.free = true;
-    tell();
-    // "Widgets only": that let the page go to the hidden driver page (layers-shell.js). There is no bar to fly
-    // to, and the stage stays until the page is gone, so the dashboard never shows.
-    if (window.LayersShell?.leaving?.() === true) return;
+    if (!letGo(u)) return;
+    // The widget step may be next (js/first-run/first-make.js): the stage stays until its window covers it.
+    const next = window.XenonFirstMake?.covering?.();
+    const covered = !!next && await next;
+    if (ui !== u) return;
+    if (covered) { close(); return; } // with the window there the Bit has no bar to fly to
     const target = landing();
     u.root.classList.add('is-leaving');
     if (u.fx && u.shape && target && !still()) {
@@ -191,7 +209,7 @@
 
   function onEsc() {
     if (!ui) return;
-    if (ui.phase === 'egg' && ui.failed) close();
+    if (ui.phase === 'egg' && ui.failed) dismiss(ui);
     else if (ui.phase === 'born' || ui.phase === 'where') leave();
   }
 
@@ -229,7 +247,7 @@
     u.lead = makeEl('p', 'bbirth-lead', say(bit.founder ? 'mybit_card_text' : 'mybit_birth_line')); // a Founder reads why it has the mark
     u.hint = makeEl('p', 'bbirth-hint', say('mybit_birth_press'));
     u.acts = makeEl('div', 'bitc-acts');
-    u.acts.append(button('bitc-seg-btn', say('close'), () => close(), u.signal));
+    u.acts.append(button('bitc-seg-btn', say('close'), () => dismiss(u), u.signal));
     u.hands = { say, num, post, told, signal: u.signal, note: (text) => { note.textContent = text; } };
     words.append(title, u.lead, u.hint, note);
     // The one way out before it boots: Xenon with no Bit and no AI at all (bit-ai-switch.js); gone once it boots.
@@ -252,8 +270,8 @@
   // No Bit and no AI: the stage closes and they are switched off; Settings → Bit turns them on again.
   function decline(u) {
     if (ui !== u || u.phase !== 'egg') return;
-    close();
-    window.BitAiSwitch?.decline();
+    window.BitAiSwitch?.decline();   // first: what opens next already knows there is no Bit
+    dismiss(u);
   }
 
   function close() {

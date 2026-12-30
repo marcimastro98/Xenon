@@ -219,29 +219,43 @@
     return true;
   }
 
+  // The script of the widget step, once: settles when it is here, or could not come.
+  let coming = null;
+  function loadMake() {
+    coming ||= window.XenonFirstMake ? Promise.resolve() : new Promise((resolve) => {
+      const tag = Object.assign(document.createElement('script'), { src: MAKE });
+      tag.addEventListener('load', resolve);
+      tag.addEventListener('error', resolve);
+      document.head.append(tag);
+    });
+    return coming;
+  }
+
   // A widget of their own first (js/first-run/first-make.js), then where to add the others. `then` runs when
   // it is over, or at once where it was shown already or cannot be. Left halfway, the guide waits for the
   // next start: two things in a row to say no to would be one too many.
   async function makeFirst(then) {
-    if (!window.XenonFirstMake) {
-      await new Promise((resolve) => {
-        const tag = Object.assign(document.createElement('script'), { src: MAKE });
-        tag.addEventListener('load', resolve);
-        tag.addEventListener('error', resolve);
-        document.head.append(tag);
-      });
-    }
-    const up = await window.XenonHints?.once('make', () => window.XenonFirstMake?.open({ preset: window.UsageAskSteps?.preset?.(), onClose: (finished) => { if (finished) then(); } }) ?? false);
-    if (!up) then();
+    if (!window.XenonFirstMake) await loadMake();
+    const opening = window.XenonHints?.once('make', () => window.XenonFirstMake?.open({ preset: window.UsageAskSteps?.preset?.(), onClose: (finished) => { if (finished) then(); } }) ?? false);
+    window.XenonFirstMake?.expect(opening);   // said before anything is awaited: Bit's stage asks at once
+    if (!await opening) then();
   }
 
-  // By itself, once, as soon as nothing else is on the screen: the questions and Bit's birth come first.
+  // By itself, once, as soon as nothing else is on the screen: the questions and Bit's birth come first. Right
+  // after the birth it takes the stage's place, so its script is fetched before.
   function offer() {
     window.XenonInterrupts?.registerOverlay('.fw-coach[data-up]');
     const guide = () => { if (window.EditDashboard?.guiding() && !editing()) window.XenonHints?.once('edit', show); };
-    window.XenonInterrupts?.whenIdle(() => {
-      if (window.EditDashboard?.guiding() && !editing()) makeFirst(guide);
-    }, { priority: PRIORITY, maxTries: Infinity });
+    let asked = false;
+    const first = () => {
+      if (asked || !window.EditDashboard?.guiding() || editing()) return;
+      asked = true;
+      makeFirst(guide);
+    };
+    addEventListener('xenon-bit-birth', () => {
+      if (window.BitCompanion?.meeting?.() === true) loadMake(); else first();
+    });
+    window.XenonInterrupts?.whenIdle(first, { priority: PRIORITY, maxTries: Infinity });
   }
 
   window.FirstWidget = Object.freeze({ show, offer, close, placeBy, isUp: () => !!ui });

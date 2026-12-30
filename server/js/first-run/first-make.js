@@ -11,7 +11,7 @@
 // over (js/layers-shell/layers-shell.js asks `holds`), as Bit's birth does.
 (() => {
   const STYLE = 'components/FirstMake/FirstMake.css';   // over the first run's own, which the page has
-  const PARTS = [['js/first-run/first-make-kit.js', 'FirstMakeKit'], ['js/first-run/first-make-fields.js', 'FirstMakeFields'], ['js/first-run/first-make-stage.js', 'FirstMakeStage'], ['js/first-run/first-make-ways.js', 'FirstMakeWays'], ['js/first-run/first-make-keep.js', 'FirstMakeKeep']];
+  const PARTS = [['js/first-run/first-make-kit.js', 'FirstMakeKit'], ['js/first-run/first-make-fields.js', 'FirstMakeFields'], ['js/first-run/first-make-stage.js', 'FirstMakeStage'], ['js/first-run/first-make-ways.js', 'FirstMakeWays'], ['js/first-run/first-make-keep.js', 'FirstMakeKeep'], ['js/first-run/first-make-view.js', 'FirstMakeView']];
   const UNHEEDED_MS = 180000;    // nobody at the screen: it goes, as with "Not now"
   const SAVE_MS = 400;           // what they change on one already kept is saved once they pause
   const HOLD_MS = 300000;        // the most the page waits for it to come, once Bit is born
@@ -21,6 +21,7 @@
   // way changed since it was kept, `saving` its timer, `saves` those under way, one after the other.
   let ui = null;
   let held = 0;      // the timer that lets the page go, 0 when nothing holds it
+  let due = null;    // settles once the window asked for is on screen, or cannot be (see `expect`)
   let ready = null;
 
   const button = (className, words, press) => {
@@ -86,6 +87,7 @@
     root.remove();
     ui = null;
     window.BitApp?.sweep();
+    due = null;
     if (typeof window.ambientFreeze === 'function') window.ambientFreeze('first-make', false);
     if (saves) saves.then(letGo); else letGo();   // a page that leaves would cut the last one short
     onClose?.(finished);
@@ -100,6 +102,8 @@
     ui.play?.stop();
     ui.way = way;
     ui.root.dataset.way = way;
+    ui.note.replaceChildren(...real(way, about));
+    if (about.film) { showFilm(about.film); return; }
     ui.values[way] ||= about.start(ui.preset);
     const form = makeEl('div', 'fm-form');
     form.append(...window.FirstMakeFields.build(about, ui.values[way], change));
@@ -110,7 +114,6 @@
     if (face) window.BitApp.mount(face, { mood: 'happy', look: () => window.BitApp.personal() });
     ui.body.replaceChildren(play.node, play.stage.node);
     window.BitApp?.sweep();
-    ui.note.replaceChildren(...real(way, about));
     foot();
     heed();
     mine.got[way] ||= window.FirstMakeKeep.install(about.pkg);
@@ -122,7 +125,17 @@
     play.play();
   }
 
-  // That it is a demonstration, what the real one needs, and the way to it.
+  // A way that is a recording: it plays where the other two build, with nothing of theirs to keep.
+  function showFilm(film) {
+    ui.play = window.FirstMakeWays.film(film);
+    ui.body.replaceChildren(ui.play.node);
+    window.BitApp?.sweep();
+    foot();
+    heed();
+    ui.play.play();
+  }
+
+  // What is real there, what the real one needs, and the way to it.
   function real(way, { link }) {
     const line = makeEl('span', '', t(`fm_${way}_note`));
     if (!link) return [line, button('fm-link', t('fm_bit_open'), talk)];
@@ -177,15 +190,16 @@
   // The keys under it: keep this one; once kept, the desktop too, and the end.
   function foot() {
     const { way } = ui;
+    const film = !!window.FirstMakeKit.WAYS[way].film;
     const kept = ui.kept[way];
-    ui.leave.hidden = !!kept;
+    ui.leave.hidden = film || !!kept;
     ui.said.className = 'fm-said';
     ui.said.textContent = kept ? t(ui.dash && kept !== 'both' ? 'fm_done_dash' : 'fm_done_desk') : '';
     const keys = [];
-    if (!kept) keys.push(button('ua-go', t(ui.dash ? 'fm_keep_dash' : 'fm_keep_desk'), () => during(way, keepIt)));
+    if (!kept && !film) keys.push(button('ua-go', t(ui.dash ? 'fm_keep_dash' : 'fm_keep_desk'), () => during(way, keepIt)));
     if (kept === 'here' && ui.dash && ui.desk) keys.push(button('fm-also', t('fm_also_desk'), () => during(way, alsoOnDesk)));
     if (ui.busy.has(way)) keys[0]?.setAttribute('aria-busy', 'true');
-    if (kept) keys.push(button('ua-go', t('gear_card_done'), () => close(true)));
+    if (kept || film) keys.push(button('ua-go', t('gear_card_done'), () => close(true)));
     ui.acts.replaceChildren(...keys);
   }
 
@@ -235,46 +249,6 @@
     return true;
   }
 
-  // ── What it is made of ─────────────────────────────────────────
-  // One radio button for each way, drawn as a row of tabs: the arrows go through them by themselves.
-  function tabs() {
-    const row = makeEl('fieldset', 'fm-tabs');
-    row.append(makeEl('legend', '', t('fm_title')));
-    for (const [way, { name }] of Object.entries(window.FirstMakeKit.WAYS)) {
-      if (way === 'bit' && !bitHere()) continue;
-      const one = makeEl('label', 'fm-tab');
-      const input = Object.assign(makeEl('input'), { type: 'radio', name: 'fm-way', value: way });
-      input.addEventListener('change', () => go(way));
-      one.append(input, makeEl('span', '', name || t('fm_code')));
-      row.append(one);
-    }
-    return row;
-  }
-
-  function build() {
-    const root = makeEl('div', 'sp-overlay ua-overlay fm-overlay');
-    root.setAttribute('role', 'dialog');
-    root.setAttribute('aria-modal', 'true');
-    root.setAttribute('aria-labelledby', 'fm-title');
-    const box = makeEl('div', 'ua-right fm-box');
-    const head = makeEl('div', 'fm-head');
-    const words = makeEl('div', 'ua-titles');
-    words.append(Object.assign(makeEl('h2', '', t('fm_title')), { id: 'fm-title' }), makeEl('p', 'fm-line', t('fm_sub')));
-    const leave = button('fm-leave', t('bm_not_now'), () => close());
-    head.append(words, leave);
-    const row = tabs();
-    const body = makeEl('div', 'fm-body');
-    const note = makeEl('p', 'fm-note');
-    const said = makeEl('p', 'fm-said');
-    said.setAttribute('role', 'status');
-    const acts = makeEl('div', 'ua-acts');
-    const end = makeEl('div', 'fm-foot');
-    end.append(note, said, acts);
-    box.append(head, row, body, end);
-    root.append(box);
-    return { root, body, note, said, acts, leave, first: row.querySelector('input') };
-  }
-
   const native = () => window.__XENON_NATIVE_CAPS__?.layers === true && !window.__xenonRemote;
 
   /**
@@ -285,7 +259,7 @@
   async function open({ preset = '', dash = true, onClose } = {}) {
     const CW = window.CustomWidget;
     if (ui || window.__xenonRemote || hubSettings?.safeMode === true || !CW?.requestGrants || (!dash && !native()) || !await parts()) return false;
-    ui = { ...build(), preset, dash, desk: native(), way: '', values: {}, got: {}, kept: {}, busy: new Set(), unsaved: '', saving: 0, saves: null, play: null, timer: 0, release: () => {}, onClose };
+    ui = { ...window.FirstMakeView.build({ ways: bitHere() ? Object.keys(window.FirstMakeKit.WAYS) : Object.keys(window.FirstMakeKit.WAYS).filter((w) => w !== 'bit'), pick: go, leave: () => close() }), preset, dash, desk: native(), way: '', values: {}, got: {}, kept: {}, busy: new Set(), unsaved: '', saving: 0, saves: null, play: null, timer: 0, release: () => {}, onClose };
     document.body.append(ui.root);
     if (typeof window.ambientFreeze === 'function') window.ambientFreeze('first-make', true);
     ui.root.addEventListener('pointerdown', heed);
@@ -296,5 +270,15 @@
     return true;
   }
 
-  window.XenonFirstMake = Object.freeze({ open, close: () => close(), hold, letGo, holds: () => held !== 0, isUp: () => !!ui });
+  // Bit's birth keeps its stage until this window covers it, so the dashboard never shows in between
+  // (js/bit-companion/birth.js). Whoever asks for the window says so first, with what will tell it is there.
+  const NEXT_MS = 4000;   // the longest the stage waits
+  const COVER_MS = 280;   // the window's own fade in (.sp-overlay), over a stage still whole: no two halves
+  const after = (ms) => new Promise((r) => setTimeout(r, ms));
+  const expect = (opening) => { due = opening; };
+  /** Null when no window is coming; else true once it covers the page, false when it will not. */
+  const covering = () => due && Promise.race([due, after(NEXT_MS)])
+    .then((there) => (there === true ? after(COVER_MS).then(() => true) : false));
+
+  window.XenonFirstMake = Object.freeze({ open, close: () => close(), hold, letGo, holds: () => held !== 0, isUp: () => !!ui, expect, covering });
 })();
