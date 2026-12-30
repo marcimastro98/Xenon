@@ -3539,10 +3539,8 @@
       .filter((p) => p && !packageGranted(p));
     return new Promise((asked) => {
       const next = () => {
-        const pkg = queue.shift();
-        if (!pkg) { asked(); return; }
-        if (packageGranted(pkg)) { next(); return; }
-        openPermDialog(pkg, null, null, next);
+        while (queue.length && packageGranted(queue[0])) queue.shift();
+        if (queue.length) openPermDialog(queue.shift(), null, null, next); else asked();
       };
       next();
     });
