@@ -1,7 +1,7 @@
 'use strict';
 // Letters as a glass bender makes them: one line each, never an outline. Every glyph is an SVG path on a
-// box 14 high (0 is the top) and `w` wide. Add one and it works at once: a letter that is not here is
-// drawn with the system's own font, in outline.
+// box 14 high (0 is the top) and `w` wide. Add one and it works at once. A sign with a letter that is not
+// here (Cyrillic, Japanese) is drawn whole in the system's own font: two kinds of letters never mix.
 window.NEON_GLYPHS = {
   A: { w: 10, d: 'M0 14 5 0l5 14M1.8 9h6.4' },
   B: { w: 9, d: 'M0 7h5.2a3.5 3.5 0 0 0 0-7H0v14h5.5a3.5 3.5 0 0 0 0-7' },
@@ -52,5 +52,36 @@ window.NEON_GLYPHS = {
   '<': { w: 6, d: 'M6 3 0 7.4 6 12' },
   '>': { w: 6, d: 'M0 3l6 4.4L0 12' },
   '/': { w: 6, d: 'M6 0 0 14' },
+  '"': { w: 2.6, d: 'M0 0v3M2.6 0v3' },
+  '(': { w: 3, d: 'M3 0C-1 4-1 10 3 14' },
+  ')': { w: 3, d: 'M0 0c4 4 4 10 0 14' },
+  '=': { w: 6, d: 'M0 5h6M0 9.4h6' },
+  '*': { w: 5, d: 'M2.5 0v5.6M0 1.4l5 2.8M5 1.4 0 4.2' },
+  '%': { w: 11, d: 'M9.4 0 1.6 14M2.4 0a2.3 2.7 0 1 0 .01 0zM8.6 8.6a2.3 2.7 0 1 0 .01 0z' },
+  '\u20ac': { w: 10, d: 'M10 2.6A5.4 7 0 1 0 10 11.4M-1 5.4h7.4M-1 8.6h6.4' },
+  '\u00a1': { w: 0, d: 'M0 0v.6M0 4.6V14' },
+  '\u00bf': { w: 7, d: 'M7 10.8A3.5 3.4 0 1 1 2 7.8C3.2 7 3.5 6.2 3.5 4.6M3.5 .6V0' },
+  '\u00c6': { w: 14, d: 'M0 14 6.4 0H14M6.8 0v14H14M2.6 8.6H12.4' },
+  '\u0152': { w: 15, d: 'M15 0H5.5a5.5 7 0 0 0 0 14H15M8.4 0v14M8.4 7h5.4' },
+  '\u00d8': { w: 11, d: 'M5.5 0a5.5 7 0 1 0 .01 0zM10 0 1 14' },
+  '\u0141': { w: 7, d: 'M1 0v14h6M-1.4 8.6 4 5' },
   '\u2665': { w: 12, d: 'M6 13C1 8.8 0 6.6 0 4.4A3.2 3.4 0 0 1 6 3a3.2 3.4 0 0 1 6 1.4C12 6.6 11 8.8 6 13z' },
+};
+
+// The accents, by the mark Unicode takes off a letter (normalize('NFD')): each is one more bit of tube,
+// drawn around 0 and moved to the middle of its letter.
+window.NEON_MARKS = {
+  '\u0300': 'M-1.6-4.6 1-2.6',
+  '\u0301': 'M1.6-4.6-1-2.6',
+  '\u0302': 'M-2-2.6 0-4.6 2-2.6',
+  '\u0303': 'M-2.6-2.8c1-1.8 2-1.4 2.6-.8s1.6 1 2.6-.8',
+  '\u0304': 'M-2-3.4h4',
+  '\u0306': 'M-2-4.4c.8 2 3.2 2 4 0',
+  '\u0307': 'M0-3.6v.2',
+  '\u0308': 'M-1.8-3.6v.2M1.8-3.6v.2',
+  '\u030a': 'M0-5a1.3 1.3 0 1 0 .01 0z',
+  '\u030b': 'M-.4-4.6-1.8-2.6M2.4-4.6 1-2.6',
+  '\u030c': 'M-2-4.6 0-2.6l2-2',
+  '\u0327': 'M.4 14.2c2.2.8 1.4 3-1 2.6',
+  '\u0328': 'M2.6 14c-2 1.2-1.4 3 .6 2.6',
 };

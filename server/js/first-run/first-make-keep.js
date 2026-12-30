@@ -31,7 +31,9 @@
   }
 
   const toDesk = (id) => run({ ...SPOT, widget: id });
-  const toDash = async (id) => !!await window.CustomWidget.placeCreated(id);
+  // One already on a tile stays where it is: it has just taken the new words.
+  const onTile = (id) => Object.values(hubSettings.sdkWidgets?.assign || {}).includes(id);
+  const toDash = async (id) => onTile(id) || !!await window.CustomWidget.placeCreated(id);
 
   // A widget that asks for nothing has nothing to approve; any other asks, as every widget does. The host
   // decides which is which: an empty yes on one that asks for something is no yes (packageGranted).
@@ -44,16 +46,20 @@
     return CW.packageGranted(pkg);
   }
 
-  /** True once it is there, null when the person did not allow it, false when it could not be placed. */
-  async function keep(id, values, dash) {
+  /** True once it is there, null when the person did not allow it or has left (`wanted`), false when it could not be placed. */
+  async function keep(id, values, dash, wanted) {
     for (const [option, value] of Object.entries(values)) {
       if (!await run({ type: 'widgetOption', widget: id, option, value: String(value) })) return false;
     }
     if (!await allowed(id)) return null;
     // The engine reads the permission from the saved settings: they are there before it draws.
     if (typeof flushHubSettingsToServer === 'function') await flushHubSettingsToServer().catch((e) => console.warn('[first-make] settings not saved yet', e));
+    if (!wanted()) return null;
     return dash ? toDash(id) : toDesk(id);
   }
 
-  window.FirstMakeKeep = Object.freeze({ install, keep, toDesk });
+  // Bit's chat over the main screen, for whoever has no dashboard to open it on.
+  const askBit = () => run({ type: 'xenonScreen', screen: 'chat' });
+
+  window.FirstMakeKeep = Object.freeze({ install, keep, toDesk, askBit });
 })();

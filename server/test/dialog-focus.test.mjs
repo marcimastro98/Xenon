@@ -284,3 +284,18 @@ test('the focus goes back without scrolling: a closed window never moves the pag
   letGo();
   assert.equal(asked.preventScroll, true);
 });
+
+test('radio buttons of one name are one stop for Tab, on the chosen one', () => {
+  const r = rig();
+  const { root, keys } = r.windowWith(1);
+  const radios = [0, 1, 2].map((i) => root.appendChild(Object.assign(r.document.createElement('input'), { type: 'radio', name: 'color', checked: i === 1 })));
+  const last = root.appendChild(r.document.createElement('button'));
+  r.hold(root, { start: keys[0], onEsc() {} });
+  r.press('Tab');
+  assert.equal(r.document.activeElement, radios[1]);
+  r.press('Tab');
+  assert.equal(r.document.activeElement, last);
+  radios[1].checked = false;
+  r.press('Tab', true);
+  assert.equal(r.document.activeElement, radios[0], 'none chosen: the first');
+});

@@ -884,7 +884,7 @@ test('See all: every layout this PC can have, as a picture, the chosen one still
   assert.deepEqual(pics(d).filter((p) => p.classList.contains('is-on')).map((p) => p.dataset.preset), ['gaming']);
   assert.equal(pics(d).find((p) => p.dataset.preset === 'news').querySelector('img').src.split('/').pop(), 'preset-news-wide.webp');
   pics(d).find((p) => p.dataset.preset === 'football').click();
-  assert.equal(d.document.querySelector('.uap-line').textContent, 'football, news, media, chat');
+  assert.equal(d.document.querySelector('.uap-line').textContent, 'football, calendar, weather, news, media, chat');
   more.click();
   assert.equal(presetOn(d).dataset.preset, 'essentials', 'not among the four: the advised one');
 });

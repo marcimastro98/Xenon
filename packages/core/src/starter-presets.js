@@ -13,7 +13,8 @@
    *
    * A preset is content only: the first page's tiles and the first desktop widgets. It never
    * changes the look. Each stays small on purpose: three places on one row of the 24-column
-   * grid, so it reads at a glance on any screen.
+   * grid, so it reads at a glance on any screen, and a place holds what fills it on the first day
+   * (tools/first-run-journey/tiles.mjs says which tiles are left half empty).
    *
    * page: places left to right. { widget } is one tile, { tabs } a tabbed tile; `or` is what
    * leads the place when this PC cannot show its first tab (what is left stays a tab behind it). `x`/`w` in grid columns; `y`/`h` default
@@ -60,7 +61,7 @@
     },
     friends: {
       page: [
-        { widget: 'discord', x: 0, w: 8, or: 'audio' }, { widget: 'perf', x: 8, w: 8, h: 4 }, { widget: 'deck', x: 8, y: 4, w: 8, h: 4 },
+        { tabs: ['discord', 'audio'], x: 0, w: 8 }, { widget: 'perf', x: 8, w: 8, h: 4 }, { widget: 'deck', x: 8, y: 4, w: 8, h: 4 },
         { tabs: ['media', 'chat'], x: 16, w: 8 },
       ],
       desk: ['discord', 'media'],
@@ -74,11 +75,14 @@
       desk: ['fans', 'system'],
     },
     coding: {
-      page: [{ tabs: ['tasks', 'notes'], x: 0, w: 8 }, { widget: 'chat', x: 8, w: 8 }, { widget: 'system', x: 16, w: 8, h: 4 }, { widget: 'media', x: 16, y: 4, w: 8, h: 4 }],
+      page: [{ tabs: ['tasks', 'notes'], x: 0, w: 8 }, { widget: 'chat', x: 8, w: 8 }, { tabs: ['system', 'media'], x: 16, w: 8 }],
       desk: ['tasks', 'system'],
     },
     study: {
-      page: [{ widget: 'timer', x: 0, w: 8, h: 4 }, { widget: 'tasks', x: 0, y: 4, w: 8, h: 4 }, { widget: 'calendar', x: 8, w: 8 }, { tabs: ['notes', 'chat'], x: 16, w: 8 }],
+      page: [
+        { widget: 'calendar', x: 0, w: 8, h: 4 }, { widget: 'tasks', x: 0, y: 4, w: 8, h: 4 }, { tabs: ['chat', 'notes'], x: 8, w: 8 },
+        { tabs: ['media', 'timer'], x: 16, w: 8 },
+      ],
       desk: ['timer', 'tasks', 'calendar'],
     },
     music: {
@@ -86,11 +90,14 @@
       desk: ['media', 'lyrics'],
     },
     news: {
-      page: [{ widget: 'news', x: 0, w: 9 }, { widget: 'stocks', x: 9, w: 8 }, { tabs: ['calendar', 'chat'], x: 17, w: 7 }],
+      page: [{ widget: 'news', x: 0, w: 9 }, { widget: 'stocks', x: 9, w: 8, h: 4 }, { widget: 'weather', x: 9, y: 4, w: 8, h: 4 }, { tabs: ['calendar', 'chat'], x: 17, w: 7 }],
       desk: ['news', 'stocks'],
     },
     football: {
-      page: [{ widget: 'football', x: 0, w: 9 }, { widget: 'news', x: 9, w: 8 }, { tabs: ['media', 'chat'], x: 17, w: 7 }],
+      page: [
+        { tabs: ['football', 'calendar'], x: 0, w: 9, h: 4 }, { widget: 'weather', x: 0, y: 4, w: 9, h: 4 }, { widget: 'news', x: 9, w: 8 },
+        { tabs: ['media', 'chat'], x: 17, w: 7 },
+      ],
       desk: ['football', 'news'],
     },
     home: {

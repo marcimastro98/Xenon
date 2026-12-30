@@ -9,7 +9,14 @@
   const held = [];   // the last one is on top: the share windows stack
 
   function tabbable(root) {
-    return [...root.querySelectorAll(TABBABLE)].filter((node) => !node.disabled && node.tabIndex !== -1 && node.offsetParent);
+    return [...root.querySelectorAll(TABBABLE)].filter((node) => !node.disabled && node.tabIndex !== -1 && node.offsetParent).filter(stops);
+  }
+
+  // Radio buttons of one name are one stop, on the chosen one: the arrows go through the others.
+  function stops(node, _index, all) {
+    if (node.type !== 'radio' || !node.name || node.checked) return true;
+    const group = all.filter((other) => other.type === 'radio' && other.name === node.name);
+    return group[0] === node && !group.some((other) => other.checked);
   }
 
   // A layer raised above this window (a permission prompt) keeps its own keys.

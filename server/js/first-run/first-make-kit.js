@@ -5,7 +5,11 @@
 // comes first, and the words it starts with, follow the starter layout they chose. Pure but for the
 // words of the app.
 (() => {
-  const COLORS = Object.freeze(['#ff4fa3', '#ff3b3b', '#ff7a2f', '#ffc52e', '#6be675', '#34d8ff', '#7c6cff']);
+  const COLORS = Object.freeze([
+    { color: '#ff4fa3', name: 'fm_c_pink' }, { color: '#ff3b3b', name: 'fm_c_red' }, { color: '#ff7a2f', name: 'fm_c_orange' },
+    { color: '#ffc52e', name: 'fm_c_yellow' }, { color: '#6be675', name: 'fm_c_green' }, { color: '#34d8ff', name: 'fm_c_blue' },
+    { color: '#7c6cff', name: 'fm_c_violet' },
+  ]);
   const SATURDAY = 6;
   const WORDS_MAX = 24;
   // What a neon sign says to begin with, by starter layout. Signs like these read the same everywhere.
@@ -26,9 +30,9 @@
 
   // `fields`: what the person changes, by option of the widget's manifest: 'words' | 'day' | 'color'.
   const KINDS = Object.freeze({
-    neon: { pkg: 'my-neon', fields: ['words', 'color'], ask: 'fm_f_words', start: (preset) => ({ words: SIGNS[preset] || 'HELLO', color: COLORS[0] }) },
-    count: { pkg: 'my-countdown', fields: ['words', 'day', 'color'], ask: 'fm_f_what', start: () => ({ words: t('fm_weekend'), day: dayOf(nextSaturday()), color: COLORS[3] }) },
-    drink: { pkg: 'my-drink', fields: ['color'], ask: '', start: () => ({ color: COLORS[2] }) },
+    neon: { pkg: 'my-neon', fields: ['words', 'color'], ask: 'fm_f_words', start: (preset) => ({ words: SIGNS[preset] || 'HELLO', color: COLORS[0].color }) },
+    count: { pkg: 'my-countdown', fields: ['words', 'day', 'color'], ask: 'fm_f_what', start: () => ({ words: t('fm_weekend'), day: dayOf(nextSaturday()), color: COLORS[3].color }) },
+    drink: { pkg: 'my-drink', fields: ['color'], ask: '', start: () => ({ color: COLORS[2].color }) },
   });
 
   /** The three, the one that suits the chosen layout first. */

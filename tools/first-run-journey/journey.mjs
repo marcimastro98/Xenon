@@ -27,6 +27,7 @@ export const SCREEN_SETS = {
   one: { displays: [{ id: 'M1', name: 'Built-in Retina Display', primary: true, width: 1512, height: 982, x: 0, y: 0 }], viewport: { width: 1512, height: 982 } },
 };
 const ROOM_WAIT_MS = 9000;   // long enough for a room to open by itself, if one would
+const NEXT_STEP_MS = 1200;
 const TILES_WAIT_MS = 4000;  // the layout's Deck gets its keys
 const BIRTH_WAIT_MS = 6000;  // the stage comes in the same change that closes the question
 
@@ -131,6 +132,11 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
     await page.waitForTimeout(500);
     await stage('2-what-for');
     await page.click('.ua-go');
+    await page.waitForTimeout(NEXT_STEP_MS);
+    if (await page.locator('.fg-row').count()) { // a PC with a pump screen, lights or fans: seen, never switched on from here
+      await stage('2b-hardware');
+      await page.click('.ua-go');
+    }
     if (mode === 'widgets' || mode === 'both') { // with a dashboard on screen there is no key to learn yet
       await page.waitForSelector('.uak-later', { timeout: 15000 });
       await stage('3-key');

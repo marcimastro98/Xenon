@@ -11,13 +11,13 @@ import { makeDom, settle } from './mini-dom.mjs';
 
 const require = createRequire(import.meta.url);
 const src = (name) => readFileSync(new URL(`../js/first-run/${name}.js`, import.meta.url), 'utf8');
-const [KIT, STAGE, KEEP, MAKE] = ['first-make-kit', 'first-make-stage', 'first-make-keep', 'first-make'].map(src);
+const [KIT, FIELDS, STAGE, KEEP, MAKE] = ['first-make-kit', 'first-make-fields', 'first-make-stage', 'first-make-keep', 'first-make'].map(src);
 const starter = require('../../packages/core/src/starter-presets.js');
 const { EXAMPLE_WIDGETS } = require('../widget-sdk/example-widgets.js');
 const manifestOf = (id) => require(`../sdk-example/${id}/manifest.json`);
 const plain = (v) => JSON.parse(JSON.stringify(v));   // out of the page's own realm
 
-function page({ layers = true, remote = false, safeMode = false, usageMode = 'dashboard', bitOff = false, refuse = '', allow = true, placed = 'inst-1' } = {}) {
+function page({ layers = true, remote = false, safeMode = false, usageMode = 'dashboard', bitOff = false, refuse = '', allow = true, placed = 'inst-1', broken = false } = {}) {
   const { document } = makeDom();
   document.head = document.createElement('head');
   const make = document.createElement;
@@ -42,7 +42,7 @@ function page({ layers = true, remote = false, safeMode = false, usageMode = 'da
     CustomEvent: class { constructor(type) { this.type = type; } },
     dispatchEvent: (e) => seen.events.push(e.type),
     hubSettings: { usageMode, safeMode, sdkWidgets: { grants: {} } },
-    updateSdkWidgets: (patch) => { seen.actions.push('nothing to ask'); ctx.hubSettings.sdkWidgets = patch; },
+    updateSdkWidgets: (patch) => { seen.actions.push('nothing to ask'); Object.assign(ctx.hubSettings.sdkWidgets, patch); },
     normalizeSettings: (s) => s,
     saveHubSettings: () => { seen.saved += 1; },
     flushHubSettingsToServer: async () => { seen.actions.push('settings saved'); },
@@ -55,7 +55,7 @@ function page({ layers = true, remote = false, safeMode = false, usageMode = 'da
     XenonUsageMarks: { mark: (m) => seen.marks.push(m) },
     __XENON_NATIVE_CAPS__: { layers }, __xenonRemote: remote,
     CustomWidget: {
-      installExample: async (pkg) => { seen.installed.push(pkg); },
+      installExample: async (pkg) => { if (broken) throw new Error('no room'); seen.installed.push(pkg); },
       getPackages: async () => ({ packages }),
       assetBase: (pkg) => `http://x/sdk/widget/${pkg}/`,
       cachedPackages: () => packages,
@@ -66,7 +66,7 @@ function page({ layers = true, remote = false, safeMode = false, usageMode = 'da
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  [KIT, STAGE, KEEP, MAKE].forEach((code) => vm.runInContext(code, ctx));
+  [KIT, FIELDS, STAGE, KEEP, MAKE].forEach((code) => vm.runInContext(code, ctx));
   const root = () => document.querySelector('.fm-overlay');
   const one = (sel) => root()?.querySelector(sel);
   return {
@@ -113,6 +113,81 @@ test('the real widget starts once its pieces have landed, with the words that su
   assert.deepEqual([p.said()[0].type, p.said()[0].options.words, p.said()[0].actions], ['init', 'GG', []]);
 });
 
+test('the page waits as long as the window or Bit is there, and no longer', async () => {
+  const p = page();
+  let meeting = true;
+  p.ctx.BitCompanion = { meeting: () => meeting };
+  p.M.hold();
+  p.fire(300000);
+  assert.equal(p.M.holds(), true, 'Bit is still being born');
+  meeting = false;
+  await p.M.open({ dash: false });
+  p.fire(300000);
+  assert.equal(p.M.holds(), true, 'they are making it');
+  p.M.close();
+  assert.equal(p.M.holds(), false);
+});
+
+test('one already on the dashboard takes the new words where it is', async () => {
+  const p = await pick(await opened({ placed: null }));
+  p.ctx.hubSettings.sdkWidgets.assign = { 'custom-1': 'my-neon' };
+  await go(p);
+  assert.equal(p.step(), 'done');
+  assert.ok(!p.seen.actions.includes('dashboard my-neon'));
+});
+
+test('left while it was being kept: nothing is placed', async () => {
+  const p = await pick(await opened());
+  p.one('.ua-go').click();
+  p.seen.esc();
+  await settle(30);
+  assert.ok(!p.seen.actions.includes('dashboard my-neon'));
+});
+
+test('no words, or a day already gone, go back to the last good ones', async () => {
+  const p = await pick(await opened({}, { preset: 'work' }));
+  const [words, day] = p.all('.fm-input');
+  const [first, good] = [words.value, day.value];
+  const type = (input, value) => { input.value = value; for (const e of ['input', 'change', 'blur']) (input._handlers[e] || []).forEach((fn) => fn()); };
+  type(words, '  ');
+  type(day, '2020-01-01');
+  assert.deepEqual([words.value, day.value], [first, good]);
+});
+
+test('going back to the three puts the keyboard on the one it came from', async () => {
+  const p = await pick(await opened());
+  await p.press(p.one('.ua-back'));
+  assert.deepEqual([p.step(), p.ctx.document.activeElement.dataset.kind], ['pick', 'neon']);
+});
+
+test('one that cannot be installed says so over the cards, where it is seen', async () => {
+  const p = await opened({ broken: true });
+  await p.press(p.one('.fm-pick'));
+  assert.deepEqual([p.step(), p.one('.fm-body').children[0].textContent], ['pick', 'fm_fail']);
+});
+
+test('"Tell Bit" opens the chat: here with a dashboard, over the main screen without one', async () => {
+  const here = await pick(await opened());
+  await go(here);
+  await here.press(here.one('.fm-door'));
+  assert.deepEqual([here.seen.asked, here.root()], [[''], null]);
+  const none = await pick(await opened({}, { dash: false }));
+  await go(none);
+  await none.press(none.one('.fm-door'));
+  assert.deepEqual([plain(none.seen.actions.at(-1)), none.root()], [{ type: 'xenonScreen', screen: 'chat' }, null]);
+});
+
+test('a letter with an accent is a tube like the others, and every accent of our languages has one', () => {
+  const ctx = {};
+  ctx.window = ctx;
+  vm.runInNewContext(readFileSync(new URL('../sdk-example/my-neon/glyphs.js', import.meta.url), 'utf8'), ctx);
+  for (const letter of 'ÀÈÉÌÒÙÁÍÓÚÜÑÂÊÎÔÛËÏÇÄÖÃÕ') {
+    const [base, ...marks] = letter.normalize('NFD');
+    assert.ok(ctx.NEON_GLYPHS[base] && marks.every((mark) => ctx.NEON_MARKS[mark]), letter);
+  }
+  for (const sign of 'ŒÆ¡¿€%"') assert.ok(ctx.NEON_GLYPHS[sign], sign);
+});
+
 test('what they write and the color they pick show at once', async () => {
   const p = await pick(await opened());
   p.hello();
@@ -135,6 +210,7 @@ test('kept on the dashboard: the options first, the permission, the settings sav
   assert.equal(p.step(), 'done');
   assert.deepEqual(p.seen.marks, ['start.make', 'start.make.keep']);
   assert.deepEqual(p.all('.fm-door').map((n) => n.dataset.door), ['bit', 'maker', 'code']);
+  assert.deepEqual(p.all('.fm-link').map((n) => n.textContent), ['xenon-app.com/maker', 'xenon-app.com/create'], 'the address of each page is there to read');
 });
 
 test('then on the desktop too: the PC shows both, and the later card about it is not needed', async () => {
@@ -148,13 +224,12 @@ test('then on the desktop too: the PC shows both, and the later card about it is
   assert.equal(browser.one('.fm-also'), null, 'nothing draws on this desktop');
 });
 
-test('widgets only: it goes on the desktop, and no key opens a chat that is not there', async () => {
+test('widgets only: it goes on the desktop, never on a dashboard', async () => {
   const p = await pick(await opened({ usageMode: 'widgets' }, { dash: false }));
   assert.equal(p.one('.ua-go').textContent, 'fm_keep_desk');
   await go(p);
   assert.equal(p.seen.actions.at(-1).type, 'layerPlace');
   assert.ok(!p.seen.actions.includes('dashboard my-neon'));
-  assert.equal(p.all('.fm-door')[0].tagName, 'DIV');
   assert.deepEqual(p.seen.marks, ['start.make', 'start.make.keep', 'start.make.desk']);
 });
 
@@ -217,7 +292,7 @@ test('what it changes are options the widgets have, on widgets that ship with Xe
     const ids = manifestOf(pkg).options.map((o) => o.id);
     for (const id of [...fields, ...Object.keys(start(''))]) assert.ok(ids.includes(id), `${pkg}: ${id}`);
     assert.ok(existsSync(new URL(`../assets/first-run/make-${kind}.webp`, import.meta.url)), kind);
-    assert.ok(K.COLORS.includes(start('').color), kind + ': its color is one of those shown');
+    assert.ok(K.COLORS.some((c) => c.color === start('').color), kind + ': its color is one of those shown');
   }
   assert.ok(K.dayOf(K.nextSaturday(new Date(2027, 0, 2))) === '2027-01-09', 'a Saturday counts to the next one');
   assert.equal(K.dayOf(K.nextSaturday(new Date(2026, 11, 30))), '2027-01-02');
@@ -233,7 +308,7 @@ test('the "+" panel lists the examples the server installs, with their own words
 });
 
 test('its words are there in every language', () => {
-  const used = new Set([...(KIT + MAKE).matchAll(/'(fm_[a-z_]+)'/g)].map((m) => m[1]).filter((k) => !k.endsWith('_')));
+  const used = new Set([...(KIT + FIELDS + MAKE).matchAll(/'(fm_[a-z_]+)'/g)].map((m) => m[1]).filter((k) => !k.endsWith('_')));
   for (const kind of ['neon', 'count', 'drink']) { used.add('fm_' + kind); used.add(`fm_${kind}_sub`); }
   assert.ok(used.size > 20);
   for (const [code, own] of Object.entries(appStrings())) for (const key of used) assert.ok(own[key], `${code} ${key}`);

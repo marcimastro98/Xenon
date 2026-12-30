@@ -52,7 +52,7 @@
 .ua-thumb-desk { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 4%; padding: 0 5%; }
 .ua-thumb-desk > .ua-pic { flex: 0 1 30%; width: 30%; min-width: 0; height: auto; border-radius: 3px; }
 .uap-name { display: flex; flex-direction: column; padding: 0 3px; min-width: 0; }
-.uap-name b { font-size: 13.5px; font-weight: 700; line-height: 1.25; color: var(--sp-text); overflow-wrap: anywhere; }
+.uap-name b { font-size: 13.5px; font-weight: 700; line-height: 1.25; color: var(--sp-text); overflow-wrap: anywhere; hyphens: auto; }
 .uap-name .ua-rec { font-size: 12.5px; }
 
 /* What the one being looked at brings: room for two lines, so nothing moves as it changes. */
@@ -78,9 +78,11 @@
   .uap-cards.is-all { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   .uap-pic { padding: 4px 4px 5px; gap: 3px; }
   .uap-pic .ua-ring { transform: scale(0.8); top: 5px; right: 5px; }
+  .uap-name { padding: 0 1px; }
   .uap-name b { font-size: 12.5px; }
+  .uap-name .ua-rec { font-size: 12px; }
   .uap-line { margin-top: 6px; }
-  .uap-more { min-height: 40px; margin-top: 6px; }
+  .uap-more { margin-top: 6px; }
 }
 @media (max-width: 900px) { .uap-cards.is-all { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .uap-cards.is-all { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

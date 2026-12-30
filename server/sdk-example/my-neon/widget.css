@@ -20,6 +20,11 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
 .halo { stroke: var(--neon); opacity: 0.036; }
 .gas { stroke: var(--neon); stroke-width: 1.7; }
 .core { stroke: #fff; stroke-width: 0.7; opacity: 0.86; }
+/* What has no tube of its own: thin letters, lit through, so that a dense one stays readable. */
+text.tube { font: 300 13px system-ui, sans-serif; }
+text.glass { stroke-width: 0.8; }
+text.gas { fill: var(--neon); stroke-width: 0.7; }
+text.core { fill: #fff; stroke: none; }
 
 /* Switched on, a tube catches: twice on and off, then it stays. One letter after the other. */
 .is-on .lit { animation: catch 620ms steps(1, end) calc(var(--i) * var(--gap)) backwards; }

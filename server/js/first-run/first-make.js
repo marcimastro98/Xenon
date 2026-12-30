@@ -11,13 +11,13 @@
 // over (js/layers-shell/layers-shell.js asks `holds`), as Bit's birth does.
 (() => {
   const STYLE = 'components/FirstMake/FirstMake.css';   // over the first run's own, which the page has
-  const PARTS = [['js/first-run/first-make-kit.js', 'FirstMakeKit'], ['js/first-run/first-make-stage.js', 'FirstMakeStage'], ['js/first-run/first-make-keep.js', 'FirstMakeKeep']];
+  const PARTS = [['js/first-run/first-make-kit.js', 'FirstMakeKit'], ['js/first-run/first-make-fields.js', 'FirstMakeFields'], ['js/first-run/first-make-stage.js', 'FirstMakeStage'], ['js/first-run/first-make-keep.js', 'FirstMakeKeep']];
   const PICTURES = 'assets/first-run/make-';
   const MAKER_URL = 'https://xenon-app.com/maker/';
-  const GUIDE_URL = 'https://xenon-app.com/create/';
+  const GUIDE_URL = 'https://xenon-app.com/create/#mcp';
   const ART_PARTS = 6;
   const UNHEEDED_MS = 180000;    // nobody at the screen: it goes, as with "Not now"
-  const HOLD_MS = 300000;        // the most the page waits for it to come, whatever happens to Bit's birth
+  const HOLD_MS = 300000;        // the most the page waits for it to come, once Bit is born
 
   let ui = null;     // { root, box, preset, desk, dash, kind, values, stage, timer, release, onClose }
   let held = 0;      // the timer that lets the page go, 0 when nothing holds it
@@ -56,7 +56,11 @@
   // ── The page that waits for it ─────────────────────────────────
   function hold() {
     clearTimeout(held);
-    held = setTimeout(letGo, HOLD_MS);
+    held = setTimeout(expire, HOLD_MS);
+  }
+  // Time runs only while nothing is on: Bit's birth and this window each end by themselves.
+  function expire() {
+    if (ui || window.BitCompanion?.meeting?.() === true) hold(); else letGo();
   }
   function letGo() {
     if (!held) return;
@@ -96,17 +100,19 @@
   }
 
   // ── 1. Pick one ────────────────────────────────────────────────
-  function pick() {
+  function pick(from) {
     ui.stage?.stop();
     ui.stage = null;
     const cards = makeEl('div', 'fm-picks');
     for (const kind of window.FirstMakeKit.order(ui.preset)) {
       const card = button('fm-pick', '', () => make(kind));
+      card.dataset.kind = kind;
       const img = Object.assign(makeEl('img'), { src: `${PICTURES}${kind}.webp`, alt: '', decoding: 'async', draggable: false });
       card.append(img, makeEl('b', '', t('fm_' + kind)), makeEl('span', '', t(`fm_${kind}_sub`)));
       cards.append(card);
     }
     show('pick', t('fm_title'), t('fm_sub'), cards, button('fm-quiet', t('bm_not_now'), () => close()));
+    if (from) cards.querySelector(`[data-kind="${from}"]`).focus({ preventScroll: true });
     play('hop');
   }
 
@@ -124,16 +130,16 @@
     ui.stage = window.FirstMakeStage.create(got.src, { reads: got.reads });
     ui.stage.set(ui.values);
     const form = makeEl('div', 'fm-form');
-    form.append(...about.fields.map((id) => FIELDS[id](about)));
+    form.append(...window.FirstMakeFields.build(about, ui.values, change));
     if (got.reads) form.append(makeEl('p', 'fm-note', t('fm_drink_note')));
     const keep = button('ua-go', t(ui.dash ? 'fm_keep_dash' : 'fm_keep_desk'), () => keepIt(keep));
     const acts = makeEl('div', 'ua-acts');
-    const back = button('ua-back', '', pick);
+    const back = button('ua-back', '', () => pick(kind));
     back.setAttribute('aria-label', t('fm_other'));
     acts.append(back, keep);
     const side = makeEl('div', 'fm-side');
     side.append(form, acts);
-    show('make', t('fm_yours'), t(`fm_${kind}_sub`), ui.stage.node, side);
+    show('make', t('fm_' + kind), t(`fm_${kind}_sub`), ui.stage.node, side);
     (form.querySelector('.fm-input') || form.querySelector('input:checked')).focus({ preventScroll: true });
     play('happy');
   }
@@ -144,46 +150,15 @@
     heed();
   }
 
-  function field(words, control) {
-    const box = makeEl('label', 'fm-field');
-    box.append(makeEl('span', '', words), control);
-    return box;
-  }
-
-  const FIELDS = {
-    words(about) {
-      const input = Object.assign(makeEl('input', 'fm-input'), { type: 'text', maxLength: window.FirstMakeKit.WORDS_MAX, value: ui.values.words, autocomplete: 'off', spellcheck: false });
-      input.addEventListener('input', () => change('words', input.value));
-      input.addEventListener('focus', () => input.select());
-      return field(t(about.ask), input);
-    },
-    day() {
-      const input = Object.assign(makeEl('input', 'fm-input'), { type: 'date', value: ui.values.day, min: window.FirstMakeKit.dayOf(new Date()) });
-      input.addEventListener('input', () => { if (input.value) change('day', input.value); });
-      return field(t('fm_f_day'), input);
-    },
-    color() {
-      const box = makeEl('fieldset', 'fm-field fm-colors');
-      box.append(makeEl('legend', '', t('fm_f_color')));
-      window.FirstMakeKit.COLORS.forEach((color, i) => {
-        const one = makeEl('label', 'fm-color');
-        one.style.setProperty('--c', color);
-        const input = Object.assign(makeEl('input'), { type: 'radio', name: 'fm-color', value: color, checked: color === ui.values.color });
-        input.setAttribute('aria-label', `${t('fm_f_color')} ${i + 1}`);
-        input.addEventListener('change', () => change('color', color));
-        one.append(input);
-        box.append(one);
-      });
-      return box;
-    },
-  };
-
   // ── 3. Keep it ─────────────────────────────────────────────────
   function complain(words) {
     ui.body.querySelector('.fm-bad')?.remove();
     const bad = makeEl('p', 'fm-bad', words);
     bad.setAttribute('role', 'alert');
-    (ui.body.querySelector('.fm-form') || ui.body).append(bad);
+    // Beside what was pressed: under the fields, or over the cards.
+    const form = ui.body.querySelector('.fm-form');
+    if (form) form.append(bad); else ui.body.prepend(bad);
+    bad.scrollIntoView?.({ block: 'nearest' });
   }
 
   async function keepIt(key) {
@@ -191,7 +166,7 @@
     key.setAttribute('aria-busy', 'true');
     const { pkg } = window.FirstMakeKit.KINDS[ui.kind];
     const mine = ui;
-    const placed = await window.FirstMakeKeep.keep(pkg, ui.values, ui.dash);
+    const placed = await window.FirstMakeKeep.keep(pkg, ui.values, ui.dash, () => ui === mine);
     if (ui !== mine) return;
     key.removeAttribute('aria-busy');
     if (placed === null) return;   // they did not allow it: still here, to change their mind
@@ -205,12 +180,13 @@
   function door(name, words, line, go) {
     const node = typeof go === 'string'
       ? Object.assign(makeEl('a', 'fm-door'), { href: go, target: '_blank', rel: 'noopener noreferrer' })
-      : go ? button('fm-door', '', go) : makeEl('div', 'fm-door');
+      : button('fm-door', '', go);
     node.dataset.door = name;
     const art = makeEl('div', 'fm-art');   // a little scene of that way of making one (FirstMake.css)
     art.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < ART_PARTS; i++) art.append(makeEl('i'));
     node.append(art, makeEl('b', '', words), makeEl('span', '', line));
+    if (typeof go === 'string') node.append(makeEl('span', 'fm-link', go.replace(/^https:\/\/|\/(#.*)?$/g, '')));   // where it leads
     return node;
   }
 
@@ -218,8 +194,9 @@
     ui.stage?.stop();
     ui.stage = null;
     const doors = makeEl('div', 'fm-doors');
-    // With no dashboard on this page there is no chat to open: Bit is on the desktop, and says so.
-    if (bitHere()) doors.append(door('bit', t('fm_bit'), t('fm_bit_line'), ui.dash && typeof window.aiAsk === 'function' ? () => { close(); window.aiAsk(''); } : null));
+    // With no dashboard here, Bit's chat opens over the main screen.
+    const tell = ui.dash ? () => window.aiAsk('') : window.FirstMakeKeep.askBit;
+    if (bitHere() && (!ui.dash || typeof window.aiAsk === 'function')) doors.append(door('bit', t('fm_bit'), t('fm_bit_line'), () => { close(); tell(); }));
     doors.append(door('maker', 'Xenon Maker', t('fm_maker_line'), MAKER_URL), door('code', t('fm_code'), t('fm_code_line'), GUIDE_URL));
     const acts = makeEl('div', 'ua-acts');
     const end = button('ua-go', t('gear_card_done'), () => close(true));
@@ -263,7 +240,7 @@
     const line = makeEl('p', 'fm-line');
     words.append(title, line);
     if (bitHere()) { head.append(face); window.BitApp.mount(face, { mood: 'idle', fidgets: true, look: () => window.BitApp.personal() }); }
-    head.append(words);
+    head.append(words, button('fm-quiet fm-leave', t('bm_not_now'), () => close()));   // on the second screen, where nothing else says it
     const body = makeEl('div', 'fm-body');
     box.append(head, body);
     root.append(box);

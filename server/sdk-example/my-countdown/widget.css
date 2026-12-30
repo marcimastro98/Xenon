@@ -4,7 +4,7 @@
 * { box-sizing: border-box; margin: 0; }
 html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; color: var(--text); font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
 #count { display: flex; flex-direction: column; justify-content: center; gap: min(4vh, 3vw); width: 100%; height: 100%; padding: 4%; text-align: center; }
-#words { font-size: clamp(14px, min(9vw, 15vh), 54px); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#words { flex: none; padding-bottom: 0.1em; font-size: clamp(14px, min(9vw, 13vh), 54px); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 #words:empty { display: none; }
 #when { font-size: clamp(12px, min(3.8vw, 6vh), 20px); opacity: 0.72; }
 #cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5%; }
