@@ -9379,7 +9379,7 @@ module.exports = {
   fm_more: 'Seja qual for a tua ideia, podes fazê-la. De três maneiras:',
   fm_bit: 'Diz ao Bit',
   fm_bit_line: 'Diz-me pelas tuas palavras e eu construo-o.',
-  fm_maker_line: 'Peça a peça, no navegador, sem código. Grátis.',
+  fm_maker_line: 'Peça a peça, no navegador, sem código. Experimentar é grátis.',
   fm_code: 'Com código',
   fm_code_line: 'Uma pequena página web e um guia curto. O que acabaste de fazer é um bom ponto de partida.',
 };

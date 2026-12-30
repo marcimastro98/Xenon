@@ -9350,7 +9350,7 @@ module.exports = {
   fm_more: 'Was du dir auch ausdenkst, du kannst es machen. Auf drei Arten:',
   fm_bit: 'Sag es Bit',
   fm_bit_line: 'Sag es in deinen Worten, und ich baue es.',
-  fm_maker_line: 'Stück für Stück, im Browser, ohne Code. Kostenlos.',
+  fm_maker_line: 'Stück für Stück, im Browser, ohne Code. Ausprobieren ist kostenlos.',
   fm_code: 'Mit Code',
   fm_code_line: 'Eine kleine Webseite und eine kurze Anleitung. Das gerade gemachte ist ein guter Anfang.',
 };

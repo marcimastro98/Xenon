@@ -9481,7 +9481,7 @@ module.exports = {
   fm_more: '想到什么都能做出来，有三种方法：',
   fm_bit: '告诉 Bit',
   fm_bit_line: '用你自己的话说，我来做。',
-  fm_maker_line: '在浏览器里一块块拼，不用写代码。免费。',
+  fm_maker_line: '在浏览器里一块块拼，不用写代码。可以免费试用。',
   fm_code: '写代码',
   fm_code_line: '一个小网页加一份简短指南。可以从刚做的这个开始。',
 };

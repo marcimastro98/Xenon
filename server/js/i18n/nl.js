@@ -9485,7 +9485,7 @@ module.exports = {
   fm_more: 'Wat je ook bedenkt, je kunt het maken. Op drie manieren:',
   fm_bit: 'Vertel het Bit',
   fm_bit_line: 'Zeg het in je eigen woorden en ik bouw het.',
-  fm_maker_line: 'Stukje bij beetje, in de browser, zonder code. Gratis.',
+  fm_maker_line: 'Stukje bij beetje, in de browser, zonder code. Proberen is gratis.',
   fm_code: 'Met code',
   fm_code_line: 'Een kleine webpagina en een korte handleiding. Die je net maakte is een goed begin.',
 };
