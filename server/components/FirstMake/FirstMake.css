@@ -1,40 +1,15 @@
-/* "Make your own widget" (js/first-run/first-make.js), right after the first run and in its look: the
-   wallpaper, Bit, one sheet of glass (UsageAsk.css). Three pictures to pick from, then the real widget on a
-   stage with its few fields beside it, then the ways to make any other. It all fits a 2560x720 Edge. */
+/* How a widget is made (js/first-run/first-make.js), right after the first run and in its look: the wallpaper,
+   one sheet of glass (UsageAsk.css). A tab for each way, that way at work on the left, the real widget it
+   builds on the right, and under them what it takes and the keys. It all fits a 2560x720 Edge. */
 
-.fm-box { width: min(1040px, 100%); color: var(--sp-text); font-family: var(--wn-body); text-align: left; }
-.fm-box .ua-titles { gap: 6px; }
+.fm-box { display: flex; flex-direction: column; gap: 16px; width: min(1080px, 100%); color: var(--sp-text); font-family: var(--wn-body); text-align: left; }
+.fm-head { display: flex; align-items: flex-start; gap: 16px; }
+.fm-box .ua-titles { flex: 1; min-width: 0; gap: 6px; }
 .fm-line { margin: 0; font-size: 15.5px; line-height: 1.45; color: var(--sp-muted); text-wrap: pretty; }
-.fm-body { display: flex; flex-direction: column; gap: 14px; margin-top: clamp(14px, calc(2.4vh * var(--xe-vp, 1)), 24px); }
-.fm-body[inert] { cursor: progress; }
-
-/* ── Three to pick from ───────────────────────────────────── */
-.fm-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.fm-pick {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  padding: 8px 8px 14px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--sp-well);
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.18s ease, transform 0.18s ease;
-}
-.fm-pick:hover { background: var(--sp-on); transform: translateY(-3px); }
-.fm-pick:active { transform: none; }
-.fm-pick:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 2px; }
-.fm-pick img { display: block; width: 100%; aspect-ratio: 8 / 5; margin-bottom: 8px; border-radius: 9px; object-fit: cover; background: #14121a; }
-.fm-pick b { padding: 0 6px; font-size: 17px; font-weight: 700; line-height: 1.25; }
-.fm-pick span { padding: 0 6px; font-size: 14px; line-height: 1.4; color: var(--sp-muted); }
-.fm-quiet {
-  align-self: center;
+.fm-leave, .fm-also {
+  flex: none;
   min-height: 44px;
-  padding: 0 20px;
+  padding: 0 14px;
   border: 0;
   border-radius: 10px;
   background: none;
@@ -44,24 +19,68 @@
   color: var(--sp-text);
   cursor: pointer;
 }
-.fm-leave { flex: none; align-self: flex-start; margin-left: auto; padding: 0 14px; color: var(--sp-muted); }
-.fm-overlay:not([data-step="make"]) .fm-leave { display: none; }
-.fm-quiet:hover { background: var(--sp-well); }
-.fm-quiet:focus-visible { outline: 2px solid var(--sp-focus); }
+.fm-leave:hover { background: var(--sp-well); }
+.fm-leave:focus-visible, .fm-also:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 2px; }
 
-/* ── The stage, and what to change ────────────────────────── */
-.fm-overlay[data-step="make"] .fm-body { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr); gap: 24px; align-items: stretch; }
-.fm-stage { position: relative; overflow: hidden; aspect-ratio: 8 / 5; border-radius: 16px; background: #14121a; box-shadow: inset 0 0 0 1px var(--sp-line); }
-.fm-frame { display: block; width: 100%; height: 100%; border: 0; opacity: 0; color-scheme: light; /* the widget's own page says none: any other here paints it opaque white */ }
+/* ── The three ways ───────────────────────────────────────── */
+.fm-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; min-width: 0; margin: 0; padding: 4px; border: 0; border-radius: 12px; background: var(--sp-well); }
+.fm-tabs > legend { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.fm-tab { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0 8px; border-radius: 9px; font-size: 16px; font-weight: 600; text-align: center; color: var(--sp-muted); cursor: pointer; transition: background 0.18s ease; }
+.fm-tab > input { position: absolute; inset: 0; appearance: none; margin: 0; border-radius: 9px; cursor: pointer; }
+.fm-tab:hover { color: var(--sp-text); }
+.fm-tab:has(:checked) { background: var(--sp-on); color: var(--sp-text); font-weight: 700; }
+.fm-tab > input:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 1px; }
+
+/* ── One way at work, and what it builds ──────────────────── */
+.fm-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; min-height: 368px; }
+.fm-tool { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 16px; border-radius: 16px; background: var(--sp-well); }
+.fm-tool [hidden] { display: none; }
+.fm-tool .fm-form, .fm-chat > *, .fm-calls > li, .fm-layers > li, .fm-file { animation: fm-come 220ms ease-out; }
+@keyframes fm-come { from { opacity: 0; transform: translateY(8px); } }
+.fm-typed { min-height: 48px; margin: 0; padding: 12px 14px; border-radius: 10px; background: #14121a; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.fm-typed::after { content: ''; display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -0.2em; background: var(--wn-main); }
+
+/* Bit's chat */
+.fm-chat { display: flex; flex-direction: column; gap: 10px; }
+.fm-say { max-width: 86%; margin: 0; padding: 10px 14px; border-radius: 14px 14px 14px 4px; background: var(--sp-well-hover); font-size: 15.5px; line-height: 1.4; text-wrap: pretty; overflow-wrap: anywhere; }
+.fm-say.is-mine { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--wn-main); color: #10241a; }
+.fm-answer { display: flex; align-items: flex-end; gap: 10px; }
+.fm-answer > .sp-bit { flex: none; width: 48px; height: 52px; }
+[data-way="bit"] > .fm-typed, [data-way="bit"] > .fm-form { margin-top: auto; }
+
+/* Xenon Maker: its layers, and what one of them has */
+.fm-tool[data-way="maker"] { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; }
+.fm-side-list > b { font-size: 14px; font-weight: 600; }
+.fm-layers { display: grid; gap: 4px; margin: 7px 0 0; padding: 0; list-style: none; }
+.fm-layers > li { padding: 9px 10px; border-radius: 8px; background: var(--sp-well); font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.fm-layers > li::first-letter { text-transform: uppercase; }
+.fm-layers > .is-on { background: var(--sp-on); font-weight: 600; }
+.fm-form[inert] { opacity: 0.45; }
+
+/* Code: the tools called, and a piece of the file */
+.fm-calls { display: grid; grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: 6px; margin: 0; padding: 0 2px; list-style: none; font: 14px/1.4 "Cascadia Mono", Menlo, Consolas, monospace; color: var(--sp-muted); }
+.fm-calls > li { padding-left: 24px; background: no-repeat 0 50% / 14px 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%236be675' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7.5 5.5 11 12 3.5'/%3E%3C/svg%3E"); }
+.fm-file { margin: 0; padding: 12px 14px; border-radius: 10px; background: #14121a; font: 13.5px/1.5 "Cascadia Mono", Menlo, Consolas, monospace; white-space: pre-wrap; color: #cfcbd8; }
+.fm-file > mark { background: none; color: var(--c, #ffc52e); font-weight: 700; }
+
+.fm-stage { position: relative; overflow: hidden; min-width: 0; border-radius: 16px; background: #14121a; box-shadow: inset 0 0 0 1px var(--sp-line); }
+.fm-frame { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; opacity: 0; color-scheme: light; /* the widget's own page says none: any other here paints it opaque white */ }
 .is-up > .fm-frame { opacity: 1; }
 /* Bit's pixels, eight by five: they land here and there, then let the widget through. */
 .fm-blocks { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(5, 1fr); gap: 3px; padding: 3px; pointer-events: none; }
-.fm-blocks > i { border-radius: 4px; background: color-mix(in srgb, var(--wn-main) 26%, transparent); animation: fm-land 300ms cubic-bezier(0.2, 1.3, 0.4, 1) calc(var(--n) * 16ms) backwards; }
+.fm-blocks > i { border-radius: 4px; background: color-mix(in srgb, var(--wn-main) 26%, transparent); opacity: 0; }
+.is-building > .fm-blocks > i { opacity: 1; animation: fm-land 300ms cubic-bezier(0.2, 1.3, 0.4, 1) calc(var(--n) * 16ms) backwards; }
 @keyframes fm-land { from { opacity: 0; transform: translateY(-60px) scale(0.6); } }
 .is-up > .fm-blocks > i { opacity: 0; transition: opacity 180ms ease calc(var(--n) * 7ms); }
 
-.fm-side { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-width: 0; }
-.fm-side .ua-acts { margin-top: 0; }
+/* The countdown's own places: its title, then four numbers. */
+.fm-pieces { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 2fr; gap: 10px; padding: 22% 6%; pointer-events: none; }
+.fm-pieces > i { border-radius: 8px; background: #2b2735; opacity: 0; transform: translate(-60%, 40%) rotate(-10deg); transition: opacity 160ms ease, transform 320ms cubic-bezier(0.2, 1.2, 0.4, 1); }
+.fm-pieces > i:first-child { grid-column: 1 / -1; justify-self: center; width: 46%; }
+.fm-pieces > .is-in { opacity: 1; transform: none; }
+.is-up > .fm-pieces { opacity: 0; transition: opacity 240ms ease; }
+
+/* ── What can be changed ──────────────────────────────────── */
 .fm-form { display: flex; flex-direction: column; gap: 16px; }
 .fm-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .fm-field > span, .fm-field > legend { padding: 0; font-size: 14px; font-weight: 600; color: var(--sp-text); }
@@ -86,119 +105,51 @@
 .fm-color > input { appearance: none; width: 32px; height: 32px; margin: 0; border-radius: 50%; background: var(--c); cursor: pointer; }
 .fm-color > input:checked { box-shadow: 0 0 0 3px #1b1c28, 0 0 0 5px #fff; }
 .fm-color > input:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 7px; }
-.fm-note { margin: 0; font-size: 14px; line-height: 1.45; color: var(--sp-muted); }
-.fm-bad { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.4; color: #ffb4a8; }
 
-/* ── And any other ────────────────────────────────────────── */
-.fm-more { margin: 0; font-size: 16px; font-weight: 600; }
-.fm-doors { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
-.fm-door {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-  padding: 8px 8px 14px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--sp-well);
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-.fm-door:hover { background: var(--sp-on); }
-.fm-door:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 2px; }
-.fm-door > b { padding: 0 6px; font-size: 16.5px; }
-.fm-door > span { padding: 0 6px; font-size: 14px; line-height: 1.45; color: var(--sp-muted); }
-.fm-door > .fm-link { margin-top: auto; padding-top: 5px; font-weight: 600; color: var(--wn-main); overflow-wrap: anywhere; }
-.fm-door:hover > .fm-link { text-decoration: underline; text-underline-offset: 3px; }
-/* Each way in one small scene, on the dark of the stage: a sentence that becomes a widget, pieces that
-   click into place, lines being written. Six parts each, placed in a 100 by 46 box. */
-.fm-art { position: relative; overflow: hidden; aspect-ratio: 100 / 46; margin-bottom: 7px; border-radius: 9px; background: #14121a; --t: 5s; --e: cubic-bezier(0.2, 1.1, 0.4, 1); }
-.fm-art > i { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); height: calc(var(--h) * 1%); border-radius: 5px; background: var(--c); }
-
-[data-door="bit"] .fm-art > i { --c: #3a3547; animation: fm-say var(--t) var(--e) infinite both; }
-[data-door="bit"] .fm-art > :nth-child(1) { --x: 40; --y: 14; --w: 52; --h: 24; --c: var(--wn-main); border-radius: 10px 10px 2px 10px; }
-[data-door="bit"] .fm-art > :nth-child(2) { --x: 46; --y: 23; --w: 22; --h: 6; --c: #14321c; animation: fm-word var(--t) var(--e) infinite both; }
-[data-door="bit"] .fm-art > :nth-child(3) { --x: 71; --y: 23; --w: 14; --h: 6; --c: #14321c; animation: fm-word var(--t) var(--e) infinite both; animation-delay: 0.25s; }
-[data-door="bit"] .fm-art > :nth-child(n + 4) { animation: fm-pop var(--t) var(--e) infinite both; }
-[data-door="bit"] .fm-art > :nth-child(4) { --x: 8; --y: 48; --w: 44; --h: 40; border-radius: 8px; }
-[data-door="bit"] .fm-art > :nth-child(5) { --x: 13; --y: 57; --w: 10; --h: 22; --c: #ffc52e; border-radius: 50%; animation-delay: 0.15s; }
-[data-door="bit"] .fm-art > :nth-child(6) { --x: 27; --y: 64; --w: 20; --h: 8; --c: #f3f1f6; animation-delay: 0.3s; }
-@keyframes fm-say { 0%, 4% { opacity: 0; transform: translateY(40%); } 12%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-@keyframes fm-word { 0%, 12% { opacity: 1; clip-path: inset(0 100% 0 0); } 28%, 92% { opacity: 1; clip-path: inset(0); } 100% { opacity: 0; } }
-@keyframes fm-pop { 0%, 40% { opacity: 0; transform: scale(0.5); } 50%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-
-[data-door="maker"] .fm-art > i { animation: fm-snap var(--t) var(--e) infinite both; animation-delay: calc(var(--d) * 0.22s); }
-[data-door="maker"] .fm-art > :nth-child(1) { --x: 24; --y: 14; --w: 52; --h: 72; --c: #26222f; --d: 0; border-radius: 9px; animation-name: none; }
-[data-door="maker"] .fm-art > :nth-child(2) { --x: 28; --y: 22; --w: 20; --h: 26; --c: #ff4fa3; --d: 0; --from: -190%, -40%; }
-[data-door="maker"] .fm-art > :nth-child(3) { --x: 51; --y: 22; --w: 21; --h: 26; --c: #34d8ff; --d: 1; --from: 170%, -30%; }
-[data-door="maker"] .fm-art > :nth-child(4) { --x: 28; --y: 54; --w: 12; --h: 24; --c: #ffc52e; --d: 2; --from: -260%, 40%; }
-[data-door="maker"] .fm-art > :nth-child(5) { --x: 43; --y: 54; --w: 29; --h: 10; --c: #6be675; --d: 3; --from: 150%, 120%; }
-[data-door="maker"] .fm-art > :nth-child(6) { --x: 43; --y: 68; --w: 18; --h: 10; --c: #7c6cff; --d: 4; --from: 240%, 60%; }
-@keyframes fm-snap { 0%, 6% { opacity: 0; transform: translate(var(--from)) rotate(-14deg); } 14% { opacity: 1; } 24%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-
-[data-door="code"] .fm-art > i { --h: 8; border-radius: 3px; animation: fm-type var(--t) steps(9, end) infinite both; animation-delay: calc(var(--d) * 0.4s); }
-[data-door="code"] .fm-art > :nth-child(1) { --x: 12; --y: 18; --w: 24; --c: #ff4fa3; --d: 0; }
-[data-door="code"] .fm-art > :nth-child(2) { --x: 39; --y: 18; --w: 30; --c: #6f6880; --d: 0.6; }
-[data-door="code"] .fm-art > :nth-child(3) { --x: 20; --y: 37; --w: 18; --c: #34d8ff; --d: 1.4; }
-[data-door="code"] .fm-art > :nth-child(4) { --x: 41; --y: 37; --w: 38; --c: #ffc52e; --d: 2; }
-[data-door="code"] .fm-art > :nth-child(5) { --x: 20; --y: 56; --w: 46; --c: #6be675; --d: 2.8; }
-[data-door="code"] .fm-art > :nth-child(6) { --x: 12; --y: 75; --w: 14; --c: #ff4fa3; --d: 3.8; }
-@keyframes fm-type { 0%, 3% { opacity: 1; clip-path: inset(0 100% 0 0); } 13%, 64% { opacity: 1; clip-path: inset(0); } 65%, 100% { opacity: 0; clip-path: inset(0); } }
-
-.fm-overlay[data-step="done"] .ua-go, .fm-also { flex: 1 1 0; padding: 0 16px; }
-.fm-also {
-  min-height: 48px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--sp-well-hover);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--sp-text);
-  cursor: pointer;
-}
+/* ── What it takes, and the keys ──────────────────────────── */
+.fm-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 24px; min-height: 66px; /* one more line comes when it is kept */ }
+.fm-note { margin: 0; font-size: 14px; line-height: 1.45; color: var(--sp-muted); text-wrap: pretty; }
+.fm-link { display: inline-block; margin-left: 6px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--wn-main); text-decoration: none; cursor: pointer; }
+.fm-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.fm-link:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 3px; border-radius: 3px; }
+.fm-said { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.fm-said:empty { display: none; }
+.fm-said.is-bad { color: #ffb4a8; }
+.fm-foot > .ua-acts { grid-area: 1 / 2 / span 2; margin: 0; }
+.fm-foot .ua-go { min-width: 220px; padding: 0 20px; }
+.fm-also { min-height: 48px; background: var(--sp-well-hover); }
 .fm-also:hover { background: var(--sp-on); }
-.fm-also:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 2px; }
-.fm-also:disabled { cursor: default; }
-.fm-also.is-done { background: none; color: var(--wn-main); }
+.fm-also:disabled { cursor: default; opacity: 0.6; }
 
-@media (max-height: 760px) and (min-width: 901px) {
-  .fm-pick img { aspect-ratio: 16 / 9; }
-  .fm-stage { min-height: min(300px, calc(46dvh * var(--xe-vp, 1))); aspect-ratio: auto; }
-}
 @media (max-width: 760px) and (min-height: 501px) {
-  .fm-picks { grid-template-columns: 1fr; gap: 8px; }
-  .fm-pick { display: grid; grid-template-columns: 118px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 6px; padding: 8px; }
-  .fm-pick img { grid-row: 1 / 3; margin: 0; }
-  .fm-pick b { padding-top: 8px; }
-  .fm-overlay[data-step="make"] .fm-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .fm-doors { grid-auto-flow: row; }
-  .fm-overlay .fm-leave { padding: 0 2px; font-size: 14px; }
-  .fm-door { display: grid; grid-template-columns: 118px minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 6px; padding: 8px; }
-  .fm-door > .fm-link { grid-column: 2; }
-  .fm-door > .fm-art { grid-row: 1 / 4; align-self: start; margin: 0; }
-  .fm-door > b { padding-top: 6px; }
-  .fm-overlay .ua-acts { flex-wrap: wrap; }
-  .fm-overlay .ua-acts > :is(.ua-go, .fm-also) { flex: 1 1 200px; }
+  .fm-box { gap: 12px; }
+  .fm-leave { padding: 0 2px; font-size: 14px; }
+  .fm-tab { padding: 0 4px; font-size: 15px; }
+  .fm-body { grid-template-columns: minmax(0, 1fr); gap: 12px; min-height: 0; }
+  .fm-stage { order: -1; aspect-ratio: 16 / 9; }
+  .fm-tool { min-height: 330px; padding: 12px; }
+  .fm-tool[data-way="maker"] { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .fm-layers { grid-template-columns: repeat(5, auto); overflow: hidden; }
+  .fm-layers > li { padding: 7px 6px; font-size: 13px; text-align: center; }
+  .fm-foot { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .fm-foot > .ua-acts { grid-area: auto; flex-wrap: wrap; }
+  .fm-foot .ua-acts > * { flex: 1 1 200px; }
+  .fm-link { padding: 12px 0; }
   .fm-colors { gap: 0; justify-content: space-between; }
 }
 /* A phone on its side: as on a wide screen, only smaller. */
 @media (max-width: 900px) and (max-height: 500px) {
-  .fm-pick b, .fm-door > b { font-size: 15px; }
-  .fm-pick span, .fm-door > span, .fm-line { font-size: 13px; }
-  .fm-overlay[data-step="make"] .fm-body { grid-template-columns: minmax(0, 1fr) 308px; gap: 14px; } /* seven colors, 44 each */
-  .fm-stage { min-height: 190px; aspect-ratio: auto; }
+  .fm-box { gap: 10px; }
+  .fm-line, .fm-note { font-size: 13px; }
+  .fm-body { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 10px; min-height: 0; }
+  .fm-tool { padding: 12px; }
+  .fm-tool[data-way="maker"] { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; }
+  .fm-layers > li { padding: 6px; font-size: 13px; }
   .fm-form { gap: 10px; }
   .fm-input { height: 44px; }
-  .fm-colors { gap: 0; justify-content: space-between; }
-  .fm-overlay .fm-art { aspect-ratio: 100 / 30; }
+  .fm-colors { gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fm-pick, .is-up > .fm-blocks > i { transition: none; }
-  .fm-pick:hover { transform: none; }
-  .fm-blocks { display: none; }
-  .fm-art > i { animation: none; }
+  .fm-tool *, .fm-blocks > i { animation: none !important; }
+  .fm-tab, .fm-pieces, .fm-pieces > i, .is-up > .fm-blocks > i { transition: none; }
 }

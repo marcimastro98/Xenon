@@ -33,7 +33,6 @@ const SMOOTH = {
     'phw-pulse', 'spot-pulse', 'vx-bar', 'xn-breathe', 'xn-edge-breathe', 'xn-pulse', 'xn-spin', 'xn-think-dot',
   ],
   'the small drawings of a guide that is open': [
-    'fm-pop', 'fm-say', 'fm-snap', 'fm-word',
     'xm-demo-corners', 'xm-demo-cover', 'xm-demo-dot-a', 'xm-demo-dot-b', 'xm-demo-page-a', 'xm-demo-page-b',
     'xm-demo-press', 'xm-demo-roam', 'xm-demo-under',
   ],

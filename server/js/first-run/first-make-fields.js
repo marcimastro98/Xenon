@@ -51,7 +51,7 @@
     },
   };
 
-  /** The fields of one kind (FirstMakeKit.KINDS), as they stand; `change(id, value)` hears each one. */
+  /** The fields of one way (FirstMakeKit.WAYS), as they stand; `change(id, value)` hears each one. */
   const build = (about, values, change) => about.fields.map((id) => FIELDS[id](about, values[id], change));
 
   window.FirstMakeFields = Object.freeze({ build });

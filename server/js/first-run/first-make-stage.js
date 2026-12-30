@@ -1,9 +1,10 @@
 'use strict';
 
 // The stage of "make your own widget" (js/first-run/first-make.js): the real widget, from the page that
-// ships with Xenon, in the same sealed frame every widget has. Bit's pixels put it together, then it
-// starts. It is given its options and nothing else: a widget that reads the PC gets a made-up reading that
-// goes up and down here, and asks for the real one when it is kept.
+// ships with Xenon, in the same sealed frame every widget has. It waits, empty, for the way beside it to
+// build it: all at once (`build`), or a piece at a time as in Xenon Maker (`land`). It is given its options
+// and nothing else: a widget that reads the PC gets a made-up reading that goes up and down here, and asks
+// for the real one when it is kept.
 (() => {
   const BLOCKS = 40;
   const BUILD_MS = 950;
@@ -11,29 +12,34 @@
   const WAVE = Object.freeze([14, 32, 58, 88, 96, 70, 36, 18]);   // how hard an invented PC works
   const still = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
-  /**
-   * @param {string} src the widget's page
-   * @param {{ reads?: boolean }} [about] whether it reads the PC
-   */
-  function create(src, { reads = false } = {}) {
+  // What covers the widget until it is built: Bit's pixels, or the `pieces` of the countdown where they go.
+  function cover(pieces) {
+    const box = makeEl('div', pieces ? 'fm-pieces' : 'fm-blocks');
+    box.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < (pieces || BLOCKS); i++) {
+      const one = makeEl('i');
+      if (!pieces) one.style.setProperty('--n', String((i * 17) % BLOCKS));   // not in a row: they land here and there
+      box.append(one);
+    }
+    return box;
+  }
+
+  /** @param {{ pieces?: number }} [how] how many pieces it is put together from, where they are placed one by one */
+  function create({ pieces = 0 } = {}) {
     const node = makeEl('div', 'fm-stage');
     const frame = makeEl('iframe', 'fm-frame');
     frame.setAttribute('sandbox', 'allow-scripts');
     frame.title = '';
-    const blocks = makeEl('div', 'fm-blocks');
-    blocks.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < BLOCKS; i++) {
-      const block = makeEl('i');
-      block.style.setProperty('--n', String((i * 17) % BLOCKS));   // not in a row: they land here and there
-      blocks.append(block);
-    }
-    node.append(frame, blocks);
+    const over = cover(pieces);
+    node.append(frame, over);
     const say = (msg) => frame.contentWindow?.postMessage({ xenonSdk: 1, ...msg }, '*');
     let options = {};
+    let reads = false;
     let up = false;      // its page is there and asked for what it needs
-    let built = still();
+    let built = false;
     let on = false;
     let timer = 0;
+    let building = 0;
     let beat = 0;
 
     function begin() {
@@ -50,11 +56,17 @@
       begin();
     }
     addEventListener('message', onMessage);
-    const building = built ? 0 : setTimeout(() => { built = true; begin(); }, BUILD_MS);
-    frame.src = src;
 
     return {
       node,
+      /** The widget's page, and whether it reads the PC. */
+      load(got) { reads = got.reads; frame.src = got.src; },
+      land(n) { over.children[n]?.classList.add('is-in'); },
+      build() {
+        if (built || building) return;
+        node.classList.add('is-building');
+        building = setTimeout(() => { built = true; begin(); }, still() || pieces ? 0 : BUILD_MS);
+      },
       set(next) { options = next; if (on) say({ type: 'options', values: next }); },
       stop() { clearInterval(timer); clearTimeout(building); removeEventListener('message', onMessage); node.remove(); },
     };
