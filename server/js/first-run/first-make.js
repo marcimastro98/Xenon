@@ -13,10 +13,12 @@
   const STYLE = 'components/FirstMake/FirstMake.css';   // over the first run's own, which the page has
   const PARTS = [['js/first-run/first-make-kit.js', 'FirstMakeKit'], ['js/first-run/first-make-fields.js', 'FirstMakeFields'], ['js/first-run/first-make-stage.js', 'FirstMakeStage'], ['js/first-run/first-make-ways.js', 'FirstMakeWays'], ['js/first-run/first-make-keep.js', 'FirstMakeKeep']];
   const UNHEEDED_MS = 180000;    // nobody at the screen: it goes, as with "Not now"
+  const SAVE_MS = 400;           // what they change on one already kept is saved once they pause
   const HOLD_MS = 300000;        // the most the page waits for it to come, once Bit is born
 
-  // { root, body, note, said, acts, preset, dash, desk, way, values, got, kept, play, timer, release, onClose }: `values`, `got`
-  // (its page) and `kept` ('here' or 'both') by way
+  // { root, body, note, said, acts, leave, first, preset, dash, desk, way, play, timer, release, onClose }, and by way: `values`,
+  // `got` (its page, a promise), `kept` ('here' or 'both') and `busy` (being kept or put on the desktop). `unsaved` is the
+  // way changed since it was kept, `saving` its timer, `saves` the saves one after the other.
   let ui = null;
   let held = 0;      // the timer that lets the page go, 0 when nothing holds it
   let ready = null;
@@ -73,9 +75,10 @@
     ui.timer = setTimeout(() => close(), UNHEEDED_MS);
   }
 
-  // `finished`: they went through it to the end. Left halfway, nothing else is told right after.
-  function close(finished = false) {
+  // `finished`: they kept something. Left with nothing, nothing else is told right after.
+  function close(finished = !!ui && Object.keys(ui.kept).length > 0) {
     if (!ui) return;
+    save();
     const { root, play, timer, release, onClose } = ui;
     play?.stop();
     clearTimeout(timer);
@@ -93,6 +96,7 @@
   async function go(way) {
     const about = window.FirstMakeKit.WAYS[way];
     const mine = ui;
+    save();
     ui.play?.stop();
     ui.way = way;
     ui.root.dataset.way = way;
@@ -109,8 +113,9 @@
     ui.note.replaceChildren(...real(way, about));
     foot();
     heed();
-    const got = mine.got[way] || await window.FirstMakeKeep.install(about.pkg);
-    mine.got[way] = got;
+    mine.got[way] ||= window.FirstMakeKeep.install(about.pkg);
+    const got = await mine.got[way];
+    if (!got) delete mine.got[way];   // asked again the next time
     if (ui !== mine || ui.play !== play) return;
     if (!got) { play.stop(); complain(t('fm_fail')); return; }
     play.stage.load(got);
@@ -127,7 +132,7 @@
   // With no dashboard here, Bit's chat opens over the main screen.
   function talk() {
     const tell = ui.dash ? () => window.aiAsk('') : window.FirstMakeKeep.askBit;
-    close();
+    close(false);
     tell();
   }
 
@@ -136,6 +141,7 @@
     ui.values[ui.way] = values;
     ui.play.stage.set(values);
     ui.play.heard(id, value);
+    if (ui.kept[ui.way]) later();
     heed();
   }
 
@@ -146,65 +152,85 @@
     ui.said.scrollIntoView?.({ block: 'nearest' });
   }
 
-  // The keys under it: keep this one; once kept, the desktop too, and the end.
-  function foot() {
-    const kept = ui.kept[ui.way];
-    ui.said.className = 'fm-said';
-    ui.said.textContent = kept ? t(ui.dash && kept !== 'both' ? 'fm_done_dash' : 'fm_done_desk') : '';
-    const { pkg } = window.FirstMakeKit.WAYS[ui.way];
-    if (!kept) {
-      const keep = button('ua-go', t(ui.dash ? 'fm_keep_dash' : 'fm_keep_desk'), () => keepIt(keep, pkg));
-      ui.acts.replaceChildren(keep);
-      return;
-    }
-    const end = button('ua-go', t('gear_card_done'), () => close(true));
-    ui.acts.replaceChildren(...(ui.dash && ui.desk && kept !== 'both' ? [alsoOnDesk(pkg)] : []), end);
-    end.focus({ preventScroll: true, focusVisible: false });
+  function later() {
+    clearTimeout(ui.saving);
+    ui.unsaved = ui.way;
+    ui.saving = setTimeout(save, SAVE_MS);
   }
 
-  async function keepIt(key, pkg) {
-    if (key.getAttribute('aria-busy') === 'true') return;
+  // What was changed on one already kept reaches it where it is.
+  function save() {
+    clearTimeout(ui.saving);
+    const { unsaved: way } = ui;
+    if (!way) return;
+    ui.unsaved = '';
     const mine = ui;
+    const values = ui.values[way];
+    ui.saves = ui.saves.then(async () => {
+      const saved = await window.FirstMakeKeep.save(window.FirstMakeKit.WAYS[way].pkg, values);
+      if (!saved && ui === mine && ui.way === way) complain(t('fm_fail'));
+    });
+  }
+
+  // The keys under it: keep this one; once kept, the desktop too, and the end.
+  function foot() {
     const { way } = ui;
-    if (!ui.got[way]) { go(way); return; }   // it could not be installed: once more
-    key.setAttribute('aria-busy', 'true');
-    ui.play.finish();
-    const placed = await window.FirstMakeKeep.keep(pkg, ui.values[way], ui.dash, () => ui === mine);
+    const kept = ui.kept[way];
+    ui.leave.hidden = !!kept;
+    ui.said.className = 'fm-said';
+    ui.said.textContent = kept ? t(ui.dash && kept !== 'both' ? 'fm_done_dash' : 'fm_done_desk') : '';
+    const keys = [];
+    if (!kept) keys.push(button('ua-go', t(ui.dash ? 'fm_keep_dash' : 'fm_keep_desk'), () => during(way, keepIt)));
+    if (kept === 'here' && ui.dash && ui.desk) keys.push(button('fm-also', t('fm_also_desk'), () => during(way, alsoOnDesk)));
+    if (ui.busy.has(way)) keys[0]?.setAttribute('aria-busy', 'true');
+    if (kept) keys.push(button('ua-go', t('gear_card_done'), () => close(true)));
+    ui.acts.replaceChildren(...keys);
+  }
+
+  // One thing at a time for each way, also when they look at another one meanwhile. `work` says true when it is
+  // done, false when it could not be, null when they did not allow it: then it is all still there.
+  async function during(way, work) {
+    const mine = ui;
+    if (ui.busy.has(way)) return;
+    ui.busy.add(way);
+    ui.acts.children[0].setAttribute('aria-busy', 'true');
+    const done = await work(way, mine);
     if (ui !== mine) return;
-    key.removeAttribute('aria-busy');
-    if (placed === null) return;   // they did not allow it: still here, to change their mind
-    if (placed) {
-      ui.kept[way] = 'here';
-      mark('make.keep');
-      if (!ui.dash) mark('make.desk');
-    }
-    if (ui.way !== way) return;    // looking at another one by now
-    if (!placed) { complain(t('fm_fail')); return; }
+    ui.busy.delete(way);
+    if (ui.way !== way) return;
     foot();
+    if (done === false) complain(t('fm_fail'));
+    if (!done) return;
+    ui.acts.lastElementChild.focus({ preventScroll: true, focusVisible: false });
     cheer();
   }
 
+  async function keepIt(way, mine) {
+    if (!mine.got[way]) await go(way);   // it could not be installed: once more
+    if (!await mine.got[way]) return false;
+    if (ui !== mine) return null;
+    if (ui.way === way) ui.play.finish();
+    const values = ui.values[way];
+    const placed = await window.FirstMakeKeep.keep(window.FirstMakeKit.WAYS[way].pkg, values, ui.dash, () => ui === mine);
+    if (!placed || ui !== mine) return placed;
+    ui.kept[way] = 'here';
+    if (ui.way === way && ui.values[way] !== values) later();
+    mark('make.keep');
+    if (!ui.dash) mark('make.desk');
+    return true;
+  }
+
   // The same widget on the main screen too, behind the windows: that a widget can live there is the news.
-  function alsoOnDesk(pkg) {
-    const key = button('fm-also', t('fm_also_desk'), async () => {
-      key.disabled = true;
-      const mine = ui;
-      const { way } = ui;
-      const placed = await window.FirstMakeKeep.toDesk(pkg);
-      if (placed) {
-        mark('make.desk');
-        // Whoever has done it needs no card about it in four days (js/first-run/desk-offer.js).
-        hubSettings = normalizeSettings({ ...hubSettings, deskOfferSeen: true });
-        if (hubSettings.usageMode === 'dashboard') await window.updateUsageMode?.('both'); else saveHubSettings();
-      }
-      if (ui !== mine) return;
-      if (placed) ui.kept[way] = 'both';
-      if (ui.way !== way) return;
-      if (placed) { foot(); return; }
-      key.disabled = false;
-      complain(t('fm_fail'));
-    });
-    return key;
+  async function alsoOnDesk(way, mine) {
+    save();
+    await mine.saves;
+    if (!await window.FirstMakeKeep.toDesk(window.FirstMakeKit.WAYS[way].pkg)) return false;
+    mark('make.desk');
+    mine.kept[way] = 'both';
+    // Whoever has done it needs no card about it in four days (js/first-run/desk-offer.js).
+    hubSettings = normalizeSettings({ ...hubSettings, deskOfferSeen: true });
+    if (hubSettings.usageMode === 'dashboard') await window.updateUsageMode?.('both'); else saveHubSettings();
+    return true;
   }
 
   // ── What it is made of ─────────────────────────────────────────
@@ -232,7 +258,8 @@
     const head = makeEl('div', 'fm-head');
     const words = makeEl('div', 'ua-titles');
     words.append(Object.assign(makeEl('h2', '', t('fm_title')), { id: 'fm-title' }), makeEl('p', 'fm-line', t('fm_sub')));
-    head.append(words, button('fm-leave', t('bm_not_now'), () => close(Object.keys(ui.kept).length > 0)));
+    const leave = button('fm-leave', t('bm_not_now'), () => close());
+    head.append(words, leave);
     const row = tabs();
     const body = makeEl('div', 'fm-body');
     const note = makeEl('p', 'fm-note');
@@ -243,7 +270,7 @@
     end.append(note, said, acts);
     box.append(head, row, body, end);
     root.append(box);
-    return { root, body, note, said, acts, first: row.querySelector('input') };
+    return { root, body, note, said, acts, leave, first: row.querySelector('input') };
   }
 
   const native = () => window.__XENON_NATIVE_CAPS__?.layers === true && !window.__xenonRemote;
@@ -256,7 +283,7 @@
   async function open({ preset = '', dash = true, onClose } = {}) {
     const CW = window.CustomWidget;
     if (ui || window.__xenonRemote || hubSettings?.safeMode === true || !CW?.requestGrants || (!dash && !native()) || !await parts()) return false;
-    ui = { ...build(), preset, dash, desk: native(), way: '', values: {}, got: {}, kept: {}, play: null, timer: 0, release: () => {}, onClose };
+    ui = { ...build(), preset, dash, desk: native(), way: '', values: {}, got: {}, kept: {}, busy: new Set(), unsaved: '', saving: 0, saves: Promise.resolve(), play: null, timer: 0, release: () => {}, onClose };
     document.body.append(ui.root);
     if (typeof window.ambientFreeze === 'function') window.ambientFreeze('first-make', true);
     ui.root.addEventListener('pointerdown', heed);

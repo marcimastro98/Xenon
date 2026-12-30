@@ -9456,7 +9456,7 @@ module.exports = {
   starter_name_football: '足球',
   starter_name_home: '家',
   fm_title: '小组件是这样做出来的',
-  fm_sub: '三种方法，每种只要几秒。你看到的小组件是真的：改一改，喜欢就留下。',
+  fm_sub: '每种方法只要几秒。你看到的小组件是真的：改一改，喜欢就留下。',
   fm_f_words: '你的文字',
   fm_f_what: '你在等什么？',
   fm_f_day: '日期',
@@ -9485,4 +9485,5 @@ module.exports = {
   fm_maker_note: '这是演示。真正的 Maker 在浏览器里：把部件拼起来，不用写代码。可以免费试用。',
   fm_code_ask: '做一个杯子，电脑越忙它越空',
   fm_code_note: '这是演示，读数是虚构的。Claude Code、Codex 等工具通过 Xenon 的 MCP 来做。也可以看着指南自己写。',
+  fm_bit_hello: '想让我做什么？',
 };

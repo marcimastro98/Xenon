@@ -48,7 +48,7 @@ export async function followMake(page, shot, dash, kind = 'neon') {
   await page.waitForTimeout(1500);
   await page.click('.fm-foot .ua-go');
   if (kind === 'drink') await answerPermission(page, shot);
-  await page.waitForFunction(() => !!document.querySelector('.fm-said')?.textContent, null, { timeout: STEP_MS });
+  await page.waitForFunction(() => !!document.querySelector('.fm-said')?.textContent && !document.querySelector('.fm-foot [aria-busy]'), null, { timeout: STEP_MS });
   if (dash) {
     await page.click('.fm-also');
     await page.waitForSelector('.fm-also', { state: 'detached', timeout: STEP_MS });

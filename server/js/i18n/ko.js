@@ -9456,7 +9456,7 @@ module.exports = {
   starter_name_football: '축구',
   starter_name_home: '집',
   fm_title: '위젯은 이렇게 만들어요',
-  fm_sub: '세 가지 방법을 몇 초씩 보여 드려요. 보이는 위젯은 진짜예요. 바꿔 보고 마음에 들면 그대로 쓰세요.',
+  fm_sub: '방법마다 몇 초면 돼요. 보이는 위젯은 진짜예요. 바꿔 보고 마음에 들면 그대로 쓰세요.',
   fm_f_words: '글자',
   fm_f_what: '무엇을 기다리나요?',
   fm_f_day: '날짜',
@@ -9485,4 +9485,5 @@ module.exports = {
   fm_maker_note: '이것은 시연이에요. 실제 Maker는 브라우저에 있고, 코드 없이 조각을 맞춰요. 무료로 써 볼 수 있어요.',
   fm_code_ask: 'PC가 일하면 비워지는 유리잔을 만들어 줘',
   fm_code_note: '이것은 시연이고 수치는 가상이에요. Claude Code나 Codex 같은 도구는 Xenon MCP로 만들어요. 가이드를 보고 직접 써도 돼요.',
+  fm_bit_hello: '무엇을 만들어 드릴까요?',
 };

@@ -9460,7 +9460,7 @@ module.exports = {
   starter_name_football: 'Voetbal',
   starter_name_home: 'Thuis',
   fm_title: 'Zo maak je een widget',
-  fm_sub: 'Drie manieren, elk een paar seconden. De widget die je ziet is echt: pas hem aan en houd hem als je hem leuk vindt.',
+  fm_sub: 'Een paar seconden per manier. De widget die je ziet is echt: pas hem aan en houd hem als je hem leuk vindt.',
   fm_f_words: 'Jouw woorden',
   fm_f_what: 'Waar wacht je op?',
   fm_f_day: 'De dag',
@@ -9489,4 +9489,5 @@ module.exports = {
   fm_maker_note: 'Dit is een demonstratie. De echte Maker staat in je browser: je zet de stukken in elkaar, zonder code. Proberen is gratis.',
   fm_code_ask: 'Maak een glas dat leegloopt als mijn pc werkt',
   fm_code_note: 'Dit is een demonstratie, met verzonnen waarden. Claude Code, Codex en andere doen het via de MCP van Xenon. Of schrijf hem zelf, met de handleiding.',
+  fm_bit_hello: 'Wat zal ik voor je maken?',
 };

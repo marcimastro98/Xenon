@@ -9472,7 +9472,7 @@ module.exports = {
   starter_name_football: 'Football',
   starter_name_home: 'Home',
   fm_title: 'How a widget is made',
-  fm_sub: 'Three ways, a few seconds each. The widget you see is real: change it, and keep it if you like it.',
+  fm_sub: 'A few seconds each. The widget you see is real: change it, and keep it if you like it.',
   fm_f_words: 'Your words',
   fm_f_what: 'What are you waiting for?',
   fm_f_day: 'The day',
@@ -9501,4 +9501,5 @@ module.exports = {
   fm_maker_note: 'This is a demonstration. The real Maker is in your browser: you put the pieces together, with no code. Free to try.',
   fm_code_ask: 'Make a glass that empties as my PC works',
   fm_code_note: 'This is a demonstration, with made-up readings. Claude Code, Codex and others do it through Xenon’s MCP. Or write it yourself, with the guide.',
+  fm_bit_hello: 'What shall I make for you?',
 };

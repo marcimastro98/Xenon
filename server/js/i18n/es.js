@@ -9357,7 +9357,7 @@ module.exports = {
   starter_name_football: 'Fútbol',
   starter_name_home: 'Casa',
   fm_title: 'Cómo se crea un widget',
-  fm_sub: 'Tres formas, unos segundos cada una. El widget que ves es de verdad: cámbialo y, si te gusta, quédatelo.',
+  fm_sub: 'Unos segundos para cada forma. El widget que ves es de verdad: cámbialo y, si te gusta, quédatelo.',
   fm_f_words: 'Tus palabras',
   fm_f_what: '¿Qué estás esperando?',
   fm_f_day: 'El día',
@@ -9386,4 +9386,5 @@ module.exports = {
   fm_maker_note: 'Esto es una demostración. El Maker de verdad está en el navegador: juntas las piezas, sin código. Probarlo es gratis.',
   fm_code_ask: 'Crea un vaso que se vacíe cuando mi PC trabaja',
   fm_code_note: 'Esto es una demostración, con datos de prueba. Claude Code, Codex y otros lo hacen con el MCP de Xenon. O escríbelo tú, con la guía.',
+  fm_bit_hello: '¿Qué te construyo?',
 };

@@ -48,7 +48,10 @@
       node.classList.add('is-up');
       say({ type: 'init', api: 1, options, lang: document.documentElement.lang || 'en', streams: reads ? ['system'] : [], actions: [], theme: { text: '#f3f1f6', appearance: 'dark', accent: '#6be675', background: '#14121a' } });
       say({ type: 'visibility', visible: true });
-      if (reads) timer = setInterval(() => say({ type: 'data', stream: 'system', data: { cpu: WAVE[beat % WAVE.length], gpu: WAVE[(beat++ + 1) % WAVE.length] } }), WAVE_MS);
+      if (!reads) return;
+      const work = () => say({ type: 'data', stream: 'system', data: { cpu: WAVE[beat % WAVE.length], gpu: WAVE[(beat++ + 1) % WAVE.length] } });
+      work();
+      timer = setInterval(work, WAVE_MS);
     }
     function onMessage(e) {
       if (e.source !== frame.contentWindow || e.data?.xenonSdk !== 1 || e.data.type !== 'hello') return;
@@ -67,6 +70,8 @@
         node.classList.add('is-building');
         building = setTimeout(() => { built = true; begin(); }, still() || pieces ? 0 : BUILD_MS);
       },
+      /** There at once: they have seen enough of it being built. */
+      now() { clearTimeout(building); built = true; begin(); },
       set(next) { options = next; if (on) say({ type: 'options', values: next }); },
       stop() { clearInterval(timer); clearTimeout(building); removeEventListener('message', onMessage); node.remove(); },
     };

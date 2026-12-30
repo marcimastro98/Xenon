@@ -9354,7 +9354,7 @@ module.exports = {
   starter_name_football: 'Futebol',
   starter_name_home: 'Casa',
   fm_title: 'Como se cria um widget',
-  fm_sub: 'Três formas, uns segundos cada. O widget que vês é a sério: muda-o e, se gostares, fica com ele.',
+  fm_sub: 'Uns segundos para cada forma. O widget que vês é a sério: muda-o e, se gostares, fica com ele.',
   fm_f_words: 'As tuas palavras',
   fm_f_what: 'De que estás à espera?',
   fm_f_day: 'O dia',
@@ -9383,4 +9383,5 @@ module.exports = {
   fm_maker_note: 'Isto é uma demonstração. O Maker a sério está no navegador: juntas as peças, sem código. Experimentar é grátis.',
   fm_code_ask: 'Cria um copo que se esvazia quando o meu PC trabalha',
   fm_code_note: 'Isto é uma demonstração, com valores de teste. O Claude Code, o Codex e outros fazem-no com o MCP do Xenon. Ou escreve-o tu, com o guia.',
+  fm_bit_hello: 'O que queres que eu construa?',
 };

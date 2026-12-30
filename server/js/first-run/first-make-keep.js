@@ -46,11 +46,17 @@
     return CW.packageGranted(pkg);
   }
 
+  /** The options of one, as the Widget tab saves them; words left empty for a moment are not. */
+  async function save(id, values) {
+    for (const [option, value] of Object.entries(values)) {
+      if (value.trim() && !await run({ type: 'widgetOption', widget: id, option, value })) return false;
+    }
+    return true;
+  }
+
   /** True once it is there, null when the person did not allow it or has left (`wanted`), false when it could not be placed. */
   async function keep(id, values, dash, wanted) {
-    for (const [option, value] of Object.entries(values)) {
-      if (!await run({ type: 'widgetOption', widget: id, option, value: String(value) })) return false;
-    }
+    if (!await save(id, values)) return false;
     if (!wanted() || !await allowed(id)) return null;   // nobody is asked once they have left
     // The engine reads the permission from the saved settings: they are there before it draws.
     if (typeof flushHubSettingsToServer === 'function') await flushHubSettingsToServer().catch((e) => console.warn('[first-make] settings not saved yet', e));
@@ -61,5 +67,5 @@
   // Bit's chat over the main screen, for whoever has no dashboard to open it on.
   const askBit = () => run({ type: 'xenonScreen', screen: 'chat' });
 
-  window.FirstMakeKeep = Object.freeze({ install, keep, toDesk, askBit });
+  window.FirstMakeKeep = Object.freeze({ install, save, keep, toDesk, askBit });
 })();

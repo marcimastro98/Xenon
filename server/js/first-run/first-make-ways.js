@@ -6,7 +6,7 @@
 // demonstration and says so: no AI is asked. A tap on it goes straight to the end.
 (() => {
   const TYPING_STEPS = 14;
-  const TYPING_MS = 70;
+  const TYPING_MS = 45;
   // The tools of packages/mcp/src/tools.js, in the order an assistant calls them. On the third the widget is there.
   const CALLS = Object.freeze(['sdk_reference', 'new_widget', 'install_widget', 'widget_screenshot']);
   const INSTALLS = 2;
@@ -29,20 +29,20 @@
   const appear = (node) => { node.hidden = false; };
   const hidden = (node) => { node.hidden = true; return node; };
 
-  // The person writes, Bit answers, the widget is there; then the line to write on is the sign's own words.
+  // Bit asks, the person writes, Bit builds it; then the line to write on is the sign's own words.
   function bit({ stage, form, values, face }) {
+    const hello = makeEl('div', 'fm-answer');
+    add(hello, ...(face ? [face] : []), makeEl('p', 'fm-say', t('fm_bit_hello')));
     const ask = t('fm_bit_ask').replace('{words}', values.words);
     const line = makeEl('p', 'fm-typed');
     const mine = hidden(makeEl('p', 'fm-say is-mine', ask));
-    const answer = hidden(makeEl('div', 'fm-answer'));
-    const said = makeEl('p', 'fm-say', t('fm_bit_onit'));
-    add(answer, ...(face ? [face] : []), said);
-    const node = add(makeEl('div', 'fm-tool'), add(makeEl('div', 'fm-chat'), mine, answer), line, hidden(form));
+    const answer = hidden(makeEl('p', 'fm-say', t('fm_bit_onit')));
+    const node = add(makeEl('div', 'fm-tool'), add(makeEl('div', 'fm-chat'), hello, mine, answer), line, hidden(form));
     return { node, steps: [
-      [500, () => {}], ...typing(line, ask),
-      [350, () => { line.textContent = ''; appear(mine); }],
-      [600, () => { appear(answer); stage.build(); }],
-      [2300, () => { said.textContent = t('fm_bit_ready'); line.hidden = true; appear(form); }],
+      [300, () => {}], ...typing(line, ask),
+      [250, () => { line.hidden = true; appear(mine); }],
+      [350, () => { appear(answer); stage.build(); }],
+      [1900, () => { answer.textContent = t('fm_bit_ready'); appear(form); }],
     ] };
   }
 
@@ -62,8 +62,8 @@
     form.inert = true;
     const pick = (n) => { for (const [i, row] of rows.entries()) row.classList.toggle('is-on', i === n); };
     return { node, pieces: rows.length, steps: [
-      ...rows.map((row, n) => [n ? 420 : 700, () => { appear(row); pick(n); stage.land(n); }]),
-      [700, () => { pick(0); form.inert = false; stage.build(); }],
+      ...rows.map((row, n) => [n ? 380 : 350, () => { appear(row); pick(n); stage.land(n); }]),
+      [600, () => { pick(-1); form.inert = false; stage.build(); }],
     ] };
   }
 
@@ -83,9 +83,10 @@
       node,
       heard: (id, value) => { if (id === 'color') color(value); },
       steps: [
-        [500, () => {}], ...typing(line, t('fm_code_ask')),
-        ...calls.map((call, n) => [n ? 520 : 600, () => { appear(call); if (n === INSTALLS) stage.build(); }]),
-        [900, () => { appear(file); appear(form); }],
+        [200, () => {}], ...typing(line, t('fm_code_ask')),
+        [0, () => line.classList.add('is-sent')],
+        ...calls.map((call, n) => [n ? 320 : 250, () => { appear(call); if (n === INSTALLS) stage.build(); }]),
+        [1000, () => { appear(file); appear(form); }],
       ],
     };
   }
@@ -100,13 +101,14 @@
    */
   function create(id, { stage, ...kit }) {
     const late = { build: () => made.stage.build(), land: (n) => made.stage.land(n) };
+    const finish = () => { line.finish(); made.stage.now(); };
     const made = PLAYS[id]({ ...kit, stage: late });
     made.stage = stage({ pieces: made.pieces });
     made.node.dataset.way = id;
     const line = timeline(made.steps);
     // A tap where nothing is to be pressed: they have seen enough.
-    made.node.addEventListener('click', (e) => { if (!e.target.closest('input, label, a, button')) line.finish(); });
-    return { node: made.node, stage: made.stage, heard: made.heard || (() => {}), play: line.play, finish: line.finish, stop: () => { line.stop(); made.stage.stop(); } };
+    made.node.addEventListener('click', (e) => { if (!e.target.closest('input, label, a, button')) finish(); });
+    return { node: made.node, stage: made.stage, heard: made.heard || (() => {}), play: line.play, finish, stop: () => { line.stop(); made.stage.stop(); } };
   }
 
   window.FirstMakeWays = Object.freeze({ create });

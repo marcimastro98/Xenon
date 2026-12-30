@@ -9456,7 +9456,7 @@ module.exports = {
   starter_name_football: 'サッカー',
   starter_name_home: '家',
   fm_title: 'ウィジェットの作り方',
-  fm_sub: '3つの方法を、それぞれ数秒で。表示されるウィジェットは本物です。変えてみて、気に入ったらそのまま使えます。',
+  fm_sub: 'それぞれ数秒で見られます。表示されるウィジェットは本物です。変えてみて、気に入ったらそのまま使えます。',
   fm_f_words: '文字',
   fm_f_what: '何を待っていますか？',
   fm_f_day: '日付',
@@ -9485,4 +9485,5 @@ module.exports = {
   fm_maker_note: 'これはデモです。本物のMakerはブラウザーにあり、コードなしで部品を組み合わせます。お試しは無料です。',
   fm_code_ask: 'PCが働くと減っていくグラスを作って',
   fm_code_note: 'これはデモで、数値は仮のものです。Claude CodeやCodexなどは、XenonのMCPを通じて作ります。ガイドを見ながら自分で書くこともできます。',
+  fm_bit_hello: '何を作りましょうか？',
 };

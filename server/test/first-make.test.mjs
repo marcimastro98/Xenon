@@ -153,7 +153,7 @@ test('the real widget starts once Bit has built it, with the words that suit the
   assert.equal(p.one('.fm-frame').getAttribute('sandbox'), 'allow-scripts');
   assert.equal(p.one('.fm-frame').src, 'http://x/sdk/widget/my-neon/index.html');
   p.hello();
-  p.skip();
+  for (let i = 0; i < 40 && !p.one('.is-building'); i++) [...p.timers].filter(([, x]) => x.ms < 900).forEach(([n, x]) => { p.timers.delete(n); x.fn(); });
   assert.deepEqual(p.said(), [], 'the blocks are still landing');
   p.fire(950);
   assert.deepEqual([p.said()[0].type, p.said()[0].options.words, p.said()[0].actions], ['init', 'GG', []]);
@@ -206,6 +206,60 @@ test('gone to another way while one is being kept: it is kept, and the keys are 
   assert.deepEqual([p.one('.ua-go').textContent, p.one('.fm-said').textContent], ['gear_card_done', 'fm_done_dash']);
 });
 
+test('changed after it was kept: it is saved where it is, and before it goes on the desktop too', async () => {
+  const words = (p) => p.seen.actions.filter((a) => a.option === 'words').map((a) => a.value);
+  const p = await opened({}, { preset: 'gaming' });
+  await keep(p);
+  type(p.one('.fm-input'), 'Later');
+  assert.deepEqual(words(p), ['GG'], 'once they pause');
+  p.fire(400);
+  await settle(30);
+  assert.deepEqual(words(p), ['GG', 'Later']);
+  type(p.one('.fm-input'), 'Last');
+  await p.press(p.one('.fm-also'));
+  assert.deepEqual([words(p), p.seen.actions.at(-1).type], [['GG', 'Later', 'Last'], 'layerPlace']);
+  type(p.one('.fm-input'), 'At the end');
+  await keep(p);
+  assert.deepEqual([words(p).at(-1), p.root(), p.timers.size], ['At the end', null, 0]);
+});
+
+test('one press is one widget, however slow the PC and whatever they look at meanwhile', async () => {
+  const p = await opened({ usageMode: 'widgets' }, { dash: false });
+  p.one('.ua-go').click();
+  p.all('.fm-tab input')[1]._handlers.change.forEach((fn) => fn());
+  p.all('.fm-tab input')[0]._handlers.change.forEach((fn) => fn());
+  assert.equal(p.one('.ua-go').getAttribute('aria-busy'), 'true', 'still being kept');
+  p.one('.ua-go').click();
+  await settle(60);
+  assert.equal(p.seen.actions.filter((a) => a.type === 'layerPlace').length, 1);
+  assert.equal(p.one('.fm-said').textContent, 'fm_done_desk');
+});
+
+test('pressed before the widget is installed: it is kept as soon as it is', async () => {
+  const p = page();
+  let there;
+  const install = p.ctx.CustomWidget.installExample;
+  p.ctx.CustomWidget.installExample = (id) => new Promise((resolve) => { there = () => resolve(install(id)); });
+  await p.M.open();
+  await keep(p);
+  assert.equal(p.one('.fm-said').textContent, '');
+  there();
+  await settle(60);
+  assert.deepEqual([p.one('.fm-said').textContent, p.seen.installed], ['fm_done_dash', ['my-neon']]);
+});
+
+test('coming back to one already kept leaves the keyboard on the ways', async () => {
+  const p = await opened();
+  await keep(p);
+  assert.equal(p.document.activeElement.textContent, 'gear_card_done');
+  await go(p, 'maker');
+  const input = p.all('.fm-tab input')[0];
+  input.focus();
+  await go(p, 'bit');
+  assert.equal(p.document.activeElement, input);
+  assert.equal(p.one('.fm-leave').hidden, true, '"Done" is there');
+});
+
 test('no words, or a day already gone, go back to the last good ones', async () => {
   const p = await go(await opened(), 'maker');
   const [words, day] = p.all('.fm-input');
@@ -225,7 +279,8 @@ test('one that cannot be installed says so, and the next way is still there', as
   assert.equal(p.one('.fm-said').textContent, 'fm_fail');
   p.seen.broken = false;
   await keep(p);
-  assert.deepEqual([p.one('.fm-said').textContent, p.seen.installed], ['', ['my-countdown']], 'the key tries again');
+  await settle(60);
+  assert.deepEqual([p.one('.fm-said').textContent, p.seen.installed], ['fm_done_dash', ['my-countdown']], 'the key tries again, and keeps it');
   p.seen.esc();
   assert.equal(p.timers.size, 0);
 });
@@ -254,7 +309,6 @@ test('what they write and the color they pick show at once', async () => {
   const p = await opened();
   p.hello();
   p.skip();
-  p.fire(950);
   const input = p.one('.fm-input');
   input.value = 'Movie night';
   input._handlers.input.forEach((fn) => fn());
@@ -298,7 +352,6 @@ test('the drink moves on made-up readings, and a no to its permission leaves it 
   const p = await go(await opened({ allow: false }), 'code');
   p.hello();
   p.skip();
-  p.fire(950);
   p.fire(1100);
   assert.deepEqual([p.said().at(-1).stream, typeof p.said().at(-1).data.cpu], ['system', 'number']);
   await keep(p);
@@ -325,11 +378,13 @@ test('every way out leaves nothing behind, and only what was kept counts as fini
     assert.deepEqual([p.root(), p.timers.size, p.seen.released], [null, 0, true]);
   };
   await run(async (p) => p.seen.esc());
-  await run(async (p) => { p.hello(); p.skip(); p.fire(950); p.fire(180000); });
+  await run(async (p) => { p.hello(); p.skip(); p.fire(180000); });
   await run(async (p) => { await p.press(p.one('.fm-leave')); });
   await run(async (p) => { await keep(p); await keep(p); });
   await run(async (p) => { await keep(p); await go(p, 'code'); await p.press(p.one('.fm-leave')); });
-  assert.deepEqual(ends, [false, false, false, true, true]);
+  await run(async (p) => { await keep(p); p.seen.esc(); });
+  await run(async (p) => { await keep(p); await p.press(p.one('.fm-link')); });
+  assert.deepEqual(ends, [false, false, false, true, true, true, false], 'the chat is open: nothing over it');
 });
 
 test('the page waits for it, never for ever, and hears when it is over', async () => {

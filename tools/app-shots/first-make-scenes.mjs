@@ -8,7 +8,7 @@ async function firstMake({ way = 'bit', at = 7000, words = '', done = false, das
   window.__XENON_NATIVE_CAPS__ = { layers: true, menu: true };
   window.FirstMakeKeep = {
     install: async (id) => ({ src: `sdk-example/${id}/index.html`, reads: id === 'my-drink' }),
-    keep: async () => !bad, toDesk: async () => true,
+    save: async () => true, keep: async () => !bad, toDesk: async () => true,
   };
   await new Promise((resolve) => document.head.append(Object.assign(document.createElement('script'), { src: 'js/first-run/first-make.js', onload: resolve })));
   await window.XenonFirstMake.open({ preset, dash });

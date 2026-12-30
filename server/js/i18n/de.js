@@ -9325,7 +9325,7 @@ module.exports = {
   starter_name_football: 'Fußball',
   starter_name_home: 'Zuhause',
   fm_title: 'So entsteht ein Widget',
-  fm_sub: 'Drei Wege, jeweils ein paar Sekunden. Das Widget, das du siehst, ist echt: Ändere es und behalte es, wenn es dir gefällt.',
+  fm_sub: 'Jeder Weg dauert nur ein paar Sekunden. Das Widget, das du siehst, ist echt: Ändere es und behalte es, wenn es dir gefällt.',
   fm_f_words: 'Deine Worte',
   fm_f_what: 'Worauf wartest du?',
   fm_f_day: 'Der Tag',
@@ -9354,4 +9354,5 @@ module.exports = {
   fm_maker_note: 'Das ist eine Vorführung. Der echte Maker läuft im Browser: Du setzt die Teile zusammen, ohne Code. Ausprobieren ist kostenlos.',
   fm_code_ask: 'Bau ein Glas, das sich leert, wenn mein PC arbeitet',
   fm_code_note: 'Das ist eine Vorführung mit erfundenen Werten. Claude Code, Codex und andere machen das über Xenons MCP. Oder schreib es selbst, mit der Anleitung.',
+  fm_bit_hello: 'Was soll ich dir bauen?',
 };
