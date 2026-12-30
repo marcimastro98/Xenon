@@ -11,10 +11,10 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 - Cross-site guard: the list or rule of `handleRequest` that refuses a cross-site request or a navigation.
 - JSONP: may answer `?cb=` (`JSONP_PATHS`).
 
-606 routes.
-- Asked by: 1 before the chain, 56 chain, 79 feature, 4 socket, 466 table.
-- Paired device: 40 no: REMOTE_ADMIN, 81 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 15 no: a GET that changes something, 4 no: sockets take the loopback door only, 449 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
-- Cross-site guard: 381 (none), 216 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
+607 routes.
+- Asked by: 1 before the chain, 56 chain, 80 feature, 4 socket, 466 table.
+- Paired device: 41 no: REMOTE_ADMIN, 81 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 15 no: a GET that changes something, 4 no: sockets take the loopback door only, 449 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
+- Cross-site guard: 382 (none), 216 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
 - JSONP: GET /status.
 
 | Method | Address | Asked by | Body in | Paired device | Cross-site guard | JSONP | Note |
@@ -271,6 +271,7 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | POST | `/api/speak/stop` | table | server/ai/routes-voice.js | yes |  |  |  |
 | POST | `/api/starter/browser` | feature | server/starter-presets/routes.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
 | GET | `/api/starter/facts` | feature | server/starter-presets/routes.js | no: REMOTE_ADMIN |  |  |  |
+| GET | `/api/starter/hardware` | feature | server/starter-presets/routes.js | no: REMOTE_ADMIN |  |  |  |
 | GET | `/api/startup-task` | chain | server/install/routes.js | yes |  |  |  |
 | GET | `/api/stocks` | table | server/ticker/routes.js | yes |  |  |  |
 | GET | `/api/stocks/chart` | table | server/ticker/routes.js | yes |  |  |  |

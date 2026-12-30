@@ -107,9 +107,11 @@
     mark.replaceChildren(...Array.from({ length: total }, (_, i) => el('span', i < n - 1 ? 'is-done' : i === n - 1 ? 'is-on' : '')));
   }
 
-  // The steps after the question: what it is used for, then the key or the code for the phone. Bit is
+  // The steps after the question: what it is used for, what this PC's hardware can do where some was
+  // found (js/usage-ask/gear-step.js), then the key or the code for the phone. Bit is
   // met afterwards, in its own room at full screen (js/bit-companion/companion.js), where the egg hatches.
-  const stepsAfter = (answer) => 1 + (keyDue(answer) || answer.phone ? 1 : 0);
+  const gearDue = () => window.UsageAskSteps?.gearDue() === true;
+  const stepsAfter = (answer) => 1 + (gearDue() ? 1 : 0) + (keyDue(answer) || answer.phone ? 1 : 0);
 
   // The last step where Xenon lives over the desktop: the person presses the key that opens it.
   // Before anything moves: the dialog is still on the screen they answered on, and "Widgets
@@ -242,7 +244,7 @@
 
   window.UsageAskPieces = {
     TITLE, plan, tr, el, current, displays, subLine, keyStep, leavesForDriver, placeSwitch,
-    screenChoice, stepDots, backButton, stepMark, stepsAfter, keyDue, otherWays, inBrowser, choiceRow,
-    paintRows, meetBit, putBack,
+    screenChoice, stepDots, backButton, stepMark, stepsAfter, gearDue, keyDue, otherWays, inBrowser,
+    choiceRow, paintRows, meetBit, putBack,
   };
 })();

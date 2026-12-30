@@ -1,6 +1,6 @@
 // The steps between the first question and what it opens: "What do you use it for?"
-// (js/usage-ask/preset-step.js), then the key or, for the phone, the code to scan
-// (js/usage-ask/phone-step.js). Bit is met afterwards, in its own room (js/bit-companion/companion.js).
+// (js/usage-ask/preset-step.js), then what this PC's own hardware can do, where something was found
+// (js/usage-ask/gear-step.js), then the key or, for the phone, the code to scan (js/usage-ask/phone-step.js). Bit is met afterwards, in its own room (js/bit-companion/companion.js).
 // It comes with the question, not with every page: js/usage-ask/usage-ask.js asks for this file
 // when the question opens, and `prepare` then fetches its table, code and styles with what this
 // PC can do (/actions/catalog) and what its apps say (/api/starter/facts, signs only).
@@ -10,7 +10,7 @@
 
 (() => {
   const STYLES = ['components/UsageAsk/UsageAskPreset.css', 'components/UsageAsk/UsageAskPhone.css'];
-  const SCRIPTS = ['shared/src/starter-presets.js', 'js/usage-ask/preset-step.js', 'js/usage-ask/phone-step.js'];
+  const SCRIPTS = ['shared/src/starter-presets.js', 'js/first-run/gear.js', 'js/usage-ask/gear-step.js', 'js/usage-ask/preset-step.js', 'js/usage-ask/phone-step.js'];
   const BACK = 'back';
   // The most a quick Continue waits for the layouts' own scripts. Long on purpose: the wait ends the
   // moment they load (or fail), and on a slow first start (the antivirus reading every new file) 2 s
@@ -19,6 +19,8 @@
   let facts = null;
   let arrived = null;      // settles when the last of them has loaded, or failed to
   let chosen = '';   // the layout last picked, kept for a return through Back
+  let gear = null;   // what this PC's hardware can do, once known and ready to draw (js/first-run/gear.js)
+  let tried = [];    // the parts of it left on, kept for a return through Back
 
   function prepare() {
     if (facts) return;
@@ -40,7 +42,20 @@
     const read = (path) => fetch(SERVER + path, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     facts = Promise.all([read('/actions/catalog'), read('/api/starter/facts')])
       .then(([catalog, apps]) => ({ can: catalog?.capabilities || {}, found: apps?.found || [] }));
+    arrived.then(lookAtGear);
   }
+
+  // The PC takes a second or two to say what it has, while the question is being read. One more dot
+  // then (usage-ask.js listens); not in by the time the question is answered, the step does not come,
+  // and Bit's card tells it another day (js/first-run/gear-offer.js).
+  async function lookAtGear() {
+    const Gear = window.XenonGear;
+    const found = await Gear?.read();
+    if (!found || !Gear.toShow(found).length || !await Gear.prepare()) return;
+    gear = found;
+    dispatchEvent(new CustomEvent('xenon-gear'));
+  }
+  const gearDue = () => !!(gear && window.UsageAskGear);
 
   // The question is answered: the picture now shows the answer, its screens are no longer there to tap.
   function settle(overlay) {
@@ -65,18 +80,41 @@
     });
   }
 
+  function gearStep(overlay, kit) {
+    settle(overlay);
+    return window.UsageAskGear.run(overlay.querySelector('.ua-right'), { ...kit, gear, picks: tried, left: overlay.querySelector('.ua-left') });
+  }
+
+  // What the parts left on still need, once the first run is over: the page of the first one, after Bit's
+  // birth and anything else on screen. Shown here, they are not told again. `over`: no dashboard stays.
+  function finishGear(picks, over) {
+    if (!picks) return;
+    window.XenonHints?.once('gear', () => true);
+    const page = window.XenonGear.pagesOf(gear, picks)[0];
+    if (!page) return;
+    const open = () => window.XenonGear.openPage(gear, page, over);
+    const I = window.XenonInterrupts;
+    // "Widgets only" leaves this page as the birth's stage closes (js/layers-shell/layers-shell.js): then, not over it.
+    const born = () => window.BitCompanion?.meeting?.() !== true;
+    if (over && !born()) {
+      const closed = () => { if (born()) { removeEventListener('xenon-bit-birth', closed); open(); } };
+      addEventListener('xenon-bit-birth', closed);
+    } else if (over || !I) open(); else I.whenIdle(open, { priority: I.PRIORITY.message, maxTries: Infinity });
+  }
+
   // The steps after the question, with Back: it returns to the step before, and from the first
   // to the question, which is `null`. The dots count the steps planned when the question was
-  // answered, so they never shrink. kit: { tr, el, total, keyDue, key(back), phoneDue, onPaired(preset),
+  // answered, so they never shrink. kit: { tr, el, total, gearDue, keyDue, key(back), phoneDue, onPaired(preset),
   // backButton(), mark(n) }.
   async function walk(overlay, answer, picture, kit) {
     window.XenonUsageMarks?.mark('start.how');   // answered: where a first run stops (server/usage-marks/marks.js)
     const back = kit.backButton();
-    const can = { preset: presetReady, key: () => kit.keyDue, phone: () => kit.phoneDue === true && !!window.UsageAskPhone };
-    const stop = { preset: () => window.UsageAskPreset?.cancel(), key: () => window.UsageAskKey?.cancel(), phone: () => window.UsageAskPhone?.cancel() };
+    const can = { preset: presetReady, gear: () => kit.gearDue === true, key: () => kit.keyDue, phone: () => kit.phoneDue === true && !!window.UsageAskPhone };
+    const stop = { preset: () => window.UsageAskPreset?.cancel(), gear: () => window.UsageAskGear?.cancel(), key: () => window.UsageAskKey?.cancel(), phone: () => window.UsageAskPhone?.cancel() };
     const made = {};
     const run = {
       preset: () => preset(overlay, answer, picture, { ...kit, back }),
+      gear: () => gearStep(overlay, { ...kit, back }).then((picks) => { tried = picks; return picks; }),
       key: () => kit.key(back),
       phone: () => window.UsageAskPhone.run(overlay.querySelector('.ua-right'), {
         tr: kit.tr, el: kit.el, back, keep: true, onPaired: () => kit.onPaired?.(made.preset || null),
@@ -132,5 +170,5 @@
     if (picked.deck) window.StarterPage?.seedDeck(picked.id, layout.pages[0].id).catch((err) => console.warn('[usage-ask] Deck keys not placed:', err));
   }
 
-  window.UsageAskSteps = { prepare, walk, apply };
+  window.UsageAskSteps = { prepare, walk, apply, gearDue, finishGear };
 })();

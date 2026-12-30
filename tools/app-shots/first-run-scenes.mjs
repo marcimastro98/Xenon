@@ -1,14 +1,15 @@
 // The first run in the app that draws widgets, on an invented monitor and Xeneon Edge
 // (tools/app-shots/scenes.mjs spreads these in). `step` says how far it goes: 'preset' is
 // "What do you use it for?" (`pick` taps one of its rows), 'key' the last one, "press the
-// key"; `late` waits past the 20 s after which that step offers another key; `done` is the moment after the press; `end` waits for the dialog to go, so the shot is
+// key"; 'gear' is what the PC's hardware can do (the scene's `routes` say what was found; `on` taps
+// those switches); `late` waits past the 20 s after which that step offers another key; `done` is the moment after the press; `end` waits for the dialog to go, so the shot is
 // the dashboard the answers made (`mode` picks the first answer). `lang` shows it in another
 // language. `screens` is the desk: 'edge' (a monitor and an Edge, the default), 'one' (a
 // sole monitor) or 'two' (two monitors, no Edge). Run inside
 // the page, so it takes its options as the scene's `arg`, never from a closure.
 /* global setLang */
 
-async function firstRun({ step = '', pick = '', mode = '', late = false, done = false, end = false, live = false, lang = '', screens = 'edge' } = {}) {
+async function firstRun({ step = '', pick = '', mode = '', late = false, done = false, end = false, live = false, lang = '', screens = 'edge', on = [] } = {}) {
   const MAIN = { id: 'M1', name: 'DELL U2723QE', primary: true, width: 2560, height: 1440, x: 0, y: 0 };
   const DESKS = {
     edge: [MAIN, { id: 'M2', name: 'XENEON EDGE', edge: true, width: 2560, height: 720, x: 0, y: 1440 }],
@@ -31,7 +32,12 @@ async function firstRun({ step = '', pick = '', mode = '', late = false, done = 
   await next(); // "What do you use it for?"
   if (pick) { document.querySelector(`.ua-card[data-preset="${pick}"]`).click(); await pause(600); }
   if (step === 'preset') return null;
-  await next(); // the key
+  await next(); // the key, or what the PC's hardware can do
+  if (step === 'gear') {
+    for (const id of on) document.querySelector(`.fg-row[data-gear="${id}"]`).click();
+    await pause(1800);
+    return '.ua-box';
+  }
   if (step === 'key') await pause(late ? 1500 : 300);
   // What the server's SSE `screen_menu` says when the key opens Xenon.
   if (done) { window.UsageAskKey.onMenu({ open: true, section: 'screens' }); await pause(end ? 4500 : 400); }
@@ -60,7 +66,41 @@ async function noWidgetsFirstRun({ pick = '', shell = false } = {}) {
   return null;
 }
 
+// What the engine may find in a PC (GET /api/starter/hardware), with models anybody can buy.
+const PUMP = { brand: 'corsair', model: 'CORSAIR iCUE LINK LCD', shape: 'round', way: 'direct', on: false };
+const LIGHTS = { count: 4, names: ['iCUE LINK System Hub', 'DOMINATOR TITANIUM RGB', 'K70 RGB PRO'], place: 'case', ready: true, on: false };
+const FANS = { count: 6, on: false };
+const LIT = { ok: true, enabled: false, animation: { style: 'none' }, devices: [{ id: 'a' }], providers: [] };
+const gearRoutes = (found) => ({
+  '/api/starter/hardware': { ok: true, pump: null, lights: null, fans: null, ...found },
+  '/api/lighting/status': LIT, '/api/lighting/effects': LIT, '/api/lighting/animation': LIT,
+  '/actions/run': { ok: true, direct: { state: 'drawing' } },
+});
+const gearScene = (found, sizes, arg = {}) => ({ sizes, open: firstRun, routes: gearRoutes(found), arg: { step: 'gear', ...arg } });
+
+// Bit's one card, for whoever had Xenon before the first run showed it (js/first-run/gear-offer.js).
+async function gearCard({ light = false } = {}) {
+  if (light) document.documentElement.dataset.appearance = 'light';
+  window.UsageAsk?.close?.();
+  window.SurfacePicker.close();
+  const M = window.BitMessages;
+  M.preview?.({ kind: 'gear', title: window.t('gear_card_title'), line: window.t('gear_card_text'), body: window.t('gear_card_text') });
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  await pause(1500);
+  document.querySelector('.bm-card .bm-go, .bm-card button')?.click();
+  await pause(3500);
+  return '.bm-card';
+}
+
 export const firstRunScenes = {
+  'first-run-gear': gearScene({ pump: PUMP, lights: LIGHTS, fans: FANS }, ['desk', 'phone', 'edge', 'laptop', 'monitor']),
+  'first-run-gear-on': gearScene({ pump: PUMP, lights: LIGHTS, fans: FANS }, ['desk', 'edge'], { on: ['pump', 'lights', 'fans'] }),
+  'first-run-gear-pump': gearScene({ pump: { ...PUMP, brand: 'nzxt', model: 'NZXT Kraken Plus', shape: 'square', way: 'cam' } }, ['desk', 'edge'], { on: ['pump'] }),
+  'first-run-gear-desk': gearScene({ lights: { ...LIGHTS, names: ['K70 RGB PRO', 'M75 WIRELESS'], place: 'desk' } }, ['desk', 'phone']),
+  'first-run-gear-fans': gearScene({ fans: { count: 2, on: false } }, ['desk']),
+  'gear-card': { sizes: ['desk', 'phone', 'edge'], open: gearCard, routes: gearRoutes({ pump: PUMP, lights: LIGHTS, fans: FANS }), arg: {} },
+  'gear-card-light': { sizes: ['desk', 'phone'], open: gearCard, routes: gearRoutes({ pump: PUMP, lights: LIGHTS, fans: FANS }), arg: { light: true } },
+  'first-run-gear-lights': gearScene({ lights: LIGHTS }, ['desk']),
   'first-run-browser': { sizes: ['desk', 'phone', 'edge'], open: noWidgetsFirstRun, arg: {} },
   'first-run-browser-phone': { sizes: ['desk'], open: noWidgetsFirstRun, arg: { pick: 'phone' } },
   'first-run-old-shell': { sizes: ['desk'], open: noWidgetsFirstRun, arg: { shell: true } },

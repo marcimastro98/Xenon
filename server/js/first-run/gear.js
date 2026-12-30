@@ -1,0 +1,156 @@
+'use strict';
+
+// What this PC's own hardware can do with Xenon: the pump's screen, the LED lights, the fans, as
+// the engine found them (GET /api/starter/hardware, server/starter-presets/hardware.js). One place
+// for the first run's step (js/usage-ask/gear-step.js) and Bit's one card (js/first-run/gear-offer.js):
+// it reads what is there, lights the real lights and the real pump while the person tries them, puts
+// them back, and opens the page where the rest is set up. The picture and the rows are gear-picture.js
+// and gear-rows.js, fetched only where something was found: a Mac or a laptop loads nothing more.
+(() => {
+  if (window.XenonGear) return;   // the first run and Bit's card both bring this file: one keeps what it tried
+  const PARTS = Object.freeze(['pump', 'lights', 'fans']);
+  const STYLES = Object.freeze(['components/FirstRunGear/FirstRunGear.css']);
+  const EFFECTS = Object.freeze(['colour', 'calm', 'moving', 'pc'].map((n) => `js/light-fx/light-fx-${n}.js`).concat('js/light-fx/light-fx.js', 'js/light-fx/light-fx-preview.js'));
+  const DRAWING = Object.freeze(['js/light-fx/pump-art.js', 'js/light-fx/pump-scene.js', 'js/first-run/gear-case.js', 'js/first-run/gear-picture.js', 'js/first-run/gear-rows.js']);
+  // What the real lights do while they are tried, and the picture with them.
+  const LOOK = Object.freeze({ style: 'turn', palette: Object.freeze(['#ff3d8b', '#ffb13d', '#4dffa8', '#4d8dff']), speed: 40 });
+  const PUMP_TRIES = 15;
+  const PUMP_EVERY_MS = 1000;
+
+  let reading = null;
+  let drawing = null;
+
+  const base = () => (typeof SERVER === 'string' ? SERVER : '');
+
+  // keepalive: "widgets only" leaves this page the moment the last thing is asked.
+  async function ask(path, body) {
+    try {
+      const res = await fetch(base() + path, body === undefined ? { cache: 'no-store' }
+        : { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      return res.ok ? await res.json() : null;
+    } catch { return null; }
+  }
+
+  /** What was found: { pump, lights, fans }, each null when not there. Asked once per page; `fresh` asks again. */
+  function read(fresh = false) {
+    if (fresh) {
+      reading = null;
+      // How things are now is what counts, unless a try is still changing them or could not be put back.
+      if (![...tries.values()].some((s) => s.running || s.real === null)) { tries.clear(); before = null; }
+    }
+    reading ||= ask('/api/starter/hardware').then((d) => (d?.ok ? { pump: d.pump || null, lights: d.lights || null, fans: d.fans || null } : null));
+    return reading;
+  }
+
+  /** The parts worth showing: found, and not doing anything with Xenon yet. */
+  const toShow = (gear) => PARTS.filter((id) => gear?.[id] && gear[id].on !== true);
+  /** A part that does something the moment it is tapped, with no page to go through. */
+  const isLive = (gear, id) => (id === 'pump' ? gear.pump?.way === 'direct' : id === 'lights' ? gear.lights?.ready === true : false);
+
+  const add = (tag, from) => new Promise((resolve) => { document.head.append(Object.assign(document.createElement(tag), from, { onload: resolve, onerror: resolve })); });
+
+  /** The styles and scripts that draw it, once. True when they are here. */
+  function prepare() {
+    // The effects may be here already: the Lighting page and the pump's cards bring them too.
+    drawing ||= Promise.all([
+      ...STYLES.map((href) => add('link', { rel: 'stylesheet', href })),
+      ...[...(window.LightFxPreview ? [] : EFFECTS), ...DRAWING].map((src) => add('script', { src, async: false })),
+    ]);
+    return drawing.then(() => !!(window.XenonGearPicture && window.XenonGearRows));
+  }
+
+  // ── Trying it for real ─────────────────────────────────────────
+  let before = null;   // how the lights were, kept until they are back to it
+
+  async function lights(on) {
+    if (on) {
+      if (!before) {
+        const now = await ask('/api/lighting/status');
+        if (!now) return false;
+        before = { enabled: now.enabled === true, lightsOut: now.lightsOut === true, animation: now.animation || { style: 'none' } };
+      }
+      // The look first: turned on before it, the lights would flash another colour.
+      if (!await ask('/api/lighting/animation', LOOK)) return false;
+      const lit = await ask('/api/lighting/effects', { enabled: true });
+      return !!lit && (lit.devices?.length > 0 || lit.providers?.some((p) => p.devices?.length));
+    }
+    if (!before) return true;
+    // As settings, whole: the animation's own route would take its colour from the palette.
+    if (!await ask('/api/lighting/effects', before)) return false;
+    before = null;
+    return true;
+  }
+
+  const act = (action) => ask('/actions/run', action);
+  const pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+  // Xenon opens a page of its own for the pump, so the first picture takes a few seconds.
+  async function pump(on, wanted) {
+    if (!on) return (await act({ type: 'pumpDirect', on: 'off' }))?.ok === true;
+    if ((await act({ type: 'pumpDirect', on: 'on' }))?.ok !== true) return false;
+    for (let i = 0; i < PUMP_TRIES && wanted(); i++) {
+      await pause(PUMP_EVERY_MS);   // first: the state read at once is still the one from before
+      const state = (await act({ type: 'pumpGet' }))?.direct?.state;
+      if (state === 'drawing') return true;
+      if (state === 'failed' || state === 'busy' || state === 'none') break;
+    }
+    return false;
+  }
+
+  // What was asked of each live part and how the real one is. Kept here and not by the rows: Back and
+  // Continue draw new rows while a try is still running.
+  const tries = new Map();
+  let heard = () => {};
+  const tryOf = (id) => {
+    if (!tries.has(id)) tries.set(id, { wanted: false, real: false, taps: 0, running: false, failed: false });
+    return tries.get(id);
+  };
+  /** The rows on screen now: told each time a try starts, ends or fails. */
+  const listen = (fn) => { heard = fn; };
+
+  /**
+   * The switch of a live part, moved at once; the real thing follows, one change at a time, until it is as
+   * the switch says. One that fails goes back to how it was, and `failed` says so.
+   */
+  async function flip(id) {
+    const s = tryOf(id);
+    s.wanted = !s.wanted;
+    s.taps += 1;
+    s.failed = false;
+    const follows = s.running;
+    s.running = true;
+    heard(id);
+    if (follows) return;
+    const run = id === 'pump' ? pump : lights;
+    while (s.real !== s.wanted) {
+      const { wanted, taps } = s;
+      const still = () => s.taps === taps;
+      if (await run(wanted, still)) { s.real = wanted; continue; }
+      // Not put back either: nobody knows how it is (null). The switch stays on, so a tap turns it off again.
+      s.real = wanted && await run(false, still) ? false : null;
+      if (!still()) continue;   // tapped meanwhile: not a failure to tell, it goes on
+      s.wanted = s.real === null;
+      s.failed = true;
+      break;
+    }
+    s.running = false;
+    heard(id);
+  }
+
+  // ── The rest, on its own page ──────────────────────────────────
+  const PAGE = Object.freeze({ pump: 'screens', lights: 'lighting', fans: 'airflow' });
+
+  /** The parts picked that still need their page, the one to open first ahead. */
+  const pagesOf = (gear, picks) => PARTS.filter((id) => picks.includes(id) && gear?.[id] && !isLive(gear, id));
+
+  /** Opens the page of `id`. `over`: this page has no dashboard to stand on ("widgets only"), so over the screen. */
+  function openPage(gear, id, over = false) {
+    // iCUE shows its own import: the one step a CORSAIR pump needs, with its page behind for a second go.
+    if (id === 'pump' && gear.pump.way === 'icue') act({ type: 'pumpIcue' });
+    if (over) { ask('/screen-menu', id === 'lights' ? { sheet: { open: 'settings', cat: PAGE.lights } } : { open: true, section: PAGE[id] }); return; }
+    if (id === 'pump') window.XenonMenuScreens?.want?.('setup');
+    if (typeof openSettings === 'function') openSettings(PAGE[id]);
+  }
+
+  window.XenonGear = { PARTS, LOOK, read, toShow, isLive, prepare, tryOf, listen, flip, pagesOf, openPage };
+})();

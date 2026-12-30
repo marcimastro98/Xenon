@@ -1,0 +1,346 @@
+// What this PC's hardware can do, told in the first run and by Bit once (js/first-run/gear*.js).
+//
+// What matters: only what was found and is not used yet is offered; a try lights the real thing and a
+// second tap, or a failure, puts it back as it was; what needs a page is opened after, never tried;
+// the picture holds only what was found.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { Readable } from 'node:stream';
+import vm from 'node:vm';
+
+const require = createRequire(import.meta.url);
+const src = (rel) => readFileSync(new URL(`../js/${rel}`, import.meta.url), 'utf8');
+const PUMP = { brand: 'corsair', model: 'CORSAIR iCUE LINK LCD', shape: 'round', way: 'direct', on: false };
+const LIGHTS = { count: 2, names: ['Hub', 'K70'], place: 'case', ready: true, on: false };
+const plain = (v) => JSON.parse(JSON.stringify(v));
+
+// answers: path -> what the engine says, or a function of the body.
+function page(answers = {}, files = ['first-run/gear.js']) {
+  const calls = [];
+  const opened = [];
+  const window = { t: (k) => k };
+  const ctx = vm.createContext({
+    window, Object, Promise, Set, Map, JSON, String, Array, setTimeout: (fn) => { setImmediate(fn); return 1; }, clearTimeout() {},
+    openSettings: (page) => opened.push(page),
+    fetch: async (path, opts) => {
+      const body = opts?.body ? JSON.parse(opts.body) : undefined;
+      calls.push([path, body]);
+      const a = answers[path];
+      const said = typeof a === 'function' ? a(body) : a;
+      return { ok: said !== undefined && said !== null, json: async () => said };
+    },
+  });
+  for (const f of files) vm.runInContext(src(f), ctx);
+  return { window, Gear: window.XenonGear, calls, opened };
+}
+
+test('only what was found and is not used yet is offered', async () => {
+  const { Gear, calls } = page({ '/api/starter/hardware': { ok: true, pump: PUMP, lights: { ...LIGHTS, on: true } } });
+  const gear = await Gear.read();
+  assert.deepEqual(plain(Gear.toShow(gear)), ['pump']);
+  await Gear.read();
+  assert.equal(calls.length, 1, 'asked once per page');
+  await Gear.read(true);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(plain(Gear.toShow(null)), []);
+  assert.equal(await page({}).Gear.read(), null, 'an engine that cannot say is nothing found');
+});
+
+const LIT = { '/api/lighting/status': { enabled: false }, '/api/lighting/animation': { ok: true }, '/api/lighting/effects': { ok: true, devices: [{}] } };
+const lastLights = (calls) => calls.filter((c) => c[0] === '/api/lighting/effects').at(-1)?.[1];
+
+test('trying the lights sets the look before they turn on', async () => {
+  const { Gear, calls } = page(LIT);
+  await Gear.flip('lights');
+  assert.deepEqual(calls.map((c) => c[0]), ['/api/lighting/status', '/api/lighting/animation', '/api/lighting/effects']);
+  assert.deepEqual(calls[1][1], plain(Gear.LOOK));
+  assert.deepEqual([Gear.tryOf('lights').wanted, Gear.tryOf('lights').failed], [true, false]);
+});
+
+test('the second tap leaves the engine\'s own lights exactly as they were', async () => {
+  const lighting = require('../lights/lighting.js');
+  const { branches } = require('../lights/routes-control.js');
+  const engine = (path) => async (body) => {
+    let said = null;
+    await branches[`POST ${path}`](Readable.from([JSON.stringify(body)]), {}, { json: (o) => { said = o; }, err500: assert.fail }, { _persistLighting: async () => {}, _syncSessionWatch() {} });
+    return said;
+  };
+  const kept = () => { const { enabled, lightsOut, animation, manualColor } = lighting.getConfig(); return plain({ enabled, lightsOut, animation, manualColor }); };
+  for (const saved of [
+    { enabled: false, animation: { style: 'breathing', color: '#ff0000', speed: 30, palette: ['#1ed760', '#0066ff'] } },
+    { enabled: false, animation: { style: 'turn', palette: ['#123456'], speed: 10, reverse: true } },
+    { enabled: false, lightsOut: true },
+  ]) {
+    lighting.applyConfig(saved);
+    const had = kept();
+    const { Gear } = page({ '/api/lighting/status': () => plain(lighting.getStatus()), '/api/lighting/animation': engine('/api/lighting/animation'), '/api/lighting/effects': engine('/api/lighting/effects') });
+    await Gear.flip('lights');   // no lights on the test's PC: it fails, and is put back
+    assert.equal(Gear.tryOf('lights').failed, true);
+    assert.deepEqual(kept(), had);
+  }
+});
+
+test('an engine that stops answering while the lights go off keeps the switch on, and how they were', async () => {
+  let down = false;
+  const had = { style: 'breathing', color: '#ff0000' };
+  const { Gear, calls } = page({ ...LIT, '/api/lighting/status': { enabled: false, animation: had }, '/api/lighting/effects': () => (down ? null : { ok: true, devices: [{}] }) });
+  await Gear.flip('lights');
+  down = true;
+  await Gear.flip('lights');
+  assert.deepEqual([Gear.tryOf('lights').wanted, Gear.tryOf('lights').failed], [true, true]);
+  down = false;
+  await Gear.flip('lights');
+  assert.equal(Gear.tryOf('lights').wanted, false);
+  assert.deepEqual(lastLights(calls), { enabled: false, lightsOut: false, animation: had });
+});
+
+test('the pump is on when it really draws; one another program holds is turned off again', async () => {
+  const run = (state) => page({ '/actions/run': (a) => ({ ok: true, ...(a.type === 'pumpGet' ? { direct: { state } } : {}) }) });
+  const draws = run('drawing');
+  await draws.Gear.flip('pump');
+  assert.equal(draws.Gear.tryOf('pump').wanted, true);
+  const busy = run('busy');
+  await busy.Gear.flip('pump');
+  assert.deepEqual([busy.Gear.tryOf('pump').wanted, busy.Gear.tryOf('pump').failed], [false, true]);
+  assert.deepEqual(busy.calls.at(-1)[1], { type: 'pumpDirect', on: 'off' });
+});
+
+test('on, off and on again while the pump is still starting: it is not a failure, it ends on', async () => {
+  const p = page({ '/actions/run': (a) => ({ ok: true, ...(a.type === 'pumpGet' ? { direct: { state: 'drawing' } } : {}) }) });
+  const first = p.Gear.flip('pump');
+  p.Gear.flip('pump');
+  p.Gear.flip('pump');
+  await first;
+  assert.deepEqual([p.Gear.tryOf('pump').wanted, p.Gear.tryOf('pump').real, p.Gear.tryOf('pump').failed], [true, true, false]);
+});
+
+test('a part that could not be put back is not said to be off: it is tried again, or the switch stays on', async () => {
+  let failing = 1;
+  const direct = { on: false };
+  const p = page({ '/actions/run': (a) => {
+    if (a.type === 'pumpDirect' && a.on === 'off' && failing-- > 0) return null;
+    if (a.type === 'pumpDirect') direct.on = a.on === 'on';
+    return { ok: true, direct: { state: 'starting' } };
+  } });
+  const first = p.Gear.flip('pump');
+  p.Gear.flip('pump');   // off while it starts, and that one "off" gets lost
+  await first;
+  assert.deepEqual([direct.on, p.Gear.tryOf('pump').wanted], [false, false]);
+  failing = 9;
+  await p.Gear.flip('pump');
+  assert.deepEqual([direct.on, p.Gear.tryOf('pump').wanted, p.Gear.tryOf('pump').failed], [true, true, true]);
+});
+
+test('on again after a lost start and a lost put-back: it is really asked again, never taken for on', async () => {
+  let lost = 2;
+  let on = false;
+  const p = page({ '/actions/run': (a) => {
+    if (a.type === 'pumpDirect' && lost-- > 0) return null;
+    if (a.type === 'pumpDirect') on = a.on === 'on';
+    return { ok: true, direct: { state: 'drawing' } };
+  } });
+  const first = p.Gear.flip('pump');
+  p.Gear.flip('pump');
+  p.Gear.flip('pump');
+  await first;
+  assert.deepEqual([on, p.Gear.tryOf('pump').wanted, p.Gear.tryOf('pump').failed], [true, true, false]);
+});
+
+test('Bit\'s card after a try that could not be put back still knows how the lights were', async () => {
+  let down = false;
+  const had = { style: 'breathing', color: '#ff0000' };
+  const { Gear, calls } = page({ ...LIT, '/api/starter/hardware': { ok: true, lights: LIGHTS }, '/api/lighting/status': { enabled: false, animation: had },
+    '/api/lighting/effects': () => (down ? null : { ok: true }) });
+  down = true;
+  await Gear.flip('lights');
+  await Gear.read(true);
+  down = false;
+  await Gear.flip('lights');
+  assert.deepEqual(lastLights(calls), { enabled: false, lightsOut: false, animation: had });
+  assert.equal(Gear.tryOf('lights').wanted, false);
+});
+
+test('what needs a page is opened after, the pump first; fans only open theirs', () => {
+  const { Gear, opened, calls, window } = page({ '/actions/run': { ok: true } });
+  const gear = { pump: { ...PUMP, way: 'icue' }, lights: LIGHTS, fans: { count: 3, on: false } };
+  assert.deepEqual(plain(Gear.pagesOf(gear, ['fans', 'lights', 'pump'])), ['pump', 'fans']);
+  assert.deepEqual(plain(Gear.pagesOf({ ...gear, pump: PUMP }, ['pump'])), [], 'already on: no page');
+  let wanted = '';
+  window.XenonMenuScreens = { want: (id) => { wanted = id; } };
+  Gear.openPage(gear, 'pump');
+  assert.deepEqual([opened, wanted, calls[0][1]], [['screens'], 'setup', { type: 'pumpIcue' }]);
+  Gear.openPage(gear, 'fans');
+  assert.deepEqual(opened, ['screens', 'airflow']);
+  assert.equal(calls.length, 1, 'nothing is asked of the fans');
+});
+
+// ── The rows ──────────────────────────────────────────────────────
+function el(tag, className = '', text = '') {
+  const n = {
+    tag, className, textContent: text, kids: [], attrs: {}, dataset: {}, on: null,
+    append(...k) { n.kids.push(...k); }, setAttribute(k, v) { n.attrs[k] = v; }, addEventListener(_e, fn) { n.on = fn; },
+    classList: { toggle(c, is) { n.state = { ...n.state, [c]: is }; } },
+  };
+  return n;
+}
+const deep = (n) => [n, ...n.kids.flatMap(deep)];
+const lineOf = (row) => deep(row).find((n) => n.className === 'fg-line').textContent;
+const settle = () => new Promise((r) => { setTimeout(r, 20); });
+
+function rows(gear, answers = {}, picks = [], from = null) {
+  const p = from || page(answers, ['first-run/gear.js', 'first-run/gear-rows.js']);
+  const said = [];
+  const made = p.window.XenonGearRows.create(gear, { tr: (_k, words) => words, el, picks, onPick: (ids) => said.push(plain(ids)) });
+  return { ...p, made, said, row: (id) => made.node.kids.find((r) => r.dataset.gear === id) };
+}
+
+test('a row for each thing found, off until tapped, naming this PC\'s own hardware', () => {
+  const r = rows({ pump: PUMP, lights: LIGHTS, fans: null });
+  assert.deepEqual(r.made.node.kids.map((k) => k.dataset.gear), ['pump', 'lights']);
+  assert.ok(r.made.node.kids.every((k) => k.attrs['aria-checked'] === 'false' && k.attrs.role === 'switch'));
+  assert.match(lineOf(r.row('pump')), /^CORSAIR iCUE LINK LCD:/);
+  assert.match(lineOf(r.row('lights')), /^Hub, K70\./);
+  assert.equal(r.calls.length, 0, 'nothing is tried by itself');
+});
+
+test('one page opens at the end: the other picks say where theirs is, and take the place of the first when it goes', () => {
+  const r = rows({ pump: { ...PUMP, way: 'cam' }, lights: null, fans: { count: 3, on: false } });
+  r.row('fans').on();
+  assert.match(lineOf(r.row('fans')), /opens when you finish here/);
+  r.row('pump').on();
+  assert.match(lineOf(r.row('pump')), /opens when you finish here/);
+  assert.equal(lineOf(r.row('fans')), 'Nothing changes yet. You find it in Xenon, Fans, when you like.');
+  r.row('pump').on();
+  assert.match(lineOf(r.row('fans')), /opens when you finish here/);
+});
+
+test('a try that fails turns the switch back and says where to go', async () => {
+  const r = rows({ pump: null, lights: LIGHTS, fans: null }, {});
+  r.row('lights').on();
+  assert.equal(r.row('lights').attrs['aria-checked'], 'true', 'the switch moves at the tap');
+  await settle();
+  assert.equal(r.row('lights').attrs['aria-checked'], 'false');
+  assert.match(lineOf(r.row('lights')), /did not answer.*Lighting/);
+  assert.deepEqual(plain(r.made.picks()), []);
+  assert.deepEqual([r.said[0], r.said.at(-1)], [['lights'], []]);
+});
+
+test('a second tap while it runs is taken: the lights end as the switch says', async () => {
+  const r = rows({ pump: null, lights: LIGHTS, fans: null }, { '/api/lighting/status': { enabled: false }, '/api/lighting/animation': { ok: true }, '/api/lighting/effects': { ok: true, devices: [{}] } });
+  r.row('lights').on();
+  r.row('lights').on();
+  await settle();
+  assert.equal(r.row('lights').attrs['aria-checked'], 'false');
+  const last = r.calls.filter((c) => c[0] === '/api/lighting/effects').at(-1);
+  assert.ok(!last || last[1].enabled === false);
+});
+
+test('Back while the lights are being tried: the new rows go on from there, and a tap puts the real ones back', async () => {
+  const gear = { pump: null, lights: LIGHTS, fans: null };
+  const old = rows(gear, LIT);
+  old.row('lights').on();
+  const back = rows(gear, {}, [], old);
+  assert.equal(back.row('lights').attrs['aria-checked'], 'true');
+  back.row('lights').on();
+  await settle();
+  assert.equal(back.row('lights').attrs['aria-checked'], 'false');
+  assert.equal(lastLights(back.calls).enabled, false);
+});
+
+test('Back while a try is failing: the new rows say it failed', async () => {
+  const gear = { pump: null, lights: LIGHTS, fans: null };
+  const old = rows(gear, { ...LIT, '/api/lighting/effects': { ok: true, devices: [] } });
+  old.row('lights').on();
+  const back = rows(gear, {}, ['lights'], old);
+  await settle();
+  assert.equal(back.row('lights').attrs['aria-checked'], 'false');
+  assert.match(lineOf(back.row('lights')), /did not answer/);
+});
+
+test('fans say nothing changes yet and touch nothing; back through Back they are as they were left', async () => {
+  const gear = { pump: null, lights: LIGHTS, fans: { count: 3, on: false } };
+  const r = rows(gear);
+  r.row('fans').on();
+  await settle();
+  assert.match(lineOf(r.row('fans')), /^Nothing changes yet/);
+  assert.equal(r.calls.length, 0);
+  assert.equal(rows(gear, {}, r.made.picks(), r).row('fans').attrs['aria-checked'], 'true');
+});
+
+test('a device\'s name is printed as it is, whatever is in it', () => {
+  const r = rows({ pump: { ...PUMP, model: "A $& B $' C" }, lights: null, fans: null });
+  assert.ok(lineOf(r.row('pump')).startsWith("A $& B $' C:"));
+});
+
+// ── After the first run ──────────────────────────────────────────
+test('"widgets only": the page opens as Bit\'s birth closes, never over it; with no birth due, at once', () => {
+  const after = (meeting) => {
+    const did = [];
+    const on = new Map();
+    const window = { BitCompanion: { meeting: () => meeting.now }, XenonGear: { pagesOf: () => ['pump'], openPage: (_g, id, over) => did.push([id, over]) } };
+    vm.runInContext(src('usage-ask/steps.js'), vm.createContext({ window, addEventListener: (t, fn) => on.set(t, fn), removeEventListener: (t) => on.delete(t) }));
+    window.UsageAskSteps.finishGear(['pump'], true);
+    return { did, on, birth: () => on.get('xenon-bit-birth')?.() };
+  };
+  assert.deepEqual(after({ now: false }).did, [['pump', true]]);
+  const meeting = { now: true };
+  const a = after(meeting);
+  a.birth();   // its stage opens
+  assert.deepEqual(a.did, []);
+  meeting.now = false;
+  a.birth();   // and closes
+  assert.deepEqual([a.did, a.on.size], [[['pump', true]], 0]);
+});
+
+// ── The picture ───────────────────────────────────────────────────
+test('the picture holds only the pump and the fans that were found, and the screen sits on the pump', () => {
+  const p = page({}, ['light-fx/pump-art.js', 'first-run/gear-case.js']);
+  const count = (gear) => {
+    const { parts, screen } = p.window.XenonGearCase.partsOf(gear);
+    return { pump: parts.filter((x) => x.of === 'pump').length, fans: parts.filter((x) => x.of === 'fans').length, screen: !!screen };
+  };
+  assert.deepEqual(count({ pump: null, lights: LIGHTS, fans: null }), { pump: 0, fans: 0, screen: false });
+  assert.deepEqual(count({ pump: PUMP, lights: null, fans: { count: 7 } }), { pump: 1, fans: 3, screen: true });
+  assert.deepEqual(count({ pump: null, lights: null, fans: { count: 1 } }), { pump: 0, fans: 1, screen: false });
+  for (const [pump, head] of [[PUMP, 'corsairLink'], [{ brand: 'nzxt', shape: 'round' }, 'krakenElite'], [{ brand: 'nzxt', shape: 'square' }, 'krakenPlus']]) {
+    assert.equal(p.window.XenonGearCase.headOf(pump), head);
+    const { parts, screen } = p.window.XenonGearCase.partsOf({ pump, lights: null, fans: { count: 3 } });
+    const cap = parts.find((x) => x.of === 'pump').spec;
+    const fan = parts.find((x) => x.of === 'fans').spec;
+    assert.ok(cap.half < fan.r * 0.9, 'a pump is smaller than a fan, as the real one');
+    assert.ok(screen.px >= 240, 'its page is drawn at the screen\'s own pixels');
+    assert.deepEqual([screen.x, screen.y], [cap.x, cap.y]);
+  }
+});
+
+// ── Bit's card ────────────────────────────────────────────────────
+function offer({ gear, seen = [], asking = false }) {
+  const filed = [];
+  const marked = [];
+  let ready = null;
+  const window = {
+    t: (k) => k,
+    XenonGear: { PARTS: ['pump', 'lights', 'fans'], read: async () => gear, toShow: (g) => ['pump', 'lights', 'fans'].filter((id) => g[id] && !g[id].on) },
+    BitMessages: { kind() {}, firstLine: (s) => s, file: async (list) => { filed.push(...list); return true; } },
+    XenonHints: { seen: async () => seen, once: async (id, show) => { marked.push(id); await show(); } },
+    XenonStartupCards: { whenReady: (fn) => { ready = fn; } },
+    UsageAsk: { shouldAsk: () => asking },
+  };
+  const ctx = vm.createContext({ window, Object, Promise, document: { readyState: 'complete', querySelector: () => null }, addEventListener() {} });
+  vm.runInContext(src('first-run/gear-offer.js'), ctx);
+  return { go: () => ready(), filed, marked };
+}
+
+test('Bit tells it once: not during a first run, not twice, not when there is nothing left to show', async () => {
+  const gear = { pump: PUMP, lights: null, fans: null };
+  const due = offer({ gear });
+  await due.go();
+  assert.deepEqual([due.filed.map((m) => [m.id, m.kind, m.surface]), due.marked], [[['gear:found', 'gear', 'dashboard']], ['gear']].map(plain));
+  for (const not of [{ gear, asking: true }, { gear, seen: ['gear'] }, { gear: { pump: { ...PUMP, on: true }, lights: null, fans: null } }, { gear: null }]) {
+    const o = offer(not);
+    await o.go();
+    assert.deepEqual([o.filed, o.marked], [[], []], 'and a PC with nothing is not marked, so a pump bought later is still told about');
+  }
+});

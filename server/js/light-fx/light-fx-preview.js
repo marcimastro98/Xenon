@@ -1,7 +1,7 @@
 'use strict';
 
 // Light effects drawn moving on a page, with the one effect engine (js/light-fx/light-fx.js): a
-// node given a look gets a canvas of LEDs, round as a fan or a pump ring, or in a row as a strip,
+// node given a look gets a canvas with its light, round as a fan or a pump ring, or straight as a strip,
 // so a card shows what the lights will do. One loop for all of them at the lights' own pace, which
 // stops by itself while none is on screen or the page is hidden; with less motion asked, each
 // shows one moment, still. The Xenon menu's pump cards (js/menu/xenon-menu-pump-fx.js) and
@@ -13,7 +13,6 @@
   const RING_LEDS = 24;
   const LINE_LEDS = 12;
   const BOX = 52;        // a ring's side, CSS px, when the look says none
-  const DOT = 3.2;       // at BOX, and in proportion on a box of another size
   const LINE_HIGH = 14;  // a strip's height, CSS px
   // Xenon's colours, when a look says none.
   const COLOURS = Object.freeze([{ r: 110, g: 231, b: 135 }, { r: 138, g: 180, b: 248 }, { r: 255, g: 215, b: 94 }]);
@@ -43,18 +42,35 @@
     timer: { left: 1 - (now % TIMER_MS) / TIMER_MS },
   });
 
-  // Where each LED sits on the canvas, CSS px, and how big it is.
-  function places(look) {
-    const n = look.count;
+  const BAND = 0.13;     // a ring's thickness, a share of its box
+  const css = (c) => `rgb(${c.r},${c.g},${c.b})`;
+
+  // The LEDs under their diffuser, as on a real ring or strip: one band of light whose colour runs
+  // from one LED to the next, not a row of beads.
+  function band(ctx, look, leds) {
+    ctx.lineCap = 'round';
     if (look.shape === 'line') {
-      const r = Math.min(LINE_HIGH / 2 - 1, (look.box / n) * 0.36);
-      const step = (look.box - 2 * r - 2) / Math.max(1, n - 1);
-      return { r, at: Array.from({ length: n }, (_, i) => [r + 1 + i * step, LINE_HIGH / 2]) };
+      const thick = LINE_HIGH * 0.5;
+      const paint = ctx.createLinearGradient(thick, 0, look.box - thick, 0);
+      leds.forEach((c, i) => { paint.addColorStop(leds.length > 1 ? i / (leds.length - 1) : 0, css(c)); });
+      ctx.strokeStyle = paint;
+      ctx.lineWidth = thick;
+      ctx.beginPath();
+      ctx.moveTo(thick / 2 + 1, LINE_HIGH / 2);
+      ctx.lineTo(look.box - thick / 2 - 1, LINE_HIGH / 2);
+      ctx.stroke();
+      return;
     }
     const mid = look.box / 2;
-    const r = DOT * look.box / BOX;
-    const radius = mid - r - 2;
-    return { r, at: Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return [mid + radius * Math.cos(a), mid + radius * Math.sin(a)]; }) };
+    const thick = look.box * BAND;
+    const paint = ctx.createConicGradient(-Math.PI / 2, mid, mid);
+    leds.forEach((c, i) => { paint.addColorStop(i / leds.length, css(c)); });
+    paint.addColorStop(1, css(leds[0]));
+    ctx.strokeStyle = paint;
+    ctx.lineWidth = thick;
+    ctx.beginPath();
+    ctx.arc(mid, mid, mid - thick / 2 - 1, 0, Math.PI * 2);
+    ctx.stroke();
   }
 
   function draw(show, now) {
@@ -65,13 +81,7 @@
       shape: look.shape, count: look.count, colours: look.colours, speed: look.speed, reverse: look.reverse,
       size: look.amount, glow: look.glow, phase: look.phase, now, inputs: played(now), state: show.state,
     });
-    const { r, at } = places(look);
-    leds.forEach((c, i) => {
-      ctx.fillStyle = `rgb(${c.r},${c.g},${c.b})`;
-      ctx.beginPath();
-      ctx.arc(at[i][0], at[i][1], r, 0, Math.PI * 2);
-      ctx.fill();
-    });
+    band(ctx, look, leds);
   }
 
   // A canvas the page drew over goes, so a page redrawn for hours keeps no old ones.

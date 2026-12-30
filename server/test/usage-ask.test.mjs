@@ -693,7 +693,7 @@ test('the question fetches the step, its styles and what this PC has as it opens
   const d = load({ presets: true });
   d.U.maybeStart();
   const head = d.document.head.children;
-  assert.deepEqual(head.filter((n) => n.tagName === 'SCRIPT').map((n) => n.src), ['shared/src/starter-presets.js', 'js/usage-ask/preset-step.js', 'js/usage-ask/phone-step.js']);
+  assert.deepEqual(head.filter((n) => n.tagName === 'SCRIPT').map((n) => n.src), ['shared/src/starter-presets.js', 'js/first-run/gear.js', 'js/usage-ask/gear-step.js', 'js/usage-ask/preset-step.js', 'js/usage-ask/phone-step.js']);
   assert.deepEqual(head.filter((n) => n.tagName === 'LINK').map((n) => n.href), ['components/UsageAsk/UsageAskPreset.css', 'components/UsageAsk/UsageAskPhone.css']);
   assert.deepEqual(d.asked, ['/actions/catalog', '/api/starter/facts']);
 });

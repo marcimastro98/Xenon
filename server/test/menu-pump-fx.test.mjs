@@ -45,7 +45,7 @@ function page({ reduced = false, extra = [], fx = Fx } = {}) {
         calls, width: 0, height: 0, parent: null, attrs: {},
         get isConnected() { return !!this.parent?.isConnected; },
         setAttribute(k, v) { this.attrs[k] = v; },
-        getContext: () => ({ clearRect: () => calls.push('clear'), scale: () => {}, beginPath: () => {}, arc: () => calls.push('dot'), fill: () => {}, set fillStyle(v) { calls.push(v); } }),
+        getContext: () => ({ clearRect: () => calls.push('clear'), scale: () => {}, beginPath: () => {}, arc: () => calls.push('band'), stroke: () => {}, createConicGradient: () => ({ addColorStop: () => calls.push('colour') }) }),
       };
     },
     addEventListener: (type, fn) => { listeners[type] = fn; },
@@ -69,7 +69,7 @@ function page({ reduced = false, extra = [], fx = Fx } = {}) {
   return { window, document, nodes, root, frames, next, listeners };
 }
 
-const dots = (canvas) => canvas.calls.filter((c) => c === 'dot').length;
+const bands = (canvas) => canvas.calls.filter((c) => c === 'band').length;
 
 test('the painter rings every card with an effect once, and moves them at the lights\' pace', () => {
   const p = page();
@@ -80,16 +80,17 @@ test('the painter rings every card with an effect once, and moves them at the li
   assert.deepEqual([auto.kids.length, unknown.kids.length], [0, 0], 'as Look says and an unknown one keep their still picture');
   const [canvas] = comet.kids;
   assert.deepEqual([canvas.width, canvas.height, canvas.attrs['aria-hidden']], [104, 104, 'true'], 'sharp on a dense screen, hidden from readers');
-  assert.equal(dots(canvas), 24, 'drawn at once, one dot per LED');
+  assert.equal(bands(canvas), 1, 'drawn at once, one band of light');
+  assert.equal(canvas.calls.filter((c) => c === 'colour').length, 25, 'a colour for each LED, and the first again to close the ring');
   p.window.XenonMenuPumpFx.scan(p.root);
   assert.equal(comet.kids.length, 1, 'a ring with its canvas is not ringed again');
   assert.equal(p.frames.length, 1, 'one loop for all of them');
   p.next(100);
-  assert.equal(dots(canvas), 48);
+  assert.equal(bands(canvas), 2);
   p.next(130);
-  assert.equal(dots(canvas), 48, 'not again before 66 ms');
+  assert.equal(bands(canvas), 2, 'not again before 66 ms');
   p.next(170);
-  assert.equal(dots(canvas), 72);
+  assert.equal(bands(canvas), 3);
   assert.equal(p.frames.length, 1, 'still going');
 });
 
@@ -163,7 +164,7 @@ test('an effect card is drawn as the ring is set; a pump card says its amount an
 test('with less motion each ring shows one still moment', () => {
   const p = page({ reduced: true });
   p.window.XenonMenuPumpFx.scan(p.root);
-  assert.equal(dots(p.nodes[0].kids[0]), 24, 'drawn once');
+  assert.equal(bands(p.nodes[0].kids[0]), 1, 'drawn once');
   assert.equal(p.frames.length, 0, 'never moving');
 });
 

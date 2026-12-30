@@ -61,8 +61,7 @@
 
   function close() {
     if (!overlay) return;
-    if (window.UsageAskPreset?.isOn()) window.UsageAskPreset.cancel();
-    if (window.UsageAskPhone?.isOn()) window.UsageAskPhone.cancel();
+    for (const step of [window.UsageAskPreset, window.UsageAskGear, window.UsageAskPhone]) if (step?.isOn()) step.cancel();
     document.removeEventListener('keydown', onKey, true);
     overlay.remove();
     overlay = null;
@@ -140,7 +139,7 @@
     hint.classList.toggle('is-on', movable);
     const shows = list.map((d) => (!several ? 'window' : d.id === selectedId ? 'dash' : 'plain'));
     picture.paint({ shows, chosen: selectedId, phoneOn: picked === PHONE, movable });
-    P().stepMark(overlay, 1, picked === PHONE ? 3 : 2);
+    P().stepMark(overlay, 1, 2 + (window.UsageAskSteps?.gearDue?.() ? 1 : 0) + (picked === PHONE ? 1 : 0));
   }
 
   function choose(mode) {
@@ -341,5 +340,6 @@
     });
   }
 
+  window.addEventListener?.('xenon-gear', () => { if (overlay && !leaving) paint(); });   // this PC's hardware answered: one dot more
   window.SurfacePicker = { start, close, maybeStart, shouldAsk, setUpPhone: choosePhone, reconcileShell, isOpen: () => !!overlay };
 })();

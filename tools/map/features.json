@@ -827,6 +827,7 @@
         "server/js/usage-ask/**",
         "server/js/starter-presets/**",
         "server/components/UsageAsk/**",
+        "server/components/FirstRunGear/**",
         "server/components/BootSplash/**",
         "server/components/XenonLoader/**",
         "server/components/GreetingSplash/**",

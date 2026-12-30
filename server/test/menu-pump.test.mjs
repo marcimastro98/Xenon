@@ -338,9 +338,9 @@ test('pumps are found by their USB ids, once per device, a CORSAIR LCD by its na
     { vendorId: 0x1e71, productId: 0x2006, product: 'NZXT Smart Device' },
   ]);
   assert.deepEqual(found, [
-    { brand: 'corsair', route: 'icue', vendorId: 0x1b1c, productId: 0x0c4e, direct: true },
-    { brand: 'nzxt', route: 'cam', vendorId: 0x1e71, productId: 0x300c, direct: false },
-    { brand: 'corsair', route: 'icue', vendorId: 0x1b1c, productId: 0x0c39, direct: false },
+    { brand: 'corsair', route: 'icue', shape: 'round', model: 'CORSAIR iCUE LINK LCD', vendorId: 0x1b1c, productId: 0x0c4e, direct: true },
+    { brand: 'nzxt', route: 'cam', shape: 'round', model: 'NZXT Kraken Elite', vendorId: 0x1e71, productId: 0x300c, direct: false },
+    { brand: 'corsair', route: 'icue', shape: 'round', model: 'CORSAIR Elite LCD', vendorId: 0x1b1c, productId: 0x0c39, direct: false },
   ]);
   // Off Windows no vendor program is a way on: only the screens Xenon drives itself.
   assert.deepEqual(pumpsIn([{ vendorId: 0x1e71, productId: 0x300c }, { vendorId: 0x1b1c, productId: 0x0c4e }], true).map((p) => p.productId), [0x0c4e]);
@@ -361,7 +361,7 @@ test('the USB list is read once per ten minutes, never on macOS, on Linux only f
   assert.equal(reads, 1);
   fail = true;
   now = CACHE_MS * 2;
-  assert.deepEqual(await detect(), [{ brand: 'nzxt', route: 'cam', vendorId: 0x1e71, productId: 0x3008, direct: false }]);
+  assert.deepEqual(await detect(), [{ brand: 'nzxt', route: 'cam', shape: 'round', model: 'NZXT Kraken Z', vendorId: 0x1e71, productId: 0x3008, direct: false }]);
   now = CACHE_MS * 4;
   await detect();
   assert.equal(warned.length, 1, 'said once');

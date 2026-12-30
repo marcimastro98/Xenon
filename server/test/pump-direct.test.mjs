@@ -159,6 +159,15 @@ test('a frame the screen refuses fails the run, and an old run that breaks late 
   assert.equal(r.direct.state().state, 'drawing', 'the browser of a run already over is ignored');
 });
 
+test('a pump is free only when Xenon has a driver for it and no program holds its screen', async () => {
+  const r = rig({ on: false });
+  assert.equal(await r.direct.free(PUMP), true);
+  assert.equal(await r.direct.free({ ...PUMP, direct: false }), false);
+  r.apps = ['iCUE'];
+  assert.equal(await r.direct.free(PUMP), false);
+  assert.equal(r.links.length, 0, 'asking opens nothing');
+});
+
 test('stop lets the screen go and arms nothing more', async () => {
   const r = rig();
   r.direct.refresh();

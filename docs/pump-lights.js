@@ -29,7 +29,6 @@
   const XENON = [{ r: 110, g: 231, b: 135 }, { r: 138, g: 180, b: 248 }, { r: 255, g: 215, b: 94 }];
   const ALERT = { r: 110, g: 231, b: 135 };
   const DARK = { r: 0, g: 0, b: 0 };
-  const MM = 2.6;   // scene units a millimetre
   // The heads, in millimetres from the makers' pages and pictures (half sizes): the screen, the
   // cap round it, the resolution its page is drawn at and how it reaches Xenon. CORSAIR gives no
   // cap size: it is read off its pictures.
@@ -39,19 +38,20 @@
     kraken: { draw: 'krakenPlus', half: 36.5, screen: 13.8, shape: 'square', px: 240, via: 'cam' },
   };
   // Where everything stands, in the units of a box w x h: a row on a laptop, two rows on a phone.
+  // One scale for all of it, `mm` units a millimetre: a fan is 120 mm.
   const WIDE = {
-    w: 1000, h: 500,
-    heads: { corsair: [215, 317], elite: [520, 283], kraken: [815, 310] },
-    fans: [[560, 95], [735, 95], [910, 95]], fan: 78,
-    ram: [126, 156, 186, 216].map((x) => ({ x, top: 46, bottom: 190, w: 8 })),
-    strip: { x0: 60, x1: 940, y: 484, w: 9 },
+    w: 1000, h: 590, mm: 2.1,
+    heads: { corsair: [190, 430], elite: [505, 404], kraken: [825, 425] },
+    fans: [[325, 142], [575, 142], [825, 142]], fan: 125,   // side by side, as on a radiator
+    ram: [64, 92, 120, 148].map((x) => ({ x, top: 28, bottom: 256, w: 9 })),
+    strip: { x0: 58, x1: 944, y: 572, w: 9 },
   };
   const TALL = {
-    w: 600, h: 900,
-    heads: { corsair: [160, 320], kraken: [440, 320], elite: [300, 640] },
-    fans: [[110, 90], [300, 90], [490, 90]], fan: 78,
+    w: 600, h: 940, mm: 2.3,
+    heads: { corsair: [150, 392], kraken: [450, 386], elite: [300, 694] },
+    fans: [[161, 143], [439, 143]], fan: 139,
     ram: [],
-    strip: { x0: 40, x1: 560, y: 870, w: 9 },
+    strip: { x0: 40, x1: 560, y: 918, w: 9 },
   };
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -59,15 +59,15 @@
   const lean = () => navigator.connection?.saveData === true || /(^|-)2g$/.test(navigator.connection?.effectiveType || '');
 
   // A head's sizes in scene units.
-  function sized(spec, [x, y]) {
-    return { x, y, half: spec.half * MM, screen: spec.screen * MM };
+  function sized(spec, [x, y], mm) {
+    return { x, y, half: spec.half * mm, screen: spec.screen * mm };
   }
 
   function scene(root) {
     const Art = window.XenonPumpArt;
     const stage = root.querySelector('.pl-stage');
     const canvas = root.querySelector('.pl-lights');
-    const paint = Art?.bloom(canvas);
+    const picture = window.XenonPumpScene?.create(canvas);
     const pause = root.querySelector('.pl-pause');
     const buttons = [...root.querySelectorAll('[data-pl-show]')];
     const heads = [...root.querySelectorAll('[data-pl-head]')].filter((n) => HEADS[n.dataset.plHead]).map((node) => ({
@@ -134,10 +134,10 @@
       stage.style.setProperty('--pl-h', `${L.h * k}px`);
       canvas.width = Math.round(box.width * dpr);
       canvas.height = Math.round(L.h * k * dpr);
-      paint?.size(dpr * k);
+      picture?.set(parts(L), dpr * k);
       for (const head of heads) {
         const spec = HEADS[head.id];
-        const s = sized(spec, L.heads[head.id]);
+        const s = sized(spec, L.heads[head.id], L.mm);
         head.node.style.setProperty('--pl-x', `${s.x * k}px`);
         head.node.style.setProperty('--pl-y', `${s.y * k}px`);
         head.node.style.setProperty('--pl-cap', `${s.half * 2 * k}px`);
@@ -161,25 +161,28 @@
       return { ring: lit(ring), fans: out.fans.map(lit), ram: out.ram.map(lit), strip: lit(out.strip) };
     }
 
-    // Back to front: the fans and the RAM, then the heads and the strip, each lot with its light,
-    // so a head in front hides the light of a fan behind it.
+    // Back to front: the fans and the RAM, then the strip and the heads. `light` picks each one's
+    // colours from what looks() says.
+    function parts(L) {
+      return [
+        ...L.fans.map(([x, y], i) => ({ art: Art.fan, spec: { x, y, r: L.fan }, light: (c, turn) => ({ colours: c.fans[i], turn }) })),
+        ...L.ram.map((spec, i) => ({ art: Art.ram, spec, light: (c) => ({ colours: c.ram[i] }) })),
+        { art: Art.strip, spec: L.strip, light: (c) => ({ colours: c.strip }) },
+        ...heads.map((h) => ({ art: Art[HEADS[h.id].draw], spec: { ...sized(HEADS[h.id], L.heads[h.id], L.mm), bare: true }, light: (c) => ({ colours: c.ring }) })),
+      ];
+    }
+
     function draw(now, inputs) {
-      const L = state.layout;
       const c = looks(now, inputs);
       const turn = reduce.matches ? 0 : (now / 1800) % (Math.PI * 2);
-      paint.clear();
-      L.fans.forEach(([x, y], i) => Art.fan(paint, { x, y, r: L.fan }, c.fans[i], turn));
-      L.ram.forEach((s, i) => Art.ram(paint, s, c.ram[i]));
-      paint.shine();
-      Art.strip(paint, L.strip, c.strip);
-      for (const head of heads) Art[HEADS[head.id].draw](paint, sized(HEADS[head.id], L.heads[head.id]), c.ring);
-      paint.shine();
+      const list = parts(state.layout);
+      picture.frame((i) => list[i].light(c, turn));
     }
 
     const moving = () => state.seen && !state.paused && !reduce.matches && !document.hidden;
     function redraw() {
       const P = window.LightFxPreview;
-      if (!P || !window.LightFx || !paint) return;
+      if (!P || !window.LightFx || !picture) return;
       // One frame now; the app's loop keeps it moving while it may.
       P.run(canvas, draw);
       if (!moving()) P.run(canvas, null);

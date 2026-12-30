@@ -12,6 +12,8 @@ const { createPumpLive } = require('./live.js');
 const { createChange } = require('./change.js');
 const { createPumpActions } = require('./actions.js');
 const { openInIcue, icueImportAvailable } = require('./icue.js');
+const { icueVersion } = require('./icue-version.js');
+const { createOffer } = require('./offer.js');
 const { createPumpDetect } = require('./detect.js');
 const { PORT } = require('../engine/port.js');
 const { UPLOADS_DIR } = require('../engine/uploads-dir.js');
@@ -67,6 +69,13 @@ async function menuState() {
   };
 }
 
+// What the first run and Bit's card can offer for the pump plugged in (offer.js).
+const offer = createOffer({
+  detect, direct,
+  isOn: async () => (await actions.run({ type: 'pumpGet' })).screens.some((v) => v.here) || store.peek()?.direct === true,
+  hasIcue: async () => icueImportAvailable() && !!(await icueVersion()),
+});
+
 // The pump screens' part of a settings backup (server.js buildBackup / applyBackup).
 const backup = createPumpBackup({ store, dir: UPLOADS_DIR, changed: () => live.push(true) });
 
@@ -80,4 +89,4 @@ function stop() {
   presence.stop();
 }
 
-module.exports = { store, live, ring, presence, actions, menuState, backup, stop, direct };
+module.exports = { store, live, ring, presence, actions, menuState, offer, backup, stop, direct };

@@ -57,13 +57,13 @@
 
   function fanGlyph() {
     const svg = svgEl('svg', { viewBox: '0 0 100 100', class: 'fanw-glyph', 'aria-hidden': 'true' });
-    svg.appendChild(svgEl('circle', { cx: '50', cy: '50', r: '45', class: 'fanw-ring' }));
+    svg.appendChild(svgEl('rect', { x: '3', y: '3', width: '94', height: '94', rx: '16', class: 'fanw-ring' }));
     const blades = svgEl('g', { class: 'fanw-blades' });
     for (let i = 0; i < BLADE_COUNT; i++) {
       blades.appendChild(svgEl('path', { d: BLADE_PATH, transform: `rotate(${(360 / BLADE_COUNT) * i} 50 50)` }));
     }
     svg.appendChild(blades);
-    svg.appendChild(svgEl('circle', { cx: '50', cy: '50', r: '10', class: 'fanw-hub' }));
+    svg.appendChild(svgEl('circle', { cx: '50', cy: '50', r: '12', class: 'fanw-hub' }));
     return svg;
   }
 

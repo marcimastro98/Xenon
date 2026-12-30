@@ -31,11 +31,10 @@
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const BLADE_COUNT = 7;
-  // One blade: a broad, swept petal from the hub to the rim, leaning into its
-  // direction of travel. Rotated BLADE_COUNT times around (50,50) to form the
-  // impeller. Seven broad petals keep real gaps between them, which is what
-  // makes the spin legible at the ~24px this glyph renders at in a row.
-  const BLADE_PATH = 'M50 50 C 47 34, 48 20, 55 12 A38 38 0 0 1 71 18.5 C 66 32, 58 43, 50 50 Z';
+  // One blade as on a real case fan (js/light-fx/pump-art.js draws the same one large): wide and
+  // swept, from the motor's cap to the ring. Turned BLADE_COUNT times around (50,50); the gaps
+  // between them are what makes the spin legible at the 26px this glyph renders at in a row.
+  const BLADE_PATH = 'M50.0 33.0 C 49.5 25.0, 55.5 16.2, 69.2 14.9 A40 40 0 0 1 85.3 31.1 C 73.7 26.9, 63.9 30.5, 59.6 36.0 A17 17 0 0 0 50.0 33.0 Z';
 
   // How the blades turn for a fan working at `ratio` (0 to 1) of its range.
   function spinFor(ratio) {

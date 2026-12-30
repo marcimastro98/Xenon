@@ -14,11 +14,8 @@
 
 /* The scene: a canvas the height of its layout, a box for each pump head over it. */
 .pl-view { margin: 20px 0 0; min-width: 0; }
-.pl-stage { position: relative; max-width: 1120px; height: var(--pl-h, 43vw); margin-inline: auto; }
-/* The case fades into the page at its sides, so no edge of the drawing shows. */
-.pl-lights { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
-  mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
-  mask-composite: intersect; }
+.pl-stage { position: relative; max-width: 1120px; height: var(--pl-h, 52vw); margin-inline: auto; }
+.pl-lights { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .pl-cap { position: absolute; left: var(--pl-x, 0); top: var(--pl-y, 0); width: var(--pl-cap, 0); height: var(--pl-cap, 0); transform: translate(-50%, -50%); }
 .pl-screen { position: absolute; left: 50%; top: 50%; width: var(--pl-side, 0); height: var(--pl-side, 0); transform: translate(-50%, -50%); overflow: hidden; background: #000; }
 .pl-round .pl-screen { border-radius: 50%; }

@@ -1,6 +1,6 @@
 {
   "note": "Lint findings per \"file rule\". Written by tools/quality/lint.mjs: numbers only go down.",
-  "total": 5692,
+  "total": 5690,
   "counts": {
     "packages/core/src/bit-clips.js complexity/useArrowFunction": 2,
     "packages/core/src/bit-phrases.js complexity/useArrowFunction": 2,
@@ -931,7 +931,7 @@
     "server/js/menu/xenon-menu.js complexity/useArrowFunction": 2,
     "server/js/menu/xenon-menu.js complexity/useOptionalChain": 16,
     "server/js/native-bridge.js complexity/useArrowFunction": 6,
-    "server/js/native-bridge.js complexity/useOptionalChain": 9,
+    "server/js/native-bridge.js complexity/useOptionalChain": 7,
     "server/js/native-bridge.js suspicious/noGlobalIsFinite": 1,
     "server/js/notes/render.js complexity/useOptionalChain": 4,
     "server/js/notes/sync-and-edits.js complexity/useOptionalChain": 3,

@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { startApp } from './serve.mjs';
 import { SCENES } from './scenes.mjs';
 import { loadPlaywright } from '../toast-gallery/shoot.mjs';
+import { createPumpFaceHandler } from '../pump-face-shots/server.mjs';
 /* global setLang */
 
 export const VIEWPORTS = [
@@ -114,12 +115,17 @@ async function main() {
   await mkdir(outDir, { recursive: true });
   // The browser first: when there is none the run ends here, instead of waiting for ever on the app it started.
   const browser = await loadPlaywright().chromium.launch({ args: launchArgs(args) });
-  const app = await startApp(0);
+  // The pump's own page inside the dashboard (the first run's picture of a pump): what it asks for is
+  // answered as pump-face-shots does, with invented readings; the dashboard's own streams stay silent.
+  const pump = createPumpFaceHandler({ lang: langs[0] || 'en' });
+  const ofPump = (req) => String(req.url).startsWith('/pump') || String(req.headers.referer || '').includes('/pump-face');
+  const app = await startApp(0, {}, (req, res) => (ofPump(req) ? pump.handle(req, res) : false));
   const report = [];
   try {
     for (const scene of scenes) for (const v of viewportsFor(scene)) for (const lang of langs) report.push(await shoot(browser, `http://127.0.0.1:${app.port}/`, scene, v, outDir, lang));
   } finally {
     await browser.close();
+    pump.close();
     await app.stop();
   }
   console.log(JSON.stringify(report, null, 1));

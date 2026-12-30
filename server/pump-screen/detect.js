@@ -7,29 +7,24 @@
 // (iCUE, NZXT CAM) are the way onto them. Not on macOS yet: hid/ writes no reports there.
 
 const { panelOf } = require('./lcd-corsair.js');
+const { modelOf, CORSAIR, NZXT } = require('./models.js');
 
 const CACHE_MS = 10 * 60000;
-const CORSAIR = 0x1b1c;
-const NZXT = 0x1e71;
 
-// The ids are facts about the hardware: CORSAIR iCUE LINK AIO LCD (seen on a real PC),
-// NZXT Kraken Z3, Kraken Elite (2023) and Kraken (2023). A CORSAIR device that names
-// itself an LCD counts too, for the screens of older Elite LCD coolers.
-const KNOWN = Object.freeze([
-  { vendorId: CORSAIR, productIds: [0x0c4e], brand: 'corsair', route: 'icue' },
-  { vendorId: NZXT, productIds: [0x3008, 0x300c, 0x300e], brand: 'nzxt', route: 'cam' },
-]);
-
+// A CORSAIR device not in models.js that names itself an LCD counts too: a newer cooler, or one
+// whose id nobody wrote down. Its own name is the model.
 function pumpOf(d) {
-  const known = KNOWN.find((k) => k.vendorId === d.vendorId && k.productIds.includes(d.productId));
-  const ids = { vendorId: d.vendorId, productId: d.productId, direct: !!panelOf(d.vendorId, d.productId) };
-  if (known) return { brand: known.brand, route: known.route, ...ids };
-  if (d.vendorId === CORSAIR && /\bLCD\b/i.test(d.product || '')) return { brand: 'corsair', route: 'icue', ...ids };
+  const { vendorId, productId } = d;
+  const own = { vendorId, productId, direct: !!panelOf(vendorId, productId) };
+  const known = modelOf(vendorId, productId);
+  if (known) return { brand: known.brand, route: known.route, shape: known.shape, model: known.model, ...own };
+  const name = String(d.product || '').trim();
+  if (vendorId === CORSAIR && /\bLCD\b/i.test(name)) return { brand: 'corsair', route: 'icue', shape: 'round', model: name.slice(0, 60), ...own };
   return null;
 }
 
 /**
- * [{ brand, route, vendorId, productId, direct }], one per pump: a device lists one entry per
+ * [{ brand, route, shape, model, vendorId, productId, direct }], one per pump: a device lists one entry per
  * USB interface. onlyDirect: off Windows, where no vendor program is a way onto the others.
  */
 function pumpsIn(devices, onlyDirect = false) {

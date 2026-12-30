@@ -10,6 +10,7 @@ const path = require('path');
 const fsp = require('fs').promises;
 const { writeZip } = require('../files/zip-writer.js');
 const { openExternalPath } = require('../deck/open-external-path.js');
+const { icueVersion, atLeast } = require('./icue-version.js');
 
 const PACKAGE_DIR = path.join(__dirname, 'icue-package');
 const PACKAGE_FILES = [
@@ -18,11 +19,27 @@ const PACKAGE_FILES = [
 ];
 const FILE_NAME = 'xenon-pump.icuewidget';
 
-/** Writes the .icuewidget into `dir` and answers its path. */
-async function buildPackage(dir) {
+// The rectangular CORSAIR screens (the 5" module, NAUTILUS II LCD, TITAN II ULTRA LCD) are a device
+// type of their own that iCUE knows from 5.54, with its Widget API 1.10. An older iCUE would refuse
+// a widget asking for it, so it is asked for only where it is known.
+// docs.elgato.com/icue/widgets/specification
+const MANIFEST = 'manifest.json';
+const RECTANGLES = Object.freeze({ min_app_version: '5.54', min_framework_version: '1.10.0' });
+const RECTANGLE_TYPE = 'pump_dashboard_lcd';
+
+/** The package's manifest for the iCUE installed here. */
+function manifestFor(base, version) {
+  if (!atLeast(version, 5, 54)) return base;
+  return { ...base, ...RECTANGLES, supported_devices: [...base.supported_devices, { type: RECTANGLE_TYPE }] };
+}
+
+/** Writes the .icuewidget into `dir` and answers its path. `version`: iCUE's, null when unknown. */
+async function buildPackage(dir, version = null) {
   await fsp.mkdir(dir, { recursive: true });
   const out = path.join(dir, FILE_NAME);
-  await writeZip(out, PACKAGE_FILES.map((name) => ({ name, file: path.join(PACKAGE_DIR, name) })));
+  const manifest = manifestFor(JSON.parse(await fsp.readFile(path.join(PACKAGE_DIR, MANIFEST), 'utf8')), version);
+  await writeZip(out, PACKAGE_FILES.map((name) => (name === MANIFEST
+    ? { name, data: JSON.stringify(manifest, null, 2) } : { name, file: path.join(PACKAGE_DIR, name) })));
   return out;
 }
 
@@ -36,7 +53,7 @@ let opening = null;
 /**
  * Builds the widget and opens it with iCUE. Answers { ok } or { ok: false, error }:
  * `unavailable` off Windows, `no_icue` when nothing opens .icuewidget files here.
- * @param {{ platform?: string, dir?: string, open?: (p: string) => Promise<any>, warn?: (msg: string) => void }} [opts]
+ * @param {{ platform?: string, dir?: string, open?: (p: string) => Promise<any>, version?: () => Promise<number[] | null>, warn?: (msg: string) => void }} [opts]
  *
  * One build at a time: a second tap while iCUE starts gets the first answer.
  */
@@ -56,11 +73,11 @@ async function freshFolder(dir) {
   return fsp.mkdtemp(path.join(dir, BUILD_PREFIX));
 }
 
-/** @param {{ platform?: string, dir?: string, open?: (p: string) => Promise<any>, warn?: (msg: string) => void }} [opts] */
-async function openOnce({ platform = process.platform, dir = path.join(os.tmpdir(), 'xenon-pump'), open = openExternalPath, warn = (_msg) => {} } = {}) {
+/** @param {{ platform?: string, dir?: string, open?: (p: string) => Promise<any>, version?: () => Promise<number[] | null>, warn?: (msg: string) => void }} [opts] */
+async function openOnce({ platform = process.platform, dir = path.join(os.tmpdir(), 'xenon-pump'), open = openExternalPath, version = icueVersion, warn = (_msg) => {} } = {}) {
   if (!icueImportAvailable(platform)) return { ok: false, error: 'unavailable' };
   let file;
-  try { file = await buildPackage(await freshFolder(dir)); }
+  try { file = await buildPackage(await freshFolder(dir), await version()); }
   catch (e) {
     warn(`pump screens: the iCUE widget could not be built (${e.code || e.message})`);
     return { ok: false, error: 'build_failed' };
@@ -74,4 +91,4 @@ async function openOnce({ platform = process.platform, dir = path.join(os.tmpdir
   }
 }
 
-module.exports = { openInIcue, buildPackage, icueImportAvailable, PACKAGE_DIR, PACKAGE_FILES, FILE_NAME };
+module.exports = { openInIcue, buildPackage, manifestFor, icueImportAvailable, PACKAGE_DIR, PACKAGE_FILES, FILE_NAME };

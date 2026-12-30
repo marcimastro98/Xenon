@@ -108,6 +108,7 @@ const CLASSIFIED = Object.freeze({
   'POST /api/checkin/answer': { remote: true },
   // What the installed apps say about the person (starter-presets): the first run asks, at the PC.
   'GET /api/starter/facts': { remote: false },
+  'GET /api/starter/hardware': { remote: false },
   'POST /api/starter/browser': { remote: false },
   'GET /api/community/drops': { remote: true },
   'GET /api/desktop-glass': { remote: false },

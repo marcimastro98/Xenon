@@ -33,15 +33,19 @@
   async function walkUse(overlay, picture, { tr, el, backButton, stepMark, phone = false }) {
     const steps = await stepsHere();
     if (!steps) return {};
-    const total = phone ? 3 : 2;
+    const gearDue = steps.gearDue?.() === true;
+    const total = 2 + (gearDue ? 1 : 0) + (phone ? 1 : 0);
     let paged = false;
     const made = await steps.walk(overlay, DASH_ALONE, picture, {
-      tr, el, total, keyDue: false, phoneDue: phone, backButton, mark: (n) => stepMark(overlay, n, total),
+      tr, el, total, gearDue, keyDue: false, phoneDue: phone, backButton, mark: (n) => stepMark(overlay, n, total),
       onPaired: (layout) => { paged = true; steps.apply(layout, DASH_ALONE, tr); },
     });
     return made && { ...made, paged };
   }
-  const applyUse = (made, tr) => (made.paged ? undefined : window.UsageAskSteps?.apply(made.preset || null, DASH_ALONE, tr));
+  function applyUse(made, tr) {
+    if (!made.paged) window.UsageAskSteps?.apply(made.preset || null, DASH_ALONE, tr);
+    window.UsageAskSteps?.finishGear?.(made.gear, false);
+  }
 
   // The phone's step (js/usage-ask/phone-step.js) in a window of its own, over whatever is on screen, any
   // time later: from Bit's card (js/usage-marks/usage-marks.js) and from Settings, Phone.

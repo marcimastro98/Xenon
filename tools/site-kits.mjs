@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Writes the site's copies of two pieces of the app, made from server/ so the site shows what the
+// Writes the site's copies of three pieces of the app, made from server/ so the site shows what the
 // app does and never drifts (server/test/site-kits.test.mjs fails when a copy is stale):
 //   docs/kit/light-fx.js        the light effects engine and its moving preview (js/light-fx/)
+//   docs/pump-art.js            how a pump, a fan and the rest are drawn (js/light-fx/pump-art.js, pump-scene.js)
 //   docs/pump-live/             the pump screen's own page (server/pump-face.html), its faces in
 //                               one script and one style sheet, the face's words in the site's
 //                               seven languages, and tools/site-kits/pump-boot.js standing in for
@@ -100,6 +101,7 @@ export async function siteKits() {
   const css = [HEAD('server/components/PumpFace/'), FONTS, (await joined(styles)).replace(FONT_URL, 'url("/fonts/$1")')].join('\n');
   return new Map([
     ['docs/kit/light-fx.js', HEAD('server/js/light-fx/') + await joined(LIGHT_FX)],
+    ['docs/pump-art.js', HEAD('server/js/light-fx/pump-art.js and pump-scene.js') + await joined(['js/light-fx/pump-art.js', 'js/light-fx/pump-scene.js'])],
     ['docs/pump-live/index.html', pumpPage(html)],
     ['docs/pump-live/pump-live.js', script],
     ['docs/pump-live/pump-live.css', css],

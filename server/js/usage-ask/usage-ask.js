@@ -7,8 +7,8 @@
 (function () {
   const {
     TITLE, plan, tr, el, current, displays, subLine, keyStep, leavesForDriver, placeSwitch,
-    screenChoice, stepDots, backButton, stepMark, stepsAfter, keyDue, otherWays, inBrowser, choiceRow,
-    paintRows, meetBit, putBack,
+    screenChoice, stepDots, backButton, stepMark, stepsAfter, gearDue, keyDue, otherWays, inBrowser,
+    choiceRow, paintRows, meetBit, putBack,
   } = window.UsageAskPieces;
   const { bringSteps, stepsHere, walkUse, applyUse } = window.UsageAskWalk;
   const DRIVER_WAIT_MS = 4000; // a window that should have left for the driver page and did not
@@ -133,8 +133,10 @@
     if (!overlay) return;
     if (window.UsageAskKey?.isOn()) window.UsageAskKey.cancel();
     if (window.UsageAskPreset?.isOn()) window.UsageAskPreset.cancel();
+    if (window.UsageAskGear?.isOn()) window.UsageAskGear.cancel();
     if (window.UsageAskPhone?.isOn()) window.UsageAskPhone.cancel();
     document.removeEventListener('keydown', onKey, true);
+    removeEventListener('xenon-gear', onGear);
     overlay.remove();
     overlay = null;
     picture = null;
@@ -187,7 +189,7 @@
     const total = 1 + stepsAfter(answer);   // counted once: the dots never change under the person
     let paged = false;   // the page took the layout already: the phone that came in opens on it
     const kit = {
-      tr, el, total, keyDue: keyDue(answer), backButton,
+      tr, el, total, gearDue: gearDue(), keyDue: keyDue(answer), backButton,
       key: (back) => keyStep(overlay, answer, back),
       phoneDue: answer.phone,
       onPaired: (layout) => { paged = true; steps.apply(layout, answer, tr); },
@@ -199,7 +201,7 @@
     const made = steps ? await steps.walk(overlay, answer, picture, kit) : { key: await kit.key() };
     if (!overlay) return;   // closed under a step: nothing was answered
     if (!made) { reopen(); return; }   // Back from the first step
-    const { preset = null, key = '', phone = '' } = made;
+    const { preset = null, key = '', phone = '', gear = null } = made;
     let toDriver = leavesForDriver(answer);
     // The dialog melts into what the person just chose, or into Bit's birth where one is due
     // (companion.js). "Widgets only" has no dashboard to melt into: the dialog stays until the
@@ -218,6 +220,7 @@
     if (preset) window.XenonUsageMarks?.mark('start.preset.' + preset.id);
     if (key === 'other') openMenu('keys');
     await saved;
+    steps?.finishGear?.(gear, toDriver);
     if (toDriver && !melt) setTimeout(close, DRIVER_WAIT_MS);
     leaving = false;
   }
@@ -258,11 +261,15 @@
     fill();
     bringSteps();
     document.addEventListener('keydown', onKey, true);
+    addEventListener('xenon-gear', onGear);
     document.body.classList.add('first-run-asking');
     if (window.XenonToast) window.XenonToast.dismissAll();
     if (typeof window.ambientFreeze === 'function') window.ambientFreeze('usage-ask', true);
     focusChosen();
   }
+
+  // This PC's hardware answered while the question is up: one step more, so one dot more.
+  function onGear() { if (overlay && !leaving) paint(); }
 
   // `returning`: this is an update, not a new install. Asked at each round of settings from the engine
   // (js/settings/hydrate-apply.js), one of which may come while an answer is still being kept.

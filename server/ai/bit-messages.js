@@ -27,9 +27,10 @@ const { ID_RE, cleanTime, cleanMessage, restoreMessage } = require('./bit-messag
 // Highest first, when several wait for the same day. A vote never takes the day
 // from anything else; the egg waiting to hatch goes before any ask.
 // The day-3 question first: it is due for a few days only, once in an install's life.
-// Desktop widgets offered to a dashboard-only install (js/first-run/desk-offer.js) and the tips of the first
+// What the PC's own hardware can do (js/first-run/gear-offer.js), desktop widgets offered to a dashboard-only
+// install (js/first-run/desk-offer.js) and the tips of the first
 // weeks (js/first-run/tips.js) go before the asks.
-const PRIORITY = { checkin: 10, hub: 9, drop: 8, sparks: 7, updates: 6, year: 5, bit: 5, desk: 4, tip: 3, support: 2, share: 1, rate: 0 };
+const PRIORITY = { checkin: 10, hub: 9, drop: 8, sparks: 7, updates: 6, year: 5, bit: 5, gear: 4, desk: 4, tip: 3, support: 2, share: 1, rate: 0 };
 // Bit's own notes and its Sparks, held while Bit and the AI are switched off (settings.bitAi);
 // the notices about Xenon itself (news, drops, updates, the day-3 question) still come.
 const BIT_OWN = Object.freeze(['bit', 'sparks']);
@@ -104,7 +105,7 @@ function createBitMessages({ file, settings = () => ({}), onChange = () => {}, n
   function waiting(msg, surface, t) {
     if (msg.readAt || muted(msg)) return false;
     if (msg.expires && msg.expires <= t) return false;
-    if (surface === 'phone') return msg.kind !== 'tip';   // about the PC, done on the PC (js/first-run/tips.js)
+    if (surface === 'phone') return msg.kind !== 'tip' && msg.kind !== 'gear';   // about the PC, done on the PC (js/first-run/tips.js, gear-offer.js)
     return surface !== 'screen' || msg.surface === 'any';
   }
 

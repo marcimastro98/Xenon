@@ -223,6 +223,8 @@ const REMOTE_ADMIN = new Set([
   // What the apps on this PC say about its owner (starter-presets/routes.js): asked by the first
   // run, which only happens at the PC.
   '/api/starter/facts',
+  // The pump screen, lights and fans of this PC, for the first run and Bit's card (starter-presets/hardware.js).
+  '/api/starter/hardware',
   // The dashboard in the browser at every sign-in (starter-presets/browser.js): the tab opens
   // on the PC's screen, like /startup/auto-open.
   '/api/starter/browser',

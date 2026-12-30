@@ -116,6 +116,11 @@ function createPumpDirect(d) {
     // Look again now: the person turned it on or off, or asked to try again.
     refresh: () => { failures = 0; arm(0); },
     state: () => state,
+    // Whether Xenon could draw on this pump at once: it has a driver, and no other program holds the screen.
+    async free(pump) {
+      const panel = d.panelOf(pump);
+      return !!panel && !(await d.holding(panel)).length;
+    },
     async stop() {
       stopped = true;
       if (timer) cancel(timer);

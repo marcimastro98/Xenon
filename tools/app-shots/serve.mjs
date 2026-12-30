@@ -35,10 +35,12 @@ export function appFile(urlPath) {
 }
 
 // `answers`: GET path -> the JSON it gets, for APIs a run by hand needs (the scenes mock theirs in the browser).
-export function startApp(port = 0, answers = {}) {
+// `first`: a handler asked before anything else, true when it answered (the pump's page: shoot.mjs).
+export function startApp(port = 0, answers = {}, first = null) {
   const streams = new Set();
   const server = createServer(async (req, res) => {
     const p = String(req.url).split('?')[0];
+    if (first && await first(req, res)) return;
     if (isStream(p)) {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' });
       res.flushHeaders();

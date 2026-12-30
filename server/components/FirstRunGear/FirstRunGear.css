@@ -1,0 +1,108 @@
+/* What this PC's hardware can do (js/first-run/gear*.js): a PC with its glass side and what was found
+   in it, alive, and a switch for each. In the first run's dialog, in place of the screens, and in Bit's
+   card. The PC is an object, dark in every theme; the rows take the colours of where they stand. */
+
+.fg-pic, .fg-rows {
+  --fg-text: var(--sp-text, var(--wn-text, #f2f4f3));
+  --fg-muted: var(--sp-muted, var(--wn-text-2, #bdbdbd));
+  --fg-well: var(--sp-well, var(--wn-paper-3, #333333));
+  --fg-hover: var(--sp-well-hover, var(--wn-rule, #464646));
+  --fg-focus: var(--sp-focus, var(--wn-main, #6ee787));
+}
+.ua-overlay[data-step="gear"] :is(.ua-stage, .ua-hint, .ua-place) { display: none; }
+
+/* ── The PC ───────────────────────────────────────────────── */
+.fg-pic {
+  --side: min(640px, calc(64dvh * var(--xe-vp, 1)));
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.fg-case {
+  position: relative;
+  width: min(100% - 22px, var(--side));   /* the frame is drawn round it */
+  margin: 11px;
+  aspect-ratio: 1;
+  border-radius: 26px;
+  background: #0a0b0e;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 0 0 10px #17191e, 0 0 0 11px rgba(255, 255, 255, 0.12), 0 26px 60px rgba(3, 4, 10, 0.55);
+}
+.fg-canvas { display: block; width: 100%; height: 100%; border-radius: inherit; }
+/* The pump's own page, on the screen the drawing leaves black. */
+.fg-glass { position: absolute; top: var(--y); left: var(--x); width: var(--w); aspect-ratio: 1; overflow: hidden; border-radius: 6%; background: #000; transform: translate(-50%, -50%); }
+.fg-glass.is-round { border-radius: 50%; }
+.fg-glass > iframe { display: block; border: 0; transform: scale(var(--fit, 0)); transform-origin: 0 0; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+.fg-glass.is-in > iframe { opacity: 1; }
+
+.fg-caption { display: grid; justify-items: center; margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; text-align: center; color: var(--fg-text); }
+
+/* What the pump shows now: the lines lie on each other, one shown. */
+.fg-face-label { font-size: 13px; color: var(--fg-muted); }
+.fg-face { grid-area: 2 / 1; opacity: 0; text-wrap: balance; transition: opacity 0.18s ease; }
+.fg-face.is-on { opacity: 1; transition: opacity 0.24s ease 0.2s; }   /* after the one before is gone */
+
+/* The lights on the desk: a keyboard, its light spilling from under dark keys and through their letters. */
+.fg-keys { container-type: inline-size; display: grid; gap: 1cqw; width: min(100%, 720px); padding: 2.6cqw; box-sizing: border-box; border-radius: 14px; background: linear-gradient(#2c2f36, #15171b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 26px 60px rgba(3, 4, 10, 0.55); }
+.fg-keyrow { display: flex; gap: 1cqw; }
+.fg-key { --key: #2c3044; display: grid; place-items: center; flex: var(--wide, 1) 1 0; min-width: 0; height: 5.3cqw; border-radius: 0.9cqw; background: linear-gradient(#30333b, #1b1d22); box-shadow: inset 0 0.2cqw 0 rgba(255, 255, 255, 0.09), 0 0 0.5cqw 0.22cqw var(--key), 0 0 2cqw 0.2cqw var(--key); color: color-mix(in srgb, var(--key) 78%, white); font-family: inherit; font-size: calc(2.1cqw * var(--xe-cu, 1)); font-style: normal; font-weight: 600; line-height: 1; }
+
+/* ── The switches ─────────────────────────────────────────── */
+.fg-rows { display: grid; gap: 8px; margin-top: clamp(12px, calc(2vh * var(--xe-vp, 1)), 20px); }
+.fg-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fg-well);
+  color: var(--fg-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+.fg-row:hover { background: var(--fg-hover); }
+.fg-row:focus-visible { outline: 2px solid var(--fg-focus); outline-offset: 2px; }
+.fg-words { display: grid; flex: 1; gap: 3px; min-width: 0; }
+.fg-name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.fg-name b { font-size: 16.5px; font-weight: 700; }
+.fg-beta { padding: 1px 7px; border-radius: 6px; background: var(--fg-hover); font-size: 12.5px; font-weight: 600; color: var(--fg-muted); }
+.fg-line { font-size: 14px; line-height: 1.4; color: var(--fg-muted); overflow-wrap: anywhere; }
+.fg-row.is-on .fg-line { color: var(--fg-text); }
+/* All a row can say lies in one place, one shown: no switch moves under a finger. */
+.fg-lines { display: grid; }
+.fg-lines > * { grid-area: 1 / 1; }
+.fg-room { visibility: hidden; }
+.fg-knob { position: relative; flex: none; width: 46px; height: 28px; border-radius: 14px; background: rgba(140, 144, 160, 0.42); transition: background 0.18s ease; }
+.fg-knob::after { content: ""; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.fg-row.is-on .fg-knob { background: var(--wn-main); }
+.fg-row.is-on .fg-knob::after { transform: translateX(18px); }
+.fg-row.is-busy { cursor: progress; }
+
+/* ── Bit's card ───────────────────────────────────────────── */
+.fg-card { margin-top: 14px; }
+.bm-card:has(.fg-card) .bm-foot { padding-right: 18px; }   /* Done ends where the rows do */
+.fg-card .fg-pic { --side: min(300px, calc(34vh * var(--xe-vp, 1))); gap: 8px; }
+.fg-card .fg-rows { margin-top: 12px; }
+@media (min-width: 900px) {
+  .bm-card.is-open:has(.fg-card) { width: min(820px, calc(calc(100vw * var(--xe-vp, 1)) - 48px)); }
+  .fg-card { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: center; gap: 20px; }
+}
+
+/* An Edge, or a window as short: everything a little closer. */
+@media (max-height: 760px) and (min-width: 901px) {
+  .ua-overlay .fg-pic { --side: min(560px, calc(76dvh * var(--xe-vp, 1))); }
+  .fg-row { min-height: 56px; padding: 9px 12px; }
+}
+@media (max-width: 900px) {
+  .ua-overlay .fg-pic { --side: min(260px, calc(34dvh * var(--xe-vp, 1))); }
+  .fg-caption { font-size: 14px; }
+  .fg-card .fg-pic { --side: min(210px, calc(26vh * var(--xe-vp, 1))); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fg-glass > iframe, .fg-face, .fg-face.is-on, .fg-knob, .fg-knob::after, .fg-row { transition: none; }
+}

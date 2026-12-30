@@ -3418,6 +3418,9 @@
   const NZXT_SHAPES = Object.freeze({ circle: 'round', square: 'square' });
   // A side this much longer than the other is a wide (or tall) screen.
   const WIDE = 1.15;
+  // Round glass is always as wide as it is tall: a few pixels off, and it is a panel (iCUE's 5"
+  // module standing up is 624x696, too near a square to be "wide", and not round).
+  const ROUND_SLACK = 2;
   // The programs whose screens are round unless they say otherwise.
   const ROUND_BY_DEFAULT = Object.freeze(['icue', 'cam', 'direct']);
 
@@ -3433,7 +3436,7 @@
     if (w > h * WIDE || h > w * WIDE) return 'wide';
     const told = nzxt && Object.hasOwn(NZXT_SHAPES, nzxt.shape) ? NZXT_SHAPES[nzxt.shape] : '';
     if (told) return told;
-    return ROUND_BY_DEFAULT.includes(via) ? 'round' : 'square';
+    return ROUND_BY_DEFAULT.includes(via) && Math.abs(w - h) <= ROUND_SLACK ? 'round' : 'square';
   }
 
   /**

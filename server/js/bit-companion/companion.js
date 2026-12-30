@@ -232,8 +232,9 @@
 
   // Desktop widgets offered once to a dashboard-only install (first-run/desk-offer.js): only the app draws them.
   if (window.__XENON_NATIVE__ === true && !(typeof isLayerPage === 'function' && isLayerPage())) load(['js/first-run/desk-offer.js']);
-  // What Xenon can do, one tip at a time over the first weeks (first-run/tips.js): on the PC's own dashboard.
-  if (!window.__xenonRemote && !(typeof isLayerPage === 'function' && isLayerPage())) load(['js/first-run/tips.js']);
+  // What Xenon can do, one tip at a time over the first weeks (first-run/tips.js), and once what this PC's
+  // hardware can do (first-run/gear-offer.js): on the PC's own dashboard.
+  if (!window.__xenonRemote && !(typeof isLayerPage === 'function' && isLayerPage())) load(['js/first-run/tips.js', 'js/first-run/gear.js', 'js/first-run/gear-offer.js']);
 
   // The signs it holds up (signals.js, signs.js on the shared table bit-signs.js) the timer it waits on (timer-now.js), the microphone (mic-now.js) and the one thing it tells a day (day.js) from the start, with their styles and the pocket's,
   // its extras (perks.js), its room's rows for the other screens (room-desk.js), the bar pictures (bar-pick.js), a tap's key (tap-key.js,

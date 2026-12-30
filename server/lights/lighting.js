@@ -105,8 +105,10 @@ const {
   setExternalDeviceOptIn, setExternalRuntime, closeNative,
 } = require('./configure.js');
 
+const { lookAround } = require('./look-around.js');
+
 module.exports = {
-  connect, ensureConnected, disconnect, enumerate, boundedReenumerate, writeDevice, releaseAll, getDevices, isConnected, isAvailable, refreshAvailability, getLastError,
+  lookAround, connect, ensureConnected, disconnect, enumerate, boundedReenumerate, writeDevice, releaseAll, getDevices, isConnected, isAvailable, refreshAvailability, getLastError,
   getBatteryLevels,
   onSystem, onAudio, onStatus, onEvent,
   setManualColor, clearManual, setDeckReaction, clearDeckReaction, setAnimation, setDeviceMode, setAlbumColor, clearAlbum, setPumpRing, applyConfig, setEffectEnabled, setEnabled, getStatus, getConfig,
