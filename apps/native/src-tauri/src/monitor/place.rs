@@ -62,6 +62,24 @@ pub(super) fn monitor_rect(monitor: &Monitor) -> MonitorRect {
     }
 }
 
+/// How far down its screen a bar at the top reaches, in the units of `monitor_rect`:
+/// the Mac's menu bar, a taskbar or a panel moved up there. 0 without one.
+pub(super) fn top_bar(monitor: &Monitor) -> f64 {
+    let bar = f64::from(monitor.work_area().position.y - monitor.position().y);
+    #[cfg(target_os = "macos")]
+    let bar = bar / monitor.scale_factor().max(1.0);
+    bar.clamp(0.0, monitor_rect(monitor).h / 2.0)
+}
+
+/// The kiosk's own place: the whole screen. On a Mac it starts under the menu bar, which
+/// macOS draws over every window on every screen: it cut the clock at the top. A menu bar
+/// that hides by itself takes no room, and the kiosk fills the screen.
+fn kiosk_rect(monitor: &Monitor) -> MonitorRect {
+    let rect = monitor_rect(monitor);
+    let top = if cfg!(target_os = "macos") { top_bar(monitor) } else { 0.0 };
+    MonitorRect { y: rect.y + top, h: rect.h - top, ..rect }
+}
+
 #[cfg(target_os = "macos")]
 pub(super) fn point(x: f64, y: f64) -> tauri::Position {
     tauri::Position::Logical(tauri::LogicalPosition::new(x, y))
@@ -103,7 +121,7 @@ pub(super) fn extent(w: f64, h: f64) -> tauri::Size {
 /// (the case the topology check exists for) without ever stealing focus from
 /// another app.
 pub(super) fn place_on_edge(window: &WebviewWindow, edge: &Monitor, focus: bool) {
-    let rect = monitor_rect(edge);
+    let rect = kiosk_rect(edge);
     restore_quietly(window);
     let _ = window.set_fullscreen(false);
     // Enforce the kiosk chrome: borderless and hidden from the taskbar/Alt-Tab, so
@@ -164,7 +182,7 @@ pub(super) fn wait_until_on(window: &WebviewWindow, monitor: &Monitor) -> bool {
 /// being moved into a Space of its own.
 #[cfg(target_os = "macos")]
 fn enter_borderless_fullscreen(window: &WebviewWindow, monitor: &Monitor) {
-    let rect = monitor_rect(monitor);
+    let rect = kiosk_rect(monitor);
     let _ = window.set_size(extent(rect.w, rect.h));
     // Position again AFTER the resize: growing a window near a screen edge can
     // let AppKit nudge it back inside the previous frame.

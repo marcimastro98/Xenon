@@ -4,7 +4,7 @@ use std::sync::atomic::Ordering;
 use tauri::{LogicalSize, Manager, Monitor, WebviewWindow};
 use crate::layers::return_button;
 use crate::prefs::Placement;
-use super::{DRIVER, extent, find_edge, HOME_BTN_DIAMETER, HOME_BTN_TOP_MARGIN, HOME_MODE, monitor_rect, place_windowed_on, point, primary_or_first, VISIT};
+use super::{DRIVER, extent, find_edge, HOME_BTN_DIAMETER, HOME_BTN_TOP_MARGIN, HOME_MODE, monitor_rect, place_windowed_on, point, primary_or_first, top_bar, VISIT};
 use super::pick::chosen_monitor;
 use super::screens::{current_of, placement_cache, PlacementCache};
 use super::target::place_now;
@@ -53,14 +53,9 @@ fn home_screen(window: &WebviewWindow, cache: &PlacementCache) -> Option<Monitor
 /// windows out of (the one under the disc would stick out of it), or a taskbar moved there.
 fn disc_on(screen: &Monitor) -> Option<([f64; 4], f64)> {
     let rect = monitor_rect(screen);
-    let bar = f64::from(screen.work_area().position.y - screen.position().y);
     // The Mac counts in points, which are already at the screen's scale.
-    let (scale, top) = if cfg!(target_os = "macos") {
-        (1.0, bar / screen.scale_factor().max(1.0))
-    } else {
-        (screen.scale_factor(), bar)
-    };
-    let top = rect.y + top.clamp(0.0, rect.h / 2.0);
+    let scale = if cfg!(target_os = "macos") { 1.0 } else { screen.scale_factor() };
+    let top = rect.y + top_bar(screen);
     return_button::home_frame([rect.x, top, rect.x + rect.w, rect.y + rect.h], scale).map(|frame| (frame, scale))
 }
 

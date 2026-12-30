@@ -73,7 +73,7 @@ use foreground::{kiosk_has_foreground, raise_quietly, xenon_has_foreground};
 use foreground::clear_stuck_topmost;
 use initial::{place_fullscreen_on, place_windowed_on, primary_or_first};
 pub use initial::{initial_screen_name, initial_window, opens_waiting_for_edge};
-use place::{extent, monitor_rect, place_on_edge, point};
+use place::{extent, monitor_rect, place_on_edge, point, top_bar};
 use repin::{move_back_quietly, Repin, repin_action, should_log_repin, slept};
 pub use visibility::{apply_rdp_hide_now, hide_window};
 use visibility::{is_remote_session, show_for, show_window};
