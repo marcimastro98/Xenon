@@ -29,6 +29,7 @@ test('the page may read anything and write only what a first run writes', () => 
   for (const ok of ['/settings', '/api/bit/hatch', '/api/bit/prefs', '/api/bit/name', '/api/usage/mark']) assert.equal(post(ok), true, ok);
   for (const no of ['/startup/auto-open', '/api/update/apply', '/api/bit/reset', '/deck/run']) assert.equal(post(no), false, no);
   assert.equal(post('/actions/run', '{"type":"layerPlace","widget":"tasks"}'), true);
+  assert.equal(post('/actions/run', '{"type":"widgetOption","widget":"my-neon"}'), true);
   assert.equal(post('/actions/run', '{"type":"launch","note":"\\"type\\":\\"layerPlace\\""}'), false, 'the type is read, not searched for');
   assert.equal(post('/actions/run', 'not json'), false);
   assert.equal(post('/settings', '{}', 'http://127.0.0.1:3030'), false, 'never another server');
@@ -39,8 +40,8 @@ const bitAfter = () => ({ hatched: true, setup: true, met: true, name: 'Nova', p
 const good = () => ({
   stages: [{ name: '1-where', open: '' }, { name: '4-birth', want: 'birth', open: 'birth' }, { name: '5-dashboard', open: '' }],
   handoff: { gapMs: 16, over: [] },
-  after: { usageMode: 'dashboard', firstRun: false, bit: bitAfter() },
-  reload: { usageMode: 'dashboard', firstRun: false, bit: bitAfter() },
+  after: { usageMode: 'both', firstRun: false, bit: bitAfter() },
+  reload: { usageMode: 'both', firstRun: false, bit: bitAfter() },
   posts: ['mode.dashboard', 'preset.gaming', 'ask', 'how', 'what'].map((id) => `/api/usage/mark {"id":"start.${id}"}`),
   hubCalls: ['GET /bit/items', 'POST /bit/hatch'],
   errors: [],
@@ -75,7 +76,7 @@ test('each thing that can go wrong is named', () => {
   assert.match(said((s) => { s.handoff = { gapMs: null, over: [] }; }), /never gave way to Bit's birth/);
   assert.match(said((s) => { s.handoff.over.push('bm-card: Write to me'); }), /over Bit's birth: bm-card: Write to me/);
   assert.match(said((s) => { s.reload.firstRun = true; }), /reload: the first run is on screen again/);
-  assert.match(said((s) => { s.after.usageMode = ''; }), /after: usageMode is "", not dashboard/);
+  assert.match(said((s) => { s.after.usageMode = ''; }), /after: usageMode is "", not both/);
   assert.match(said((s) => { s.after.bit.met = false; }), /after: that its birth opened is not remembered/);
   assert.match(said((s) => { s.after.bit.hatched = false; }), /after: the egg did not hatch on its tap/);
   assert.match(said((s) => { s.after.bit.setup = false; }), /after: the talk is not marked done/);

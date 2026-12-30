@@ -1,0 +1,14 @@
+{
+  "api": 1,
+  "id": "my-drink",
+  "name": "PC drink",
+  "version": "1.0.0",
+  "author": "Xenon",
+  "description": "A glass your PC drinks from: the harder it works, the emptier it gets, and it fills up again when it rests. Tap it for a refill.",
+  "entry": "index.html",
+  "streams": ["system"],
+  "options": [
+    { "id": "color", "kind": "color", "label": { "en": "Drink", "it": "Bibita", "es": "Bebida", "fr": "Boisson", "de": "Getränk", "pt": "Bebida", "nl": "Drankje", "ru": "Напиток", "ja": "飲み物", "ko": "음료", "zh": "饮料" }, "default": "#ff7a2f" },
+    { "id": "number", "kind": "toggle", "label": { "en": "Show the number", "it": "Mostra il numero", "es": "Mostrar el número", "fr": "Afficher le nombre", "de": "Zahl anzeigen", "pt": "Mostrar o número", "nl": "Getal tonen", "ru": "Показывать число", "ja": "数字を表示", "ko": "숫자 표시", "zh": "显示数字" }, "default": true }
+  ]
+}

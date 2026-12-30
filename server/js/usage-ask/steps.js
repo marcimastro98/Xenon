@@ -10,7 +10,7 @@
 
 (() => {
   const STYLES = ['components/UsageAsk/UsageAskPreset.css', 'components/UsageAsk/UsageAskPhone.css'];
-  const SCRIPTS = ['shared/src/starter-presets.js', 'js/first-run/gear.js', 'js/usage-ask/gear-step.js', 'js/usage-ask/preset-step.js', 'js/usage-ask/phone-step.js'];
+  const SCRIPTS = ['shared/src/starter-presets.js', 'js/first-run/gear.js', 'js/usage-ask/gear-step.js', 'js/first-run/first-make.js', 'js/usage-ask/preset-step.js', 'js/usage-ask/phone-step.js'];
   const BACK = 'back';
   // The most a quick Continue waits for the layouts' own scripts. Long on purpose: the wait ends the
   // moment they load (or fail), and on a slow first start (the antivirus reading every new file) 2 s
@@ -103,6 +103,26 @@
     } else if (over || !I) open(); else I.whenIdle(open, { priority: I.PRIORITY.message, maxTries: Infinity });
   }
 
+  // "Widgets only": the first widget of one's own goes on the desktop, and this page waits for it before it
+  // leaves (js/first-run/first-make.js). Null where it was shown already or cannot be; else what starts it once
+  // Bit is born, and settles when it is over.
+  async function deskMake() {
+    const Make = window.XenonFirstMake;
+    const seen = await window.XenonHints?.seen();
+    if (!Make || !seen || seen.includes('make') || window.__XENON_NATIVE_CAPS__?.layers !== true) return null;
+    Make.hold();
+    return () => new Promise((over) => {
+      const start = async () => {
+        const up = await window.XenonHints.once('make', () => Make.open({ preset: chosen, dash: false, onClose: over }));
+        if (!up) { Make.letGo(); over(); }
+      };
+      const born = () => window.BitCompanion?.meeting?.() !== true;
+      if (born()) { start(); return; }
+      const closed = () => { if (born()) { removeEventListener('xenon-bit-birth', closed); start(); } };
+      addEventListener('xenon-bit-birth', closed);
+    });
+  }
+
   // The steps after the question, with Back: it returns to the step before, and from the first
   // to the question, which is `null`. The dots count the steps planned when the question was
   // answered, so they never shrink. kit: { tr, el, total, gearDue, keyDue, key(back), phoneDue, onPaired(preset),
@@ -171,5 +191,5 @@
     if (picked.deck) window.StarterPage?.seedDeck(picked.id, layout.pages[0].id).catch((err) => console.warn('[usage-ask] Deck keys not placed:', err));
   }
 
-  window.UsageAskSteps = { prepare, walk, apply, gearDue, finishGear };
+  window.UsageAskSteps = { prepare, walk, apply, gearDue, finishGear, deskMake, preset: () => chosen };
 })();

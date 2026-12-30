@@ -1,0 +1,30 @@
+/* A dark board with glass tubes on it. The board is always dark, on a light theme too: neon is light. */
+:root { --neon: #ff4fa3; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+
+#sign {
+  position: relative; display: block; width: 100%; height: 100%;
+  border: 0; border-radius: 14px; cursor: pointer;
+  background: radial-gradient(120% 90% at 50% 45%, #1b1722, #0c0a10 75%);
+}
+#sign:focus-visible { outline: 2px solid var(--neon); outline-offset: -4px; }
+#tubes { position: absolute; inset: 5%; width: 90%; height: 90%; overflow: visible; }
+
+/* One letter: the glass, the light around it, the bright gas inside. The glow is many wide lines at low
+   opacity (widget.js), not a filter: it costs nothing to keep on. */
+.tube { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.glass { stroke: #3a3542; stroke-width: 1.5; }
+.lit { opacity: 0; }
+.is-on .lit { opacity: 1; }
+.halo { stroke: var(--neon); opacity: 0.036; }
+.gas { stroke: var(--neon); stroke-width: 1.7; }
+.core { stroke: #fff; stroke-width: 0.7; opacity: 0.86; }
+
+/* Switched on, a tube catches: twice on and off, then it stays. One letter after the other. */
+.is-on .lit { animation: catch 620ms steps(1, end) calc(var(--i) * var(--gap)) backwards; }
+@keyframes catch { 0% { opacity: 0; } 12% { opacity: 0.9; } 22% { opacity: 0.1; } 45% { opacity: 1; } 55% { opacity: 0.35; } 70% { opacity: 1; } }
+/* A tired one, now and then (widget.js): only while somebody can see it. */
+.is-on .lit.is-tired { animation: tired 900ms steps(1, end); }
+@keyframes tired { 0%, 30%, 52% { opacity: 1; } 18%, 44% { opacity: 0.25; } 60% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .is-on .lit, .is-on .lit.is-tired { animation: none; } }

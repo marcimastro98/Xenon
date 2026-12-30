@@ -1,0 +1,14 @@
+{
+  "api": 1,
+  "id": "my-neon",
+  "name": "Neon sign",
+  "version": "1.0.0",
+  "author": "Xenon",
+  "description": "Your own words as a neon sign. Tap it to switch it off and on. The letters are drawn as tubes in glyphs.js: change them, or add your own.",
+  "entry": "index.html",
+  "size": "wide",
+  "options": [
+    { "id": "words", "kind": "text", "label": { "en": "Words", "it": "Parole", "es": "Palabras", "fr": "Mots", "de": "Wörter", "pt": "Palavras", "nl": "Woorden", "ru": "Слова", "ja": "ことば", "ko": "글자", "zh": "文字" }, "default": "HELLO" },
+    { "id": "color", "kind": "color", "label": { "en": "Color", "it": "Colore", "es": "Color", "fr": "Couleur", "de": "Farbe", "pt": "Cor", "nl": "Kleur", "ru": "Цвет", "ja": "色", "ko": "색", "zh": "颜色" }, "default": "#ff4fa3" }
+  ]
+}

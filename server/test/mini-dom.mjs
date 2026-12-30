@@ -217,13 +217,17 @@ export function makeDom() {
 
   // Descendant selectors of class / tag / #id / [attr] / [attr="v"] tokens.
   // Enough for every selector these modules use, and small enough to read. Also `:not(x, y)`
-  // and `:disabled`: the Bit's room asks for the cards and buttons a tap can still change.
+  // and `:disabled`, `:checked`: the Bit's room asks for the cards and buttons a tap can still change.
   function matches(node, part) {
     const nots = [];
     let rest = part.replace(/:not\(([^)]*)\)/g, (_, inner) => { nots.push(inner); return ''; });
     if (rest.includes(':disabled')) {
       if (!node.disabled) return false;
       rest = rest.replace(/:disabled/g, '');
+    }
+    if (rest.includes(':checked')) {
+      if (!node.checked) return false;
+      rest = rest.replace(/:checked/g, '');
     }
     if (nots.some((inner) => inner.split(',').some((one) => matches(node, one.trim())))) return false;
     const tokens = rest.match(/\[[^\]]+\]|[.#]?[\w-]+/g) || [];

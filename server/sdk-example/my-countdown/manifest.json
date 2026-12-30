@@ -1,0 +1,15 @@
+{
+  "api": 1,
+  "id": "my-countdown",
+  "name": "Countdown",
+  "version": "1.0.0",
+  "author": "Xenon",
+  "description": "How long until the day you are waiting for, on cards that turn. Write what it is and its date, as 2027-06-30; with no date it counts to the next Saturday.",
+  "entry": "index.html",
+  "size": "wide",
+  "options": [
+    { "id": "words", "kind": "text", "label": { "en": "What you wait for", "it": "Cosa aspetti", "es": "Qué esperas", "fr": "Ce que tu attends", "de": "Worauf du wartest", "pt": "O que você espera", "nl": "Waar je op wacht", "ru": "Чего вы ждёте", "ja": "待っていること", "ko": "기다리는 일", "zh": "你在等什么" }, "default": "" },
+    { "id": "day", "kind": "text", "label": { "en": "Date (2027-06-30)", "it": "Data (2027-06-30)", "es": "Fecha (2027-06-30)", "fr": "Date (2027-06-30)", "de": "Datum (2027-06-30)", "pt": "Data (2027-06-30)", "nl": "Datum (2027-06-30)", "ru": "Дата (2027-06-30)", "ja": "日付 (2027-06-30)", "ko": "날짜 (2027-06-30)", "zh": "日期 (2027-06-30)" }, "default": "" },
+    { "id": "color", "kind": "color", "label": { "en": "Color", "it": "Colore", "es": "Color", "fr": "Couleur", "de": "Farbe", "pt": "Cor", "nl": "Kleur", "ru": "Цвет", "ja": "色", "ko": "색", "zh": "颜色" }, "default": "#ffb02e" }
+  ]
+}

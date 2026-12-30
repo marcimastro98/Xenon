@@ -382,21 +382,6 @@
   const localStreamLoadedAt = Object.create(null);
   const localStreamInflight = Object.create(null);
 
-  // Reference widgets bundled in the app tree (server/sdk-example/), installable
-  // with one tap via POST /sdk/widgets/example. The server holds the
-  // authoritative id→folder allowlist (EXAMPLE_WIDGETS in server.js); these ids
-  // must match it. They install as origin 'builtin' — usable and updatable, but
-  // never re-exportable as the user's own work.
-  // `desc` mirrors each package's manifest description verbatim — an installed
-  // package's row shows the manifest text as-is (untranslated), so an example's
-  // row reads identically before and after installing.
-  const EXAMPLES = [
-    { id: 'hello-xenon', name: 'Hello Xenon', desc: 'Reference SDK widget: live clock, CPU/GPU/RAM readout and media keys. Use it as the starting point for your own widget.' },
-    { id: 'teleprompter', name: 'Teleprompter', desc: 'Write a script, play it as big auto-scrolling prompter text. Deck keys control play/pause, speed and reset; in the minimal topbar the current line appears in the dynamic island.' },
-    { id: 'github-stars', name: 'GitHub Stars', desc: 'Shows a GitHub repository\'s live star count, as a tile and as a small badge next to the clock. Configure the repo once; it refreshes automatically.' },
-    { id: 'ha-room', name: 'Home Assistant Room', desc: 'Reference SDK widget for Home Assistant: your lights as keys you tap, and a 24-hour trace of your first sensor. Each copy of the tile can show a different room.' },
-  ];
-
   // pkgCache: last /sdk/widgets result ({packages, invalid}); pkgFetchPromise: in-flight /sdk/widgets fetch (shared by callers)
   const fetched = { pkgCache: null, pkgFetchPromise: null };
 
@@ -452,7 +437,7 @@
   // Optional display meta per state ({label, icon, color}) for key.live badges.
   const sdkStateMeta = {};
 
-  const { tiles, expandWrapOf, currentPageId, spanOnPage, fits, ownPage } = window.CustomWidgetPlaces;
+  const { EXAMPLES, tiles, expandWrapOf, currentPageId, spanOnPage, fits, ownPage } = window.CustomWidgetPlaces;
 
   // Store widgets placed on a layer surface (js/layers/layer-host.js) are keyed by the
   // layer id and live only in memory: a layer page never saves sdkWidgets.assign.
@@ -3530,7 +3515,7 @@
     return !!pkg && !grantNeedsReview(pkg) && !addressNeedsFilling(pkg) && sdk().grants && !!sdk().grants[pkg.id];
   }
   /**
-   * Ask for several packages' permissions, one dialog at a time.
+   * Ask for several packages' permissions, one dialog at a time. Settles once all were answered.
    *
    * A package import installs widgets but grants nothing, and until v4.8 the only
    * way to approve one was to place its tile — so a widget that needs no tile (a
@@ -3550,13 +3535,15 @@
       // Re-checked at dequeue time too: approving one can install another's
       // dependency, and re-asking for something already granted is noise.
       .filter((p) => p && !packageGranted(p));
-    const next = () => {
-      const pkg = queue.shift();
-      if (!pkg) return;
-      if (packageGranted(pkg)) { next(); return; }
-      openPermDialog(pkg, null, null, next);
-    };
-    next();
+    return new Promise((asked) => {
+      const next = () => {
+        const pkg = queue.shift();
+        if (!pkg) { asked(); return; }
+        if (packageGranted(pkg)) { next(); return; }
+        openPermDialog(pkg, null, null, next);
+      };
+      next();
+    });
   }
 
   function requestGrant(pkg, onAllow) {

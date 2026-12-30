@@ -9,10 +9,11 @@ import { makeDom } from './mini-dom.mjs';
 
 const CODE = readFileSync(new URL('../js/first-run/first-widget.js', import.meta.url), 'utf8');
 const hints = [];
+const makes = [];
 // The lines that name a button, the others as their keys.
 const LINES = { first_widget_start_line: 'Press {edit} to add one.' };
 
-function page({ available = true, guiding = true, seen = false, bitOff = false } = {}) {
+function page({ available = true, guiding = true, seen = false, made = true, bitOff = false } = {}) {
   const { document } = makeDom();
   document.head = document.createElement('head');
   const timers = new Set();
@@ -53,7 +54,9 @@ function page({ available = true, guiding = true, seen = false, bitOff = false }
     BitAiSwitch: { isOn: () => !bitOff },
     BitApp: { mount: (host) => { host.mounted = true; }, playerFor: () => ({ play() {} }), personal: () => null, sweep() {} },
     XenonInterrupts: { registerOverlay: (sel) => overlays.push(sel), whenIdle: (fn, opts) => idle.push({ fn, opts }), busy: (opts) => state.busy || (state.idle && !opts?.away) || overlays.some((sel) => document.querySelector(sel)) },
-    XenonHints: { once: (id, show) => { hints.push(id); return !seen && show(); } },
+    // `made`: the first widget of one's own was offered already, the guide is what is left.
+    XenonHints: { once: async (id, show) => { if (id === 'make') return !made && show(); hints.push(id); return !seen && show(); } },
+    XenonFirstMake: { open: async (how) => { makes.push(how); return true; } },
   };
   ctx.window = ctx;
   vm.runInNewContext(CODE, ctx);
@@ -68,22 +71,37 @@ function page({ available = true, guiding = true, seen = false, bitOff = false }
     lit: () => document.querySelectorAll('.is-coached'),
   };
 }
-const started = (more) => { const p = page(more); p.idle[0].fn(); return p; };
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+const started = async (more) => { const p = page(more); p.idle[0].fn(); await settle(); return p; };
 
-test('by itself once, when nothing else is on screen, and only while the guide is on', () => {
+test('by itself once, when nothing else is on screen, and only while the guide is on', async () => {
   hints.length = 0;
   const p = page();
   assert.equal(p.root(), null, 'nothing at load: the questions and the birth come first');
   assert.equal(p.idle[0].opts.maxTries, Infinity);
   p.idle[0].fn();
+  await settle();
   assert.deepEqual([p.up(), p.title(), hints], [true, 'first_widget_start', ['edit']]);
-  assert.equal(started({ seen: true }).root(), null);
-  assert.equal(started({ guiding: false }).root(), null);
+  assert.equal((await started({ seen: true })).root(), null);
+  assert.equal((await started({ guiding: false })).root(), null);
   assert.equal(page({ available: false }).ctx.FirstWidget.show(), false, 'no dashboard to edit here');
 });
 
-test('it follows what the person does: Edit dashboard, Add widget, Done, and a word at the end', () => {
-  const p = started();
+test('a widget of their own comes first; the guide after it, and only if they went to the end', async () => {
+  makes.length = 0;
+  const left = await started({ made: false });
+  assert.equal(left.root(), null, 'the guide waits');
+  makes[0].onClose(false);
+  await settle();
+  assert.equal(left.root(), null, 'left halfway: nothing else now');
+  const done = await started({ made: false });
+  makes[1].onClose(true);
+  await settle();
+  assert.equal(done.title(), 'first_widget_start');
+});
+
+test('it follows what the person does: Edit dashboard, Add widget, Done, and a word at the end', async () => {
+  const p = await started();
   assert.deepEqual([...p.lit()], [p.edit]);
   p.edits(true);
   assert.deepEqual([p.title(), ...p.lit()], ['first_widget_add', p.addChip]);
@@ -96,30 +114,30 @@ test('it follows what the person does: Edit dashboard, Add widget, Done, and a w
   assert.deepEqual([p.root(), p.lit().length, p.timers.size], [null, 0, 0], 'gone, with its light and its clock');
 });
 
-test('the first time the editor shows only what the guide speaks of, and all of it once Bit is gone', () => {
-  const p = started();
+test('the first time the editor shows only what the guide speaks of, and all of it once Bit is gone', async () => {
+  const p = await started();
   const calm = () => p.document.body.classList.contains('is-first-edit');
   assert.equal(calm(), false, 'nothing to quieten before the editor is open');
   p.edits(true);
   assert.equal(calm(), true);
   p.root().querySelector('.bm-quiet').click();
   assert.equal(calm(), false, 'closed by hand: every tool is back');
-  const q = started();
+  const q = await started();
   q.edits(true);
   q.edits(false);
   assert.equal(calm() || q.document.body.classList.contains('is-first-edit'), false, 'out of the editor');
 });
 
-test('a page that was full: the widget is on a new one, and it says so', () => {
-  const p = started();
+test('a page that was full: the widget is on a new one, and it says so', async () => {
+  const p = await started();
   p.edits(true);
   p.tile(p.newPage());
   p.look();
   assert.equal(p.line(), 'first_widget_page_line');
 });
 
-test('a tile taken away first, or put in a tab, does not hide the one that is added', () => {
-  const p = started();
+test('a tile taken away first, or put in a tab, does not hide the one that is added', async () => {
+  const p = await started();
   const weather = p.tile(p.first, 'weather');
   p.edits(true);
   weather.remove();
@@ -130,8 +148,8 @@ test('a tile taken away first, or put in a tab, does not hide the one that is ad
   assert.equal(p.title(), 'first_widget_done', 'the same one, added again');
 });
 
-test('a page whose tiles cannot be dragged: it does not say to drag', () => {
-  const p = started();
+test('a page whose tiles cannot be dragged: it does not say to drag', async () => {
+  const p = await started();
   p.first.classList.add('grid-stack', 'grid-stack-static');
   p.edits(true);
   p.tile(p.first);
@@ -139,8 +157,8 @@ test('a page whose tiles cannot be dragged: it does not say to drag', () => {
   assert.equal(p.line(), 'first_widget_placed_line');
 });
 
-test('the button it names is set apart, in the language of now', () => {
-  const p = started();
+test('the button it names is set apart, in the language of now', async () => {
+  const p = await started();
   assert.equal(p.root().querySelector('.bm-line strong').textContent, 'layout_customize');
   assert.ok(p.line().includes('Press ') && !p.line().includes('{'), p.line());
   p.document.documentElement.lang = 'it';
@@ -150,8 +168,8 @@ test('the button it names is set apart, in the language of now', () => {
   assert.deepEqual([p.title(), p.root().getAttribute('aria-label')], ['Questa è la tua dashboard', 'Questa è la tua dashboard']);
 });
 
-test('it steps aside for a window over the dashboard and comes back after it', () => {
-  const p = started();
+test('it steps aside for a window over the dashboard and comes back after it', async () => {
+  const p = await started();
   p.edits(true);
   p.state.busy = true;
   p.look();
@@ -166,15 +184,15 @@ test('it steps aside for a window over the dashboard and comes back after it', (
   assert.equal(p.up(), false, 'Settings is a window too');
 });
 
-test('while it is up the other cards wait, and it never waits for itself', () => {
-  const p = started();
+test('while it is up the other cards wait, and it never waits for itself', async () => {
+  const p = await started();
   assert.equal(p.ctx.XenonInterrupts.busy(), true);
   p.look();
   assert.equal(p.up(), true);
 });
 
-test('Not now closes it, and pressing Edit dashboard later takes it up from there', () => {
-  const p = started();
+test('Not now closes it, and pressing Edit dashboard later takes it up from there', async () => {
+  const p = await started();
   p.root().querySelector('.bm-quiet').click();
   assert.deepEqual([p.root(), p.timers.size], [null, 0]);
   p.document.body.classList.add('layout-editing');
@@ -182,28 +200,28 @@ test('Not now closes it, and pressing Edit dashboard later takes it up from ther
   assert.equal(p.title(), 'first_widget_add');
 });
 
-test('nobody at the screen: it goes by itself; the way in found elsewhere: nothing left to say', () => {
-  const p = started();
+test('nobody at the screen: it goes by itself; the way in found elsewhere: nothing left to say', async () => {
+  const p = await started();
   p.look(121000);
   assert.equal(p.root(), null);
-  const away = started();
+  const away = await started();
   away.state.idle = true;
   away.look(121000);
   assert.equal(away.root(), null, 'a screen gone idle is not a window: it does not wait there for hours');
-  const q = started();
+  const q = await started();
   q.state.guiding = false; // the rail's own handle closed it
   q.look();
   assert.equal(q.root(), null);
 });
 
-test('a keyboard on it goes to the button it spoke of; with Bit off there is no face', () => {
-  const p = started();
+test('a keyboard on it goes to the button it spoke of; with Bit off there is no face', async () => {
+  const p = await started();
   p.root().querySelector('.bm-quiet').focus();
   let stopped = false;
   p.root().dispatchEvent({ type: 'keydown', key: 'Escape', stopPropagation: () => { stopped = true; } });
   assert.deepEqual([p.root(), p.document.activeElement, stopped], [null, p.edit, true], 'and edit mode does not end with it');
-  assert.ok(started().root().querySelector('.bm-bit').mounted);
-  assert.equal(started({ bitOff: true }).root().querySelector('.bm-bit'), null);
+  assert.ok((await started()).root().querySelector('.bm-bit').mounted);
+  assert.equal((await started({ bitOff: true })).root().querySelector('.bm-bit'), null);
 });
 
 test('its place: beside a rail, over or under a bar, never on the button nor off the screen', () => {

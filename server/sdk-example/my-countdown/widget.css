@@ -1,0 +1,35 @@
+/* Four cards that turn, like a station board. The color is the person's; the rest is the theme's. */
+:root { --text: #f0f3f1; --card: #1a1c20; --card-top: #24272c; --digit: #ffb02e; }
+:root[data-appearance='light'] { --card: #24262b; --card-top: #30333a; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; color: var(--text); font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
+#count { display: flex; flex-direction: column; justify-content: center; gap: min(4vh, 3vw); width: 100%; height: 100%; padding: 4%; text-align: center; }
+#words { font-size: clamp(14px, min(9vw, 15vh), 54px); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#words:empty { display: none; }
+#when { font-size: clamp(12px, min(3.8vw, 6vh), 20px); opacity: 0.72; }
+#cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5%; }
+
+.unit { min-width: 0; }
+.flap {
+  position: relative; display: grid; place-items: center; height: clamp(40px, min(21vw, 38vh), 170px); border-radius: 10%/14%;
+  background: linear-gradient(var(--card-top) 50%, var(--card) 50%); perspective: 400px;
+  color: var(--digit); font-size: clamp(24px, min(13vw, 25vh), 104px); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1;
+}
+.flap::after { content: ''; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; background: rgb(0 0 0 / 0.45); }
+/* A hundred days or more: their card is wider. */
+.is-long > #cards { grid-template-columns: 1.6fr repeat(3, 1fr); }
+.is-long .flap { font-size: clamp(18px, min(10.5vw, 25vh), 92px); }
+.is-longer .flap { font-size: clamp(16px, min(9vw, 25vh), 84px); }
+.label { margin-top: 6px; font-size: clamp(12px, min(3.4vw, 5.4vh), 17px); opacity: 0.72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* The number that changes drops in from above; the others stand still. */
+.flap > span.is-new { animation: drop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+@keyframes drop { from { transform: translateY(-38%) rotateX(70deg); opacity: 0; } }
+
+#count.is-day #cards, #count.is-day #when { display: none; }
+#count.is-day #words { color: var(--digit); font-size: clamp(20px, min(13vw, 26vh), 96px); animation: party 700ms steps(8, end) 4 alternate; }
+@keyframes party { to { transform: scale(1.06) rotate(-1.5deg); } }
+
+/* A flat tile: the words beside the cards' own line would not fit, so they go smaller. */
+@media (max-height: 150px) { #when { display: none; } #words { -webkit-line-clamp: 1; } }
+@media (prefers-reduced-motion: reduce) { .flap > span.is-new, #count.is-day #words { animation: none; } }

@@ -113,6 +113,18 @@ test('a "widgets only" first run waits for the end of the birth of Bit before th
   assert.equal(first.shell.leaving(), true, 'the stage stays until the page is gone');
 });
 
+test('it waits for the first widget of their own too, and leaves when that is over', () => {
+  const first = boot({ search: '?shell=main', layers: { enabled: true, widgets: [W()] }, settings: { usageMode: 'widgets' } });
+  let holding = true;
+  first.ctx.window.XenonFirstMake = { holds: () => holding };
+  first.shell.sync();
+  first.fire('xenon-bit-birth');
+  assert.deepEqual(first.replaced, [], 'Bit is born, the widget comes next');
+  holding = false;
+  first.fire('xenon-first-make');
+  assert.deepEqual(first.replaced, ['/?shell=main']);
+});
+
 test('the picture of an attached app stays out of the spec, which travels in an address', () => {
   const icon = 'data:image/png;base64,AAAA';
   const { shell } = boot();

@@ -396,6 +396,35 @@ test("widgets in the app's own window with Bit's birth due: it melts into that s
   assert.ok(!d.timers.some((t) => t.ms === 4000), 'the page leaves when the stage does (layers-shell.js)');
 });
 
+test("widgets in the app's own window: the page waits for the first widget of their own, after Bit's birth", async () => {
+  const start = async ({ seen = [], opens = true }) => {
+    const d = load({ search: '?shell=main', presets: true });
+    const steps = [];
+    let meeting = true;
+    const told = [];
+    d.ctx.addEventListener = (type, fn) => { if (type === 'xenon-bit-birth') told.push(fn); };
+    d.ctx.BitCompanion = { meeting: () => meeting };
+    d.ctx.XenonHints = { seen: async () => seen, once: async (_id, show) => show() };
+    d.ctx.XenonFirstMake = { hold: () => steps.push('hold'), letGo: () => steps.push('let go'), open: async (how) => { steps.push('open'); assert.deepEqual([how.dash, how.preset], [false, 'gaming']); return opens; } };
+    d.U.maybeStart();
+    pick(d, 'widgets');
+    await go(d);
+    await settle(40);
+    [...d.document.querySelectorAll('[data-preset]')].find((c) => c.dataset.preset === 'gaming').click();
+    await go(d);
+    await settle(80);
+    const before = steps.slice();
+    assert.equal(rows(d).length, 0, 'the dialog gave way');
+    meeting = false;
+    told.forEach((fn) => fn());
+    await settle(20);
+    return [before, steps];
+  };
+  assert.deepEqual(await start({}), [['hold'], ['hold', 'open']], 'held before the mode is saved, opened once Bit is born');
+  assert.deepEqual(await start({ opens: false }), [['hold'], ['hold', 'open', 'let go']], 'it could not open: the page is let go');
+  assert.deepEqual(await start({ seen: ['make'] }), [[], []], 'shown once already');
+});
+
 test("dashboard and both in the app's own window still melt into the dashboard", async () => {
   for (const mode of ['dashboard', 'both']) {
     const d = load({ search: '?shell=main', displays: [MAIN, SIDE] });
@@ -693,7 +722,7 @@ test('the question fetches the step, its styles and what this PC has as it opens
   const d = load({ presets: true });
   d.U.maybeStart();
   const head = d.document.head.children;
-  assert.deepEqual(head.filter((n) => n.tagName === 'SCRIPT').map((n) => n.src), ['shared/src/starter-presets.js', 'js/first-run/gear.js', 'js/usage-ask/gear-step.js', 'js/usage-ask/preset-step.js', 'js/usage-ask/phone-step.js']);
+  assert.deepEqual(head.filter((n) => n.tagName === 'SCRIPT').map((n) => n.src), ['shared/src/starter-presets.js', 'js/first-run/gear.js', 'js/usage-ask/gear-step.js', 'js/first-run/first-make.js', 'js/usage-ask/preset-step.js', 'js/usage-ask/phone-step.js']);
   assert.deepEqual(head.filter((n) => n.tagName === 'LINK').map((n) => n.href), ['components/UsageAsk/UsageAskPreset.css', 'components/UsageAsk/UsageAskPhone.css']);
   assert.deepEqual(d.asked, ['/actions/catalog', '/api/starter/facts']);
 });

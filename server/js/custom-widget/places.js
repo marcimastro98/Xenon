@@ -1,9 +1,27 @@
-// Where a widget stands: the tiles that hold one, the box it opens into, and the page and shape a
+// Where a widget comes from and stands: the examples that ship with Xenon, the tiles that hold one, the box it opens into, and the page and shape a
 // new one is placed on.
 'use strict';
 
 (() => {
   const { WEATHER_VIEW_ID } = window.CustomWidgetInstances;
+
+  // Reference widgets bundled in the app tree (server/sdk-example/), installable
+  // with one tap via POST /sdk/widgets/example. The server holds the
+  // authoritative id→folder allowlist (server/widget-sdk/example-widgets.js); these ids
+  // must match it. They install as origin 'builtin' — usable and updatable, but
+  // never re-exportable as the user's own work.
+  // `desc` mirrors each package's manifest description verbatim — an installed
+  // package's row shows the manifest text as-is (untranslated), so an example's
+  // row reads identically before and after installing.
+  const EXAMPLES = Object.freeze([
+    { id: 'hello-xenon', name: 'Hello Xenon', desc: 'Reference SDK widget: live clock, CPU/GPU/RAM readout and media keys. Use it as the starting point for your own widget.' },
+    { id: 'teleprompter', name: 'Teleprompter', desc: 'Write a script, play it as big auto-scrolling prompter text. Deck keys control play/pause, speed and reset; in the minimal topbar the current line appears in the dynamic island.' },
+    { id: 'github-stars', name: 'GitHub Stars', desc: 'Shows a GitHub repository\'s live star count, as a tile and as a small badge next to the clock. Configure the repo once; it refreshes automatically.' },
+    { id: 'ha-room', name: 'Home Assistant Room', desc: 'Reference SDK widget for Home Assistant: your lights as keys you tap, and a 24-hour trace of your first sensor. Each copy of the tile can show a different room.' },
+    { id: 'my-neon', name: 'Neon sign', desc: 'Your own words as a neon sign. Tap it to switch it off and on. The letters are drawn as tubes in glyphs.js: change them, or add your own.' },
+    { id: 'my-countdown', name: 'Countdown', desc: 'How long until the day you are waiting for, on cards that turn. Write what it is and its date, as 2027-06-30; with no date it counts to the next Saturday.' },
+    { id: 'my-drink', name: 'PC drink', desc: 'A glass your PC drinks from: the harder it works, the emptier it gets, and it fills up again when it rests. Tap it for a refill.' },
+  ]);
 
   // Tiles on a dashboard page, plus those a layer surface has moved into its slots.
   // A layer window shows its slots only: the dashboard pages it also boots stay
@@ -58,5 +76,5 @@
     return fresh || null;
   }
 
-  window.CustomWidgetPlaces = { tiles, expandWrapOf, currentPageId, spanOnPage, fits, ownPage };
+  window.CustomWidgetPlaces = { EXAMPLES, tiles, expandWrapOf, currentPageId, spanOnPage, fits, ownPage };
 })();

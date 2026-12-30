@@ -15,6 +15,8 @@ permissions before it renders.
    `hello-xenon`, the reference widget this guide is based on (source in
    `server/sdk-example/hello-xenon/`), and puts it on the page. Adding a widget
    switches third-party widgets on (Xenon → Create and share) if they were off.
+   Three smaller ones are easier to read first: `my-neon` (two options, no
+   permission), `my-countdown` (options and dates) and `my-drink` (one stream).
 2. To develop your own: create a folder under `server/data/widgets/<your-id>/`
    with a `manifest.json` and an `index.html`, then open **+** again. The panel
    reads the installed widgets every time it opens, so yours is listed under

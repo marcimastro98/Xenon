@@ -832,6 +832,7 @@
         "server/components/XenonLoader/**",
         "server/components/GreetingSplash/**",
         "server/components/FirstWidget/**",
+        "server/components/FirstMake/**",
         "server/assets/first-run/**",
         "server/assets/phone/**",
         "server/js/first-run/**",

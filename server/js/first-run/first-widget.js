@@ -11,6 +11,7 @@
 // guide is on). It never covers a window somebody opened: it steps aside and comes back.
 (() => {
   const CSS_HREF = 'components/FirstWidget/FirstWidget.css';
+  const MAKE = 'js/first-run/first-make.js';
   const LOOK_MS = 300;          // how often it looks at what the person did, only while it is up
   const UNHEEDED_MS = 120000;   // nobody at the screen: it goes, as with "Not now"
   const END_MS = 8000;
@@ -218,11 +219,28 @@
     return true;
   }
 
+  // A widget of their own first (js/first-run/first-make.js), then where to add the others. `then` runs when
+  // it is over, or at once where it was shown already or cannot be. Left halfway, the guide waits for the
+  // next start: two things in a row to say no to would be one too many.
+  async function makeFirst(then) {
+    if (!window.XenonFirstMake) {
+      await new Promise((resolve) => {
+        const tag = Object.assign(document.createElement('script'), { src: MAKE });
+        tag.addEventListener('load', resolve);
+        tag.addEventListener('error', resolve);
+        document.head.append(tag);
+      });
+    }
+    const up = await window.XenonHints?.once('make', () => window.XenonFirstMake?.open({ preset: window.UsageAskSteps?.preset?.(), onClose: (finished) => { if (finished) then(); } }) ?? false);
+    if (!up) then();
+  }
+
   // By itself, once, as soon as nothing else is on the screen: the questions and Bit's birth come first.
   function offer() {
     window.XenonInterrupts?.registerOverlay('.fw-coach[data-up]');
+    const guide = () => { if (window.EditDashboard?.guiding() && !editing()) window.XenonHints?.once('edit', show); };
     window.XenonInterrupts?.whenIdle(() => {
-      if (window.EditDashboard?.guiding() && !editing()) window.XenonHints?.once('edit', show);
+      if (window.EditDashboard?.guiding() && !editing()) makeFirst(guide);
     }, { priority: PRIORITY, maxTries: Infinity });
   }
 

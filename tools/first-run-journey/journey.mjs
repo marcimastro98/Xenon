@@ -1,6 +1,7 @@
 // A new install's first run in a headless page, on a side copy of the engine: where, what for, the key to
 // learn or the phone to bring in (phone.mjs), then Bit's birth on its stage (birth.mjs: the question melts
-// into it, a tap on its computer, its name, the other screens; on the phone when one came in), the dashboard,
+// into it, a tap on its computer, its name, the other screens; on the phone when one came in), a widget of
+// one's own (make.mjs), the dashboard,
 // Bit's guide to the first widget (first-widget.mjs) and a reload. The shell is stood in for (two invented
 // screens); every write but the first run's own is refused (rules.mjs).
 import path from 'node:path';
@@ -9,6 +10,7 @@ import { launchBrowser } from '../toast-gallery/shoot.mjs';
 import { handoff, meet, watchHandoff } from './birth.mjs';
 import { followGuide } from './first-widget.mjs';
 import { later } from './later.mjs';
+import { followMake } from './make.mjs';
 import { bringPhone } from './phone.mjs';
 import { mayPass } from './rules.mjs';
 import { readTiles } from './tiles.mjs';
@@ -25,6 +27,7 @@ export const SCREEN_SETS = {
   one: { displays: [{ id: 'M1', name: 'Built-in Retina Display', primary: true, width: 1512, height: 982, x: 0, y: 0 }], viewport: { width: 1512, height: 982 } },
 };
 const ROOM_WAIT_MS = 9000;   // long enough for a room to open by itself, if one would
+const TILES_WAIT_MS = 4000;  // the layout's Deck gets its keys
 const BIRTH_WAIT_MS = 6000;  // the stage comes in the same change that closes the question
 
 // What a person does with Bit's room when it opens by itself: closes it with its cross.
@@ -48,7 +51,7 @@ export function standInForShell(displays) {
   };
 }
 
-/** @typedef {{ stages: any[], after: any, reload: any, tiles?: any[], later?: any, handoff?: any, talk?: any, guide?: any, door?: any, rows?: string[], posts: string[], refused: string[], errors: string[], failed?: string, stoppedOn?: string[] }} Seen */
+/** @typedef {{ stages: any[], after: any, reload: any, tiles?: any[], later?: any, handoff?: any, talk?: any, make?: any, guide?: any, door?: any, rows?: string[], posts: string[], refused: string[], errors: string[], failed?: string, stoppedOn?: string[] }} Seen */
 
 // Where it stopped: a picture, and the words of what covered the page then.
 async function stoppedOn(page, outDir) {
@@ -63,7 +66,7 @@ async function stoppedOn(page, outDir) {
  * `phone` is how the phone's step ends (phone.mjs PHONE_ENDS).
  * @returns {Promise<Seen>}
  */
-export async function journey({ base, preset, mode, outDir, laterPreset = '', hubDown = false, desk = 'yes', screens = 'edge', phone = 'keep' }) {
+export async function journey({ base, preset, mode, outDir, laterPreset = '', hubDown = false, desk = 'yes', screens = 'edge', phone = 'keep', make = 'neon' }) {
   const set = SCREEN_SETS[screens];
   if (!set) throw new Error(`screens is one of ${Object.keys(SCREEN_SETS).join(', ')}`);
   /** @type {Seen} */
@@ -113,7 +116,8 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
       };
     };
 
-    await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+    // "Widgets only" asks where it is: the app's own window leaves for the driver page, a browser stays.
+    await page.goto(base + (mode === 'widgets' ? '/?shell=main' : '/'), { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.ua-card[data-mode]', { timeout: 60000 });
     await page.waitForSelector('#boot-splash', { state: 'detached', timeout: 15000 }); // Bit waves over the question while the page loads
     await stage('1-where');
@@ -121,7 +125,9 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
     await page.click('.ua-go');
     await page.waitForSelector('.ua-card[data-preset]', { timeout: 15000 });
     seen.rows = await page.$$eval('.ua-card[data-preset]', (rows) => rows.map((c) => c.dataset.preset + (c.getAttribute('aria-checked') === 'true' ? '*' : '')));
-    await page.click(`.ua-card[data-preset="${preset}"]`);
+    // Not among the first four on this PC: behind "See all".
+    if (!(await page.locator(`[data-preset="${preset}"]`).count())) await page.click('.uap-more');
+    await page.click(`[data-preset="${preset}"]`);
     await page.waitForTimeout(500);
     await stage('2-what-for');
     await page.click('.ua-go');
@@ -137,6 +143,8 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
     await stage('4-birth', 'birth', stageOn);
     seen.handoff = device ? null : await handoff(page);
     if (seen.stages.at(-1).open === 'birth') seen.talk = await meet(stageOn, (name) => shot(name, stageOn), { hubDown, desk });
+    if (mode === 'dashboard' || mode === 'both') { await page.waitForTimeout(TILES_WAIT_MS); seen.tiles = await page.evaluate(readTiles); } // before the widget made next takes a page of its own
+    if (mode !== 'phone') seen.make = await followMake(page, shot, mode !== 'widgets', make);
     await page.waitForTimeout(ROOM_WAIT_MS); // nothing else opens by itself
     await stage('5-dashboard');
     if (device) await stage('5b-on-the-phone', '', device);
@@ -144,7 +152,7 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
       const door = await api('/api/remote-access/status');
       seen.door = door && { enabled: door.enabled === true, devices: (door.devices || []).length, pairing: !!door.pairing };
     }
-    if (mode !== 'widgets') seen.tiles = await page.evaluate(readTiles); // what the first page shows, tile by tile
+    if (mode === 'phone') seen.tiles = await page.evaluate(readTiles); // what the first page shows, tile by tile
     seen.after = await read();
     if (mode === 'dashboard' || mode === 'both') seen.guide = await followGuide(page, shot);
     await page.reload({ waitUntil: 'domcontentloaded' });

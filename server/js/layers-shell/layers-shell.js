@@ -123,11 +123,12 @@
     // Bit's birth on its stage, or due as the first run ends (companion.js): the page goes when the stage
     // lets go, so a "widgets only" first run meets its Bit too (28 Nov 2026). That syncs again (below).
     if (window.BitCompanion?.meeting?.() === true) return false;
+    if (window.XenonFirstMake?.holds() === true) return false;   // the person is making their first widget, or is about to
     try { window.location.replace('/?shell=main'); } catch (e) { return false; }
     leftPage = true;
     return true;
   }
-  if (typeof window.addEventListener === 'function') window.addEventListener('xenon-bit-birth', () => sync(false));
+  if (typeof window.addEventListener === 'function') for (const over of ['xenon-bit-birth', 'xenon-first-make']) window.addEventListener(over, () => sync(false));
 
   function sync(force) {
     if (!supported() || !window.LayersModel) return;

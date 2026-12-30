@@ -5,6 +5,7 @@
 /* global hubSettings, setAppearance, applyHubSettings, openSettings, openDayModal, XenonCredits, XenonCreditsSettings, CommunityGallery, SparksMail, BitMessages,
    setLang, _aiDropWelcome, _aiAppendBubble, updateMediaChatKeyState */
 
+import { firstMakeScenes } from './first-make-scenes.mjs';
 import { firstRunScenes } from './first-run-scenes.mjs';
 import { notesScenes } from './notes-scenes.mjs';
 import { lightingScenes } from './lighting-scenes.mjs';
@@ -102,6 +103,7 @@ export const SCENES = {
   ...xenonScenes,
   ...macWindowScenes,
   ...firstRunScenes,
+  ...firstMakeScenes,
   ...notesScenes,
   ...lightingScenes,
   ...hintsScenes,

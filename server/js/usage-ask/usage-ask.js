@@ -207,7 +207,8 @@
     // (companion.js). "Widgets only" has no dashboard to melt into: the dialog stays until the
     // window goes, so the dashboard never shows; with a birth due it melts into that stage, and the
     // window goes when the stage does (layers-shell.js).
-    const melt = !toDriver || window.BitCompanion?.meeting?.() === true;
+    const making = toDriver && !answer.browser ? await steps?.deskMake?.() : null;
+    const melt = !toDriver || !!making || window.BitCompanion?.meeting?.() === true;
     if (melt) await window.XenonMelt(() => { close(); window.dispatchEvent(new CustomEvent('xenon-first-run-done')); });
     placeDashboard(answer, phone);
     if (!paged) steps?.apply(preset, answer, tr);
@@ -220,6 +221,7 @@
     if (preset) window.XenonUsageMarks?.mark('start.preset.' + preset.id);
     if (key === 'other') openMenu('keys');
     await saved;
+    await making?.();
     steps?.finishGear?.(gear, toDriver);
     if (toDriver && !melt) setTimeout(close, DRIVER_WAIT_MS);
     leaving = false;

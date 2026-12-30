@@ -42,6 +42,8 @@ const START = Object.freeze([
   // The starter layout picked at the first run (packages/core/src/starter-presets.js IDS).
   'preset.essentials', 'preset.gaming', 'preset.work', 'preset.streaming', 'preset.monitoring',
   'preset.friends', 'preset.cooling', 'preset.coding', 'preset.study', 'preset.music', 'preset.news', 'preset.football', 'preset.home',
+  // A widget of one's own, right after the first run (js/first-run/first-make.js): shown, kept, put on the desktop.
+  'make', 'make.keep', 'make.desk',
 ]);
 const SUPPORT = Object.freeze(['support.sheet', 'support.go']);
 const DROP = Object.freeze(['drop.stage', 'drop.card', 'drop.open']);

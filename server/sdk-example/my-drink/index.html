@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC drink</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+  <button id="glass" type="button" aria-label="PC drink">
+    <svg viewBox="0 0 120 150" aria-hidden="true">
+      <defs>
+        <clipPath id="inside"><path d="M20 26h80l-8.4 104a8 8 0 0 1-8 7.4H36.4a8 8 0 0 1-8-7.4z"/></clipPath>
+      </defs>
+      <path class="straw" d="M58 128 74 14l24-9"/>
+      <g clip-path="url(#inside)">
+        <g id="drink">
+          <path class="drink-back" d="M-40 6q10-7 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0v160H-40z"/>
+          <path class="straw straw-in" d="M58 128 74 14l24-9"/>
+          <path class="drink-front" d="M-40 9q10 7 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0v160H-40z"/>
+          <g id="bubbles"></g>
+        </g>
+        <g id="ice">
+          <rect class="ice" x="34" y="-4" width="23" height="23" rx="5" transform="rotate(-14 45 8)"/>
+          <rect class="ice" x="64" y="-7" width="21" height="21" rx="5" transform="rotate(18 74 4)"/>
+        </g>
+      </g>
+      <path class="rim" d="M20 26h80l-8.4 104a8 8 0 0 1-8 7.4H36.4a8 8 0 0 1-8-7.4z"/>
+      <path class="shine" d="M31 38l5.6 78"/>
+    </svg>
+    <span id="number"></span>
+  </button>
+  <script src="widget.js"></script>
+</body>
+</html>
