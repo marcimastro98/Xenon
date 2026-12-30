@@ -134,9 +134,13 @@ define_class!(
         #[unsafe(method(mouseDown:))]
         fn mouse_down(&self, _event: &NSEvent) {}
 
+        // Only on the disc: macOS gives the window the clicks on its clear corners too.
         #[unsafe(method(mouseUp:))]
-        fn mouse_up(&self, _event: &NSEvent) {
-            tapped();
+        fn mouse_up(&self, event: &NSEvent) {
+            let (at, r) = (event.locationInWindow(), self.frame().size.width / 2.0);
+            if (at.x - r).hypot(at.y - r) <= r {
+                tapped();
+            }
         }
     }
 );
@@ -157,7 +161,8 @@ fn create(mtm: MainThreadMarker) -> Option<Mac> {
         let _: () = msg_send![&*window, setBecomesKeyOnlyIfNeeded: true];
     }
     window.setOpaque(false);
-    window.setHasShadow(true);
+    // The shadow comes with a dark outline cut along whole pixels: the edge would look jagged.
+    window.setHasShadow(false);
     let clear: Retained<AnyObject> = unsafe { msg_send![AnyClass::get(c"NSColor")?, clearColor] };
     let _: () = unsafe { msg_send![&*window, setBackgroundColor: &*clear] };
     window.setLevel(NSStatusWindowLevel);
@@ -188,7 +193,6 @@ pub(super) fn show(button: Option<Button>) {
             }
             let frame = NSRect::new(NSPoint::new(l, main_height() - bottom), NSSize::new(r - l, bottom - t));
             m.window.setFrame_display(frame, true);
-            m.window.invalidateShadow();
         }
         m.window.orderFrontRegardless();
     });

@@ -48,11 +48,20 @@ fn home_screen(window: &WebviewWindow, cache: &PlacementCache) -> Option<Monitor
 /// circle jagged. The window stays under it, small enough to be hidden whole, so the
 /// dashboard goes on running as it did. None where no such button can be drawn: there the
 /// window itself is the button.
+///
+/// Under a bar at the top of the screen, not over it: the Mac's menu bar, which macOS keeps
+/// windows out of (the one under the disc would stick out of it), or a taskbar moved there.
 fn disc_on(screen: &Monitor) -> Option<([f64; 4], f64)> {
     let rect = monitor_rect(screen);
+    let bar = f64::from(screen.work_area().position.y - screen.position().y);
     // The Mac counts in points, which are already at the screen's scale.
-    let scale = if cfg!(target_os = "macos") { 1.0 } else { screen.scale_factor() };
-    return_button::home_frame([rect.x, rect.y, rect.x + rect.w, rect.y + rect.h], scale).map(|frame| (frame, scale))
+    let (scale, top) = if cfg!(target_os = "macos") {
+        (1.0, bar / screen.scale_factor().max(1.0))
+    } else {
+        (screen.scale_factor(), bar)
+    };
+    let top = rect.y + top.clamp(0.0, rect.h / 2.0);
+    return_button::home_frame([rect.x, top, rect.x + rect.w, rect.y + rect.h], scale).map(|frame| (frame, scale))
 }
 
 /// Swipe-up-to-desktop: collapse the kiosk to a small, round, always-on-top
