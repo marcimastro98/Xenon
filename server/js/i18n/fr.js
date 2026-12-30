@@ -9341,4 +9341,5 @@ module.exports = {
   fm_code_ask: 'Crée un verre qui se vide quand mon PC travaille',
   fm_code_note: 'Ceci est une démonstration, avec des valeurs d’essai. Claude Code, Codex et d’autres le font avec le MCP de Xenon. Ou écrivez-le vous-même, avec le guide.',
   fm_bit_hello: 'Qu’est-ce que je vous construis ?',
+  usage_ask_both_one_body: 'Le tableau de bord dans une fenêtre, les widgets sur le bureau.',
 };

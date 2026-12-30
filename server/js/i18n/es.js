@@ -9387,4 +9387,5 @@ module.exports = {
   fm_code_ask: 'Crea un vaso que se vacíe cuando mi PC trabaja',
   fm_code_note: 'Esto es una demostración, con datos de prueba. Claude Code, Codex y otros lo hacen con el MCP de Xenon. O escríbelo tú, con la guía.',
   fm_bit_hello: '¿Qué te construyo?',
+  usage_ask_both_one_body: 'El panel en una ventana, los widgets en el escritorio.',
 };

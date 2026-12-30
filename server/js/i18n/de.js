@@ -9355,4 +9355,5 @@ module.exports = {
   fm_code_ask: 'Bau ein Glas, das sich leert, wenn mein PC arbeitet',
   fm_code_note: 'Das ist eine Vorführung mit erfundenen Werten. Claude Code, Codex und andere machen das über Xenons MCP. Oder schreib es selbst, mit der Anleitung.',
   fm_bit_hello: 'Was soll ich dir bauen?',
+  usage_ask_both_one_body: 'Das Dashboard in einem Fenster, die Widgets auf dem Desktop.',
 };

@@ -9486,4 +9486,5 @@ module.exports = {
   fm_code_ask: '做一个杯子，电脑越忙它越空',
   fm_code_note: '这是演示，读数是虚构的。Claude Code、Codex 等工具通过 Xenon 的 MCP 来做。也可以看着指南自己写。',
   fm_bit_hello: '想让我做什么？',
+  usage_ask_both_one_body: '仪表板在窗口里，小组件在桌面上。',
 };

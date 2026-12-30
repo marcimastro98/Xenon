@@ -52,7 +52,7 @@
   function bodyOf(mode) {
     const many = plan().several(list);
     const fill = (key, fallback) => tr(key, fallback).replace('{dash}', nameById(where.dash)).replace('{desk}', nameById(where.deskOf(list, mode)));
-    if (mode === 'both') return fill('usage_ask_both_body', 'The dashboard on {dash}, the widgets on {desk}.');
+    if (mode === 'both') return many ? fill('usage_ask_both_body', 'The dashboard on {dash}, the widgets on {desk}.') : tr('usage_ask_both_one_body', 'The dashboard in a window, widgets on the desktop.');
     if (mode === 'phone') return tr('usage_ask_phone_body', 'The dashboard on your phone or tablet, over your Wi-Fi. Then you choose whether to keep Xenon on this PC too.');
     if (mode === 'widgets') {
       return many ? fill('usage_ask_widgets_body', 'Widgets on {desk}, over the desktop. No window.')

@@ -27,8 +27,8 @@ async function firstRun({ step = '', all = false, pick = '', mode = '', late = f
   if (window.UsageAskKey && late) window.UsageAskKey.LATE_MS = 300;
   window.UsageAsk.maybeStart();
   await pause(1200);
+  if (mode) { document.querySelector(`.ua-card[data-mode="${mode}"]`).click(); await pause(600); }
   if (!step) return null;
-  if (mode) { document.querySelector(`.ua-card[data-mode="${mode}"]`).click(); await pause(300); }
   await next(); // "What do you use it for?"
   if (all) { document.querySelector('.uap-more').click(); await pause(600); }
   if (pick) { document.querySelector(`[data-preset="${pick}"]`).click(); await pause(600); }
@@ -122,6 +122,7 @@ export const firstRunScenes = {
   'first-run-end-monitoring': { sizes: ['monitor', 'edge'], open: firstRun, arg: { step: 'key', mode: 'dashboard', pick: 'monitoring', done: true, end: true } },
   // Without an Edge the first run opens in a window on the main screen: one monitor, then two.
   'first-run-one': { sizes: ['desk'], open: firstRun, arg: { screens: 'one' } },
+  'first-run-one-both': { sizes: ['desk', 'phone', 'edge', 'laptop', 'small-side'], open: firstRun, arg: { screens: 'one', mode: 'both' } },
   'first-run-one-preset': { sizes: ['desk'], open: firstRun, arg: { screens: 'one', step: 'preset' } },
   'first-run-one-key': { sizes: ['desk'], open: firstRun, arg: { screens: 'one', step: 'key' } },
   'first-run-one-end': { sizes: ['monitor'], open: firstRun, arg: { screens: 'one', step: 'key', mode: 'dashboard', done: true, end: true } },

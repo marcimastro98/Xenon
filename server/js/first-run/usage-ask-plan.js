@@ -34,9 +34,9 @@
   }
 
   // The recommended answer first. With one screen the way to give the dashboard a place of
-  // its own is a phone, so the phone takes the third row.
+  // its own is a phone, so the phone has a row of its own there, the last one.
   function cards(list) {
-    const modes = several(list) ? ['both', 'widgets', 'dashboard'] : ['widgets', 'dashboard', PHONE];
+    const modes = several(list) ? ['both', 'widgets', 'dashboard'] : ['widgets', 'both', 'dashboard', PHONE];
     const first = advice(list);
     return [first, ...modes.filter((m) => m !== first)];
   }
@@ -86,7 +86,8 @@
     const placed = dashOf(mode, list, dash);
     const desk = deskScreen(list, placed, wanted);
     return list.map((d) => {
-      if (mode === 'dashboard' && !several(list)) return 'window';
+      // With one screen the dashboard is a window, with the widgets beside it in "Both".
+      if (!several(list) && showsDashboard(mode)) return mode === 'both' ? 'both' : 'window';
       if (placed && d.id === placed) return 'dash';
       return mode !== 'dashboard' && d.id === desk ? 'widgets' : 'plain';
     });

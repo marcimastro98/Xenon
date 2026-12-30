@@ -9490,4 +9490,5 @@ module.exports = {
   fm_code_ask: 'Maak een glas dat leegloopt als mijn pc werkt',
   fm_code_note: 'Dit is een demonstratie, met verzonnen waarden. Claude Code, Codex en andere doen het via de MCP van Xenon. Of schrijf hem zelf, met de handleiding.',
   fm_bit_hello: 'Wat zal ik voor je maken?',
+  usage_ask_both_one_body: 'Het dashboard in een venster, de widgets op het bureaublad.',
 };

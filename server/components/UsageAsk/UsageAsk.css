@@ -125,6 +125,7 @@
 .ua-pic.is-in { opacity: 1; }
 .ua-desk, .ua-widgets { opacity: 1; }
 .ua-screen[data-show="window"] .ua-windowed,
+.ua-screen[data-show="both"] .ua-windowed,
 .ua-screen[data-show="dash"] .ua-full { opacity: 1; }
 
 /* The first widgets land one after the other, where the plan places them. */
@@ -145,7 +146,8 @@
   transform: translateY(1.6cqmin) scale(0.97);
   transition: opacity 0.26s ease, transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.ua-screen[data-show="widgets"] .ua-w {
+.ua-screen[data-show="widgets"] .ua-w,
+.ua-screen[data-show="both"] .ua-w {
   opacity: 1;
   transform: none;
   transition-delay: calc(var(--i) * 60ms);
@@ -165,6 +167,8 @@
   border-radius: 1.6cqmin;
   box-shadow: 0 2cqmin 8cqmin rgba(0, 0, 0, 0.5);
 }
+/* "Both" on one screen: the window leaves the widgets their corner. */
+.ua-screen[data-show="both"] .ua-window { inset: 8% 30% 16% 4%; }
 .ua-window-bar { flex: none; height: 4.4cqmin; background: #262a38; }
 .ua-window img { display: block; flex: 1; min-height: 0; width: 100%; object-fit: cover; }
 

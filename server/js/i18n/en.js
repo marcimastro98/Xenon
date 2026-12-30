@@ -9502,4 +9502,5 @@ module.exports = {
   fm_code_ask: 'Make a glass that empties as my PC works',
   fm_code_note: 'This is a demonstration, with made-up readings. Claude Code, Codex and others do it through Xenon’s MCP. Or write it yourself, with the guide.',
   fm_bit_hello: 'What shall I make for you?',
+  usage_ask_both_one_body: 'The dashboard in a window, widgets on the desktop.',
 };

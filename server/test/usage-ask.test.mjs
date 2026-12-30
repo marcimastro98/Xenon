@@ -213,11 +213,11 @@ test('a new install is always asked, on any number of screens', () => {
 
 test('the recommended row comes first, starts selected and says so', () => {
   const cases = [
-    [[], ['widgets', 'dashboard', 'phone']],
-    [[MAIN], ['widgets', 'dashboard', 'phone']],
+    [[], ['widgets', 'both', 'dashboard', 'phone']],
+    [[MAIN], ['widgets', 'both', 'dashboard', 'phone']],
     [[MAIN, SIDE], ['dashboard', 'both', 'widgets']],
     [[MAIN, SIDE, EDGE], ['dashboard', 'both', 'widgets']],
-    [[{ ...EDGE, primary: true }], ['dashboard', 'widgets', 'phone']],
+    [[{ ...EDGE, primary: true }], ['dashboard', 'widgets', 'both', 'phone']],
   ];
   for (const [displays, order] of cases) {
     const d = load({ displays });
@@ -225,7 +225,7 @@ test('the recommended row comes first, starts selected and says so', () => {
     assert.deepEqual(modes(d), order);
     assert.equal(rows(d).indexOf(onRow(d)), 0);
     const marks = rows(d).map((c) => (c.querySelector('.ua-rec') || {}).textContent || '');
-    assert.deepEqual(marks, ['Recommended', '', ''], 'one row only');
+    assert.deepEqual(marks, ['Recommended', ...order.slice(1).map(() => '')], 'one row only');
     rows(d)[1].click();
     assert.equal(rows(d)[0].querySelector('.ua-rec').textContent, 'Recommended', 'it stays when another is picked');
   }
@@ -254,7 +254,7 @@ test('one dialog: radio rows, nothing else speaking over it', () => {
   assert.equal(overlay.getAttribute('aria-modal'), 'true');
   assert.match(overlay.className, /\bsp-overlay\b/);
   assert.equal(d.document.querySelector('.ua-cards').getAttribute('role'), 'radiogroup');
-  assert.deepEqual(rows(d).map((c) => c.getAttribute('aria-checked')), ['true', 'false', 'false']);
+  assert.deepEqual(rows(d).map((c) => c.getAttribute('aria-checked')), ['true', 'false', 'false', 'false']);
   assert.equal(d.document.querySelector('.ua-sub').textContent, 'Change it any time in Xenon or by asking Bit.', 'the key waits for the last step');
   assert.equal(d.document.activeElement, onRow(d), 'focus starts on the chosen row');
   assert.deepEqual(d.freezes, [['usage-ask', true]]);
@@ -505,7 +505,7 @@ test('arrows move the choice like a radio group and wrap; Esc does nothing', asy
   const d = load();
   d.U.maybeStart();
   d.key('ArrowRight');
-  assert.equal(onRow(d).dataset.mode, 'dashboard');
+  assert.equal(onRow(d).dataset.mode, 'both');
   d.key('ArrowLeft');
   d.key('ArrowUp');
   assert.equal(onRow(d).dataset.mode, 'phone');

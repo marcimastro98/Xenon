@@ -9486,4 +9486,5 @@ module.exports = {
   fm_code_ask: 'PC가 일하면 비워지는 유리잔을 만들어 줘',
   fm_code_note: '이것은 시연이고 수치는 가상이에요. Claude Code나 Codex 같은 도구는 Xenon MCP로 만들어요. 가이드를 보고 직접 써도 돼요.',
   fm_bit_hello: '무엇을 만들어 드릴까요?',
+  usage_ask_both_one_body: '대시보드는 창에, 위젯은 바탕 화면에.',
 };

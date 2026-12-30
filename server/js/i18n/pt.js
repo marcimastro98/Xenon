@@ -9384,4 +9384,5 @@ module.exports = {
   fm_code_ask: 'Cria um copo que se esvazia quando o meu PC trabalha',
   fm_code_note: 'Isto é uma demonstração, com valores de teste. O Claude Code, o Codex e outros fazem-no com o MCP do Xenon. Ou escreve-o tu, com o guia.',
   fm_bit_hello: 'O que queres que eu construa?',
+  usage_ask_both_one_body: 'O painel em uma janela, os widgets na área de trabalho.',
 };

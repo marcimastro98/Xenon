@@ -9501,4 +9501,5 @@ module.exports = {
   fm_code_ask: 'Crea un bicchiere che si svuota quando il PC lavora',
   fm_code_note: 'Questa è una dimostrazione, con numeri di prova. Claude Code, Codex e altri lo fanno con l’MCP di Xenon. Oppure scrivilo tu, con la guida.',
   fm_bit_hello: 'Che cosa ti costruisco?',
+  usage_ask_both_one_body: 'La dashboard in una finestra, i widget sul desktop.',
 };

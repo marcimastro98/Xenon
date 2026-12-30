@@ -9486,4 +9486,5 @@ module.exports = {
   fm_code_ask: 'PCが働くと減っていくグラスを作って',
   fm_code_note: 'これはデモで、数値は仮のものです。Claude CodeやCodexなどは、XenonのMCPを通じて作ります。ガイドを見ながら自分で書くこともできます。',
   fm_bit_hello: '何を作りましょうか？',
+  usage_ask_both_one_body: 'ダッシュボードはウィンドウに、ウィジェットはデスクトップに。',
 };

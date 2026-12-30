@@ -9441,6 +9441,7 @@ module.exports = {
   fm_code_ask: 'Сделай стакан, который пустеет, когда ПК работает',
   fm_code_note: 'Это демонстрация с выдуманными показаниями. Claude Code, Codex и другие делают это через MCP Xenon. Или напишите сами, по руководству.',
   fm_bit_hello: 'Что для вас сделать?',
+  usage_ask_both_one_body: 'Панель в окне, виджеты на рабочем столе.',
   mybit_recap_days_few: '{n} дня вместе',
   mybit_recap_days_many: '{n} дней вместе',
   mybit_recap_gaming_few: '{n} часа игр',

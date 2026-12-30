@@ -22,10 +22,10 @@ test('the advice: widgets on one screen, the dashboard alone where it has a scre
   assert.equal(plan.advice([SOLE_EDGE]), 'dashboard');
 });
 
-test('the rows put the advice first; the phone takes the third row on one screen', () => {
-  assert.deepEqual(plan.cards([MAIN]), ['widgets', 'dashboard', 'phone']);
+test('the rows put the advice first; one screen offers both too, and the phone last', () => {
+  assert.deepEqual(plan.cards([MAIN]), ['widgets', 'both', 'dashboard', 'phone']);
   assert.deepEqual(plan.cards([MAIN, SIDE]), ['dashboard', 'both', 'widgets']);
-  assert.deepEqual(plan.cards([SOLE_EDGE]), ['dashboard', 'widgets', 'phone']);
+  assert.deepEqual(plan.cards([SOLE_EDGE]), ['dashboard', 'widgets', 'both', 'phone']);
 });
 
 test('the dashboard goes on the Edge, else on a screen of its own, else the only one', () => {
@@ -47,6 +47,7 @@ test('what each screen shows, on one screen and on three', () => {
   const one = [MAIN];
   assert.deepEqual(plan.scene({ mode: 'widgets', list: one, dash: 'A' }), ['widgets']);
   assert.deepEqual(plan.scene({ mode: 'dashboard', list: one, dash: 'A' }), ['window']);
+  assert.deepEqual(plan.scene({ mode: 'both', list: one, dash: 'A' }), ['both'], 'the window and the widgets beside it');
   assert.deepEqual(plan.scene({ mode: 'phone', list: one, dash: 'A' }), ['widgets']);
   const three = [MAIN, SIDE, EDGE];
   assert.deepEqual(plan.scene({ mode: 'both', list: three, dash: 'C' }), ['widgets', 'plain', 'dash']);
