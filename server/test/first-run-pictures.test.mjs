@@ -10,7 +10,6 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { makeDom } from './mini-dom.mjs';
-import { MAKE_PICTURES } from '../../tools/first-run-shots/make.mjs';
 import { DASHBOARDS, DESK, DESK_MAC, DESK_PLAIN, PRESET_PICTURES, PRESET_SHAPES, PRESET_WIDGETS, WIDGETS } from '../../tools/first-run-shots/shoot.mjs';
 
 const SERVER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,8 +18,8 @@ const MAX_BYTES = 48 * 1024;
 // The twelve pictures of the starter layouts (wide, Edge, upright) took it from 256 KB (27 Nov 2026),
 // and a Gaming Deck with every slot filled a little more (28 Nov 2026), and a Mac's own desktop (29 Nov 2026),
 // and PC monitoring as a PC with no fans to read gets it (25 Dec 2026), and eight more layouts with
-// their desktop widgets, and the three widgets a new install can make (30 Dec 2026).
-const MAX_TOTAL_BYTES = 1072 * 1024;
+// their desktop widgets (30 Dec 2026).
+const MAX_TOTAL_BYTES = 1056 * 1024;
 
 const names = [
   ...DASHBOARDS.map(([name]) => name),
@@ -28,7 +27,6 @@ const names = [
   DESK_MAC[0],
   DESK_PLAIN[0],
   ...[...WIDGETS, ...PRESET_WIDGETS].map(([name]) => `widget-${name}`),
-  ...MAKE_PICTURES.map(([name]) => name),
   ...PRESET_PICTURES.flatMap((id) => PRESET_SHAPES.map(([shape]) => `preset-${id}-${shape}`)),
 ];
 

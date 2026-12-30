@@ -223,6 +223,20 @@ test('changed after it was kept: it is saved where it is, and before it goes on 
   assert.deepEqual([words(p).at(-1), p.root(), p.timers.size], ['At the end', null, 0]);
 });
 
+test('the page does not leave before the last change is saved', async () => {
+  const p = page({ usageMode: 'widgets' });
+  p.M.hold();
+  await p.M.open({ dash: false });
+  await settle(30);
+  await keep(p);
+  assert.equal(p.one('.ua-go').textContent, 'gear_card_done');
+  type(p.one('.fm-input'), 'At the end');
+  p.one('.ua-go').click();
+  assert.deepEqual([p.root(), p.M.holds()], [null, true]);
+  await settle(60);
+  assert.deepEqual([p.seen.actions.some((a) => a.value === 'At the end'), p.M.holds()], [true, false]);
+});
+
 test('one press is one widget, however slow the PC and whatever they look at meanwhile', async () => {
   const p = await opened({ usageMode: 'widgets' }, { dash: false });
   p.one('.ua-go').click();

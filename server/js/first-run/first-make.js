@@ -18,7 +18,7 @@
 
   // { root, body, note, said, acts, leave, first, preset, dash, desk, way, play, timer, release, onClose }, and by way: `values`,
   // `got` (its page, a promise), `kept` ('here' or 'both') and `busy` (being kept or put on the desktop). `unsaved` is the
-  // way changed since it was kept, `saving` its timer, `saves` the saves one after the other.
+  // way changed since it was kept, `saving` its timer, `saves` those under way, one after the other.
   let ui = null;
   let held = 0;      // the timer that lets the page go, 0 when nothing holds it
   let ready = null;
@@ -79,7 +79,7 @@
   function close(finished = !!ui && Object.keys(ui.kept).length > 0) {
     if (!ui) return;
     save();
-    const { root, play, timer, release, onClose } = ui;
+    const { root, play, saves, timer, release, onClose } = ui;
     play?.stop();
     clearTimeout(timer);
     release();
@@ -87,7 +87,7 @@
     ui = null;
     window.BitApp?.sweep();
     if (typeof window.ambientFreeze === 'function') window.ambientFreeze('first-make', false);
-    letGo();
+    if (saves) saves.then(letGo); else letGo();   // a page that leaves would cut the last one short
     onClose?.(finished);
   }
 
@@ -166,10 +166,12 @@
     ui.unsaved = '';
     const mine = ui;
     const values = ui.values[way];
-    ui.saves = ui.saves.then(async () => {
+    const saves = Promise.resolve(ui.saves).then(async () => {
       const saved = await window.FirstMakeKeep.save(window.FirstMakeKit.WAYS[way].pkg, values);
       if (!saved && ui === mine && ui.way === way) complain(t('fm_fail'));
+      if (mine.saves === saves) mine.saves = null;
     });
+    ui.saves = saves;
   }
 
   // The keys under it: keep this one; once kept, the desktop too, and the end.
@@ -283,7 +285,7 @@
   async function open({ preset = '', dash = true, onClose } = {}) {
     const CW = window.CustomWidget;
     if (ui || window.__xenonRemote || hubSettings?.safeMode === true || !CW?.requestGrants || (!dash && !native()) || !await parts()) return false;
-    ui = { ...build(), preset, dash, desk: native(), way: '', values: {}, got: {}, kept: {}, busy: new Set(), unsaved: '', saving: 0, saves: Promise.resolve(), play: null, timer: 0, release: () => {}, onClose };
+    ui = { ...build(), preset, dash, desk: native(), way: '', values: {}, got: {}, kept: {}, busy: new Set(), unsaved: '', saving: 0, saves: null, play: null, timer: 0, release: () => {}, onClose };
     document.body.append(ui.root);
     if (typeof window.ambientFreeze === 'function') window.ambientFreeze('first-make', true);
     ui.root.addEventListener('pointerdown', heed);

@@ -4,6 +4,7 @@
 const STEP_MS = 20000;
 const PLAYED_MS = 7000;   // a way plays to its end, and every letter lights
 export const WORDS = 'GOOD GAME';
+const CHANGED = { words: 'WELL PLAYED', color: '#ff3b3b' };   // once it is kept, right before Done
 export const KINDS = { neon: 'my-neon', count: 'my-countdown', drink: 'my-drink' };
 const WAYS = { neon: 'bit', count: 'maker', drink: 'code' };
 
@@ -54,20 +55,25 @@ export async function followMake(page, shot, dash, kind = 'neon') {
     await page.waitForSelector('.fm-also', { state: 'detached', timeout: STEP_MS });
   }
   await step('done', way);
+  if (kind !== 'drink') await page.fill('.fm-input', CHANGED.words);
+  await page.locator('.fm-color input').nth(1).check();
   await page.click('.fm-foot .ua-go');
   await page.waitForSelector('.fm-overlay', { state: 'detached', timeout: STEP_MS });
+  await page.waitForTimeout(1500);   // the last change is on its way
   const kept = await page.evaluate(async (id) => {
     const get = (p) => fetch(p, { cache: 'no-store' }).then((r) => r.json()).catch(() => null);
     const settings = (await get('/settings'))?.settings || {};
     const sdk = settings.sdkWidgets || {};
+    const { words, color } = (await get('/sdk/widgets'))?.packages?.find((p) => p.id === id)?.optionValues || {};
     return {
       on: sdk.enabled === true, granted: !!sdk.grants?.[id],
       tiles: Object.values(sdk.assign || {}).filter((pkg) => pkg === id).length,
       layers: JSON.stringify(settings.layers || {}).includes(id),
+      words, color,
       deskOfferSeen: settings.deskOfferSeen === true,
     };
   }, KINDS[kind]);
-  return { steps, kept };
+  return { steps, kept, wanted: kind === 'drink' ? { color: CHANGED.color } : CHANGED };
 }
 
 /** What is wrong with it as it was followed; empty when nothing is. */
@@ -81,7 +87,8 @@ export function makeProblems(made, mode) {
     if (s.cut.length) out.push(`make, ${name}: words cut: ${s.cut.join(' | ')}`);
     if (s.bad) out.push(`make, ${name}: it says "${s.bad}"`);
   }
-  const { kept } = made;
+  const { kept, wanted } = made;
+  for (const [option, value] of Object.entries(wanted)) if (kept[option] !== value) out.push(`make: its ${option} are ${kept[option]}, not ${value} as changed once it was kept`);
   if (!kept.on || !kept.granted) out.push('make: the widget kept is not allowed to run');
   if (kept.tiles !== (mode === 'widgets' ? 0 : 1)) out.push(`make: ${kept.tiles} tiles of it on the dashboard`);
   if (!kept.layers) out.push('make: it is not on the desktop');
