@@ -1390,6 +1390,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### 🐛 Fixed
 
+- **The pump's screen speaks your language.** If you had never picked a language in Settings, the pump wrote its words and the date in English while Xenon was in your own.
 - **The Claude tile always shows the end of a reply.** With a session open in the tile, the terminal could finish its turn while the tile kept showing the conversation without the final answer. The tile read the conversation once when the turn ended, sometimes a moment before Claude Code had written the last message, and never looked again; a session that went from waiting on you to finished was not re-read at all, and an answer arriving late could overwrite a newer one. The tile now reads again a few times after every change until Claude Code has closed the turn, shows the final reply as soon as Claude Code reports it, never cuts the newest message short (older long ones have **Show all**), and offers a **New reply** button when you have scrolled up instead of jumping. A request left over from earlier in the turn no longer keeps the session marked as waiting after it has finished.
 - **In the Discord widget's Controls tab, the volume rows now sit below the people in your call.** The microphone and speaker volume used to sit between the buttons and the list of people, pushing the people down. The order is now the buttons, the people in the call, then the two volumes and the audio options.
 

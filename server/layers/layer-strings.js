@@ -108,4 +108,4 @@ async function text(key, language) {
   return values[code] || values[FALLBACK] || '';
 }
 
-module.exports = { wantedLanguages, build, scriptFor, tablesFor, text };
+module.exports = { langOf, wantedLanguages, build, scriptFor, tablesFor, text };

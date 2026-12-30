@@ -42,7 +42,7 @@ function rig(t, { quiet = false } = {}) {
     await routes[key]({}, {}, ctx);
     return answer;
   };
-  return { dir, store, live, sent, call, tick: (ms) => { now += ms; } };
+  return { dir, store, live, routes, sent, call, tick: (ms) => { now += ms; } };
 }
 
 test('a setup is saved; the hellos are not, so a reload starts with no screen seen', async (t) => {
@@ -200,6 +200,21 @@ test('the face page carries its words as data that can never close the script', 
   const { words, prefs } = JSON.parse(m[1]);
   assert.ok(Object.values(words).every((v) => typeof v === 'string' && v.length > 0), 'every word has English at least');
   assert.equal(prefs.lang, 'en');
+});
+
+// No language chosen in Settings means the browser's, like the app's own pages (30 Dec 2026: an Italian
+// first run showed the pump's date in English). The page and the settings it reads again must agree, or
+// the face would reload itself for ever (pump-face.js).
+test('with no language saved the face speaks the one of who asks for it', async (t) => {
+  const { routes } = rig(t);
+  const req = { headers: { 'accept-language': 'it-IT,it;q=0.9,en;q=0.8' } };
+  let html;
+  await routes['GET /pump-face'](req, {}, { sendPage: async (h) => { html = h; } });
+  const { words, prefs } = JSON.parse(html.match(/id="pump-strings">([^<]*)<\/script>/)[1]);
+  assert.deepEqual([prefs.lang, words.locale], ['it', 'it-IT']);
+  let view;
+  await routes['GET /pump'](req, {}, { json: (v) => { view = v; } });
+  assert.equal(view.prefs.lang, 'it');
 });
 
 // iCUE keeps its widget's page open for days: after an update the old code would go on drawing

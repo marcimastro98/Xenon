@@ -10,6 +10,7 @@ const { screenIds } = require('./moments.js');
 const Edit = require('./edit.js');
 const { createChange } = require('./change.js');
 const { pumpStrings } = require('./strings.js');
+const { langOf } = require('../layers/layer-strings.js');
 const { hwTempUnitOf } = require('../settings/hw-temp-unit.js');
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -23,11 +24,12 @@ const RUN = Date.now().toString(36);
 // What a face needs from the settings: the language its words came in, how temperatures
 // and the time are written, and the theme's colour (a line's look can follow it).
 const HEX = /^#[0-9a-f]{6}$/i;
-function prefsOf(s) {
+function prefsOf(s, accept) {
   const tempUnit = s.tempUnit === 'f' ? 'f' : 'c';
   return {
     accent: typeof s.accent === 'string' && HEX.test(s.accent) ? s.accent.toLowerCase() : '#6ee787',
-    lang: typeof s.language === 'string' && s.language ? s.language : 'en',
+    // None chosen: the browser's, as the app's own pages do.
+    lang: (typeof s.language === 'string' && s.language) || langOf(accept) || 'en',
     tempUnit,
     hwTempUnit: hwTempUnitOf(s),
     clockFormat: s.clockFormat === '12' || s.clockFormat === '24' ? s.clockFormat : 'auto',
@@ -38,13 +40,13 @@ function prefsOf(s) {
 // presence: pump-screen/presence.js, told each time a pump's page speaks.
 function createRoutes({ store, live, ring = null, presence = null, settings = () => ({}) }) {
   const change = createChange({ store, live });
-  async function view() {
+  async function view(req) {
     const model = await store.ready();
     const screens = {};
     for (const id of screenIds(model)) {
       screens[id] = { ...Model.screenFor(model, id), set: !!model.screens[id], seen: model.seen[id] || null, here: presence ? presence.here(id) : true };
     }
-    return { ok: true, screens, now: live.decide(), prefs: prefsOf(settings() || {}), run: RUN };
+    return { ok: true, screens, now: live.decide(), prefs: prefsOf(settings() || {}, req?.headers?.['accept-language']), run: RUN };
   }
 
   async function readJson(req, readBody) {
@@ -58,7 +60,7 @@ function createRoutes({ store, live, ring = null, presence = null, settings = ()
     try { out = await change(b); }
     catch { json({ ok: false, error: 'write_failed' }); return; }
     if (out?.error) { json({ ok: false, error: out.error, ...(out.choices ? { choices: out.choices } : {}) }); return; }
-    json(await view());
+    json(await view(req));
   }
 
   async function hello(req, _res, { json, readBody }) {
@@ -99,10 +101,10 @@ function createRoutes({ store, live, ring = null, presence = null, settings = ()
     json({ ok: true });
   }
 
-  async function page(_req, _res, { sendPage }) {
+  async function page(req, _res, { sendPage }) {
     const html = await fs.promises.readFile(PAGE, 'utf8');
     // JSON inside <script type="application/json">: a "<" in a translation can never close the tag.
-    const prefs = prefsOf(settings() || {});
+    const prefs = prefsOf(settings() || {}, req?.headers?.['accept-language']);
     const strings = JSON.stringify({ words: await pumpStrings(prefs.lang), prefs, run: RUN }).replace(/</g, '\\u003c');
     await sendPage(html.replace(STRINGS_MARK, `<script type="application/json" id="pump-strings">${strings}</script>`));
   }
@@ -113,7 +115,7 @@ function createRoutes({ store, live, ring = null, presence = null, settings = ()
   }
 
   return {
-    'GET /pump': async (_req, _res, { json }) => json(await view()),
+    'GET /pump': async (req, _res, { json }) => json(await view(req)),
     'POST /pump': write,
     'POST /pump/hello': hello,
     'GET /pump/here': holdOpen,
