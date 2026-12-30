@@ -227,7 +227,7 @@ test('the "+" panel lists the examples the server installs, with their own words
   const ctx = { CustomWidgetInstances: {} };
   ctx.window = ctx;
   vm.runInNewContext(readFileSync(new URL('../js/custom-widget/places.js', import.meta.url), 'utf8'), ctx);
-  const list = plain(ctx.CustomWidgetPlaces.EXAMPLES);
+  const list = plain(ctx.CustomWidgetPlaces.examples());
   assert.deepEqual(list.map((x) => x.id).sort(), Object.keys(EXAMPLE_WIDGETS).sort());
   for (const { id, name, desc } of list) assert.deepEqual([name, desc], [manifestOf(id).name, manifestOf(id).description], id);
 });

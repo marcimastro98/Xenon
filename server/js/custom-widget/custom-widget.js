@@ -437,7 +437,9 @@
   // Optional display meta per state ({label, icon, color}) for key.live badges.
   const sdkStateMeta = {};
 
-  const { EXAMPLES, tiles, expandWrapOf, currentPageId, spanOnPage, fits, ownPage } = window.CustomWidgetPlaces;
+  const {
+    examples, tiles, expandWrapOf, currentPageId, spanOnPage, fits, ownPage,
+  } = window.CustomWidgetPlaces;
 
   // Store widgets placed on a layer surface (js/layers/layer-host.js) are keyed by the
   // layer id and live only in memory: a layer page never saves sdkWidgets.assign.
@@ -3003,7 +3005,7 @@
   // (the empty state alone would hide them forever after the first install).
   function missingExamples() {
     const have = new Set((fetched.pkgCache && fetched.pkgCache.packages ? fetched.pkgCache.packages : []).map(p => p && p.id));
-    return EXAMPLES.filter(ex => !have.has(ex.id));
+    return examples().filter(ex => !have.has(ex.id));
   }
 
   // ── Picker filters ───────────────────────────────────────────────
@@ -3216,7 +3218,7 @@
               { key: 'cw_open_store', fb: 'Open the Store', primary: true, onClick: () => { if (window.CommunityGallery) window.CommunityGallery.open('widget'); } },
               // Same bundled examples the picker offers, so the two entry points
               // can't drift apart.
-              ...EXAMPLES.map(ex => ({
+              ...examples().map(ex => ({
                 label: t('cw_install', 'Install') + ' ' + ex.name,
                 onClick: () => installExample(ex.id),
               })),

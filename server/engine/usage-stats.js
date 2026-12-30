@@ -39,7 +39,7 @@ const SAVE_DELAY_MS = 30 * 1000;
 const MAX_EVENTS = 64;
 const MAX_COUNT = 500;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
-const ID_RE = /^(cap\.[A-Za-z]{1,40}|layer\.place\.(desktop|overlay)|bit\.(pocket|tryon|room|try|keep|buy|sign\.[a-z]{1,12}|day\.(off|[a-z]{1,12}\.(told|open|why|go)))|start\.(open|ask|how|what|mode\.(dashboard|widgets|both)|preset\.(essentials|gaming|work|streaming|monitoring)|edit|widget|settings|store|phone)|support\.(sheet|go)|drop\.(stage|card|open)|checkin\.(uses|use))$/;
+const ID_RE = /^(cap\.[A-Za-z]{1,40}|layer\.place\.(desktop|overlay)|bit\.(pocket|tryon|room|try|keep|buy|sign\.[a-z]{1,12}|day\.(off|[a-z]{1,12}\.(told|open|why|go)))|start\.(open|ask|how|what|mode\.(dashboard|widgets|both)|preset\.(essentials|gaming|work|streaming|monitoring|friends|cooling|coding|study|music|news|football|home)|gear(\.on)?|make(\.(keep|desk))?|edit|widget|settings|store|phone)|support\.(sheet|go)|drop\.(stage|card|open)|checkin\.(uses|use))$/;
 let _transport = postBatch;   // swappable for tests
 let _dataDir = '';
 let _enabled = () => false;

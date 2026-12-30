@@ -83,6 +83,7 @@
 
   function gearStep(overlay, kit) {
     settle(overlay);
+    window.XenonUsageMarks?.mark('start.gear');
     return window.UsageAskGear.run(overlay.querySelector('.ua-right'), { ...kit, gear, picks: tried, left: overlay.querySelector('.ua-left') });
   }
 
@@ -90,6 +91,7 @@
   // birth and anything else on screen. Shown here, they are not told again. `over`: no dashboard stays.
   function finishGear(picks, over) {
     if (!picks) return;
+    if (picks.length) window.XenonUsageMarks?.mark('start.gear.on');
     window.XenonHints?.once('gear', () => true);
     const page = window.XenonGear.pagesOf(gear, picks)[0];
     if (!page) return;

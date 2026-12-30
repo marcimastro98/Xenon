@@ -10,7 +10,7 @@
 // page leaves for the small driver page as soon as the first run ends: `hold` keeps it here until this is
 // over (js/layers-shell/layers-shell.js asks `holds`), as Bit's birth does.
 (() => {
-  const STYLES = ['components/UsageAsk/UsageAsk.css', 'components/UsageAsk/UsageAskQuestion.css', 'components/FirstMake/FirstMake.css'];
+  const STYLE = 'components/FirstMake/FirstMake.css';   // over the first run's own, which the page has
   const PARTS = [['js/first-run/first-make-kit.js', 'FirstMakeKit'], ['js/first-run/first-make-stage.js', 'FirstMakeStage'], ['js/first-run/first-make-keep.js', 'FirstMakeKeep']];
   const PICTURES = 'assets/first-run/make-';
   const MAKER_URL = 'https://xenon-app.com/maker/';
@@ -47,9 +47,7 @@
     ready ||= Promise.all(PARTS.map(script)).then(() => {
       const all = PARTS.every(([, name]) => window[name]);
       if (!all) { ready = null; return false; }
-      for (const href of STYLES) {
-        if (!document.querySelector(`link[href="${href}"]`)) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }));
-      }
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: STYLE }));
       return true;
     });
     return ready;

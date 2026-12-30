@@ -23,6 +23,8 @@
     { id: 'my-drink', name: 'PC drink', desc: 'A glass your PC drinks from: the harder it works, the emptier it gets, and it fills up again when it rests. Tap it for a refill.' },
   ]);
 
+  const examples = () => EXAMPLES;
+
   // Tiles on a dashboard page, plus those a layer surface has moved into its slots.
   // A layer window shows its slots only: the dashboard pages it also boots stay
   // hidden, and mounting their widgets cost memory and ran their Deck states twice.
@@ -76,5 +78,7 @@
     return fresh || null;
   }
 
-  window.CustomWidgetPlaces = { EXAMPLES, tiles, expandWrapOf, currentPageId, spanOnPage, fits, ownPage };
+  window.CustomWidgetPlaces = {
+    examples, tiles, expandWrapOf, currentPageId, spanOnPage, fits, ownPage,
+  };
 })();

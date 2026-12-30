@@ -102,14 +102,16 @@ test('the stand-in hub hatches, counts and refuses the rest', () => {
 });
 
 test('the arguments are read, and a wrong one starts nothing', () => {
-  assert.deepEqual(readArgs(['copy', '3057']), { folder: 'copy', port: '3057', preset: 'gaming', mode: 'dashboard', hubDown: false, later: '', desk: 'yes', screens: 'edge', phone: 'keep', out: path.join('copy', 'shots') });
+  assert.deepEqual(readArgs(['copy', '3057']), { folder: 'copy', port: '3057', preset: 'gaming', mode: 'dashboard', hubDown: false, later: '', desk: 'yes', screens: 'edge', phone: 'keep', make: 'neon', out: path.join('copy', 'shots') });
   assert.deepEqual(readArgs(['--preset', 'work', 'copy', '3057', '--hub-down', '--mode', 'widgets', '--out', 'o']),
-    { folder: 'copy', port: '3057', preset: 'work', mode: 'widgets', hubDown: true, later: '', desk: 'yes', screens: 'edge', phone: 'keep', out: 'o' });
+    { folder: 'copy', port: '3057', preset: 'work', mode: 'widgets', hubDown: true, later: '', desk: 'yes', screens: 'edge', phone: 'keep', make: 'neon', out: 'o' });
   assert.equal(readArgs(['copy', '3057', '--desk', 'no']).desk, 'no');
   assert.equal(readArgs(['copy', '3057', '--screens', 'one']).screens, 'one');
   assert.throws(() => readArgs(['copy', '3057', '--screens', 'three']), /--screens is one of edge, one/);
   assert.equal(readArgs(['copy', '3057', '--mode', 'phone', '--phone', 'hide']).phone, 'hide');
   assert.throws(() => readArgs(['copy', '3057', '--phone', 'maybe']), /--phone is one of keep, hide, later/);
+  assert.equal(readArgs(['copy', '3057', '--make', 'drink']).make, 'drink');
+  assert.throws(() => readArgs(['copy', '3057', '--make', 'cake']), /--make is one of neon, count, drink/);
   assert.throws(() => readArgs(['copy', '3057', '--desk', 'maybe']), /--desk is yes or no/);
   assert.equal(readArgs(['copy', '3057', '--later', 'work']).later, 'work');
   assert.throws(() => readArgs(['copy', '3057', '--later', 'work', '--mode', 'widgets']), /needs a dashboard/);
