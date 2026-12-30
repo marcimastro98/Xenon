@@ -117,6 +117,21 @@ async function cpuTemp() {
   return { cpuTemp: null, fans, cpuClockMHz };
 }
 
+// The hottest RAM stick the kernel reports (spd5118 on DDR5, jc42 on DDR4), or null.
+async function ramTemp(base = '/sys/class/hwmon') {
+  let hottest = null;
+  try {
+    for (const d of await fsp.readdir(base)) {
+      try {
+        if (hwmonKind(await readText(`${base}/${d}/name`)) !== 'memory') continue;
+        const celsius = Number(await readText(`${base}/${d}/temp1_input`)) / 1000;
+        if (celsius > 0 && celsius < 130 && (hottest === null || celsius > hottest)) hottest = Math.round(celsius * 10) / 10;
+      } catch { /* a chip that went away, or has no reading */ }
+    }
+  } catch { /* no hwmon */ }
+  return hottest;
+}
+
 // --- Sensor catalog: every hwmon reading, for Settings → Sensor sources -------
 // The same shape sensors.ps1 gives on Windows ({ id, hw, hwKind, type, name,
 // value }). An id names the chip by its driver AND the device it is bound to —
@@ -194,7 +209,7 @@ async function readChipFiles(dir, chip, devKey, index, out) {
 }
 
 module.exports = {
-  parseHwmonFans, fanKind, readHwmonFans, pickCpuClockMHz, readCpuClockMHz, cpuTemp, HWMON_FILE_RE,
+  parseHwmonFans, fanKind, readHwmonFans, pickCpuClockMHz, readCpuClockMHz, cpuTemp, ramTemp, HWMON_FILE_RE,
   HWMON_TYPES, HWMON_KINDS, HWMON_CHIPS_MAX, hwmonKind, hwmonDevKey, parseHwmonReading,
   HWMON_INDEX_TTL_MS, HWMON_REWALK_MIN_MS, readChipFiles,
 };

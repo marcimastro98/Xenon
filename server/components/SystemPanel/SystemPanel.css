@@ -296,3 +296,5 @@
   .disk-cycle-btn { position: relative; }
   .disk-cycle-btn::after { content: ''; position: absolute; inset: -12px 0 -12px -16px; }
 }
+/* The amount (RAM, VRAM, free space) sits at the far end of the number's row, in every style. */
+.stat-row > .stat-head-value { margin-inline-start: auto; }

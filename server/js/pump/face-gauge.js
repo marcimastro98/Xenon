@@ -11,7 +11,7 @@
   const SWEEP = 270;
   const R_ARC = 44.6;
   // Steps a reading's dial is cut in, each in four (Kit.READINGS max; a chip's temperature to 100 °C).
-  const STEPS = Object.freeze({ fps: 6, power: 6, cpuClock: 6, gpuClock: 7, liquidTemp: 6 });
+  const STEPS = Object.freeze({ fps: 6, power: 6, cpuClock: 6, gpuClock: 7, liquidTemp: 6, ramTemp: 6, diskTemp: 6 });
   // A temperature's last tenth is marked red, as a car's last revs are; a liquid's from its hot
   // point (Kit.READINGS `hot`), where Airflow runs every fan full.
   const RED_FROM = 0.9;

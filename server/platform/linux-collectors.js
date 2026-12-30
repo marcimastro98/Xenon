@@ -35,13 +35,13 @@ const { mapLimit } = require('./linux-read.js');
 const { parseGpu, rc6Busy, parseSysfsGpu, betterGpuCandidate } = require('./linux-gpu.js');
 
 const {
-  parseDisks, disks, parseDiskstats, parseMountsFor, diskIo,
+  parseDisks, disks, parseDiskstats, parseMountsFor, diskIo, mountTemps,
 } = require('./linux-disks.js');
 
 
 
 const {
-  parseHwmonFans, pickCpuClockMHz, cpuTemp, hwmonKind, hwmonDevKey, parseHwmonReading,
+  parseHwmonFans, pickCpuClockMHz, cpuTemp, ramTemp, hwmonKind, hwmonDevKey, parseHwmonReading,
 } = require('./linux-hwmon.js');
 
 
@@ -171,7 +171,7 @@ async function machineId() {
 
 module.exports = {
   machineId, screens,
-  gpu, disks, diskIo, cpuTemp, listSensors, readSensors, memory, network, windows, appWindowsAvailable, audioRows, soundingRows, audioCommand, audioAvailable, lock,
+  gpu, disks, diskIo, mountTemps, cpuTemp, ramTemp, listSensors, readSensors, memory, network, windows, appWindowsAvailable, audioRows, soundingRows, audioCommand, audioAvailable, lock,
   sendKeys, keysAvailable, hideWindows, hideWindowsTool, notify, processes, processTable, idleSeconds, parseLoginctlIdle, parseXprintidle,
   // exported for unit tests
   parseProcStat,

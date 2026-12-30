@@ -160,8 +160,8 @@
     <ul>
       <li data-i18n-html="sens.card.cpu"><strong>CPU.</strong> Load in percent, the processor model, and its temperature in the card's header.</li>
       <li data-i18n-html="sens.card.gpu"><strong>GPU.</strong> Load in percent or, with one tap, video memory in use, plus the temperature. The video memory switch only appears when the card reports its memory.</li>
-      <li data-i18n-html="sens.card.ram"><strong>RAM.</strong> Percent in use, used and total. On Windows it also names the memory type, speed, module layout and part number when Windows reports them.</li>
-      <li data-i18n-html="sens.card.disk"><strong>Disk.</strong> Percent used, free space, and the drive's name, file system and type. With more than one drive, an arrow steps through them.</li>
+      <li data-i18n-html="sens.card.ram"><strong>RAM.</strong> Percent in use, used and total. On Windows it also names the memory type, speed, module layout and part number when Windows reports them. If your memory sticks have a temperature sensor, turn on RAM temperature in Settings → Performance → Sensor sources and the card shows it (on Windows the hardware sensors need to be on).</li>
+      <li data-i18n-html="sens.card.disk"><strong>Disk.</strong> Percent used, free space, and the drive's name, file system and type. With more than one drive, an arrow steps through them. On Windows and Linux a solid-state drive also shows its temperature, with nothing to install.</li>
       <li data-i18n-html="sens.card.ping"><strong>Ping.</strong> The average of three pings to 1.1.1.1, in milliseconds.</li>
       <li data-i18n-html="sens.card.latency"><strong>Latency.</strong> The jitter: the gap between the fastest and the slowest of those three pings.</li>
       <li data-i18n-html="sens.card.fps"><strong>FPS.</strong> The frame rate of the game you are playing, explained below.</li>
@@ -170,7 +170,7 @@
     <p data-i18n="sens.system.p2">Every card except Network draws a line through its last 40 readings, so a spike stays visible after it has passed. The header shows how long the PC has been on.</p>
     <p data-i18n="sens.system.p3">The CPU, GPU, RAM and disk cards update every 5 seconds. Settings → Performance → Sensor refresh rate can raise that to 2 seconds or 1 second. Each step reads the hardware more often, and the setting says what that costs on a PC that is also running a game.</p>
     <p data-i18n="sens.system.p3b">The four Network &amp; Gaming cards update every 3 seconds while the System view is on screen.</p>
-    <p data-i18n="sens.system.p4">Temperatures show in °C or °F, following the Temperature unit setting. The choice reaches the CPU and GPU headers and the heat alerts, not only the weather. The History charts stay in °C.</p>
+    <p data-i18n="sens.system.p4">Temperatures show in °C or °F, following the Temperature unit setting. The choice reaches the temperatures on the cards and the heat alerts, not only the weather. The History charts stay in °C.</p>
 
     <h3 data-i18n="sens.h.fps">Real in-game FPS</h3>
     <p data-i18n="sens.fps.p1">On Windows the FPS card reads PresentMon, which Xenon installs when you press Turn on in Settings → Performance. PresentMon counts the frames a game hands to Windows through event tracing, so it also measures exclusive full-screen games. Windows lets it read those frames once the sensors are on, while Xenon itself keeps your normal rights.</p>

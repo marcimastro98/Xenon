@@ -117,6 +117,18 @@ function Get-WantedInterval {
   } catch { return $null }
 }
 
+# RAM temperatures are asked for apart (Settings): want\ram-temp, listed like
+# the rest and never opened.
+function Test-RamWanted {
+  try {
+    foreach ($fi in (New-Object IO.DirectoryInfo $WantDir).EnumerateFiles('ram-temp')) {
+      if ($fi.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+      if (([DateTime]::UtcNow - $fi.LastWriteTimeUtc).TotalMilliseconds -le $WantedForMs) { return $true }
+    }
+  } catch { }
+  return $false
+}
+
 # Elevated, the folder must still be the one enable-sensors.ps1 made: no link,
 # owned by Administrators or SYSTEM (a folder the user made could hold links).
 function Test-OutDir {
@@ -208,6 +220,8 @@ try {
       Write-Reading 'cpu.json' $CpuScript @()
       if ($interval) { Write-Reading 'sensors.json' $SensorsScript @('list') }
       if ($fanActive) { try { Invoke-FanHands $fanName $now } catch { } }
+      # Last: the first RAM reading looks for the sticks, which takes seconds.
+      if ($interval -and (Test-RamWanted)) { Write-Reading 'ram.json' $SensorsScript @('ram') }
     } elseif (-not $interval -and -not $fanActive -and $global:XenonCpuLhm -and ($now - $lastWanted) -gt $ReleaseAfterIdleMs) {
       Close-Sessions
     }

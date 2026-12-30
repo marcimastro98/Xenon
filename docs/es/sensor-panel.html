@@ -160,8 +160,8 @@
     <ul>
       <li data-i18n-html="sens.card.cpu"><strong>CPU.</strong> La carga en porcentaje, el modelo del procesador y su temperatura en la cabecera de la tarjeta.</li>
       <li data-i18n-html="sens.card.gpu"><strong>GPU.</strong> La carga en porcentaje o, con un toque, la memoria de vídeo en uso, además de la temperatura. El cambio a memoria de vídeo solo aparece cuando la tarjeta gráfica informa de su memoria.</li>
-      <li data-i18n-html="sens.card.ram"><strong>RAM.</strong> Porcentaje en uso, memoria usada y total. En Windows también indica el tipo de memoria, la velocidad, la distribución de los módulos y el número de pieza, cuando Windows los informa.</li>
-      <li data-i18n-html="sens.card.disk"><strong>Disco.</strong> Porcentaje usado, espacio libre, y el nombre, el sistema de archivos y el tipo de la unidad. Con más de una unidad, una flecha pasa de una a otra.</li>
+      <li data-i18n-html="sens.card.ram"><strong>RAM.</strong> Porcentaje en uso, memoria usada y total. En Windows también indica el tipo de memoria, la velocidad, la distribución de los módulos y el número de pieza, cuando Windows los informa. Si tus módulos de memoria tienen sensor de temperatura, activa Temperatura de la RAM en Ajustes → Rendimiento → Origen de los sensores y la tarjeta la muestra (en Windows los sensores de hardware deben estar activados).</li>
+      <li data-i18n-html="sens.card.disk"><strong>Disco.</strong> Porcentaje usado, espacio libre, y el nombre, el sistema de archivos y el tipo de la unidad. Con más de una unidad, una flecha pasa de una a otra. En Windows y Linux un SSD muestra además su temperatura, sin instalar nada.</li>
       <li data-i18n-html="sens.card.ping"><strong>Ping.</strong> La media de tres pings a 1.1.1.1, en milisegundos.</li>
       <li data-i18n-html="sens.card.latency"><strong>Latencia.</strong> El jitter: la diferencia entre el más rápido y el más lento de esos tres pings.</li>
       <li data-i18n-html="sens.card.fps"><strong>FPS.</strong> Los fotogramas por segundo del juego al que estás jugando, explicados más abajo.</li>
@@ -170,7 +170,7 @@
     <p data-i18n="sens.system.p2">Todas las tarjetas salvo Red dibujan una línea con sus últimas 40 lecturas, así que un pico sigue a la vista después de pasar. La cabecera muestra cuánto tiempo lleva encendido el PC.</p>
     <p data-i18n="sens.system.p3">Las tarjetas de CPU, GPU, RAM y disco se actualizan cada 5 segundos. Ajustes → Rendimiento → Frecuencia de sensores puede bajarlo a 2 segundos o a 1 segundo. Cada paso lee el hardware más a menudo, y el ajuste dice lo que eso cuesta en un PC que también está ejecutando un juego.</p>
     <p data-i18n="sens.system.p3b">Las cuatro tarjetas de Red y Gaming se actualizan cada 3 segundos mientras la vista Sistema está en pantalla.</p>
-    <p data-i18n="sens.system.p4">Las temperaturas se muestran en °C o °F, según el ajuste Temperature unit. La elección llega a las cabeceras de CPU y GPU y a los avisos de calor, no solo al tiempo. Los gráficos del Historial siguen en °C.</p>
+    <p data-i18n="sens.system.p4">Las temperaturas se muestran en °C o °F, según el ajuste Temperature unit. La elección llega a las temperaturas de las tarjetas y a los avisos de calor, no solo al tiempo. Los gráficos del Historial siguen en °C.</p>
 
     <h3 data-i18n="sens.h.fps">FPS reales en los juegos</h3>
     <p data-i18n="sens.fps.p1">En Windows, la tarjeta FPS lee PresentMon, que Xenon instala cuando pulsas Activar en Ajustes → Rendimiento. PresentMon cuenta los fotogramas que un juego entrega a Windows mediante el seguimiento de eventos, así que también mide los juegos en pantalla completa exclusiva. Windows le deja leer esos fotogramas cuando los sensores están activos, mientras Xenon sigue con tus permisos normales.</p>

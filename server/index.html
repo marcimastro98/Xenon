@@ -25,7 +25,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Xenon">
-
 <!-- Fonts -->
 <!-- Inter is served from this machine (styles/fonts.css). It is the UI face the
      whole design is metric-tuned for, so it must not depend on a third party
@@ -81,6 +80,7 @@
 <link rel="stylesheet" href="components/ColorPicker/ColorPicker.css">
 <link rel="stylesheet" href="components/SystemPanel/SystemPanel.css">
 <link rel="stylesheet" href="components/SystemPanel/SystemPanelSparkline.css">
+<link rel="stylesheet" href="components/SystemPanel/SystemPanelShort.css">
 <link rel="stylesheet" href="components/AudioSection/AudioSection.css">
 <link rel="stylesheet" href="components/AudioSection/AudioSectionAppMixer.css">
 <link rel="stylesheet" href="components/DevicePicker/DevicePicker.css">
@@ -933,9 +933,9 @@
             <div class="stat-track"><div class="stat-fill gpu" data-sf="gpu-fill"></div></div>
           </div>
           <div class="stat-box" data-system-card="ram" data-system-card-group="main" data-system-card-size="normal" data-system-card-order="2">
-            <div class="stat-head"><span>RAM</span><span class="stat-head-value" data-sf="ram-small"></span></div>
+            <div class="stat-head"><span>RAM</span><span class="stat-head-temp" data-sf="ram-head-temp"></span></div>
             <div class="stat-row">
-              <div class="stat-value" data-sf="ram-value">--%</div>
+              <div class="stat-value" data-sf="ram-value">--%</div><span class="stat-head-value" data-sf="ram-small"></span>
             </div>
             <div class="stat-sub" data-sf="ram-sub">--</div>
             <div class="stat-detail" data-sf="ram-detail">--</div>
@@ -945,8 +945,7 @@
           <div class="stat-box" data-system-card="disk" data-system-card-group="main" data-system-card-size="normal" data-system-card-order="3">
             <div class="stat-head">
               <span data-sf="disk-label">DISCO C:</span>
-              <div class="stat-head-right">
-                <span class="stat-head-value" data-sf="disk-small"></span>
+              <div class="stat-head-right"><span class="stat-head-temp" data-sf="disk-head-temp"></span>
                 <button class="disk-cycle-btn" data-sf="disk-cycle-btn" onclick="cycleDisk()" data-i18n-title="disk_cycle_tip" title="Disco successivo" style="display:none">
                   <svg viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6-6-6Z"/></svg>
                 </button>
@@ -954,6 +953,7 @@
             </div>
             <div class="stat-row">
               <div class="stat-value" data-sf="disk-value">--%</div>
+              <span class="stat-head-value" data-sf="disk-small"></span>
             </div>
             <div class="stat-sub" data-sf="disk-sub">--</div>
             <div class="stat-detail" data-sf="disk-detail">--</div>

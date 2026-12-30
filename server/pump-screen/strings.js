@@ -12,6 +12,7 @@ const KEYS = Object.freeze([
   'pump_reading_cpu_temp', 'pump_reading_cpu', 'pump_reading_gpu_temp', 'pump_reading_gpu',
   'pump_reading_ram', 'pump_reading_vram', 'pump_reading_power', 'pump_reading_fps',
   'pump_reading_cpu_clock', 'pump_reading_gpu_clock', 'pump_reading_liquid_temp',
+  'pump_reading_ram_temp', 'pump_reading_disk_temp',
 ]);
 
 async function pumpStrings(language) {

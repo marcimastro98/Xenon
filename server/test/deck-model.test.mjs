@@ -1155,3 +1155,10 @@ test('deckUsesState reads a stored config whatever its shape', () => {
   for (let i = 0; i < 12; i++) folder = { pages: [{ keys: [{ kind: 'folder', folder }] }] };
   assert.equal(dm.deckUsesState({ profiles: [{ root: folder }] }, ['remoteActive']), false, 'deeper than any real Deck, so not followed');
 });
+
+test('a key can show the RAM and the warmest drive, in degrees', () => {
+  const sensors = dm.sensorsFromSystem({ ramTemp: 41.6, diskTemp: 52 });
+  assert.equal(dm.formatLiveValue({ source: 'sensor', name: 'ramTemp' }, { sensors }).text, '42°');
+  assert.equal(dm.formatLiveValue({ source: 'sensor', name: 'diskTemp' }, { sensors }).text, '52°');
+  assert.equal(dm.formatLiveValue({ source: 'sensor', name: 'ramTemp' }, { sensors: dm.sensorsFromSystem({}) }).text, '');
+});

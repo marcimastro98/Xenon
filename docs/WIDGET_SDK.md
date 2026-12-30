@@ -509,7 +509,7 @@ widget explicitly requests them, as described below.
 The payloads are the dashboard's own SSE events, unmodified:
 
 - `status` — mic mute, game mode/activity, foreground process; `gameRunning` is true while a detected game is alive (in front or behind another window) and `gameProcess` is its process name in lower case without `.exe` (empty when no game runs)
-- `system` — `cpu` (%), `gpu` (%|null), `memory.percent`, temperatures (with `liquidTemp`, an AIO's coolant, v5.3.2), clock speeds, `fps` / `presentFps` / `displayFps`, uptime… see *Clock speeds and frame rate* below
+- `system` — `cpu` (%), `gpu` (%|null), `memory.percent`, temperatures (with `liquidTemp`, an AIO's coolant, v5.3.2, and `ramTemp` and `diskTemp`, v5.5.1), clock speeds, `fps` / `presentFps` / `displayFps`, uptime… see *Clock speeds and frame rate* below
 - `diskIo` — `{ ok, disks:[…] }`: **per physical disk** throughput, IOPS, model and the volumes on it. See *Per-disk I/O* below. A **pull** stream, like `network`
 - `lighting` — `{ ok, enabled, devices:[{ id, name, maker, mode, parts:[{ index, kind, leds, name? }] }] }`: **the user's lights by name** and what each one shows (`mode`, the same values `lightDevice` takes). `parts` lists, in map order, each fan, the pump, each strip or RAM stick of a device Xenon knows the layout of (`kind`: `fan`, `pump`, `block`, `strip`, `dram`, `zone`, `header` for a motherboard output the user has not set up yet, `pos` for a keyboard); `index` is what `lightPart` takes. Lights with no layout (a WLED strip, a Hue bulb) come with `parts: []`. No colours per LED. A **pull** stream: send a `refresh` for it when your widget opens and after you change something
 - `devStorage` — `{ ok, docker, ollama, vscode, vhdx, reclaimable }`: how much space developer tools hold and how much could be freed, **numbers only**. See *Developer storage* below. A **pull** stream
@@ -995,13 +995,13 @@ allow the user to select which ones to display individually."* `streams:
   bytes moved and operations completed. A disk doing many small reads shows high
   IOPS and low throughput; one streaming a file shows the opposite. That
   difference is usually the interesting part.
-- **`temperature` is `null` on Windows and macOS today**, and a real number on
-  Linux wherever the kernel publishes one (the `drivetemp` module for SATA,
-  nvme's own hwmon for NVMe). It is not an oversight: reading it elsewhere means
-  a SMART query, LibreHardwareMonitor's storage tree would run that on **every**
-  sensor read, and that wakes a spun-down mechanical disk every few seconds.
-  Until that can be charged only to whoever asked for it, the honest answer is
-  `null` rather than a number that costs other people their drives spinning up.
+- **`temperature`** is a number for drives that report it: solid-state ones on
+  Windows (from the next version, asked of the drive itself, with no driver and no
+  administrator rights), and on Linux wherever the kernel publishes one (nvme's own
+  hwmon, the `drivetemp` module for SATA). It is `null` on macOS, for spinning disks
+  on Windows (asking could keep them from sleeping) and for drives or USB bridges
+  that do not answer. The `system` stream's `disks[]` entries carry the same
+  `temperature` by drive letter or mount point, skipping spinning disks everywhere.
 - **It is a PULL stream.** Send `{ xenonSdk: 1, type: 'refresh', id, stream:
   'diskIo' }` at your graph's cadence, exactly as for `network` above (900ms
   floor; the reading is cached 2s). On Windows it is three CIM queries,
@@ -1400,6 +1400,18 @@ rate, the same code simply gets fresher values. Never assume an interval — rea
 the payload when it arrives. A widget that treats 5 seconds as a constant will be
 wrong on the machines that care most about it.
 
+**RAM temperature (v5.5.1).** `ramTemp` rides the same payload: the hottest
+memory stick in °C. It is `null` until the person turns **RAM temperature** on
+(Settings → Performance → Sensor sources), on macOS, on sticks without a sensor,
+and on Windows without the hardware sensors turned on. It is read every ten
+seconds. Treat `null` as "not readable here", as with the other readings.
+
+**Drive temperature (v5.5.1).** `diskTemp` is the warmest solid-state drive in °C,
+and each entry of `disks[]` carries its own `temperature`. Nothing has to be turned
+on. Both are `null` on macOS, for spinning disks and for drives that do not answer.
+A Deck key shows either number with `{ source: 'sensor', name: 'ramTemp' }` or
+`'diskTemp'`.
+
 ### 3c-bis. Every sensor, and which one the user chose — `sensors` (v5.0.0)
 
 `system` carries one CPU temperature, one GPU temperature and one wattage of
@@ -1458,7 +1470,8 @@ if (m.type === 'data' && m.stream === 'sensors') {
    with `value: null`. Show "--", not 0.
 4. **The list can be empty, and that is an answer.** A Mac reports one
    temperature per chip and no catalog, so `sensors` is `[]` there. On Windows
-   without LibreHardwareMonitor it is empty too; `problem: 'unavailable'` means
+   without LibreHardwareMonitor it is empty too (Xenon adds its own drive
+   entries, `drive/C:`, only to a list that has sensors); `problem: 'unavailable'` means
    no answer could be read at all, and `sensorAccess` (`'ok'`, `'needs_admin'`,
    `'missing'`) says why, as it does on `system`.
 5. **`name` and `hw` come from drivers.** Render them with `textContent`.
@@ -2665,7 +2678,8 @@ another app's window. `init` says which, and a change is pushed:
   ones the user picked for that line, the first one leading (`[]` for music and
   the clock): ids from `cpuTemp`, `cpu`, `gpuTemp`, `gpu`, `ram`, `vram`, `power`,
   `fps`, `cpuClock`, `gpuClock`, `liquidTemp` (the AIO's coolant, `liquidTemp` in
-  `system`: null while Airflow reads none). `moment` says why the line is on show, only its
+  `system`: null while Airflow reads none), `ramTemp`, `diskTemp` (v5.5.1, the
+  `system` fields of the same names). `moment` says why the line is on show, only its
   kind: `'game'`, `'music'`, `'time'`, `'app'`, a situation, or `'base'` for
   the rest of the time; never which app or which hours. Each line is a new
   frame. While your widget cannot show (removed, Store widgets off, not

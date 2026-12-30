@@ -28,6 +28,7 @@ const ALIVE_MS = 60000;      // the service writes its heartbeat every 15 s
 const FRESH_MS = 15000;      // a reading older than this is not shown as current
 const STALE_OK_MS = 60000;   // ...but bridges the seconds the service takes to wake
 const WANT_EVERY_MS = 5000;
+const RAM_FRESH_MS = 30000;  // RAM is asked for every 10 s
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
 // What cpu-temp.ps1 answers while the service is waking: nothing read yet, so nothing to say
@@ -110,6 +111,14 @@ function createSensorService({ env = process.env, serverDir = path.join(__dirnam
     return WAKING;
   }
 
+  // sensors.ps1's RAM answer from the service, or null when the service is not there.
+  // While it wakes, or runs older scripts, there is simply no reading yet.
+  async function ram() {
+    if (!(await heartbeat())) return null;
+    try { await fsp.writeFile(path.join(wantDir, 'ram-temp'), ''); } catch { /* no service folder: nothing is read */ }
+    return (await reading('ram.json', RAM_FRESH_MS)) || { ramTemp: null };
+  }
+
   // The service's sensor rows merged into sensors.ps1's own answer (`raw`, which
   // still carries the GPU, read with the user's rights). The service wins on a
   // shared id. `ids` null = the whole list.
@@ -159,7 +168,7 @@ function createSensorService({ env = process.env, serverDir = path.join(__dirnam
     return { running: true, outdated: older || (pinnedPresentMon && beat.fps?.v !== 1) };
   }
 
-  return { cpu, mergeSensors, state, reading, fpsPipe, wantFps, readingsDir, wantDir, wantFile };
+  return { cpu, ram, mergeSensors, state, reading, fpsPipe, wantFps, readingsDir, wantDir, wantFile };
 }
 
 // The one the engine uses: server.js reads through it, routes.js reports its state.

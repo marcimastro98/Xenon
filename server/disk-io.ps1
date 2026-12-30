@@ -88,11 +88,8 @@ foreach ($r in $rows) {
     writeBytes      = $r.writeBytes
     readsCompleted  = $r.readsCompleted
     writesCompleted = $r.writesCompleted
-    # La temperatura del disco vorrebbe una lettura SMART: la farebbe
-    # LibreHardwareMonitor, ma abilitare il suo albero Storage significa
-    # interrogare SMART a ogni lettura sensori - e svegliare un disco meccanico
-    # fermo ogni cinque secondi. Resta null finche' non c'e' un modo di pagarlo
-    # solo a chi lo chiede.
+    # La temperatura la chiede il motore al disco stesso (disk/drive-temps-windows.js),
+    # solo agli SSD: cosi' un disco meccanico fermo non viene svegliato.
     temperature     = $null
   })
 }

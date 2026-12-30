@@ -84,6 +84,18 @@
       });
     }
 
+    // The sensor service left behind by the update, said once per version (the dashboard's
+    // window does the same, js/system/sensor-access.js).
+    async function showSensors(version) {
+      const later = 'xenonedge.sensorUpdateLater';
+      const state = await read('/api/sensor-service');
+      if (up || !ready() || !state?.service?.outdated || localStorage.getItem(later) === version) return;
+      up = window.XenonReleaseNotes.cornerSensors({
+        tr, changes: window.SensorSetup.changes(), onUpdate: window.SensorSetup.updateService,
+        onClose: () => { up = null; localStorage.setItem(later, version); },
+      });
+    }
+
     function showFailed(lastResult) {
       up = window.XenonReleaseNotes.cornerFailed({
         lastResult, detail: String(lastResult.detail || '').trim().slice(0, 200), tr,
@@ -106,7 +118,7 @@
       else if (notes) {
         const menu = notes.news.some((n) => n.keys) ? await read('/xenon-menu') : null;
         if (!up) showNotes(wn, notes, menu?.menuKey || '');
-      }
+      } else await showSensors(String(wn.version || ''));
     }
 
     return { check, reopen };

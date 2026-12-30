@@ -92,7 +92,9 @@
       const sensorsRead = !need.sensors || (!!sys && sys.sensorAccess === 'ok');
       // `ok: false`: the engine could not look, and its nulls are not "nothing missing".
       const framesRead = !need.fps || (r?.ok === true && !left.fps && !left.signin);
-      if (sensorsRead && framesRead) return null;
+      // An update is done when the service answers again, on the new scripts.
+      const serviceNew = !need.outdated || (!!r?.service && !r.service.outdated);
+      if (sensorsRead && framesRead && serviceNew) return null;
     }
     return left;
   }
@@ -148,5 +150,17 @@
     return no(failure(status));
   }
 
-  window.SensorSetup = { needOf, state, turnOn };
+  // Everything the setup changes in Windows, one line each: shown beside every key that runs it.
+  // Facts from enable-sensors.ps1, uninstall.ps1 and the app's uninstaller (engine_install/uninstall.rs).
+  const changes = () => t('sensors_changes_note', 'The sensor service is a task named “Xenon Sensors”. It starts each time you sign in and reads the sensors and the FPS in games for Xenon.\nLibreHardwareMonitor, the PawnIO driver and PresentMon, which reads the FPS, are installed only if they are missing.\nSo FPS can also be read without the service, Xenon adds you to the Windows group that may record performance data, called Performance Log Users in English.\nUninstalling Xenon removes the sensor service and PresentMon. LibreHardwareMonitor, PawnIO and your place in the group stay unless you remove them.')
+    .split('\n').map((line) => line.trim()).filter(Boolean);
+
+  // After an app update: the service on the new scripts. No answer about it is not "nothing
+  // to do", so there is never a Done for a setup that did not run.
+  async function updateService(say) {
+    const [sys, r] = await state();
+    return r?.service ? turnOn(needOf(sys, r), say) : no(failure());
+  }
+
+  window.SensorSetup = { needOf, state, turnOn, changes, updateService };
 })();

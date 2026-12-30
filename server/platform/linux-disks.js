@@ -205,18 +205,26 @@ async function diskIo() {
 
 // hwmon entries whose device link points back at a block device. Best-effort by
 // design: most desktops have nothing here unless `drivetemp` is loaded.
-async function readDriveTemps() {
+// The disks behind one hwmon chip: drivetemp keeps them under device/block, nvme hangs its chip
+// on the controller, whose namespaces sit right inside it (nvme0c0n1 is nvme0n1 with multipath).
+async function chipDisks(base) {
+  try { return await fsp.readdir(`${base}/device/block`); } catch { /* not a SATA disk */ }
+  try {
+    const inside = await fsp.readdir(`${base}/device`);
+    return inside.filter((n) => /^nvme\d+(c\d+)?n\d+$/.test(n)).map((n) => n.replace(/c\d+(?=n)/, ''));
+  } catch { return []; }
+}
+
+/** @param {{ skip?: (disk: string) => Promise<boolean>, hwmon?: string }} [opts] */
+async function readDriveTemps({ skip = async (_disk) => false, hwmon = '/sys/class/hwmon' } = {}) {
   const out = Object.create(null);
   let dirs = [];
-  try { dirs = await fsp.readdir('/sys/class/hwmon'); } catch { return out; }
+  try { dirs = await fsp.readdir(hwmon); } catch { return out; }
   await Promise.all(dirs.map(async (d) => {
-    const base = `/sys/class/hwmon/${d}`;
+    const base = `${hwmon}/${d}`;
     try {
-      // …/hwmon/hwmonN/device/block/<name> for drivetemp; nvme exposes the
-      // controller, whose block devices are one level down.
-      let names = [];
-      try { names = await fsp.readdir(`${base}/device/block`); } catch { /* not a disk */ }
-      if (!names.length) return;
+      const names = await chipDisks(base);
+      if (!names.length || await skip(names[0])) return;
       const milli = Number(await readText(`${base}/temp1_input`));
       if (!Number.isFinite(milli)) return;
       for (const n of names) out[n] = Math.round((milli / 1000) * 10) / 10;
@@ -225,7 +233,26 @@ async function readDriveTemps() {
   return out;
 }
 
+// The disk card's temperature by mount point. A spinning disk is not asked: with drivetemp,
+// reading it can reset its spin-down timer.
+const spinning = async (name) => {
+  try { return (await readText(`/sys/block/${name}/queue/rotational`)).trim() === '1'; } catch { return true; }
+};
+function tempsByMount(mounts, temps) {
+  const out = {};
+  for (const m of mounts) {
+    const disk = Object.keys(temps).find((name) => m.dev === name || new RegExp(`^${name}p?\\d+$`).test(m.dev));
+    if (disk) out[m.mount] = temps[disk];
+  }
+  return out;
+}
+async function mountTemps() {
+  try {
+    return tempsByMount(parseMountsFor(await fsp.readFile('/proc/mounts', 'utf8')), await readDriveTemps({ skip: spinning }));
+  } catch { return {}; }
+}
+
 module.exports = {
   PSEUDO_FS, SKIP_PREFIXES, skipMount, parseDisks, disks, DISK_VIRTUAL, parseDiskstats, PART_SHAPE,
-  isWholeDisk, parseMountsFor, diskIo, readDriveTemps,
+  isWholeDisk, parseMountsFor, diskIo, readDriveTemps, mountTemps, tempsByMount,
 };

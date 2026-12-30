@@ -25,6 +25,7 @@
   let busy = false;
   let rows = null;        // metric -> { select, note }
   let shapeSig = '';      // the catalog's ids + names: a change rebuilds the lists
+  let ramBox = null;      // the RAM temperature switch, where this PC can have one
 
   const S = () => window.SensorSources;
   const hostEl = () => document.getElementById('settings-sensor-sources');
@@ -72,7 +73,37 @@
     group.appendChild(el('p', 'settings-note', text));
     host.replaceChildren(group);
     rows = null;
+    ramBox = null;
     shapeSig = '';
+  }
+
+  // Linux lists the sticks' sensors when the kernel has them; Windows only once
+  // they are read. Threadripper boards are never read (sensors.ps1 says why).
+  function canReadRam(res) {
+    if (res.platform === 'linux') return res.sensors.some((s) => s.hwKind === 'memory');
+    return res.platform === 'win32' && !res.sensors.some((s) => s.hwKind === 'cpu' && /threadripper/i.test(s.hw));
+  }
+
+  const ramOn = () => typeof hubSettings === 'object' && !!hubSettings && hubSettings.ramTemp === true;
+
+  // Off until asked: a stick is read over the board's SMBus, which lighting and
+  // monitoring programs share.
+  function ramRow() {
+    const row = el('label', 'settings-toggle-row');
+    ramBox = el('input', 'settings-check');
+    ramBox.type = 'checkbox';
+    ramBox.checked = ramOn();
+    ramBox.addEventListener('change', () => {
+      hubSettings = normalizeSettings({ ...hubSettings, ramTemp: ramBox.checked });
+      saveHubSettings();
+      if (typeof setSettingsStatus === 'function') setSettingsStatus('settings_saved', 'ok');
+    });
+    const label = el('span', 'settings-label-line');
+    label.append(
+      el('span', '', t('sensor_ram_temp', 'RAM temperature')),
+      el('span', 'settings-hint', t('sensor_ram_temp_hint', 'from the sensors on your memory sticks, if they have them; on Windows the sensors must be turned on')));
+    row.append(ramBox, label);
+    return row;
   }
 
   function optionText(entry) {
@@ -134,6 +165,8 @@
       rows[metric] = { select, note };
     }
     group.appendChild(grid);
+    ramBox = null;
+    if (canReadRam(res)) group.appendChild(ramRow());
     host.replaceChildren(group);
     for (const metric of Object.keys(rows)) {
       fillSelect(rows[metric].select, metric, res.sensors, res.auto && res.auto[metric]);
@@ -144,6 +177,7 @@
   // Live values in place: the open list is never rebuilt under the finger, and
   // only the option texts change between polls.
   function updateValues(sensors) {
+    if (ramBox) ramBox.checked = ramOn();   // another screen may have turned it on
     const byId = new Map(sensors.map((s) => [s.id, s]));
     for (const { select } of Object.values(rows)) {
       for (const o of select.querySelectorAll('option')) {

@@ -317,11 +317,11 @@ function Limit-CorsairPsuRegisters {
     }
   } catch { }
 }
-
+# Right after a restart the supply's controller often does not answer: the first tries come back soon.
 function Get-CorsairPsuDirect {
   if ($global:XenonCorsairPsu) { return $global:XenonCorsairPsu }
-  if ($global:XenonCorsairPsuFailedAt -and ((Get-Date) - $global:XenonCorsairPsuFailedAt).TotalSeconds -lt 300) { return $null }
-  try {
+  if ($global:XenonCorsairPsuFailedAt -and ((Get-Date) - $global:XenonCorsairPsuFailedAt).TotalSeconds -lt $(if ($global:XenonCorsairPsuTries -lt 12) { 5 } else { 300 })) { return $null }
+  try { $global:XenonCorsairPsuTries++
     $dll = Get-LibreHardwareMonitorDll
     if (-not $dll) { $global:XenonCorsairPsuFailedAt = Get-Date; return $null }
     $dir = Split-Path -Parent $dll

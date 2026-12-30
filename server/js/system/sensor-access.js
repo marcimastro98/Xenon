@@ -51,17 +51,13 @@
     return wrap;
   }
 
-  // Everything the key changes in Windows, closed until asked for: what is
-  // installed, the group's English name (Windows in another language translates
-  // it) and what uninstalling Xenon removes. Facts from enable-sensors.ps1,
-  // uninstall.ps1 and the app's uninstaller (engine_install/uninstall.rs).
+  // What the key changes in Windows, closed until asked for.
   function changesExpander() {
     const box = el('details', 'settings-expander sa-changes');
     const name = box.appendChild(el('summary'));
     name.appendChild(el('span', 'settings-label-line', t('sensors_changes_title', 'What changes in Windows')));
     const list = box.appendChild(el('ul', 'settings-expander-list'));
-    t('sensors_changes_note', 'The sensor service is a task named “Xenon Sensors”. It starts each time you sign in and reads the sensors and the FPS in games for Xenon.\nLibreHardwareMonitor, the PawnIO driver and PresentMon, which reads the FPS, are installed only if they are missing.\nSo FPS can also be read without the service, Xenon adds you to the Windows group that may record performance data, called Performance Log Users in English.\nUninstalling Xenon removes the sensor service and PresentMon. LibreHardwareMonitor, PawnIO and your place in the group stay unless you remove them.')
-      .split('\n').forEach((line) => { if (line.trim()) list.appendChild(el('li', null, line.trim())); });
+    window.SensorSetup.changes().forEach((line) => { list.appendChild(el('li', null, line)); });
     return box;
   }
 
@@ -159,6 +155,41 @@
     if (keep(host)) return;   // pressed while this was asking
     if (card) host.replaceChildren(card); else host.replaceChildren();
   }
+
+  // ── After an update ──────────────────────────────────────────────
+  // The service still on the old scripts is said once per version, in a window: the key in
+  // Settings alone went unnoticed. "Not now" keeps it quiet until the next version.
+  const LATER_KEY = 'xenonedge.sensorUpdateLater';
+  const WAIT_MS = 5000;   // What is New and the release notes go first
+  const later = (version) => { try { localStorage.setItem(LATER_KEY, version); } catch { /* asked again next time */ } };
+  const askedFor = (version) => { try { return localStorage.getItem(LATER_KEY) === version; } catch { return false; } };
+
+  async function offerUpdate() {
+    const [state, news] = await Promise.all([apiJson('/api/sensor-service'), apiJson('/whatsnew')]);
+    const version = String(news?.version || '');
+    if (!state?.service?.outdated || askedFor(version)) return;
+    const queue = window.XenonInterrupts;
+    // Behind whatever is already on screen (interrupt-queue.js), and never during a game.
+    const show = () => {
+      if (document.hidden || document.body.classList.contains('game-running')) { setTimeout(wait, WAIT_MS); return; }
+      window.XenonReleaseNotes.openSensors({
+        version, tr: t, changes: window.SensorSetup.changes(), onUpdate: window.SensorSetup.updateService,
+        onClose: () => later(version),
+      });
+    };
+    const wait = () => queue.whenIdle(show, { priority: queue.PRIORITY.message, maxTries: Infinity });
+    wait();
+  }
+
+  // In "widgets only" this page may stay loaded, unseen: the alerts window says it there.
+  function watchForUpdate() {
+    window.XenonStartupCards?.whenReady(() => setTimeout(() => {
+      if (away() || window.UsageMode?.widgetsOnly(hubSettings?.usageMode)) return;
+      offerUpdate().catch(() => { /* the server is restarting: asked again at the next start */ });
+    }, WAIT_MS));
+  }
+  if (document.readyState === 'complete') watchForUpdate();
+  else addEventListener('load', watchForUpdate, { once: true });
 
   window.SensorAccess = { away, onPc, setupKey, offerFps, hintNode, initSettings };
 })();

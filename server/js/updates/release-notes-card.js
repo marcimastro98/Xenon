@@ -161,6 +161,50 @@
     }, opts.onClose);
   }
 
+  // An update left the sensor service on the scripts of the version before: one Windows
+  // confirmation, offered here so nobody has to find it in Settings.
+  // opts: { tr, changes: string[], onUpdate(say) → Promise<{ ok, text }> }
+  function sensorParts(opts, close) {
+    const { tr } = opts;
+    const body = el('div', 'rn-fail');
+    const first = el('p', 'rn-fail-first', tr('sensors_update_desc'));
+    const status = el('p', 'rn-fail-second');
+    status.setAttribute('role', 'status');
+    status.hidden = true;
+    const say = (line) => { status.textContent = line; status.hidden = false; };
+    const list = el('div', 'rn-fail-why');
+    for (const line of opts.changes) list.append(el('p', '', line));
+    list.hidden = true;
+    const what = button('rn-link', tr('sensors_changes_title'), () => { list.hidden = !list.hidden; });
+    body.append(first, status, what, list);
+    const later = button('rn-link', tr('bm_not_now'), close);
+    let done = false;
+    // Out of the way while Windows asks: the line above says what to do.
+    const main = button('rn-main', tr('sensors_update_btn'), async () => {
+      if (done) { close(); return; }
+      main.hidden = true;
+      const out = await opts.onUpdate(say);
+      done = out.ok;
+      if (done) {
+        // Said and done: only the answer stays, and the way out.
+        first.textContent = out.text;
+        for (const node of [status, what, list, later]) node.hidden = true;
+        main.textContent = tr('rn_ok');
+      } else say(out.text);
+      main.hidden = false;
+    });
+    return [body, foot(later, main)];
+  }
+
+  // opts as sensorParts, with { version, onClose }.
+  function openSensors(opts) {
+    return modal((card, close) => {
+      const player = header(card, 'rn-head-notes', opts.version ? notesTitle(opts) : 'Xenon', opts.tr('sensors_admin_title'), REPORT_MOOD);
+      card.append(...sensorParts(opts, close));
+      return player;
+    }, opts.onClose);
+  }
+
   // ── The corner of "widgets only" ─────────────────────────────────
   function corner(cls, parts) {
     const card = el('div', `rn-corner ${cls}`);
@@ -219,6 +263,14 @@
     return remove;
   }
 
+  // The same in "widgets only", as a card in the corner. opts as sensorParts, with { onClose }.
+  function cornerSensors(opts) {
+    const gone = expand(opts.tr('sensors_admin_title'), '', REPORT_MOOD, (card) => {
+      card.append(...sensorParts(opts, () => { gone(); opts.onClose(); }));
+    });
+    return gone;
+  }
+
   // opts as openFailed.
   function cornerFailed(opts) {
     const { tr } = opts;
@@ -232,5 +284,5 @@
     return gone;
   }
 
-  window.XenonReleaseNotes = Object.freeze({ bit, openNotes, openFailed, cornerNotes, cornerMajor, cornerFailed });
+  window.XenonReleaseNotes = Object.freeze({ bit, openNotes, openFailed, openSensors, cornerNotes, cornerMajor, cornerFailed, cornerSensors });
 })();

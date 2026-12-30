@@ -230,9 +230,8 @@ test('the grant is worded in every language', () => {
 test('the doc says what is null and why', () => {
   assert.match(DOC, /### 3b-ter\. Per-disk I\/O/);
   assert.match(DOC, /Physical disks, not volumes/);
-  assert.match(DOC, /`temperature` is `null` on Windows and macOS today/,
-    'the one field that is not delivered must say so, and why');
-  assert.match(DOC, /wakes a spun-down mechanical disk/);
+  assert.match(DOC, /It is `null` on macOS, for spinning disks\s+on Windows \(asking could keep them from sleeping\)/,
+    'the field that is not always delivered must say when, and why');
   const ref = DOC.slice(DOC.indexOf('**Data streams** (`streams`)'));
   assert.match(ref.slice(0, 600), /`diskIo`/);
 });

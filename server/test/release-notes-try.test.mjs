@@ -90,3 +90,75 @@ test('the 5.2 notes open with Xenon, one place, in all 11 languages', () => {
     assert.doesNotMatch(row.text[lang], /—|Alt\+Shift/, lang);
   }
 });
+
+// ── The sensor service left behind by an update ────────────────────
+const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+test('the sensor window runs the update, waits out of the way and ends on Ok', async () => {
+  const { api, document } = card();
+  const log = [];
+  let answer;
+  api.openSensors({
+    version: '5.5.1', tr: (key) => key, changes: ['one', 'two'], onClose: () => log.push('closed'),
+    onUpdate: (say) => { say('asking'); return new Promise((resolve) => { answer = resolve; }); },
+  });
+  const main = document.querySelector('.rn-main');
+  assert.equal(main.textContent, 'sensors_update_btn');
+  main.click();
+  assert.equal(main.hidden, true);
+  assert.equal(document.querySelector('.rn-fail-second').textContent, 'asking');
+  answer({ ok: false, text: 'cancelled' });
+  await settle();
+  assert.equal(main.hidden, false);
+  assert.equal(main.textContent, 'sensors_update_btn', 'worth another press');
+  main.click();
+  answer({ ok: true, text: 'done' });
+  await settle();
+  assert.equal(document.querySelector('.rn-fail-first').textContent, 'done', 'the old news gives way to the answer');
+  assert.equal(document.querySelector('.rn-fail-second').hidden, true);
+  assert.equal(main.textContent, 'rn_ok');
+  assert.deepEqual(log, []);
+  main.click();
+  assert.deepEqual(log, ['closed']);
+  assert.equal(document.querySelector('.rn-overlay'), null);
+});
+
+test('in "widgets only" the card runs the update itself, or waits for the next version', async () => {
+  for (const [pick, ran, closed] of [['.rn-main', 1, 0], ['.rn-foot .rn-link', 0, 1]]) {
+    const { api, document } = card();
+    const log = { ran: 0, closed: 0 };
+    api.cornerSensors({ tr: (key) => key, changes: ['one'], onUpdate: async () => { log.ran++; return { ok: true, text: 'done' }; }, onClose: () => log.closed++ });
+    document.querySelector(pick).click();
+    await settle();
+    assert.deepEqual(log, { ran, closed });
+    assert.equal(!!document.querySelector('.rn-corner'), closed === 0, 'the answer stays until it is read');
+  }
+});
+
+test('no answer about the service is never a Done', async () => {
+  const posted = [];
+  const window = { t: (key) => key };
+  vm.runInNewContext(src('js/system/sensor-setup.js'), {
+    window, apiJson: async () => null, fetch: async (url) => { posted.push(url); return {}; }, setTimeout,
+  });
+  const out = await window.SensorSetup.updateService(() => {});
+  assert.equal(out.ok, false);
+  assert.deepEqual(posted, []);
+  assert.equal(window.SensorSetup.changes().length, 1, 'the list comes from the same place for both windows');
+});
+
+test('an update is Done only once the service answers again on the new scripts', async () => {
+  for (const [after, ok] of [[{ running: true, outdated: false }, true], [null, false], [{ running: true, outdated: true }, false]]) {
+    let pressed = false;
+    const window = { t: (key) => key };
+    vm.runInNewContext(src('js/system/sensor-setup.js'), {
+      window,
+      apiJson: async (url) => (url === '/system' ? { sensorAccess: 'ok' }
+        : { ok: true, service: pressed ? after : { running: true, outdated: true }, fpsReader: null, fpsAccess: null }),
+      fetch: async () => { pressed = true; return { ok: true, json: async () => ({ status: 'service' }) }; },
+      setTimeout: (fn) => fn(),
+    });
+    const out = await window.SensorSetup.updateService(() => {});
+    assert.equal(out.ok, ok, JSON.stringify(after));
+  }
+});

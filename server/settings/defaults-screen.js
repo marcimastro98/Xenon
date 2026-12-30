@@ -15,6 +15,7 @@ const HUB_DEFAULTS_SCREEN = Object.freeze({
   tempUnit: 'c', // 'c' | 'f' — weather temperature display unit
   hwTempUnit: 'auto', // 'auto' | 'c' | 'f' — hardware readings; auto follows tempUnit
   hwTempFirst: false, // CPU and GPU: the degrees large and the load small, wherever both are shown
+  ramTemp: false, // Read the RAM sticks' temperature sensors (Settings → Sensor sources)
   // Mirrors js/settings/settings.js: 'off' | 'minimal' | 'wave'. Read by
   // audioLevelsWanted(): anything but 'off' is a first-party reason to run the
   // helper's meter, beside the SDK grants.

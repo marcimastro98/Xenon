@@ -21,6 +21,7 @@ function normalizeHubScreen(source) {
     tempUnit: source.tempUnit === 'f' ? 'f' : 'c',
     hwTempUnit: ['auto', 'c', 'f'].includes(source.hwTempUnit) ? source.hwTempUnit : 'auto',
     hwTempFirst: source.hwTempFirst === true,
+    ramTemp: source.ramTemp === true,
     mediaVisualizer: ['off', 'minimal', 'wave'].includes(source.mediaVisualizer) ? source.mediaVisualizer : (source.mediaVisualizer === true ? 'wave' : 'off'),
     mediaLyrics: source.mediaLyrics !== false,
     lyricsOffsetMs: Math.round(clampNumber(source.lyricsOffsetMs, -3000, 3000, 0) / 100) * 100,

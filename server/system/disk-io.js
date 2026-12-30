@@ -6,6 +6,7 @@ const { DISK_IO_SCRIPT } = require('./script-paths.js');
 const { runCollector } = require('./pwsh-worker.js');
 const { bytesPerSec, DISK_SECTOR } = require('./rates.js');
 const { diskIo } = require('./disk-io-state.js');
+const diskTemps = require('../disk/drive-temps.js');
 
 function getDiskIo() {
   if (diskIo.pending) return diskIo.pending;
@@ -53,7 +54,7 @@ async function _getDiskIoRaw() {
         label: String((v && v.label) || '').slice(0, 80),
         fstype: String((v && v.fstype) || '').slice(0, 24),
       })) : [],
-      temperature: Number.isFinite(Number(d && d.temperature)) ? Number(d.temperature) : null,
+      temperature: typeof d.temperature === 'number' && Number.isFinite(d.temperature) ? d.temperature : diskTemps.ofPhysical(id),
       readBytesPerSec: bytesPerSec(rb, prev && prev.rb, dt),
       writeBytesPerSec: bytesPerSec(wb, prev && prev.wb, dt),
       readIops: bytesPerSec(ro, prev && prev.ro, dt),

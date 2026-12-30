@@ -26,7 +26,7 @@ test('the tiles that were cut scroll what does not fit', () => {
 });
 
 test('System keeps its numbers, and only off the stacked phone page', () => {
-  const sheet = css('SystemPanel/SystemPanelSparkline');
+  const sheet = css('SystemPanel/SystemPanelShort');
   const at = sheet.indexOf('container: stat-box / size');
   assert.ok(at > 0);
   assert.equal(sheet.indexOf('container: stat-box / size', at + 1), -1);

@@ -31,7 +31,8 @@ function cycleGpuMetric() {
 function renderDiskInto(root, disk) {
   const label = sf(root, 'disk-label'), value = sf(root, 'disk-value'),
         small = sf(root, 'disk-small'), sub = sf(root, 'disk-sub'),
-        detail = sf(root, 'disk-detail'), fill = sf(root, 'disk-fill');
+        detail = sf(root, 'disk-detail'), fill = sf(root, 'disk-fill'), heat = sf(root, 'disk-head-temp');
+  if (heat) heat.textContent = Number(disk?.temperature) > 0 ? toDisplayHwTemp(disk.temperature) + '°' + hwTempUnitSuffix() : '';
   if (!disk) {
     if (label) label.textContent = t('disk_label');
     if (value) value.textContent = '--%';
@@ -110,6 +111,7 @@ function applySystemInto(root, data) {
   const ram = data.memory ? data.memory.percent : 0;
   set('ram-value', ram + '%');
   set('ram-small', data.memory ? formatBytes(data.memory.total) : '');
+  set('ram-head-temp', loadAndHeat(null, data.ramTemp).heat);
   fillEl('ram-fill', ram);
   set('ram-sub', data.memory ? formatBytes(data.memory.used) + ' / ' + formatBytes(data.memory.total) : '--');
   const ramDetail = data.ramDetail || {};

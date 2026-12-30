@@ -10,6 +10,7 @@ const { SENSORS_SCRIPT } = require('./script-paths.js');
 const { runPowerShellWorker } = require('./pwsh-worker.js');
 const { sensorReads } = require('./sensor-reads-state.js');
 const { sensorRateMs } = require('./sensor-rate.js');
+const diskTemps = require('../disk/drive-temps.js');
 
 // ── Sensor sources ──────────────────────────────────────────────────────────
 // The catalog of every sensor the collectors can read (Settings → Sensor
@@ -30,7 +31,10 @@ async function collectSensors(ids) {
   const raw = await sensorService.mergeSensors(parseJsonOutput(await runPowerShellWorker(SENSORS_SCRIPT, ids ? ['read', ids.join('|')] : ['list'], 8000)), ids);
   if (!raw || raw.ok !== true) return { known: false, sensors: [] };
   const list = Array.isArray(raw.sensors) ? raw.sensors : (raw.sensors ? [raw.sensors] : []);
-  return { known: raw.lhm === true, sensors: SensorSources.normalizeSensorCatalog(list) };
+  // The drives join a list that has sensors only: an empty one is what makes the widgets fall
+  // back to the headline readings.
+  const rows = list.length ? [...list, ...diskTemps.sensorRows().filter((row) => !ids || ids.includes(row.id))] : list;
+  return { known: raw.lhm === true, sensors: SensorSources.normalizeSensorCatalog(rows) };
 }
 
 function readChosenSensors(sources) {

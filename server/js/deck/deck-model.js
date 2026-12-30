@@ -1078,7 +1078,7 @@ const VITALS_EMPTY_COLOR = '#ff6268';
 
 // The fixed sensor metrics a live key can bind to (live.name). Battery keys
 // use the dynamic form 'battery:<device name>' instead.
-const DECK_SENSOR_METRICS = ['cpu', 'gpu', 'cpuTemp', 'gpuTemp', 'liquidTemp', 'cpuFan', 'gpuFan', 'cpuWatts', 'gpuWatts', 'totalWatts', 'psuWatts'];
+const DECK_SENSOR_METRICS = ['cpu', 'gpu', 'cpuTemp', 'gpuTemp', 'liquidTemp', 'ramTemp', 'diskTemp', 'cpuFan', 'gpuFan', 'cpuWatts', 'gpuWatts', 'totalWatts', 'psuWatts'];
 
 // Project the SSE 'system' payload into the flat bag the 'sensor' live source
 // reads (snapshot.sensors). Kept pure so dashboard, Virtual Deck popup and
@@ -1099,7 +1099,7 @@ function sensorsFromSystem(sys) {
     cpu: num(sys.cpu), gpu: num(sys.gpu),
     cpuTemp: num(sys.cpuTemp),
     gpuTemp: num(sys.gpuTemp),
-    liquidTemp: num(sys.liquidTemp), // an AIO's coolant, while Airflow reads it
+    liquidTemp: num(sys.liquidTemp), ramTemp: num(sys.ramTemp), diskTemp: num(sys.diskTemp), // liquidTemp: an AIO's coolant
     cpuFan: cpuFan ? num(cpuFan.rpm) : null,
     gpuFan: gpuFan ? { rpm: num(gpuFan.rpm), pct: num(gpuFan.pct) } : null,
     cpuWatts: num(p.cpu),
@@ -1146,7 +1146,7 @@ function formatSensorText(name, snapshot) {
   }
   if (!Number.isFinite(v)) return '';
   if (metric === 'cpu' || metric === 'gpu') return Math.round(v) + '%';
-  if (metric === 'cpuTemp' || metric === 'gpuTemp' || metric === 'liquidTemp') return Math.round(v) + '°';
+  if (metric.endsWith('Temp')) return Math.round(v) + '°';
   if (metric === 'cpuFan') return formatRpmText(v);
   return Math.round(v) + 'W';   // cpuWatts / gpuWatts / totalWatts / psuWatts
 }

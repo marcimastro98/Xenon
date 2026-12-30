@@ -160,8 +160,8 @@
     <ul>
       <li data-i18n-html="sens.card.cpu"><strong>CPU.</strong> Charge en pourcentage, modèle du processeur et sa température dans l'en-tête de la carte.</li>
       <li data-i18n-html="sens.card.gpu"><strong>GPU.</strong> Charge en pourcentage ou, avec un seul appui, mémoire vidéo utilisée, ainsi que la température. L’interrupteur de mémoire vidéo n’apparaît que lorsque la carte signale sa mémoire.</li>
-      <li data-i18n-html="sens.card.ram"><strong>RAM.</strong> pourcentage utilisé, mémoire utilisée et totale. Sur Windows, il indique également le type de mémoire, la vitesse, la disposition des modules et le numéro de pièce lorsque Windows les signale.</li>
-      <li data-i18n-html="sens.card.disk"><strong>Disque.</strong> Pourcentage utilisé, espace libre, ainsi que le nom, le système de fichiers et le type du lecteur. En cas de présence de plusieurs lecteurs, une flèche permet de les parcourir.</li>
+      <li data-i18n-html="sens.card.ram"><strong>RAM.</strong> pourcentage utilisé, mémoire utilisée et totale. Sur Windows, il indique également le type de mémoire, la vitesse, la disposition des modules et le numéro de pièce lorsque Windows les signale. Si vos barrettes ont un capteur de température, activez Température de la RAM dans Réglages → Performances → Sources des capteurs et la carte l’affiche (sous Windows, les capteurs matériels doivent être activés).</li>
+      <li data-i18n-html="sens.card.disk"><strong>Disque.</strong> Pourcentage utilisé, espace libre, ainsi que le nom, le système de fichiers et le type du lecteur. En cas de présence de plusieurs lecteurs, une flèche permet de les parcourir. Sous Windows et Linux, un SSD affiche aussi sa température, sans rien installer.</li>
       <li data-i18n-html="sens.card.ping"><strong>Ping.</strong> Moyenne de trois pings vers 1.1.1.1, en millisecondes.</li>
       <li data-i18n-html="sens.card.latency"><strong>Latence.</strong> Le jitter : l'écart entre le plus rapide et le plus lent de ces trois pings.</li>
       <li data-i18n-html="sens.card.fps"><strong>FPS.</strong> Le taux d'images par seconde du jeu que vous jouez, expliqué ci-dessous.</li>
@@ -170,7 +170,7 @@
     <p data-i18n="sens.system.p2">Chaque carte, à l'exception de Network, trace une ligne à travers ses 40 dernières lectures, afin qu'un pic reste visible après son passage. L'en-tête indique depuis combien de temps le PC est allumé.</p>
     <p data-i18n="sens.system.p3">Les CPU, GPU, RAM et les cartes disque se mettent à jour toutes les 5 secondes. Les paramètres → Performance → Fréquence de rafraîchissement des capteurs permettent de réduire ce délai à 2 ou 1 seconde. Chaque palier lit le matériel plus souvent, et le réglage indique quel est le coût sur un PC qui exécute également un jeu.</p>
     <p data-i18n="sens.system.p3b">Les quatre cartes Réseau et Jeu se mettent à jour toutes les 3 secondes lorsque la vue Système est affichée.</p>
-    <p data-i18n="sens.system.p4">Les températures s’affichent en °C ou en °F, selon le paramètre d’unité de température. Ce choix s’applique aux en-têtes CPU et GPU ainsi qu’aux alertes de chaleur, et non uniquement à la météo. Les graphiques d’historique restent en °C.</p>
+    <p data-i18n="sens.system.p4">Les températures s’affichent en °C ou en °F, selon le paramètre d’unité de température. Ce choix s’applique aux températures des cartes ainsi qu’aux alertes de chaleur, et non uniquement à la météo. Les graphiques d’historique restent en °C.</p>
 
     <h3 data-i18n="sens.h.fps">FPS réels en jeu</h3>
     <p data-i18n="sens.fps.p1">Sur Windows, la carte FPS lit PresentMon, que Xenon installe quand vous appuyez sur Activer dans Réglages → Performances. PresentMon compte les images qu'un jeu transmet à Windows via la journalisation d'événements, ce qui lui permet également de mesurer les jeux en plein écran exclusif. Windows le laisse lire ces images une fois les capteurs activés, tandis que Xenon garde vos droits normaux.</p>

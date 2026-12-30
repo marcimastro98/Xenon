@@ -21,6 +21,8 @@
     cpuTemp: { key: 'pump_reading_cpu_temp', en: 'CPU temp', temp: true, read: (s) => s.cpuTemp },
     gpuTemp: { key: 'pump_reading_gpu_temp', en: 'GPU temp', temp: true, read: (s) => s.gpuTemp },
     liquidTemp: { key: 'pump_reading_liquid_temp', en: 'Coolant', temp: true, max: 60, warm: 45, hot: 50, calm: 25, read: (s) => s.liquidTemp },
+    ramTemp: { key: 'pump_reading_ram_temp', en: 'RAM temp', temp: true, max: 90, warm: 60, hot: 75, read: (s) => s.ramTemp },
+    diskTemp: { key: 'pump_reading_disk_temp', en: 'Drive temp', temp: true, max: 90, warm: 65, hot: 75, read: (s) => s.diskTemp },
     cpu: { key: 'pump_reading_cpu', en: 'CPU load', unit: '%', max: 100, read: (s) => s.cpu },
     gpu: { key: 'pump_reading_gpu', en: 'GPU load', unit: '%', max: 100, read: (s) => s.gpu },
     ram: { key: 'pump_reading_ram', en: 'RAM', unit: '%', max: 100, read: (s) => s.memory?.percent },

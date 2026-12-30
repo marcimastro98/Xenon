@@ -153,7 +153,7 @@ Option A carries everything Xenon needs to run. `INSTALL.bat` downloads it inste
 
 - installs **Node.js LTS** if missing;
 - installs **FFmpeg** if missing (so MP4 backgrounds can be converted for iCUE);
-- installs **LibreHardwareMonitor** and **PawnIO** (CPU/disk temperature sensors);
+- installs **LibreHardwareMonitor** and **PawnIO** (CPU and RAM temperature, fan speeds, watts);
 - downloads **PresentMon** into `server/presentmon/` (the FPS in your games);
 - registers a silent **per-logon startup task** so the engine starts every time you sign in (and retries anything that failed to download, with a clear component checklist at the end);
 - installs the **native app** if it isn't already on the PC (ensuring the WebView2 runtime), and sets it to open at login;
@@ -372,6 +372,7 @@ Anything unavailable is **hidden**, not offered and then failed: a Deck key that
 | Starts at login, updates itself | ✅ | ✅ | ✅ |
 | CPU, RAM, disks, network | ✅ | ✅ | ✅ |
 | CPU/GPU temperature and GPU load | ✅ | ✅ ⁸ | ✅ ¹ |
+| RAM and solid-state drive temperature | ✅ | No  | ✅ |
 | Fan speeds | ✅ | No  | ✅ ⁹ |
 | System volume, microphone mute | ✅ | ✅ | ✅ |
 | Per-app volume mixer | ✅ | No  | ✅ |

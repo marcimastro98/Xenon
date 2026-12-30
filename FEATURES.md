@@ -206,8 +206,8 @@ Real-time hardware readouts, from performance counters and LibreHardwareMonitor 
 |--------|---------|
 | **CPU** | Usage %, package temperature, hostname, uptime |
 | **GPU** | Usage %, temperature (NVIDIA `nvidia-smi` or WMI fallback) |
-| **RAM** | Used / total (GB), load % |
-| **Disks** | Temperature per drive (LibreHardwareMonitor) |
+| **RAM** | Used / total (GB), load %, temperature of the sticks that have a sensor (turned on in Settings → Performance → Sensor sources; Windows and Linux) |
+| **Disks** | Space used and free; temperature of each solid-state drive on Windows and Linux, with nothing to install |
 
 - Live **download / upload** throughput (MB/s) from the active adapter
 - **Ping** and **jitter** to a configurable target

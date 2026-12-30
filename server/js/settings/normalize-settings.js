@@ -80,6 +80,7 @@ function normalizeSettings(source) {
     tempUnit: value.tempUnit === 'f' ? 'f' : 'c',
     hwTempUnit: ['auto', 'c', 'f'].includes(value.hwTempUnit) ? value.hwTempUnit : 'auto',
     hwTempFirst: value.hwTempFirst === true,
+    ramTemp: value.ramTemp === true,
     mediaVisualizer: ['off', 'minimal', 'wave'].includes(value.mediaVisualizer) ? value.mediaVisualizer : (value.mediaVisualizer === true ? 'wave' : 'off'),
     mediaLyrics: value.mediaLyrics !== false,
     lyricsOffsetMs: Math.round(clampNumber(value.lyricsOffsetMs, -3000, 3000, 0) / 100) * 100,

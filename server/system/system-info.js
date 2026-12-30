@@ -11,10 +11,12 @@ const { sensorReads } = require('./sensor-reads-state.js');
 const { sensorCache } = require('./sensor-cache.js');
 const { getCpuUsage } = require('./cpu-usage.js');
 const { getAllDisksInfo } = require('../disk/all-disks-info.js');
+const diskTemps = require('../disk/drive-temps.js');
 const { ramInfo } = require('./engine-ram-info.js');
 const { firstSystemReading } = require('./engine-first-reading.js');
 const { readChosenSensors } = require('./sensors-read.js');
 const { getCpuTemp } = require('./cpu-temp.js');
+const { ramTemp } = require('./ram-temp.js');
 const { getGpuInfo } = require('./gpu-read.js');
 const { rememberSystemInfo } = require('./latest-reading.js');
 const { liquidTemp } = require('./liquid-reading.js');
@@ -76,6 +78,8 @@ async function getSystemInfo({ partialOk = false } = {}) {
     total: (cpuWatts !== null && gpuWatts !== null) ? Math.round((cpuWatts + gpuWatts) * 10) / 10 : null,
   };
 
+  const drives = diskTemps.withTemps(disks);
+
   const info = {
     now: new Date().toISOString(),
     hostname: os.hostname(),
@@ -98,6 +102,8 @@ async function getSystemInfo({ partialOk = false } = {}) {
     },
     ramName: ramDetail && ramDetail.name ? ramDetail.name : null,
     ramDetail,
+    // The hottest RAM stick in °C; null unless turned on and the sticks have a sensor.
+    ramTemp: ramTemp(),
     gpu: gpu.gpu,
     gpuName: gpu.gpuName,
     gpuTemp: gpu.gpuTemp,
@@ -122,7 +128,9 @@ async function getSystemInfo({ partialOk = false } = {}) {
     fps: (() => { try { return fpsMonitor.getCurrentFps(); } catch { return null; } })(),
     fans,
     power,
-    disks,
+    disks: drives,
+    // The warmest drive's temperature in °C, null when none can be read.
+    diskTemp: diskTemps.hottest(drives),
     // Which OS is answering. Tiles that have to explain an absence need it:
     // "no fan sensors" is a different sentence on a PC (install the companion,
     // re-run the installer) than on a Linux box, where the kernel publishes

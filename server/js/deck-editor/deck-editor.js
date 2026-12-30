@@ -778,10 +778,8 @@
       o.textContent = t('deck_live_vitals', 'Vitals') + ' · ' + (m === 'lowest' ? t('deck_live_vitals_lowest', 'lowest') : t('vitals_' + m, m));
       selLive.appendChild(o);
     });
-    // An existing sdkState/battery binding gets its option SYNCHRONOUSLY: the
-    // async population below lands after the initial syncLive() call, which
-    // would otherwise read the still-empty select and silently drop the binding
-    // on save (the key loses its live badge just by opening the editor).
+    // An existing sdkState/battery binding gets its option NOW: the async lists below land
+    // after the first syncLive(), which would read an empty select and drop the binding on save.
     if (liveSource === 'sdkState' && liveName) {
       const o = document.createElement('option'); o.value = 'sdk:' + liveName; o.textContent = liveName; selLive.appendChild(o);
       selLive.value = 'sdk:' + liveName;
@@ -823,7 +821,6 @@
     liveNameWrap.appendChild(liveNameIn);
     fLive.appendChild(liveNameWrap);
     const liveHint = document.createElement('div'); liveHint.className = 'deck-ed-hint';
-    liveHint.setAttribute('data-i18n', 'deck_live_hint'); liveHint.textContent = t('deck_live_hint');
     fLive.appendChild(liveHint);
     function syncLive() {
       const v = selLive.value;
@@ -833,6 +830,9 @@
       else if (liveSource === 'sensor') liveName = v.slice('sensor:'.length);
       else if (liveSource === 'timer') liveName = liveNameIn.value.trim();
       liveNameWrap.style.display = liveSource === 'timer' ? '' : 'none';
+      // RAM temperature stays blank until it is turned on: the hint says where.
+      liveHint.dataset.i18n = v === 'sensor:ramTemp' && !(typeof hubSettings === 'object' && hubSettings?.ramTemp === true) ? 'deck_live_ram_off' : 'deck_live_hint';
+      liveHint.textContent = t(liveHint.dataset.i18n);
     }
     selLive.addEventListener('change', syncLive);
     syncLive();
