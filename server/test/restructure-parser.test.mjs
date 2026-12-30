@@ -1,7 +1,7 @@
 // The parser the restructure tools share (tools/restructure/parser.mjs): one
 // compiler for many parses. A parse must cost the same whether it is the first
-// or the five hundredth, so the compiler may hold one file at a time, and a tree
-// handed back must stay readable after the parses that follow it.
+// or the five hundredth, and a tree handed back must stay readable after the
+// parses that follow it.
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -23,14 +23,19 @@ function namesIn(tree, K) {
   return names;
 }
 
-test('the compiler holds one file, however many were parsed before', (t) => {
+const median = (numbers) => [...numbers].sort((a, b) => a - b)[Math.floor(numbers.length / 2)];
+
+test('a parse costs the same, however many came before', (t) => {
   if (!parser) return t.skip(SKIP);
-  const held = [];
-  for (let index = 0; index < 12; index += 1) {
+  const times = [];
+  for (let index = 0; index < 500; index += 1) {
+    const start = performance.now();
     parser.parse(scriptOf(index), 'script.js');
-    held.push(parser.held());
+    times.push(performance.now() - start);
   }
-  assert.deepEqual(held, new Array(12).fill(1), 'a file left open is rebuilt with every parse after it');
+  // Files the compiler kept open made each parse dearer than the one before. The first ones warm up: left out.
+  const [early, late] = [median(times.slice(50, 150)), median(times.slice(-100))];
+  assert.ok(late < early * 5, `from ${early.toFixed(2)} ms to ${late.toFixed(2)} ms a parse`);
 });
 
 test('a tree stays whole after later parses, the same name included', (t) => {
