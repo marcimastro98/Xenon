@@ -142,6 +142,31 @@ pub(super) fn raise_quietly(window: &WebviewWindow) {
     }
 }
 
+/// `raise_quietly` for someone who asked for the dashboard, which has to end up over the
+/// taskbar too. Windows raises a window and puts the taskbar under it when the window
+/// BECOMES the active one: when it is that already, with an app over it that opened
+/// without taking the keyboard, activating it does neither. The desktop takes its
+/// place for a moment, and the caller's `set_focus` counts again.
+#[cfg(windows)]
+pub(super) fn raise_to_activate(window: &WebviewWindow) {
+    #[link(name = "user32")]
+    extern "system" {
+        fn GetForegroundWindow() -> isize;
+        fn GetShellWindow() -> isize;
+        fn SetForegroundWindow(hwnd: isize) -> i32;
+    }
+    raise_quietly(window);
+    let Ok(hwnd) = window.hwnd() else { return };
+    unsafe {
+        if GetForegroundWindow() == hwnd.0 as isize {
+            SetForegroundWindow(GetShellWindow());
+        }
+    }
+}
+
+#[cfg(not(windows))]
+pub(super) fn raise_to_activate(_window: &WebviewWindow) {}
+
 // Only Windows has been seen stacking a lost screen's windows over the kiosk.
 #[cfg(not(windows))]
 pub(super) fn raise_quietly(_window: &WebviewWindow) {}

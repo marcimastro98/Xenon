@@ -3,7 +3,7 @@
 use std::sync::atomic::Ordering;
 use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
 use crate::prefs::Placement;
-use super::{DRIVER, EDGE_FOUND, EDGE_STARTUP_GRACE, game_mode, HOME_MODE, NO_SCREEN, place_windowed_on, primary_or_first, raise_quietly, SHOW_OVERRIDE, show_window, VISIT, window_is_on};
+use super::{DRIVER, EDGE_FOUND, EDGE_STARTUP_GRACE, game_mode, HOME_MODE, NO_SCREEN, place_windowed_on, primary_or_first, raise_quietly, raise_to_activate, SHOW_OVERRIDE, show_window, VISIT, window_is_on};
 use super::ids::fingerprint;
 use super::placement::push_display_state;
 use super::screens::{current_of, monitors_of, on_main, placement_cache, PlacementCache};
@@ -95,6 +95,7 @@ pub fn come_back(app: &AppHandle) {
     if cfg!(windows) && game_mode() {
         raise_quietly(&window);
     } else {
+        raise_to_activate(&window);
         reveal(app);
     }
 }

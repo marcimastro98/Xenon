@@ -68,7 +68,7 @@ pub use display_info::{bit_screens_js, display_list_json, display_state, display
 use display_info::game_mode;
 use edge::{fills, find_edge, is_edge_panel, is_edge_size, is_real_edge, kiosk_off_screen, minimized, window_is_on};
 pub use edge::edge_present;
-use foreground::{kiosk_has_foreground, raise_quietly, xenon_has_foreground};
+use foreground::{kiosk_has_foreground, raise_quietly, raise_to_activate, xenon_has_foreground};
 #[cfg(windows)]
 use foreground::clear_stuck_topmost;
 use initial::{place_fullscreen_on, place_windowed_on, primary_or_first};
