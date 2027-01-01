@@ -102,6 +102,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Going to the desktop now follows your finger.** In the Xenon app, swipe up from the bottom and the whole dashboard shrinks under your finger, with Bit coming up on it. Let go high, or flick, and it closes into the round button; let go low and it comes back. Tap the button and the dashboard opens out of it again. On Windows the desktop shows around it as you drag. With animations turned off in your system, it switches at once, as before.
 
 ### 🐛 Fixed
+- **The Settings button has its name again for screen readers.** With something new in the Store, they read only the number next to it.
 - **Widgets and Ambient scenes can play the sounds they come with.** A sound file shipped inside a widget was dropped when you installed it, so it stayed silent. MP3, OGG and WAV files are now kept. If you already installed a widget with its own sounds, remove it and install it again.
 - **Keys no longer stick to what is above them.** In the December note the Become a supporter key touched the supporter pass, in Settings → Create and share the key for the installed widgets touched the line above, and on a phone the marks of a video touched its transcript. The December note also fits the Edge with a larger interface: in some languages its close key ended up off the screen.
 - **Comic Deck keys with a picture show their name at the bottom again.** The name stood across the middle of the picture.
@@ -177,9 +178,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **A game or a widget with your Bit in it shows your real Bit.** With its colors and what it wears: before, Bit could only draw a look-alike.
 - **A security fix in the library Xenon uses for live connections.** The `ws` library had four flaws that let specially made data fill the memory or stop the program (GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525). Xenon now ships version 8.23.4, which fixes them all.
 - **Linux: a fix in the library the app uses to talk to the desktop.** The `zbus` library could stop answering (RUSTSEC-2026-0752). Xenon now ships version 5.19.3, which fixes it.
-
-### Fixed
-
 - **Uninstalling leaves nothing running or connected.** Removing an app-installed Xenon from Windows' Installed apps now also takes out the hooks it added to Claude Code and Codex and the "start Ollama at sign-in" entry it wrote. Every uninstaller takes out the Antigravity hooks too, and on a Mac it no longer needs Node.js installed on the system to disconnect the others. On Linux, removing the .deb or .rpm asks for your password in a window.
 - **INSTALL.bat works on PCs with a very long PATH.** The installer added the whole PATH to itself after each step, and on a PC where it was already long the install stopped with "Environment variable name or value is too long".
 - **A Corsair power supply no longer goes missing.** Right after the sensor service started, a Corsair power supply could fail to answer and Xenon then waited five minutes: its fan and watts were gone in the meantime. Xenon now asks again after a few seconds.
