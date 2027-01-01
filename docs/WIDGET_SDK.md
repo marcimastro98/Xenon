@@ -618,7 +618,8 @@ Heights are on a decibel scale: `1` is full scale, `0` is 60 dB below it. A bar
 rises at once and falls gently, so you can draw the numbers as they are.
 
 **To hear one app**, send its process name, the same `proc` the `audio` stream
-gives. Spotify without Discord, for example:
+gives, once `init` has arrived: what a widget says before it is ignored. Spotify
+without Discord, for example:
 
 ```js
 window.parent.postMessage({ xenonSdk: 1, type: 'spectrum', app: 'spotify' }, '*');
