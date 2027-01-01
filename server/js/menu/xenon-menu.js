@@ -653,7 +653,7 @@
         return;
       }
       const sections = sectionsFor(data, place);
-      if (!sections.some((s) => s.id === section)) section = sections.length ? sections[0].id : 'screens';
+      if (!sections.some((s) => s.id === section)) { section = sections.length ? sections[0].id : 'screens'; opts.onElsewhere?.(section); }
       const hidden = showAll || typeof opts.hiddenPages !== 'function' ? [] : opts.hiddenPages();
       if (!bare) drawNav(sections, hidden);
       if (query.trim()) { drawFound(sections, hidden); return; }

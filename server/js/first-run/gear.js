@@ -194,7 +194,7 @@
   // ── The rest, on its own page ──────────────────────────────────
   const PAGE = Object.freeze({ pump: 'screens', lights: 'lighting', fans: 'airflow' });
 
-  /** The parts picked that still need their page, the one to open first ahead. */
+  /** The parts picked that still need their page. */
   const pagesOf = (gear, picks) => PARTS.filter((id) => picks.includes(id) && gear?.[id] && !isLive(gear, id));
 
   /** Opens the page of `id`. `over`: this page has no dashboard to stand on ("widgets only"), so over the screen. */
@@ -206,5 +206,17 @@
     if (typeof openSettings === 'function') openSettings(PAGE[id]);
   }
 
-  window.XenonGear = { PARTS, LOOK, CHOICES, read, toShow, isLive, prepare, tryOf, listen, flip, choose, chosen: (id) => (id === 'pump' && kept ? -1 : chosen[id]), choice, pagesOf, openPage };
+  // Nothing opens by itself once the first run is over: Bit says what is left, a key for each part
+  // (js/first-run/gear-offer.js), on the dashboard or over the screen. The parts are in the message's id.
+  const NEXT = 'gear:next:';
+  function fileNext(ids, over) {
+    const M = window.BitMessages;
+    if (!M || !ids.length) return;
+    const say = (key, words) => { const v = window.t?.(key); return v && v !== key ? v : words; };
+    const body = say('gear_next_text', 'Almost there. Do it now, or whenever you like in Xenon.');
+    M.file([{ id: NEXT + ids.join('.'), kind: 'gear', surface: over ? 'any' : 'dashboard', title: say('gear_next_title', 'Let’s finish what you turned on'), line: M.firstLine(body), body }], undefined, over);
+  }
+  const nextOf = (id) => (String(id).startsWith(NEXT) ? String(id).slice(NEXT.length).split('.').filter((part) => PARTS.includes(part)) : []);
+
+  window.XenonGear = { PARTS, LOOK, CHOICES, read, toShow, isLive, prepare, tryOf, listen, flip, choose, chosen: (id) => (id === 'pump' && kept ? -1 : chosen[id]), choice, pagesOf, openPage, fileNext, nextOf };
 })();

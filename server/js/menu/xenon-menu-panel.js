@@ -56,7 +56,8 @@
       const root = document.createElement('div');
       root.id = 'xm-root';   // the menu's rules that meet a skin's list carry it
       el.replaceChildren(root);
-      view = XenonMenuView.create(root, { place: 'dashboard', bare: true, server: SERVER, t, onClose: closeFor, onOpen: openVerb });
+      view = XenonMenuView.create(root, { place: 'dashboard', bare: true, server: SERVER, t, onClose: closeFor, onOpen: openVerb,
+        onElsewhere: (shown) => { if (box().dataset.settingsCat !== shown) settingsSetCategory(shown); } });   // a page this PC does not have (Fans on a Mac): the name and the rail follow what is shown
       view.load();
     }
     view.show(section);

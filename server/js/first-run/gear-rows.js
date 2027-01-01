@@ -2,7 +2,7 @@
 
 // The rows beside the picture (js/first-run/gear-picture.js): one for each thing this PC can do, off
 // until it is tapped: its name, one short line, a switch. A part Xenon can reach now does it for real at
-// the tap (js/first-run/gear.js flip); the others say what comes next. A second tap undoes the first.
+// the tap (js/first-run/gear.js flip); the others have a step left, told at the end. A second tap undoes the first.
 // What a part shows is picked under its switch, and only once it is on: until then there is nothing to
 // decide. The picture is the preview. Used by the first run's step and by Bit's card, with the words and
 // elements of each (`tr`, `el`).
@@ -10,27 +10,23 @@
   const fill = (text, vars) => Object.entries(vars).reduce((out, [k, v]) => out.replace(`{${k}}`, () => String(v)), text);
 
   // The page's own name, as the menu says it.
-  const PAGES = Object.freeze({ pump: ['xmenu_sec_screens', 'Screens'], lights: ['settings_cat_lighting', 'Lighting'], fans: ['xmenu_sec_airflow', 'Fans'] });
+  const PAGES = Object.freeze({ pump: ['xmenu_sec_screens', 'Screens'], lights: ['settings_cat_lighting', 'Lighting'] });
   const pageName = (id, tr) => tr(...PAGES[id]);
 
   // [title, what it says while off, while on].
   function wordsOf(gear, id, tr) {
+    const next = tr('gear_next_on', 'One step is left: I show you at the end.');
     const live = window.XenonGear.isLive(gear, id);
     if (id === 'pump') {
-      const next = gear.pump.way === 'cam'
-        ? tr('gear_pump_cam_on', 'When you finish here, you paste one address into NZXT CAM.')
-        : tr('gear_pump_icue_on', 'When you finish here, iCUE asks to add Xenon.');
       return [tr('gear_pump_title', 'The screen on your pump'), tr('gear_pump_text', 'The time, temperatures, music or a GIF of yours.'),
         live ? tr('gear_pump_on', 'Later you add your photos, your GIFs or a style of your own.') : next];
     }
     if (id === 'lights') {
       return [tr('gear_lights_title', 'Your lights'),
         gear.lights.icue === 'closed' ? tr('gear_lights_icue', 'Colors in time with music. Open iCUE and I see CORSAIR lights too.') : tr('gear_lights_text', 'Colors in time with music, games and temperatures.'),
-        live ? fill(tr('gear_lights_on', 'More effects and colors in Settings, {page}.'), { page: pageName('lights', tr) })
-          : tr('gear_lights_board_on', 'When you finish here, you tell Xenon what is plugged in.')];
+        live ? fill(tr('gear_lights_on', 'More effects and colors in Settings, {page}.'), { page: pageName('lights', tr) }) : next];
     }
-    return [tr('gear_fans_title', 'Your fans'), tr('gear_fans_text', 'Quiet when you work, ready when you play.'),
-      tr('gear_fans_on', 'When you finish here, you set them up.')];
+    return [tr('gear_fans_title', 'Your fans'), tr('gear_fans_text', 'Quiet when you work, ready when you play.'), next];
   }
 
   /** What a part shows, one of a few side by side: folded away until the part is on. */
@@ -72,12 +68,6 @@
     const node = el('div', 'fg-rows');
     const paints = new Map();
 
-    // One page opens at the end, the first picked that needs one: the others say where theirs is.
-    const waits = (id) => {
-      const pages = Gear.pagesOf(gear, [...on]);
-      return pages.includes(id) && pages[0] !== id;
-    };
-
     function row(id) {
       const [title, off, done] = wordsOf(gear, id, tr);
       const b = el('button', 'fg-row');
@@ -89,13 +79,11 @@
       if (id === 'fans') name.append(el('span', 'fg-beta', 'Beta'));
       const line = el('span', 'fg-line');
       line.setAttribute('aria-live', 'polite');
-      const page = { page: pageName(id, tr) };
-      const failed = fill(id === 'pump' ? tr('gear_pump_failed', 'It did not answer. Try again in Xenon: {page}.')
-        : tr('gear_lights_failed', 'They did not answer. Try again in Settings: {page}.'), page);
-      const later = fill(tr('gear_page_later', 'Whenever you like, in Xenon: {page}.'), page);
+      const failed = live(id) ? fill(id === 'pump' ? tr('gear_pump_failed', 'It did not answer. Try again in Xenon: {page}.')
+        : tr('gear_lights_failed', 'They did not answer. Try again in Settings: {page}.'), { page: pageName(id, tr) }) : '';
       // Room for the longest of what it can say, so the tap moves nothing.
       const lines = el('span', 'fg-lines');
-      lines.append(line, ...[off, done, live(id) ? failed : later].map((text) => {
+      lines.append(line, ...[off, done, failed].filter(Boolean).map((text) => {
         const room = el('span', 'fg-line fg-room', text);
         room.setAttribute('aria-hidden', 'true');
         return room;
@@ -108,7 +96,7 @@
         if (now.failed) return failed;
         if (!is) return off;
         if (now.running) return tr('gear_wait', 'One moment…');
-        return waits(id) ? later : done;
+        return done;
       };
       const paint = () => {
         const is = isOn(id);
@@ -154,7 +142,6 @@
       return box;
     }
 
-    // Every row again: what a page is for is said anew when another is picked.
     function changed() {
       onPick(picked());
       for (const paint of paints.values()) paint();

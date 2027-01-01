@@ -37,10 +37,11 @@
 
   const base = () => (typeof SERVER === 'string' ? SERVER : '');
 
-  async function post(path, body) {
+  // `keepalive`: it arrives even from a page that is leaving (a small body only: the browser's limit is 64 KB).
+  async function post(path, body, keepalive = false) {
     try {
       const res = await fetch(base() + path, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive,
       });
       return res.ok ? await res.json() : null;
     } catch { return null; }
@@ -109,6 +110,7 @@
     const I = window.XenonInterrupts;
     // The Store's news waits to be seen, so it also shows on a screen nobody is touching.
     if (I?.busy({ away: msg?.kind === 'drop' })) return true;
+    if (window.BitCompanion?.meeting?.() === true) return true;   // Bit is still to be born: nothing of its own before
     if (VOICE_CLASSES.some((k) => document.body.classList.contains(k))) return true;
     if (document.querySelector(WAIT_FOR)) return true;
     // In the alerts window "hidden" may only be the Mac shell's park: asked back, and looked at again once seen.
@@ -272,7 +274,7 @@
     return `${line.slice(0, LINE_MAX).replace(/\s+\S*$/, '')}…`;
   }
 
-  const file = async (messages, live) => !!(await post('/bit/messages/file', { messages, live }));
+  const file = async (messages, live, leaving = false) => !!(await post('/bit/messages/file', { messages, live }, leaving));
   // null when the engine did not answer: not the same as nothing told.
   const told = async () => { const data = await view(); return Array.isArray(data?.messages) ? data.messages : null; };
   const kind = (name, parts) => { kinds.set(name, parts); };

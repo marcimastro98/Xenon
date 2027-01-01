@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HUB_FILE, pointAtHub, mayPass, problems } from '../../tools/first-run-journey/rules.mjs';
 import { answer } from '../../tools/first-run-journey/hub.mjs';
+import { gearProblems } from '../../tools/first-run-journey/gear.mjs';
 import { readArgs } from '../../tools/first-run-journey/run.mjs';
 import { laterProblems } from '../../tools/first-run-journey/later.mjs';
 import { phoneProblems } from '../../tools/first-run-journey/phone.mjs';
@@ -34,6 +35,23 @@ test('the page may read anything and write only what a first run writes', () => 
   assert.equal(post('/actions/run', 'not json'), false);
   assert.equal(post('/settings', '{}', 'http://127.0.0.1:3030'), false, 'never another server');
   assert.equal(mayPass({ method: 'DELETE', url: BASE + '/settings' }, BASE), false);
+});
+
+test('the pump and the lights may be asked only where they are invented', () => {
+  const ask = (pathname, type, gear) => mayPass({ method: 'POST', url: BASE + pathname, body: JSON.stringify({ type }) }, BASE, gear);
+  for (const [at, type] of [['/actions/run', 'pumpDirect'], ['/api/lighting/effects', ''], ['/bit/messages/read', '']]) assert.deepEqual([ask(at, type, false), ask(at, type, true)], [false, true], at);
+  assert.equal(ask('/screen-menu', '', true), false, 'never a window over this screen');
+});
+
+test('the hardware step is wrong when Settings opens by itself, or a key opens another page', () => {
+  const seen = { on: ['pump', 'lights', 'fans'], byItself: false, keys: ['Fans'], opened: { open: true, page: 'airflow' } };
+  const asked = { gear: 'live', mode: 'dashboard' };
+  assert.deepEqual(gearProblems(seen, asked), []);
+  assert.match(gearProblems({ ...seen, byItself: true }, asked).join(), /opened by itself/);
+  assert.match(gearProblems({ ...seen, opened: { open: true, page: 'screens' } }, asked).join(), /opened "screens", not airflow/);
+  assert.match(gearProblems({ ...seen, keys: [] }, asked).join(), /0 keys, 1 parts/);
+  assert.match(gearProblems(seen, { ...asked, mode: 'widgets' }).join(), /over the screen/);
+  assert.deepEqual(gearProblems(seen, { ...asked, mode: 'widgets' }, ['POST /screen-menu']), []);
 });
 
 const bitAfter = () => ({ hatched: true, setup: true, met: true, name: 'Nova', place: 'topbar', desk: 'all' });
@@ -102,15 +120,18 @@ test('the stand-in hub hatches, counts and refuses the rest', () => {
 });
 
 test('the arguments are read, and a wrong one starts nothing', () => {
-  assert.deepEqual(readArgs(['copy', '3057']), { folder: 'copy', port: '3057', preset: 'gaming', mode: 'dashboard', hubDown: false, later: '', desk: 'yes', screens: 'edge', phone: 'keep', make: 'neon', out: path.join('copy', 'shots') });
+  assert.deepEqual(readArgs(['copy', '3057']), { folder: 'copy', port: '3057', preset: 'gaming', mode: 'dashboard', hubDown: false, later: '', desk: 'yes', screens: 'edge', phone: 'keep', make: 'neon', gear: '', browser: false, out: path.join('copy', 'shots') });
   assert.deepEqual(readArgs(['--preset', 'work', 'copy', '3057', '--hub-down', '--mode', 'widgets', '--out', 'o']),
-    { folder: 'copy', port: '3057', preset: 'work', mode: 'widgets', hubDown: true, later: '', desk: 'yes', screens: 'edge', phone: 'keep', make: 'neon', out: 'o' });
+    { folder: 'copy', port: '3057', preset: 'work', mode: 'widgets', hubDown: true, later: '', desk: 'yes', screens: 'edge', phone: 'keep', make: 'neon', gear: '', browser: false, out: 'o' });
   assert.equal(readArgs(['copy', '3057', '--desk', 'no']).desk, 'no');
   assert.equal(readArgs(['copy', '3057', '--screens', 'one']).screens, 'one');
   assert.throws(() => readArgs(['copy', '3057', '--screens', 'three']), /--screens is one of edge, one/);
   assert.equal(readArgs(['copy', '3057', '--mode', 'phone', '--phone', 'hide']).phone, 'hide');
   assert.throws(() => readArgs(['copy', '3057', '--phone', 'maybe']), /--phone is one of keep, hide, later/);
   assert.equal(readArgs(['copy', '3057', '--make', 'drink']).make, 'drink');
+  assert.equal(readArgs(['copy', '3057', '--gear', 'steps', '--browser']).gear, 'steps');
+  assert.throws(() => readArgs(['copy', '3057', '--gear', 'car']), /--gear is one of live, steps/);
+  assert.throws(() => readArgs(['copy', '3057', '--browser', '--mode', 'both']), /a dashboard only/);
   assert.throws(() => readArgs(['copy', '3057', '--make', 'cake']), /--make is one of neon, drink/);
   assert.throws(() => readArgs(['copy', '3057', '--desk', 'maybe']), /--desk is yes or no/);
   assert.equal(readArgs(['copy', '3057', '--later', 'work']).later, 'work');

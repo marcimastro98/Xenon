@@ -35,8 +35,9 @@ async function answerPermission(page, shot) {
  * @param {(name: string) => Promise<unknown>} shot
  * @param {boolean} dash whether this PC has a dashboard
  * @param {keyof typeof KINDS} [kind]
+ * @param {boolean} [desk] whether widgets can go on the desktop: not from a browser
  */
-export async function followMake(page, shot, dash, kind = 'neon') {
+export async function followMake(page, shot, dash, kind = 'neon', desk = true) {
   const steps = {};
   const way = WAYS[kind];
   const step = async (name, on) => { steps[name] = { ...await read(page), on }; await shot('4-make-' + name); };
@@ -52,7 +53,7 @@ export async function followMake(page, shot, dash, kind = 'neon') {
   await page.click('.fm-foot .ua-go');
   if (kind === 'drink') await answerPermission(page, shot);
   await page.waitForFunction(() => !!document.querySelector('.fm-said')?.textContent && !document.querySelector('.fm-foot [aria-busy]'), null, { timeout: STEP_MS });
-  if (dash) {
+  if (dash && desk) {
     await page.click('.fm-also');
     await page.waitForSelector('.fm-also', { state: 'detached', timeout: STEP_MS });
   }
@@ -79,7 +80,7 @@ export async function followMake(page, shot, dash, kind = 'neon') {
 }
 
 /** What is wrong with it as it was followed; empty when nothing is. */
-export function makeProblems(made, mode) {
+export function makeProblems(made, mode, desk = true) {
   if (!made) return ['making a widget of one\'s own was not offered'];
   const out = [];
   for (const [name, s] of Object.entries(made.steps)) {
@@ -93,6 +94,6 @@ export function makeProblems(made, mode) {
   for (const [option, value] of Object.entries(wanted)) if (kept[option] !== value) out.push(`make: its ${option} are ${kept[option]}, not ${value} as changed once it was kept`);
   if (!kept.on || !kept.granted) out.push('make: the widget kept is not allowed to run');
   if (kept.tiles !== (mode === 'widgets' ? 0 : 1)) out.push(`make: ${kept.tiles} tiles of it on the dashboard`);
-  if (!kept.layers) out.push('make: it is not on the desktop');
+  if (kept.layers !== desk) out.push(desk ? 'make: it is not on the desktop' : 'make: it is on the desktop, from a browser');
   return out;
 }

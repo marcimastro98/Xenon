@@ -44,6 +44,7 @@ function load({ shell = null, asked = false, steps = false, found = [] } = {}) {
   const log = [];
   const surfaces = [];
   const marks = [];
+  const told = [];
   const ctx = {
     XenonUsageMarks: { mark: (id) => marks.push(id) },
     document, console, t: (k) => k, setTimeout: () => 0,
@@ -57,6 +58,9 @@ function load({ shell = null, asked = false, steps = false, found = [] } = {}) {
     getDashboardLayout: () => layout,
     saveDashboardLayout: () => log.push('layout'),
     applyDashboardLayout: () => log.push('drawn'),
+    XenonMelt: async (change) => { change(); },
+    CustomEvent: class { constructor(type) { this.type = type; } },
+    dispatchEvent: (e) => told.push(e.type),
     BitApp: { TILE_HOLD: [], sweep() {}, mount: () => ({ play() {} }) },
   };
   Object.assign(ctx, { window: ctx, self: ctx, top: ctx });
@@ -72,7 +76,7 @@ function load({ shell = null, asked = false, steps = false, found = [] } = {}) {
   SCRIPTS.forEach((code) => vm.runInContext(code, ctx));
   if (steps) STEPS.forEach((code) => vm.runInContext(code, ctx));
   const press = (key) => keys.slice().forEach((fn) => fn({ key, target: document.activeElement, preventDefault() {} }));
-  return { ctx, document, log, surfaces, marks, press, layout, SP: ctx.SurfacePicker };
+  return { ctx, document, log, surfaces, marks, told, press, layout, SP: ctx.SurfacePicker };
 }
 
 // Past every wait between Continue and what it does.
@@ -110,6 +114,7 @@ test('Continue keeps the dashboard in this window, and the question is asked onc
   assert.deepEqual(plain(d.surfaces), [{ kind: 'auto', monitor: '', label: '', shape: '', asked: true }]);
   assert.equal(d.SP.isOpen(), false);
   assert.equal($(d, '.sp-overlay'), null);
+  assert.deepEqual(d.told, ['xenon-first-run-done'], 'Bit is born right there, before anything else can open');
   assert.equal(load({ asked: true }).SP.maybeStart(), false, 'answered here or in the app');
 });
 

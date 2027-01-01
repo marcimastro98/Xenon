@@ -72,9 +72,10 @@
     if (typeof window.ambientFreeze === 'function') window.ambientFreeze('surface-picker', false);
   }
 
-  function finish(patch) {
+  // It melts into Bit's birth, as in usage-ask.js. `here`: read before the choice is kept, which may close it (reconcileShell).
+  async function finish(patch, here = !!overlay) {
     if (typeof window.setSurfaceChoice === 'function') window.setSurfaceChoice({ ...patch, asked: true });
-    close();
+    if (here) await window.XenonMelt(() => { close(); window.dispatchEvent(new CustomEvent('xenon-first-run-done')); });
   }
 
   function chooseScreen() {
@@ -83,7 +84,7 @@
     if (picked && window.XenonNative && typeof window.XenonNative.chooseScreen === 'function') {
       window.XenonNative.chooseScreen(picked.id, state.fullscreen);
     }
-    finish({ kind: picked ? 'screen' : 'auto', monitor: picked ? picked.id : '', label: picked ? picked.label : '', shape: plan().sizeOf(picked) });
+    return finish({ kind: picked ? 'screen' : 'auto', monitor: picked ? picked.id : '', label: picked ? picked.label : '', shape: plan().sizeOf(picked) });
   }
 
   // What the phone's step answered (js/usage-ask/phone-step.js). 'keep' and 'later' change nothing on
@@ -91,12 +92,11 @@
   // phone already in: any earlier it hid the code to scan, and a restart brought back nothing.
   function choosePhone(how) {
     const hide = how === 'hide';
-    finish({ kind: hide ? 'phone' : 'both', monitor: '', label: '' });
+    const melted = finish({ kind: hide ? 'phone' : 'both', monitor: '', label: '' });
     if (hide) window.XenonNative.choosePhoneScreen(true);
-    if (how) return;
-    // The step did not come (its file never loaded): the same key is in Settings. 'phone', NOT
-    // 'remote', which is the Sunshine/Moonlight wizard.
-    if (typeof window.openSettings === 'function') window.openSettings('phone');
+    // The step did not come (its file never loaded): the same key is in Settings ('remote' is another thing).
+    if (!how && window.openSettings) window.openSettings('phone');
+    return melted;
   }
 
   // The screen already in use — the Edge when there is one, because that is what
@@ -156,7 +156,7 @@
     const made = await P().walkUse(overlay, picture, picked === PHONE);
     if (overlay !== asked) return;   // answered on another surface meanwhile
     if (!made) { reopen(); return; }
-    if (picked === PHONE) choosePhone(made.phone); else chooseScreen();
+    await (picked === PHONE ? choosePhone(made.phone) : chooseScreen());
     P().applyUse(made);
     window.XenonUsageMarks?.mark('start.mode.dashboard');   // all Xenon draws here
     if (made.preset) window.XenonUsageMarks?.mark('start.preset.' + made.preset.id);

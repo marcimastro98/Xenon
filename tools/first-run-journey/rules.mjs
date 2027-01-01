@@ -18,14 +18,19 @@ export function pointAtHub(text, port) {
 const WRITES = new Set(['/settings', '/api/bit/hatch', '/api/bit/prefs', '/api/bit/name', '/api/usage/mark', '/actions/run', '/hints/seen', '/sdk/widgets/example', '/layers/host',
   '/api/remote-access/enable', '/api/remote-access/pair', '/api/remote-access/pair/cancel', '/api/remote-access/redeem']);
 
-/** May this request go through to the copy at `base`? */
-export function mayPass({ method, url, body = '' }, base) {
+// With the invented hardware of fake-pc.cjs (--gear) the switches are really turned on, and Bit's card is read:
+// every one of these is answered by the stand-in, none reaches a pump or a light.
+const GEAR_WRITES = new Set(['/api/lighting/effects', '/api/lighting/animation', '/bit/messages/file', '/bit/messages/shown', '/bit/messages/read']);
+const GEAR_ACTIONS = ['pumpDirect', 'pumpGet', 'pumpFace', 'pumpIcue'];
+
+/** May this request go through to the copy at `base`? `gear`: the hardware is invented. */
+export function mayPass({ method, url, body = '' }, base, gear = false) {
   if (method === 'GET') return true;
   let at;
   try { at = new URL(url); } catch { return false; }
-  if (at.origin !== base || method !== 'POST' || !WRITES.has(at.pathname)) return false;
+  if (at.origin !== base || method !== 'POST' || !(WRITES.has(at.pathname) || (gear && GEAR_WRITES.has(at.pathname)))) return false;
   if (at.pathname !== '/actions/run') return true;
-  try { return ['layerPlace', 'widgetOption'].includes(JSON.parse(body).type); } catch { return false; }
+  try { return ['layerPlace', 'widgetOption', ...(gear ? GEAR_ACTIONS : [])].includes(JSON.parse(body).type); } catch { return false; }
 }
 
 const GAP_MS = 250; // longer than this between the question and the stage: the dashboard showed in between
@@ -37,13 +42,14 @@ const PLACE = 'topbar'; // beside the clock: nothing in the first run asks where
  * computer hatches it, once (with the hub down it cannot: the stage says so and is closed); the talk keeps its
  * name and answers, and nothing opens by itself again (prefs.met, prefs.setup).
  * @param {{ stages: {name: string, open: string, want?: string}[], after: any, reload: any, handoff?: { gapMs: number|null, over: string[] }, posts: string[], hubCalls: string[], errors: string[] }} seen
- * @param {{ preset: string, mode: string, hubDown?: boolean, desk?: string }} asked
+ * @param {{ preset: string, mode: string, hubDown?: boolean, desk?: string, browser?: boolean }} asked
  */
 export function problems(seen, asked) {
   const out = [];
   // "On a phone" keeps the dashboard's window as it was, whatever its last step answers (surface-picker.js choosePhone).
   // On a dashboard the widget they make goes on the desktop too (make.mjs): the PC then shows both.
-  const mode = asked.mode === 'widgets' ? 'widgets' : 'both';
+  // A browser has no desktop to put it on, and keeps no mode.
+  const mode = asked.browser ? '' : asked.mode === 'widgets' ? 'widgets' : 'both';
   for (const stage of seen.stages) {
     const want = stage.want || '';
     if (stage.open !== want) out.push(want ? `Bit's ${want} is not on screen at "${stage.name}"` : `Bit's ${stage.open} is open at "${stage.name}"`);
@@ -57,7 +63,7 @@ export function problems(seen, asked) {
   for (const [when, state] of [['after', seen.after], ['reload', seen.reload]]) {
     if (!state) { out.push(`${when}: nothing was read`); continue; }
     if (state.firstRun) out.push(`${when}: the first run is on screen again`);
-    if (state.usageMode !== mode) out.push(`${when}: usageMode is ${JSON.stringify(state.usageMode)}, not ${mode}`);
+    if (state.usageMode !== mode) out.push(`${when}: usageMode is ${JSON.stringify(state.usageMode)}, not ${mode || 'unset'}`);
     out.push(...bitProblems(state.bit, asked).map((line) => `${when}: ${line}`));
   }
   for (const id of ['start.ask', 'start.how', 'start.what', 'start.mode.' + (asked.mode === 'phone' ? 'both' : asked.mode), 'start.preset.' + asked.preset]) {

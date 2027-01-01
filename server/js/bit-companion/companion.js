@@ -163,7 +163,7 @@
     const go = () => {
       if (!booted()) { if (++tries < BOOT_TRIES) setTimeout(go, 1000); return; }
       if (!I) { show(); return; }
-      const cancel = I.whenIdle(() => { meetNow = null; show(); }, { priority: I.PRIORITY.message });
+      const cancel = I.whenIdle(() => { meetNow = null; show(); }, { priority: I.PRIORITY.message, maxTries: Infinity });
       meetNow = (here = true) => { meetNow = null; cancel(); if (here) show(); };
     };
     // Not before the file that draws it is in (loadSetup): its setup, or its birth.

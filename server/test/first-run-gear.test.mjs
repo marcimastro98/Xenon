@@ -162,7 +162,7 @@ test('Bit\'s card after a try that could not be put back still knows how the lig
   assert.equal(Gear.tryOf('lights').wanted, false);
 });
 
-test('what needs a page is opened after, the pump first; fans only open theirs', () => {
+test('each part has its page; fans only open theirs', () => {
   const { Gear, opened, calls, window } = page({ '/actions/run': { ok: true } });
   const gear = { pump: { ...PUMP, way: 'icue' }, lights: LIGHTS, fans: { count: 3, on: false } };
   assert.deepEqual(plain(Gear.pagesOf(gear, ['fans', 'lights', 'pump'])), ['pump', 'fans']);
@@ -207,15 +207,10 @@ test('a row for each thing found, off until tapped', () => {
   assert.equal(r.calls.length, 0, 'nothing is tried by itself');
 });
 
-test('one page opens at the end: the other picks say where theirs is, and take the place of the first when it goes', () => {
-  const r = rows({ pump: { ...PUMP, way: 'cam' }, lights: null, fans: { count: 3, on: false } });
-  r.row('fans').on();
-  assert.match(lineOf(r.row('fans')), /^When you finish here/);
-  r.row('pump').on();
-  assert.match(lineOf(r.row('pump')), /^When you finish here/);
-  assert.equal(lineOf(r.row('fans')), 'Whenever you like, in Xenon: Fans.');
-  r.row('pump').on();
-  assert.match(lineOf(r.row('fans')), /^When you finish here/);
+test('a part with a step left says so, whatever else is picked', () => {
+  const r = rows({ pump: { ...PUMP, way: 'cam' }, lights: { ...LIGHTS, ready: false }, fans: { count: 3, on: false } });
+  for (const id of ['fans', 'pump', 'lights']) r.row(id).on();
+  for (const id of ['fans', 'pump', 'lights']) assert.match(lineOf(r.row(id)), /^One step is left/, id);
 });
 
 test('a try that fails turns the switch back and says where to go', async () => {
@@ -261,12 +256,12 @@ test('Back while a try is failing: the new rows say it failed', async () => {
   assert.match(lineOf(back.row('lights')), /did not answer/);
 });
 
-test('fans say nothing changes yet and touch nothing; back through Back they are as they were left', async () => {
+test('fans say a step is left and touch nothing; back through Back they are as they were left', async () => {
   const gear = { pump: null, lights: LIGHTS, fans: { count: 3, on: false } };
   const r = rows(gear);
   r.row('fans').on();
   await settle();
-  assert.match(lineOf(r.row('fans')), /^When you finish here/);
+  assert.match(lineOf(r.row('fans')), /^One step is left/);
   assert.equal(r.calls.length, 0);
   assert.equal(rows(gear, {}, r.made.picks(), r).row('fans').attrs['aria-checked'], 'true');
 });
@@ -390,23 +385,29 @@ test('every look offered is an effect Xenon has, and every face one a pump draws
 });
 
 // ── After the first run ──────────────────────────────────────────
-test('"widgets only": the page opens as Bit\'s birth closes, never over it; with no birth due, at once', () => {
-  const after = (meeting) => {
-    const did = [];
-    const on = new Map();
-    const window = { BitCompanion: { meeting: () => meeting.now }, XenonGear: { pagesOf: () => ['pump'], openPage: (_g, id, over) => did.push([id, over]) } };
-    vm.runInContext(src('usage-ask/steps.js'), vm.createContext({ window, addEventListener: (t, fn) => on.set(t, fn), removeEventListener: (t) => on.delete(t) }));
-    window.UsageAskSteps.finishGear(['pump'], true);
-    return { did, on, birth: () => on.get('xenon-bit-birth')?.() };
-  };
-  assert.deepEqual(after({ now: false }).did, [['pump', true]]);
-  const meeting = { now: true };
-  const a = after(meeting);
-  a.birth();   // its stage opens
-  assert.deepEqual(a.did, []);
-  meeting.now = false;
-  a.birth();   // and closes
-  assert.deepEqual([a.did, a.on.size], [[['pump', true]], 0]);
+test('the first run ends with no page opened: what is left goes to Bit, on the dashboard or over the screen', () => {
+  for (const [over, surface] of [[false, 'dashboard'], [true, 'any']]) {
+    const { Gear, window, ctx, opened, calls } = page();
+    const filed = [];
+    let stopped = false;
+    Object.assign(window, { BitMessages: { file: (list, _live, leaving) => { filed.push(...list); assert.equal(leaving, over); }, stop: () => { stopped = true; }, firstLine: (s) => s }, XenonHints: { once: (id, done) => done() && calls.push(['hint', id]) } });
+    vm.runInContext(src('usage-ask/steps.js'), ctx);
+    window.XenonGear = { ...Gear, pagesOf: () => ['pump', 'fans'] };
+    window.UsageAskSteps.finishGear(['pump', 'fans'], over);
+    assert.deepEqual(filed.map((m) => [m.id, m.kind, m.surface]), [['gear:next:pump.fans', 'gear', surface]]);
+    assert.deepEqual([opened, calls], [[], [['hint', 'gear']]], 'nothing opens, and the same things are not told again');
+    assert.equal(stopped, over, 'a page that is leaving shows no card');
+    window.XenonGear = { ...Gear, pagesOf: () => [] };
+    window.UsageAskSteps.finishGear([], over);
+    assert.equal(filed.length, 1, 'nothing left: nothing to say');
+  }
+});
+
+test('the card of what is left reads its parts back from its id, and nothing else', () => {
+  const { Gear } = page();
+  assert.deepEqual(plain(Gear.nextOf('gear:next:pump.fans')), ['pump', 'fans']);
+  assert.deepEqual(plain(Gear.nextOf('gear:next:pump.disk')), ['pump']);
+  assert.deepEqual(plain(Gear.nextOf('gear:found')), []);
 });
 
 // ── The picture ───────────────────────────────────────────────────
@@ -457,5 +458,27 @@ test('Bit tells it once: not during a first run, not twice, not when there is no
     const o = offer(not);
     await o.go();
     assert.deepEqual([o.filed, o.marked], [[], []], 'and a PC with nothing is not marked, so a pump bought later is still told about');
+  }
+});
+
+test('a key for each part left: it opens that page, and the others are kept for another day', async () => {
+  for (const [surface, over] of [['dashboard', false], ['screen', true]]) {
+    const did = [];
+    let kind = null;
+    const found = { pump: PUMP, lights: null, fans: { count: 3, on: false } };
+    const window = {
+      t: (k) => k,
+      XenonGear: { PARTS: ['pump', 'lights', 'fans'], read: async () => found, toShow: (g) => ['pump', 'lights', 'fans'].filter((id) => g[id] && !g[id].on),
+        nextOf: () => ['pump', 'lights', 'fans'], fileNext: (ids, at) => did.push(['left', ids, at]), openPage: (_g, id, at) => did.push(['open', id, at]) },
+      BitMessages: { surface, kind: (_k, how) => { kind = how; }, firstLine: (s) => s, file: async () => true },
+      XenonHints: { seen: async () => ['gear'] },
+    };
+    vm.runInContext(src('first-run/gear-offer.js'), vm.createContext({ window, Object, Promise, makeEl: el, document: { readyState: 'complete', querySelector: () => null }, addEventListener() {} }));
+    let box = null;
+    kind.extra({ isConnected: true, after: (n) => { box = n; } }, null, () => did.push(['close']), { id: 'gear:next:pump.lights.fans' });
+    await settle();
+    assert.deepEqual(box.kids.map((k) => k.textContent), ['Set up the pump', 'Set up the fans'], 'lights are gone meanwhile');
+    box.kids[1].on();
+    assert.deepEqual(plain(did), [['close'], ['left', ['pump'], over], ['open', 'fans', over]]);
   }
 });

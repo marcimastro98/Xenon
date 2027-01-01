@@ -87,22 +87,15 @@
     return window.UsageAskGear.run(overlay.querySelector('.ua-right'), { ...kit, gear, picks: tried, left: overlay.querySelector('.ua-left') });
   }
 
-  // What the parts left on still need, once the first run is over: the page of the first one, after Bit's
-  // birth and anything else on screen. Shown here, they are not told again. `over`: no dashboard stays.
+  // What the parts left on still need is told by Bit once the first run is over (gear.js fileNext): no page
+  // opens by itself. Shown here, they are not told again. `over`: this page is leaving for the driver page,
+  // so Bit says it over the screen and not here.
   function finishGear(picks, over) {
     if (!picks) return;
     if (picks.length) window.XenonUsageMarks?.mark('start.gear.on');
     window.XenonHints?.once('gear', () => true);
-    const page = window.XenonGear.pagesOf(gear, picks)[0];
-    if (!page) return;
-    const open = () => window.XenonGear.openPage(gear, page, over);
-    const I = window.XenonInterrupts;
-    // "Widgets only" leaves this page as the birth's stage closes (js/layers-shell/layers-shell.js): then, not over it.
-    const born = () => window.BitCompanion?.meeting?.() !== true;
-    if (over && !born()) {
-      const closed = () => { if (born()) { removeEventListener('xenon-bit-birth', closed); open(); } };
-      addEventListener('xenon-bit-birth', closed);
-    } else if (over || !I) open(); else I.whenIdle(open, { priority: I.PRIORITY.message, maxTries: Infinity });
+    if (over) window.BitMessages?.stop();
+    window.XenonGear.fileNext(window.XenonGear.pagesOf(gear, picks), over);
   }
 
   // "Widgets only": the first widget of one's own goes on the desktop, and this page waits for it before it

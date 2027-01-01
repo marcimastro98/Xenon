@@ -3,10 +3,12 @@
 // Bit tells once what this PC's hardware can do with Xenon: the screen on the pump, the lights, the
 // fans, those found here and not used yet (js/first-run/gear.js). For whoever has had Xenon since before
 // the first run showed it, and for a first run that went by before the PC had answered. The card is the
-// first run's own step in small: the same picture, the same switches that light the real thing. Its
-// button opens the page of what still needs one. Told once per PC (`gear` in the hints, js/xenon-hints.js);
-// a PC with nothing to show is not marked, so a pump bought next year is still told about.
-// Loaded by js/bit-companion/companion.js on the PC's own dashboard.
+// first run's own step in small: the same picture, the same switches that light the real thing. Told once
+// per PC (`gear` in the hints, js/xenon-hints.js); a PC with nothing to show is not marked, so a pump
+// bought next year is still told about.
+// A part left on that needs its page gets a key that opens it, here after Done and, after the first run,
+// in a card of its own (gear.js fileNext).
+// Loaded by js/bit-companion/companion.js on the PC's own dashboard, and by screen-alerts.html for "widgets only".
 (() => {
   const ID = 'gear:found';
   const HINT = 'gear';
@@ -28,8 +30,41 @@
     return t(`gear_card_text_${one[0]}`, t('gear_card_text', 'I looked at your PC and found something Xenon can light up.'));
   };
 
+  // ── What is left to do ─────────────────────────────────────────
+  const KEYS = { pump: ['gear_next_pump', 'Set up the pump'], lights: ['gear_next_lights', 'Set up the lights'], fans: ['gear_next_fans', 'Set up the fans'] };
+
+  // One done, the others are told again another day.
+  function keysOf(gear, ids, close) {
+    const box = makeEl('div', 'bm-answers');
+    box.append(...ids.map((id) => {
+      const key = makeEl('button', 'bm-answer', t(...KEYS[id]));
+      key.type = 'button';
+      key.addEventListener('click', () => {
+        const over = window.BitMessages.surface === 'screen';
+        close();
+        Gear().fileNext(ids.filter((other) => other !== id), over);
+        Gear().openPage(gear, id, over);
+      });
+      return key;
+    }));
+    return box;
+  }
+
+  // Asked again as it opens: a part may be set up already, or gone.
+  function drawNext(body, close, asked) {
+    Gear().read(true).then((all) => {
+      if (!all || !body.isConnected) return;
+      const gear = left(all);
+      const ids = asked.filter((id) => gear?.[id]);
+      if (ids.length) body.after(keysOf(gear, ids, close)); else close();
+    });
+    return null;
+  }
+
   // ── The card ───────────────────────────────────────────────────
-  function draw(body, _foot, close) {
+  function draw(body, _foot, close, msg) {
+    const asked = Gear().nextOf(msg.id);
+    if (asked.length) return drawNext(body, close, asked);
     const go = document.createElement('button');
     go.type = 'button';
     go.className = 'bm-go';
@@ -48,10 +83,12 @@
       body.append(box);
       go.hidden = false;
       done = () => {
-        const page = Gear().pagesOf(gear, rows.picks())[0];
+        const ids = Gear().pagesOf(gear, rows.picks());
         picture.stop();
-        close();
-        if (page) Gear().openPage(gear, page);
+        if (!ids.length) { close(); return; }
+        go.remove();
+        body.replaceChildren(makeEl('p', 'bm-text', t('gear_next_text', 'Almost there. Do it now, or whenever you like in Xenon.')));
+        body.after(keysOf(gear, ids, close));
       };
     });
     return go;
@@ -73,6 +110,7 @@
 
   function init() {
     window.BitMessages?.kind('gear', { extra: draw, card: { quiet: 'bm_not_now' } });
+    if (window.BitMessages?.surface === 'screen') return;   // the picture needs a dashboard: here only what is left to do
     const cards = window.XenonStartupCards;
     if (typeof cards?.whenReady === 'function') cards.whenReady(fileIfDue); else fileIfDue();
   }

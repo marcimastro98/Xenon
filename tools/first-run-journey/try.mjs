@@ -4,8 +4,9 @@
 // Bit, no purchases, no account). Open the address it prints in a browser, or point a test
 // shell at it (.claude/scripts/side-shell.mjs, XENON_PORT=<port>) to see the desktop too.
 //
-//   node tools/first-run-journey/try.mjs <new folder> <port> [minutes]
+//   node tools/first-run-journey/try.mjs <new folder> <port> [minutes] [--gear live|steps]
 //
+// --gear: a PC with an invented pump screen, lights and fans, for who has none (fake-pc.cjs). Nothing real is driven.
 // It stays up for the minutes given (default 90, at most 120) or until <folder>/stop appears,
 // then stops what it started. Never the installed app: side-copy.mjs cuts what acts on the PC
 // and refuses port 3030. Run it again on the same folder to start over from nothing.
@@ -14,18 +15,22 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { build, mustBeSideCopy, run } from '../restructure/side-copy.mjs';
+import { GEARS, fakePc } from './gear.mjs';
 import { makeCert, startHub } from './hub.mjs';
 import { HUB_FILE, pointAtHub } from './rules.mjs';
 
 const DEFAULT_MINUTES = 90;
 
-/** @param {string[]} argv @returns {{ folder: string, port: string, minutes: number }} */
+/** @param {string[]} argv @returns {{ folder: string, port: string, minutes: number, gear?: string }} */
 export function readTryArgs(argv) {
-  const [folder, port, minutes = String(DEFAULT_MINUTES)] = argv;
-  if (!folder || !port) throw new Error('usage: try.mjs <new folder> <port> [minutes]');
+  const at = argv.indexOf('--gear');
+  const gear = at < 0 ? '' : String(argv[at + 1]);
+  if (at >= 0 && !GEARS.includes(gear)) throw new Error(`--gear is one of ${GEARS.join(', ')}`);
+  const [folder, port, minutes = String(DEFAULT_MINUTES)] = at < 0 ? argv : argv.toSpliced(at, 2);
+  if (!folder || !port) throw new Error('usage: try.mjs <new folder> <port> [minutes] [--gear live|steps]');
   const asked = Number(minutes);
   if (!Number.isInteger(asked) || asked < 1 || asked > 120) throw new Error(`"${minutes}" minutes: give a whole number between 1 and 120`);
-  return { folder, port, minutes: asked };
+  return { folder, port, minutes: asked, ...(gear ? { gear } : {}) };
 }
 
 async function main() {
@@ -37,6 +42,7 @@ async function main() {
   const hub = await startHub(cert);
   writeFileSync(hubFile, pointAtHub(readFileSync(hubFile, 'utf8'), hub.port));
   process.env.NODE_EXTRA_CA_CERTS = cert.cert;   // the copy trusts the stand-in, nothing else changes
+  if (asked.gear) fakePc(asked.gear);
   const copy = run(folder, asked.port, asked.minutes);
   try {
     await mustBeSideCopy(Number(asked.port));

@@ -17,7 +17,7 @@ function later() {
 }
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
-function rig() {
+function rig(more = {}) {
   const { document } = makeDom();
   const root = document.createElement('div');
   document.body.append(root);
@@ -29,7 +29,7 @@ function rig() {
     (o.method === 'POST' ? posts : gets).push({ url, body: o.body && JSON.parse(o.body), answer: (v) => wait.done({ ok: true, json: async () => v }) });
     return wait.p;
   };
-  const view = View.create(root, { t: (k) => k, bare: true });
+  const view = View.create(root, { t: (k) => k, bare: true, ...more });
   const chips = () => root.querySelectorAll('.xm-choice');
   const chip = (value) => chips().find((b) => b.dataset.keep.endsWith(':' + value));
   return { root, view, posts, gets, chip, chips, restore: () => { globalThis.fetch = realFetch; view.destroy(); } };
@@ -88,4 +88,16 @@ test('one answer of several: the tapped one lights and the others go out at once
   r.chip('100').click();
   assert.deepEqual(r.chips().map((b) => b.getAttribute('aria-pressed')), ['false', 'true'], 'busy: the old rows do not answer');
   assert.equal(r.posts.length, 1);
+});
+
+test('a page this PC does not have: the first one is shown, and whoever holds the menu is told its name', async (t) => {
+  const told = [];
+  const r = rig({ onElsewhere: (shown) => told.push(shown) });
+  t.after(r.restore);
+  const loading = r.view.load();
+  r.view.show('airflow');
+  assert.deepEqual(told, [], 'not before the menu is read');
+  r.gets.shift().answer(state([readings(['gpu'])]));
+  await loading;
+  assert.deepEqual(told, ['screens'], 'Settings said "Fans" over the Screens page on a Mac');
 });

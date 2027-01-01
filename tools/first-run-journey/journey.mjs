@@ -9,6 +9,7 @@ import path from 'node:path';
 import { launchBrowser } from '../toast-gallery/shoot.mjs';
 import { handoff, meet, watchHandoff } from './birth.mjs';
 import { followGuide } from './first-widget.mjs';
+import { finishGear, turnOn } from './gear.mjs';
 import { later } from './later.mjs';
 import { followMake } from './make.mjs';
 import { bringPhone } from './phone.mjs';
@@ -64,10 +65,11 @@ async function stoppedOn(page, outDir) {
 
 /**
  * `desk` is what the person answers on Bit's stage (birth.mjs); with `hubDown` its computer cannot boot.
- * `phone` is how the phone's step ends (phone.mjs PHONE_ENDS).
+ * `phone` is how the phone's step ends (phone.mjs PHONE_ENDS). `gear`: the hardware is invented (gear.mjs).
+ * `browser`: no shell, as at the address in a browser, whose first question is its own (js/paired/surface-picker.js).
  * @returns {Promise<Seen>}
  */
-export async function journey({ base, preset, mode, outDir, laterPreset = '', hubDown = false, desk = 'yes', screens = 'edge', phone = 'keep', make = 'neon' }) {
+export async function journey({ base, preset, mode, outDir, laterPreset = '', hubDown = false, desk = 'yes', screens = 'edge', phone = 'keep', make = 'neon', gear = '', browser: alone = false }) {
   const set = SCREEN_SETS[screens];
   if (!set) throw new Error(`screens is one of ${Object.keys(SCREEN_SETS).join(', ')}`);
   /** @type {Seen} */
@@ -81,7 +83,7 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
     await context.route('**/*', (route) => {
       const req = route.request();
       const ask = { method: req.method(), url: req.url(), body: req.postData() || '' };
-      if (mayPass(ask, at)) {
+      if (mayPass(ask, at, !!gear)) {
         if (ask.method !== 'GET') seen.posts.push(new URL(ask.url).pathname + ' ' + ask.body.slice(0, 160));
         return route.continue();
       }
@@ -95,7 +97,7 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
   };
   try {
     // With one screen the phone is a row of the question; with more it is a link under it.
-    page = await open({ viewport: set.viewport, locale: 'en-US' }, base, [standInForShell, mode === 'phone' ? set.displays.slice(0, 1) : set.displays], [watchHandoff]);
+    page = await open({ viewport: set.viewport, locale: 'en-US' }, base, ...(alone ? [] : [[standInForShell, mode === 'phone' ? set.displays.slice(0, 1) : set.displays]]), [watchHandoff]);
     const api = (p) => page.evaluate((u) => fetch(u, { cache: 'no-store' }).then((r) => r.json()).catch(() => null), p);
     const shot = (name, on = page) => on.screenshot({ path: path.join(outDir, name + '.png') });
     // `want`: what should cover the dashboard at this point: 'birth' (its stage), 'room', or nothing.
@@ -122,7 +124,7 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
     await page.waitForSelector('.ua-card[data-mode]', { timeout: 60000 });
     await page.waitForSelector('#boot-splash', { state: 'detached', timeout: 15000 }); // Bit waves over the question while the page loads
     await stage('1-where');
-    await page.click(`.ua-card[data-mode="${mode}"]`);
+    await page.click(`.ua-card[data-mode="${alone ? 'pc' : mode}"]`);
     await page.click('.ua-go');
     await page.waitForSelector('.ua-card[data-preset]', { timeout: 15000 });
     seen.rows = await page.$$eval('.ua-card[data-preset]', (rows) => rows.map((c) => c.dataset.preset + (c.getAttribute('aria-checked') === 'true' ? '*' : '')));
@@ -133,8 +135,9 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
     await stage('2-what-for');
     await page.click('.ua-go');
     await page.waitForTimeout(NEXT_STEP_MS);
-    if (await page.locator('.fg-row').count()) { // a PC with a pump screen, lights or fans: seen, never switched on from here
+    if (await page.locator('.fg-row').count()) { // a PC with a pump screen, lights or fans: switched on only when they are invented
       await stage('2b-hardware');
+      if (gear) seen.gear = await turnOn(page, shot);
       await page.click('.ua-go');
     }
     if (mode === 'widgets' || mode === 'both') { // with a dashboard on screen there is no key to learn yet
@@ -151,7 +154,7 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
     if (seen.stages.at(-1).open === 'birth') seen.talk = await meet(stageOn, (name) => shot(name, stageOn), { hubDown, desk });
     if (seen.handoff && mode !== 'phone') seen.handoff.bare = await page.evaluate(() => window.__journeyHandoff?.bare === true);
     if (mode === 'dashboard' || mode === 'both') { await page.waitForTimeout(TILES_WAIT_MS); seen.tiles = await page.evaluate(readTiles); } // before the widget made next takes a page of its own
-    if (mode !== 'phone') seen.make = await followMake(page, shot, mode !== 'widgets', make);
+    if (mode !== 'phone') seen.make = await followMake(page, shot, mode !== 'widgets', make, !alone);
     await page.waitForTimeout(ROOM_WAIT_MS); // nothing else opens by itself
     await stage('5-dashboard');
     if (device) await stage('5b-on-the-phone', '', device);
@@ -162,6 +165,12 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
     if (mode === 'phone') seen.tiles = await page.evaluate(readTiles); // what the first page shows, tile by tile
     seen.after = await read();
     if (mode === 'dashboard' || mode === 'both') seen.guide = await followGuide(page, shot);
+    if (seen.gear && mode === 'widgets') {
+      const over = await open({ viewport: set.viewport, locale: 'en-US' }, base, [standInForShell, set.displays]);
+      await over.goto(base + '/screen-alerts', { waitUntil: 'domcontentloaded' });
+      Object.assign(seen.gear, await finishGear(over, (name) => shot(name, over)));
+      await over.close();
+    } else if (seen.gear && mode !== 'phone') Object.assign(seen.gear, await finishGear(page, shot));
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(ROOM_WAIT_MS + 3000);
     await stage('6-reload');
