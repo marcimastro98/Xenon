@@ -184,12 +184,12 @@ mod win32 {
     /// Where the page's picture sits in the window: its size, and its offset from the window's corner
     /// (a title bar is left out of the cut, or Windows draws the old-style one), and on the screen.
     fn client(hwnd: isize) -> Option<([i32; 2], [i32; 2], [i32; 2])> {
-        let (mut outer, mut inner, mut origin) = (Rect::default(), Rect::default(), [0, 0]);
+        let (mut outer, mut area, mut origin) = (Rect::default(), Rect::default(), [0, 0]);
         // SAFETY: a live window of this process and three structures of the sizes asked for.
         let measured = unsafe {
-            GetWindowRect(hwnd, &mut outer) != 0 && GetClientRect(hwnd, &mut inner) != 0 && ClientToScreen(hwnd, &mut origin) != 0
+            GetWindowRect(hwnd, &mut outer) != 0 && GetClientRect(hwnd, &mut area) != 0 && ClientToScreen(hwnd, &mut origin) != 0
         };
-        measured.then(|| ([inner.r, inner.b], [origin[0] - outer.l, origin[1] - outer.t], origin))
+        measured.then(|| ([area.r, area.b], [origin[0] - outer.l, origin[1] - outer.t], origin))
     }
 
     fn round(hwnd: isize, [x, y]: [i32; 2], [l, t, r, b]: [i32; 4], corner: i32) {
