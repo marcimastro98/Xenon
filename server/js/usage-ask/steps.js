@@ -95,7 +95,7 @@
     if (picks.length) window.XenonUsageMarks?.mark('start.gear.on');
     window.XenonHints?.once('gear', () => true);
     if (over) window.BitMessages?.stop();
-    window.XenonGear.fileNext(window.XenonGear.pagesOf(gear, picks), over);
+    window.XenonGear.fileNext(gear, window.XenonGear.pagesOf(gear, picks), over);
   }
 
   // "Widgets only": the first widget of one's own goes on the desktop, and this page waits for it before it

@@ -395,6 +395,7 @@ test('the first run ends with no page opened: what is left goes to Bit, on the d
     window.XenonGear = { ...Gear, pagesOf: () => ['pump', 'fans'] };
     window.UsageAskSteps.finishGear(['pump', 'fans'], over);
     assert.deepEqual(filed.map((m) => [m.id, m.kind, m.surface]), [['gear:next:pump.fans', 'gear', surface]]);
+    assert.deepEqual([filed[0].title, filed[0].body], ['Let’s finish what you turned on', 'One step is left for each. Do it now, or whenever you like.']);
     assert.deepEqual([opened, calls], [[], [['hint', 'gear']]], 'nothing opens, and the same things are not told again');
     assert.equal(stopped, over, 'a page that is leaving shows no card');
     window.XenonGear = { ...Gear, pagesOf: () => [] };
@@ -408,6 +409,17 @@ test('the card of what is left reads its parts back from its id, and nothing els
   assert.deepEqual(plain(Gear.nextOf('gear:next:pump.fans')), ['pump', 'fans']);
   assert.deepEqual(plain(Gear.nextOf('gear:next:pump.disk')), ['pump']);
   assert.deepEqual(plain(Gear.nextOf('gear:found')), []);
+});
+
+test('one part left says its own step, and each way asks something else', () => {
+  const { Gear } = page();
+  const gear = { pump: { ...PUMP, way: 'icue' }, lights: { ...LIGHTS, ready: false }, fans: { count: 3 } };
+  const fans = Gear.nextWords(gear, ['fans']);
+  assert.match(fans.title, /left for the fans/);
+  assert.match(fans.body, /test them first.*you start it/);
+  assert.match(Gear.nextWords(gear, ['pump']).body, /iCUE/);
+  assert.match(Gear.needOf({ pump: { ...PUMP, way: 'cam' } }, 'pump'), /NZXT CAM/);
+  assert.match(Gear.needOf(gear, 'lights'), /plugged/);
 });
 
 // ── The picture ───────────────────────────────────────────────────
@@ -481,15 +493,19 @@ test('a key for each part left: it opens that page, and the others are kept for 
     const window = {
       t: (k) => k,
       XenonGear: { PARTS: ['pump', 'lights', 'fans'], read: async () => found, toShow: (g) => ['pump', 'lights', 'fans'].filter((id) => g[id] && !g[id].on),
-        nextOf: () => ['pump', 'lights', 'fans'], fileNext: (ids, at) => did.push(['left', ids, at]), openPage: (_g, id, at) => did.push(['open', id, at]) },
+        nextOf: () => ['pump', 'lights', 'fans'], fileNext: (_g, ids, at) => did.push(['left', ids, at]), needOf: (_g, id) => `what ${id} needs`, nextWords: (_g, ids) => ({ title: `title ${ids}`, body: 'words' }), openPage: (_g, id, at) => did.push(['open', id, at]) },
       BitMessages: { surface, kind: (_k, how) => { kind = how; }, firstLine: (s) => s, file: async () => true },
       XenonHints: { seen: async () => ['gear'] },
     };
     vm.runInContext(src('first-run/gear-offer.js'), vm.createContext({ window, Object, Promise, makeEl: el, document: { readyState: 'complete', querySelector: () => null }, addEventListener() {} }));
     let box = null;
-    kind.extra({ isConnected: true, after: (n) => { box = n; } }, null, () => did.push(['close']), { id: 'gear:next:pump.lights.fans' });
+    const title = { textContent: 'before' };
+    const card = { setAttribute() {}, querySelector: () => title };
+    kind.extra({ isConnected: true, parentElement: card, replaceChildren() {}, after: (n) => { box = n; } }, null, () => did.push(['close']), { id: 'gear:next:pump.lights.fans' });
     await settle();
     assert.deepEqual(box.kids.map((k) => k.textContent), ['Set up the pump', 'Set up the fans'], 'lights are gone meanwhile');
+    assert.equal(title.textContent, 'title pump,fans', 'the card says what is left now');
+    assert.deepEqual(box.kids.map((k) => k.kids[0].textContent), ['what pump needs', 'what fans needs']);
     box.kids[1].on();
     assert.deepEqual(plain(did), [['close'], ['left', ['pump'], over], ['open', 'fans', over]]);
   }

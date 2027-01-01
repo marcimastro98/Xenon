@@ -43,15 +43,26 @@
     box.append(...ids.map((id) => {
       const key = makeEl('button', 'bm-answer', t(...KEYS[id]));
       key.type = 'button';
+      if (ids.length > 1) key.append(makeEl('small', '', Gear().needOf(gear, id)));
       key.addEventListener('click', () => {
         const over = window.BitMessages.surface === 'screen';
         close();
-        Gear().fileNext(ids.filter((other) => other !== id), over);
+        Gear().fileNext(gear, ids.filter((other) => other !== id), over);
         Gear().openPage(gear, id, over);
       });
       return key;
     }));
     return box;
+  }
+
+  // The open card says what is left: its own title and words, whatever it was about before.
+  function tellNext(body, gear, ids, close) {
+    const words = Gear().nextWords(gear, ids);
+    const card = body.parentElement;
+    card.setAttribute('aria-label', words.title);
+    card.querySelector('.bm-title').textContent = words.title;
+    body.replaceChildren(makeEl('p', 'bm-text', words.body));
+    body.after(keysOf(gear, ids, close));
   }
 
   // Asked again as it opens: a part may be set up already, or gone.
@@ -60,7 +71,7 @@
       if (!all || !body.isConnected) return;
       const gear = left(all);
       const ids = asked.filter((id) => gear?.[id]);
-      if (ids.length) body.after(keysOf(gear, ids, close)); else close();
+      if (ids.length) tellNext(body, gear, ids, close); else close();
     });
     return null;
   }
@@ -91,8 +102,7 @@
         picture.stop();
         if (!ids.length) { close(); return; }
         go.remove();
-        body.replaceChildren(makeEl('p', 'bm-text', t('gear_next_text', 'Almost there. Do it now, or whenever you like in Xenon.')));
-        body.after(keysOf(gear, ids, close));
+        tellNext(body, gear, ids, close);
       };
     });
     return go;

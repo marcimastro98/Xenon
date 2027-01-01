@@ -209,14 +209,26 @@
   // Nothing opens by itself once the first run is over: Bit says what is left, a key for each part
   // (js/first-run/gear-offer.js), on the dashboard or over the screen. The parts are in the message's id.
   const NEXT = 'gear:next:';
-  function fileNext(ids, over) {
+  const say = (key, words) => { const v = window.t?.(key); return v && v !== key ? v : words; };
+  /** What is left to do for a part, in one line: each asks something else of the person. */
+  function needOf(gear, id) {
+    if (id === 'fans') return say('gear_need_fans', 'Xenon has to test them first. It takes a few minutes and they will be loud: you start it when you like.');
+    if (id === 'lights') return say('gear_need_lights', 'You tell Xenon what is plugged into your motherboard.');
+    return gear.pump.way === 'icue' ? say('gear_need_icue', 'iCUE asks you to add Xenon: you only confirm.') : say('gear_need_cam', 'You paste one address into NZXT CAM.');
+  }
+  const ONE = Object.freeze({ pump: 'One step left for the pump', lights: 'One step left for the lights', fans: 'One step left for the fans' });
+  /** The words of what is left: one part says its own step; more say it under each key (gear-offer.js). */
+  function nextWords(gear, ids) {
+    if (ids.length === 1) return { title: say(`gear_next_title_${ids[0]}`, ONE[ids[0]]), body: needOf(gear, ids[0]) };
+    return { title: say('gear_next_title', 'Let’s finish what you turned on'), body: say('gear_next_text', 'One step is left for each. Do it now, or whenever you like.') };
+  }
+  function fileNext(gear, ids, over) {
     const M = window.BitMessages;
     if (!M || !ids.length) return;
-    const say = (key, words) => { const v = window.t?.(key); return v && v !== key ? v : words; };
-    const body = say('gear_next_text', 'Almost there. Do it now, or whenever you like in Xenon.');
-    M.file([{ id: NEXT + ids.join('.'), kind: 'gear', surface: over ? 'any' : 'dashboard', title: say('gear_next_title', 'Let’s finish what you turned on'), line: M.firstLine(body), body }], undefined, over);
+    const { title, body } = nextWords(gear, ids);
+    M.file([{ id: NEXT + ids.join('.'), kind: 'gear', surface: over ? 'any' : 'dashboard', title, line: M.firstLine(body), body }], undefined, over);
   }
   const nextOf = (id) => (String(id).startsWith(NEXT) ? String(id).slice(NEXT.length).split('.').filter((part) => PARTS.includes(part)) : []);
 
-  window.XenonGear = { PARTS, LOOK, CHOICES, read, toShow, isLive, prepare, tryOf, listen, flip, choose, chosen: (id) => (id === 'pump' && kept ? -1 : chosen[id]), choice, pagesOf, openPage, fileNext, nextOf };
+  window.XenonGear = { PARTS, LOOK, CHOICES, read, toShow, isLive, prepare, tryOf, listen, flip, choose, chosen: (id) => (id === 'pump' && kept ? -1 : chosen[id]), choice, pagesOf, openPage, needOf, nextWords, fileNext, nextOf };
 })();

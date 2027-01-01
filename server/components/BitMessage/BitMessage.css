@@ -172,6 +172,8 @@ body:has(> .bm-ask) > :is(.bm-card:not(.bm-ask, .is-face), .bm-scrim, .rn-corner
   line-height: 1.2;
   cursor: pointer;
 }
+/* What that answer asks of you, under it (js/first-run/gear-offer.js). */
+.bm-answer > small { display: block; margin-top: 4px; font-size: 14px; font-weight: 500; line-height: 1.35; }
 .bm-answer:hover { background: var(--wn-main); border-color: var(--wn-main); color: var(--wn-main-ink); }
 /* Answers drawn under a still pointer (Bit's things to try, js/usage-marks/usage-marks.js) do not
    light up the one beneath it as if chosen: until the pointer moves. */
