@@ -2,6 +2,33 @@
   "_note": "Xenon community gallery catalog. Rendered by docs/index.html and served to the app via GET /api/community/catalog. Entries are moderated: submit yours with a PR (see README.md in this folder). Every field is re-validated by the app before display, and installing always goes through the normal import preview. Entries with a 'limited' block are limited-edition drops: reservation-only (via Discord), carry no code, and set total/claimed copies — claimed>=total is sold out.",
   "entries": [
     {
+      "id": "lcars-2401",
+      "kind": "ambient",
+      "name": "LCARS 2401",
+      "author": "R3volution",
+      "description": "A cinematic, 25th-century science-fiction-inspired engineering interface designed specifically for Xenon Ambient Mode.\n\nFeaturing live system telemetry, a dynamic three-dimensional computational field, animated diagnostic scanning, one-hour peak registers, thermal alerts, environmental systems, communications monitoring, media playback information and cinematic initialization.\n\nDesigned for dedicated secondary displays, with subtle holographic depth, adaptive night brightness and optional bridge-inspired startup ambience.\n\nAn independent, unofficial fan-inspired creation.",
+      "category": "style",
+      "topic": "looks",
+      "tags": [
+        "lcars",
+        "scifi",
+        "system",
+        "monitoring",
+        "ambient"
+      ],
+      "version": "1.2.6",
+      "pkgId": "r3-holographic-field-v26-ambient",
+      "appVersionMin": "4.11.8",
+      "preview": {
+        "accent": "#78c8ed",
+        "bg": "#0b0d12",
+        "text": "#e9edf6"
+      },
+      "shots": 3,
+      "addedAt": "2027-01-01",
+      "codeFile": true
+    },
+    {
       "id": "now-playing",
       "kind": "widget",
       "name": "Now playing",
