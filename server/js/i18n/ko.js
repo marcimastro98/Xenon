@@ -9506,6 +9506,7 @@ module.exports = {
   uninstall_still_running: 'Xenon이 아직 실행 중이라 제거가 끝나지 않았습니다.',
   uninstall_log: '자세한 내용: {path}',
   uninstall_failed: '제거 프로그램을 시작할 수 없습니다. 아무것도 삭제하지 않았습니다.',
+  uninstall_refused: 'Xenon은 그대로 남아 있습니다. 대개 비밀번호를 입력하지 않아 앱이 제거되지 않았습니다. 삭제된 것은 없습니다.',
   uninstall_unavailable: '이 Xenon은 여기에서 제거할 수 없습니다.',
   gear_next_on: '한 단계가 남았어요. 마지막에 보여 드릴게요.',
   gear_next_title: '켠 기능을 마무리해요',

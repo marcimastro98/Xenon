@@ -9506,6 +9506,7 @@ module.exports = {
   uninstall_still_running: 'Xenon はまだ実行中です。アンインストールは完了していません。',
   uninstall_log: '詳細: {path}',
   uninstall_failed: 'アンインストーラーを起動できませんでした。何も削除されていません。',
+  uninstall_refused: 'Xenon はそのまま残っています。アプリは削除されていません（多くはパスワードが入力されなかったためです）。何も消去されていません。',
   uninstall_unavailable: 'この Xenon はここからは削除できません。',
   gear_next_on: 'あと1ステップです。最後に案内します。',
   gear_next_title: 'オンにしたものを仕上げましょう',

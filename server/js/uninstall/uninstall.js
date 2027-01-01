@@ -105,12 +105,18 @@
     catch { return false; }
   }
 
-  function watch(log) {
+  // Closed, or closed and opened again: a run started from the earlier window says nothing here.
+  function watch(mine, info, log) {
     const startedAt = Date.now();
     let misses = 0;
     const poll = async () => {
       misses = (await engineAnswers()) ? 0 : misses + 1;
-      if (!dialog) return;
+      const refused = info.needsPassword && !misses && (await readInfo())?.refused;
+      if (dialog !== mine) return;
+      if (refused) {
+        show('settings_uninstall', [line('uninstall_refused')], [closeKey()], true);
+        return;
+      }
       if (misses >= GONE_AFTER_MISSES) {
         show('uninstall_done_title', [line('uninstall_done')], [], false);
         return;
@@ -126,6 +132,7 @@
   }
 
   async function run(info, keepData) {
+    const mine = dialog;
     const windows = info.platform === 'win32';
     // A system prompt may be waiting, and saying no to it leaves Xenon here: this one can be closed.
     const closable = windows || info.needsPassword;
@@ -140,12 +147,12 @@
       });
       answer = await res.json();
     } catch { /* told below */ }
-    if (!dialog) return;
+    if (dialog !== mine) return;
     if (!answer?.ok && answer?.error !== 'already_started') {
       show('settings_uninstall', [line('uninstall_failed')], [closeKey()], true);
       return;
     }
-    watch(answer.log);
+    watch(mine, info, answer.log);
   }
 
   async function open() {

@@ -9461,6 +9461,7 @@ module.exports = {
   uninstall_still_running: 'Xenon всё ещё работает: удаление не завершено.',
   uninstall_log: 'Подробности: {path}',
   uninstall_failed: 'Не удалось запустить удаление. Ничего не удалено.',
+  uninstall_refused: 'Xenon остался на месте: приложение не удалено, обычно потому что пароль не был введён. Ничего не стёрто.',
   uninstall_unavailable: 'Эту копию Xenon нельзя удалить отсюда.',
   gear_next_on: 'Остался один шаг: покажу его в конце.',
   gear_next_title: 'Закончим с тем, что вы включили',

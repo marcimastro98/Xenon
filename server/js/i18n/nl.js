@@ -9510,6 +9510,7 @@ module.exports = {
   uninstall_still_running: 'Xenon draait nog: het verwijderen is niet voltooid.',
   uninstall_log: 'Details: {path}',
   uninstall_failed: 'Het verwijderprogramma kon niet starten. Er is niets verwijderd.',
+  uninstall_refused: 'Xenon staat er nog: de app is niet verwijderd, meestal omdat het wachtwoord niet is ingevoerd. Er is niets gewist.',
   uninstall_unavailable: 'Deze kopie van Xenon kan niet vanaf hier worden verwijderd.',
   gear_next_on: 'Nog één stap: die laat ik je aan het eind zien.',
   gear_next_title: 'Laten we afmaken wat je hebt aangezet',

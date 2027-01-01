@@ -9506,6 +9506,7 @@ module.exports = {
   uninstall_still_running: 'Xenon 仍在运行，卸载未完成。',
   uninstall_log: '详情：{path}',
   uninstall_failed: '卸载程序无法启动，未删除任何内容。',
+  uninstall_refused: 'Xenon 仍在此电脑上：应用未被移除，通常是因为没有输入密码。没有删除任何内容。',
   uninstall_unavailable: '无法从这里移除这个 Xenon 副本。',
   gear_next_on: '还差一步，最后我会告诉你。',
   gear_next_title: '把你打开的功能设置完',

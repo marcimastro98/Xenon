@@ -32,7 +32,12 @@ remove_linux_package() { # $1 = deb | rpm
   fi
   if ${ask:+"$ask"} sh -c "$cmd" >/dev/null; then ok "removed the $1 package"; return 0; fi
   warn "the package is still installed — remove it with: sudo $cmd"
-  command -v notify-send >/dev/null 2>&1 && notify-send 'Xenon' "sudo $cmd" >/dev/null 2>&1
+  if [ -n "${XENON_UNINSTALL_REFUSED:-}" ]; then
+    : > "$XENON_UNINSTALL_REFUSED" # the button in Settings waits on this and says it itself
+  else
+    # From a file manager there is no terminal to read the line above in.
+    command -v notify-send >/dev/null 2>&1 && notify-send 'Xenon' "sudo $cmd" >/dev/null 2>&1
+  fi
   return 1
 }
 

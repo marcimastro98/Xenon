@@ -15,12 +15,14 @@ const WINDOWS_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninsta
 const APP_PACKAGE_BINARY = '/usr/bin/xenon-native';
 const SYSTEM_PATH = ['/usr/bin', '/bin', '/usr/sbin', '/sbin'];
 const LOG_NAME = 'uninstall.log';
+// uninstall.sh leaves this beside the log when it stops with Xenon untouched.
+const REFUSED_NAME = 'refused';
 // A second press while one runs is refused. A run can end with Xenon still here, so it expires.
 const IN_FLIGHT_MS = 60_000;
 // How long Windows' administrator prompt is waited for.
 const PROMPT_TIMEOUT_MS = 300_000;
 // What the script needs to find what this engine installed and linked.
-const CARRIED_ENV = ['PATH', 'HOME', 'XENON_PORT', 'XENON_NO_CLOSE', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'CLAUDE_CONFIG_DIR', 'CODEX_HOME'];
+const CARRIED_ENV = ['PATH', 'HOME', 'XENON_PORT', 'XENON_NO_CLOSE', 'XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'CLAUDE_CONFIG_DIR', 'CODEX_HOME', 'XENON_UNINSTALL_REFUSED'];
 
 function createUninstaller(options) {
   const { root, dataDir, port } = options;
@@ -34,10 +36,12 @@ function createUninstaller(options) {
   const now = options.now || Date.now;
   let startedAt = 0;
   let starting = false;
+  let refusedMark = '';
 
   const exists = (p) => { try { return fs.existsSync(p); } catch { return false; } };
   const script = path.join(root, 'server', 'uninstall.sh');
   const batch = path.join(root, 'UNINSTALL.bat');
+  const refused = () => !!refusedMark && exists(refusedMark);
 
   function appInstalledEngine() {
     try {
@@ -64,6 +68,7 @@ function createUninstaller(options) {
       platform,
       // The .deb and .rpm are the system's: removing one asks for the administrator password.
       needsPassword: platform === 'linux' && exists(APP_PACKAGE_BINARY),
+      ...(refused() ? { refused: true } : {}),
     };
   }
 
@@ -103,7 +108,8 @@ function createUninstaller(options) {
     const dir = fs.mkdtempSync(path.join(tmpdir, 'xenon-uninstall-'));
     const log = path.join(dir, LOG_NAME);
     const args = [script, '--yes', ...(keepData ? ['--keep-data'] : [])];
-    const childEnv = scriptEnv();
+    refusedMark = path.join(dir, REFUSED_NAME);
+    const childEnv = { ...scriptEnv(), XENON_UNINSTALL_REFUSED: refusedMark };
     if (platform === 'linux' && await launchInOwnUnit(args, childEnv, log)) return log;
     const out = fs.openSync(log, 'a');
     try {
@@ -153,6 +159,8 @@ function createUninstaller(options) {
   async function start({ keepData }) {
     const { kind, reason } = method();
     if (!kind) return { ok: false, error: reason };
+    // A run that was refused is over: the next press is a new one.
+    if (refused()) startedAt = 0;
     if (starting || (startedAt && now() - startedAt < IN_FLIGHT_MS)) return { ok: false, error: 'already_started' };
     starting = true;
     startedAt = now();

@@ -4,6 +4,7 @@
 // route are ones it refuses before reaching the uninstaller.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -48,7 +49,7 @@ function harness({ platform, files = [], reads = {}, spawnFails = false, execFil
       (execFile || ((_f, _a, cb) => cb(new Error('not here'), '')))(file, args, done);
     },
   });
-  return { uninstaller, spawned, run, later: (ms) => { clock += ms; } };
+  return { uninstaller, spawned, run, present, later: (ms) => { clock += ms; } };
 }
 
 const script = path.join(POSIX_ROOT, 'server', 'uninstall.sh');
@@ -75,6 +76,19 @@ test('only the Linux package asks for a password', () => {
   assert.equal(harness({ platform: 'linux', files: [script, pkg] }).uninstaller.info().needsPassword, true);
   assert.equal(harness({ platform: 'linux', files: [script] }).uninstaller.info().needsPassword, false);
   assert.equal(harness({ platform: 'darwin', files: [script, pkg] }).uninstaller.info().needsPassword, false);
+});
+
+test('a run stopped by a refused password is told, and the next press runs', async () => {
+  const { uninstaller, spawned, present } = harness({ platform: 'linux', files: [script] });
+  assert.equal((await uninstaller.start({ keepData: false })).ok, true);
+  assert.equal(uninstaller.info().refused, undefined);
+  assert.deepEqual(await uninstaller.start({ keepData: false }), { ok: false, error: 'already_started' });
+  // What uninstall.sh writes when it stops with everything still in place.
+  const mark = spawned[0].opts.env.XENON_UNINSTALL_REFUSED;
+  assert.equal(path.dirname(mark), path.join(path.sep, 'tmp', 'xenon-uninstall-abc'));
+  present.add(mark);
+  assert.equal(uninstaller.info().refused, true);
+  assert.equal((await uninstaller.start({ keepData: false })).ok, true);
 });
 
 test('macOS runs uninstall.sh detached, outside the folder it deletes, with the choice made', async () => {
@@ -215,6 +229,30 @@ test('every uninstaller understands what the button sends it', () => {
   // The one step a person can refuse (the Linux password) comes before anything is stopped.
   assert.ok(sh.indexOf('! remove_linux_package "$LINUX_PKG"') > 0);
   assert.ok(sh.indexOf('! remove_linux_package "$LINUX_PKG"') < sh.indexOf("step 'Stopping Xenon'"));
+});
+
+// The real function, with the commands it reaches for replaced: nothing here can touch a package.
+test('a refused password leaves the mark the button waits for, and a notice only without it', { skip: process.platform === 'win32' }, () => {
+  const linux = new URL('../uninstall/linux-app.sh', import.meta.url).pathname;
+  const stubs = 'ok() { :; }; info() { :; }; warn() { :; }; id() { echo 1000; }; sudo() { return 1; }; '
+    + 'pkexec() { return 126; }; notify-send() { : > "$NOTIFIED"; }; DRY_RUN=0';
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xenon-refused-'));
+  const notice = path.join(dir, 'notice');
+  const remove = (mark) => spawnSync('bash', ['-c', `${stubs}; . "$1"; remove_linux_package deb`, 'sh', linux], {
+    encoding: 'utf8', env: { ...process.env, XENON_UNINSTALL_REFUSED: mark, NOTIFIED: notice },
+  });
+  try {
+    const mark = path.join(dir, 'refused');
+    const fromButton = remove(mark);
+    assert.equal(fromButton.status, 1);
+    assert.ok(!fs.existsSync(notice));
+    assert.ok(fs.existsSync(mark));
+    const fromFileManager = remove('');
+    assert.equal(fromFileManager.status, 1);
+    assert.ok(fs.existsSync(notice));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 async function ask(route, { body = '', isRemote = false, origin = 'http://127.0.0.1:3030' } = {}) {

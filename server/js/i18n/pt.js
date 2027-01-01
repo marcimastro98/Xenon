@@ -9404,6 +9404,7 @@ module.exports = {
   uninstall_still_running: 'O Xenon ainda está a funcionar: a desinstalação não terminou.',
   uninstall_log: 'Detalhes: {path}',
   uninstall_failed: 'Não foi possível iniciar o desinstalador. Nada foi removido.',
+  uninstall_refused: 'O Xenon continua aqui: o app não foi removido, em geral porque a senha não foi informada. Nada foi apagado.',
   uninstall_unavailable: 'Esta cópia do Xenon não pode ser removida daqui.',
   gear_next_on: 'Falta um passo: mostro-te no fim.',
   gear_next_title: 'Vamos acabar o que ligaste',
