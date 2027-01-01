@@ -181,7 +181,7 @@ function el(tag, className = '', text = '') {
   const n = {
     tag, className, textContent: text, kids: [], attrs: {}, dataset: {}, on: null,
     append(...k) { n.kids.push(...k); }, setAttribute(k, v) { n.attrs[k] = v; }, addEventListener(_e, fn) { n.on = fn; },
-    classList: { toggle(c, is) { n.state = { ...n.state, [c]: is }; } },
+    classList: { toggle(c, is) { n.state = { ...n.state, [c]: is }; }, contains: (c) => n.state?.[c] === true },
   };
   return n;
 }
@@ -191,35 +191,31 @@ const settle = () => new Promise((r) => { setTimeout(r, 20); });
 
 function rows(gear, answers = {}, picks = [], from = null) {
   const p = from || page(answers, ['first-run/gear.js', 'first-run/gear-rows.js']);
-  // The pump's screen is a frame of its own (gear-picture.js): here only that it is asked to redraw.
-  const dressed = [];
-  p.window.XenonGearPicture = { glassOf: () => ({ glass: el('span', 'fg-glass'), dress: () => dressed.push(p.Gear.chosen('pump')) }) };
-  p.window.XenonGearCase = { pixelsOf: () => 480 };
   const said = [];
   const made = p.window.XenonGearRows.create(gear, { tr: (_k, words) => words, el, picks, onPick: (ids) => said.push(plain(ids)) });
-  const under = (id) => made.node.kids.find((k) => k.dataset.for === id);
+  const all = (key) => deep(made.node).filter((k) => k.dataset[key]);
+  const under = (id) => all('for').find((k) => k.dataset.for === id);
+  const isOpen = (id) => made.node.kids.find((k) => k.kids.includes(under(id))).classList.contains('is-open');
   const chips = (id) => deep(under(id)).filter((n) => n.tag === 'input');
-  return { ...p, made, said, dressed, chips, under, row: (id) => made.node.kids.find((r) => r.dataset.gear === id), list: () => made.node.kids.filter((k) => k.dataset.gear) };
+  return { ...p, made, said, chips, isOpen, row: (id) => all('gear').find((r) => r.dataset.gear === id), list: () => all('gear') };
 }
 
-test('a row for each thing found, off until tapped, naming this PC\'s own hardware', () => {
+test('a row for each thing found, off until tapped', () => {
   const r = rows({ pump: PUMP, lights: LIGHTS, fans: null });
   assert.deepEqual(r.list().map((k) => k.dataset.gear), ['pump', 'lights']);
   assert.ok(r.list().every((k) => k.attrs['aria-checked'] === 'false' && k.attrs.role === 'switch'));
-  assert.match(lineOf(r.row('pump')), /^CORSAIR iCUE LINK LCD:/);
-  assert.match(lineOf(r.row('lights')), /^Hub, K70\./);
   assert.equal(r.calls.length, 0, 'nothing is tried by itself');
 });
 
 test('one page opens at the end: the other picks say where theirs is, and take the place of the first when it goes', () => {
   const r = rows({ pump: { ...PUMP, way: 'cam' }, lights: null, fans: { count: 3, on: false } });
   r.row('fans').on();
-  assert.match(lineOf(r.row('fans')), /opens when you finish here/);
+  assert.match(lineOf(r.row('fans')), /^When you finish here/);
   r.row('pump').on();
-  assert.match(lineOf(r.row('pump')), /opens when you finish here/);
-  assert.equal(lineOf(r.row('fans')), 'Nothing changes yet. You find it in Xenon, Fans, when you like.');
+  assert.match(lineOf(r.row('pump')), /^When you finish here/);
+  assert.equal(lineOf(r.row('fans')), 'Whenever you like, in Xenon: Fans.');
   r.row('pump').on();
-  assert.match(lineOf(r.row('fans')), /opens when you finish here/);
+  assert.match(lineOf(r.row('fans')), /^When you finish here/);
 });
 
 test('a try that fails turns the switch back and says where to go', async () => {
@@ -270,21 +266,34 @@ test('fans say nothing changes yet and touch nothing; back through Back they are
   const r = rows(gear);
   r.row('fans').on();
   await settle();
-  assert.match(lineOf(r.row('fans')), /^Nothing changes yet/);
+  assert.match(lineOf(r.row('fans')), /^When you finish here/);
   assert.equal(r.calls.length, 0);
   assert.equal(rows(gear, {}, r.made.picks(), r).row('fans').attrs['aria-checked'], 'true');
 });
 
-test('a device\'s name is printed as it is, whatever is in it', () => {
-  const r = rows({ pump: { ...PUMP, model: "A $& B $' C" }, lights: null, fans: null });
-  assert.ok(lineOf(r.row('pump')).startsWith("A $& B $' C:"));
+test('what a part shows is picked under its switch, and only while it is on; the fans have nothing to pick', async () => {
+  const r = rows({ pump: PUMP, lights: LIGHTS, fans: { count: 3, on: false } }, LIT);
+  for (const id of ['pump', 'lights']) assert.deepEqual([r.isOpen(id), r.chips(id).map((c) => c.checked)], [false, [true, ...Array(r.Gear.CHOICES[id].length - 1).fill(false)]], id);
+  assert.equal(r.calls.length, 0, 'drawing them asks nothing');
+  r.row('lights').on();
+  assert.deepEqual([r.isOpen('lights'), r.isOpen('pump')], [true, false]);
+  await settle();
+  r.row('lights').on();
+  await settle();
+  assert.equal(r.isOpen('lights'), false);
 });
 
-test('each live part has its choices under its switch, the first one on; the fans have none', () => {
-  const r = rows({ pump: PUMP, lights: LIGHTS, fans: { count: 3, on: false } });
-  assert.deepEqual(r.made.node.kids.map((k) => k.dataset.gear || `under ${k.dataset.for}`), ['pump', 'under pump', 'lights', 'under lights', 'fans']);
-  for (const id of ['pump', 'lights']) assert.deepEqual(r.chips(id).map((c) => c.checked), [true, ...Array(r.Gear.CHOICES[id].length - 1).fill(false)], id);
-  assert.equal(r.calls.length, 0, 'showing them asks nothing');
+test('whatever a row comes to say has its room from the start, so no tap moves a switch', () => {
+  const r = rows({ pump: { ...PUMP, way: 'cam' }, lights: { ...LIGHTS, ready: false }, fans: { count: 3, on: false } });
+  const room = (b) => deep(b).filter((n) => String(n.className).includes('fg-room')).map((n) => n.textContent);
+  const kept = r.list().map((b) => [b, room(b)]);
+  for (const [b] of kept) b.on();
+  for (const [b, texts] of kept) assert.ok(texts.includes(lineOf(b)), lineOf(b));
+});
+
+test('with iCUE closed the lights say to open it', () => {
+  const r = rows({ pump: null, lights: { ...LIGHTS, ready: false, icue: 'closed' }, fans: null });
+  assert.match(lineOf(r.row('lights')), /Open iCUE/);
 });
 
 const NO_SCREEN = { ok: true, screens: {} };
@@ -295,7 +304,7 @@ test('a face picked for the pump is kept as its own, and shown at once', async (
   await settle();
   const face = plain(r.Gear.CHOICES.pump[1].show);
   assert.deepEqual(r.calls.slice(1).map((c) => c[1]), [{ screen: 'pump', setup: 'game' }, { screen: 'pump', patch: { base: face } }, { screen: 'pump', show: face, minutes: 1 }]);
-  assert.deepEqual([r.chips('pump')[1].checked, r.dressed.at(-1)], [true, 1], 'the picture follows');
+  assert.deepEqual([r.chips('pump')[1].checked, r.said.length > 0], [true, true], 'the picture is told');
 });
 
 test('turned on with nothing picked it shows the face on screen here; a pump set up before is left as it is', async () => {

@@ -158,5 +158,5 @@
     };
   }
 
-  window.XenonGearPicture = { create, glassOf };
+  window.XenonGearPicture = { create };
 })();

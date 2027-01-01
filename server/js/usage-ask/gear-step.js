@@ -29,7 +29,7 @@
     if (step) finish();
     const { tr, el, gear } = ctx;
     host.querySelector('.ua-head h2').textContent = tr('gear_title', 'Look what your PC can do');
-    const sub = el('p', 'ua-sub', tr('gear_sub', 'I found these in your PC. Try them: a second tap puts everything back.'));
+    const sub = el('p', 'ua-sub', tr('gear_sub', 'I found these in your PC. Turn one on and watch.'));
     const picture = window.XenonGearPicture.create(gear);
     const rows = window.XenonGearRows.create(gear, { tr, el, picks: ctx.picks, onPick: (ids) => picture.pick(ids) });
     const go = el('button', 'ua-go', tr('usage_ask_go', 'Continue'));

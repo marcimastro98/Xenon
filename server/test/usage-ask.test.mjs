@@ -623,6 +623,21 @@ test('where this app draws Xenon, Continue leads to the key, and nothing moves b
   assert.ok(!d.document.querySelector('.ua-hint').classList.contains('is-on'));
 });
 
+test('reached with the mouse, a step shows the focus ring from the first key, and Tab stays in the dialog', async () => {
+  const d = load({ key: true });
+  const held = [];
+  d.ctx.DialogFocus = { hold: (root) => { held.push(root); return () => held.pop(); } };
+  d.U.maybeStart();
+  const overlay = d.document.querySelector('.ua-overlay');
+  await go(d);
+  assert.equal(overlay.classList.contains('is-keyed'), false);
+  d.key('Tab');
+  assert.equal(overlay.classList.contains('is-keyed'), true);
+  assert.deepEqual(held, [overlay]);
+  d.U.close();
+  assert.deepEqual(held, [], 'let go with the dialog');
+});
+
 test('the press, seen on SSE screen_menu, says so and then the answer goes through', async () => {
   const d = load({ key: true });
   d.U.maybeStart();

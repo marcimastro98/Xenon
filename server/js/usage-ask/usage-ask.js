@@ -137,9 +137,9 @@
     if (window.UsageAskPhone?.isOn()) window.UsageAskPhone.cancel();
     document.removeEventListener('keydown', onKey, true);
     removeEventListener('xenon-gear', onGear);
+    overlay.letGo?.();
     overlay.remove();
-    overlay = null;
-    picture = null;
+    overlay = picture = null;
     if (bit && window.BitApp) window.BitApp.sweep();
     bit = null;
     document.body.classList.remove('first-run-asking');
@@ -235,12 +235,10 @@
     focusChosen();
   }
 
-  // Arrows move the choice like any radio group; Enter confirms, unless it is on a screen or
-  // the phone key, which have their own click. No Esc: the question has no "later", and the
-  // preselected answer is one tap away.
+  // Arrows move the choice like any radio group; Enter confirms, unless what has the focus has its own click.
   function onKey(e) {
+    overlay?.classList.add('is-keyed');   // in the steps too: the ring shows from the first key
     if (!overlay || leaving || window.UsageAskKey?.isOn()) return;
-    overlay.classList.add('is-keyed');
     const modes = plan().cards(list);
     const i = modes.indexOf(picked);
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') choose(modes[(i + 1) % modes.length]);
@@ -262,6 +260,8 @@
     build();
     fill();
     bringSteps();
+    // Tab stays in the dialog, its steps too. Esc is left alone: the question has no "later".
+    overlay.letGo = window.DialogFocus?.hold(overlay, { onEsc() {}, leavesEsc: () => true });
     document.addEventListener('keydown', onKey, true);
     addEventListener('xenon-gear', onGear);
     document.body.classList.add('first-run-asking');

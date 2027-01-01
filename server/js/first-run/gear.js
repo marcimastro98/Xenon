@@ -22,10 +22,10 @@
     pump: Object.freeze([
       { key: 'gear_face_clock', words: 'Clock', show: { face: 'clock', style: 'digital', seconds: false, date: true, weather: false, colors: DUSK, bg: 'art:dusk', size: 'big' } },
       { key: 'gear_face_sensors', words: 'PC load', show: { face: 'sensors', style: 'rings', readings: ['cpu', 'ram'], colors: DUSK, bg: 'art:dusk', size: 'big' } },
-      { key: 'gear_face_picture', words: 'Moving picture', show: { face: 'picture', items: ['art:aurora'] } },
+      { key: 'gear_face_picture', words: 'Picture', show: { face: 'picture', items: ['art:aurora'] } },
     ]),
     lights: Object.freeze([
-      { key: 'gear_look_turn', words: 'Turning colours', show: LOOK },
+      { key: 'gear_look_turn', words: 'Spin', show: LOOK },
       { key: 'gear_look_rainbow', words: 'Rainbow', show: { style: 'rainbow', palette: LOOK.palette, speed: 40 } },
       { key: 'gear_look_breathe', words: 'Breathing', show: { style: 'breathe', palette: ['#4d8dff'], speed: 40 } },
       { key: 'gear_look_fire', words: 'Flames', show: { style: 'fire', palette: ['#ff3d00', '#ffb13d'], speed: 50 } },

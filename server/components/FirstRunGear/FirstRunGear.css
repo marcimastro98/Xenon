@@ -8,7 +8,8 @@
   --fg-well: var(--sp-well, var(--wn-paper-3, #333333));
   --fg-hover: var(--sp-well-hover, var(--wn-rule, #464646));
   --fg-focus: var(--sp-focus, var(--wn-text, #6ee787));
-  --fg-pad: 14px;   /* a row's inset, and of what stands under it */
+  --fg-ink: var(--wn-paper, #14161c);   /* words on the colour of the words */
+  --fg-pad: 14px;
 }
 .ua-overlay[data-step="gear"] :is(.ua-stage, .ua-hint, .ua-place) { display: none; }
 
@@ -33,7 +34,8 @@
 /* The pump's own page, on the screen the drawing leaves black. */
 .fg-glass { position: absolute; top: var(--y); left: var(--x); width: var(--w); aspect-ratio: 1; overflow: hidden; border-radius: 6%; background: #000; transform: translate(-50%, -50%); }
 .fg-glass.is-round { border-radius: 50%; }
-.fg-glass > iframe { display: block; border: 0; transform: scale(var(--fit, 0)); transform-origin: 0 0; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
+/* Out of the flow: Safari would give the glass the page's own height instead of its square. */
+.fg-glass > iframe { position: absolute; top: 0; left: 0; border: 0; transform: scale(var(--fit, 0)); transform-origin: 0 0; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
 .fg-glass.is-in > iframe { opacity: 1; }
 
 /* The lights on the desk: a keyboard, its light spilling from under dark keys and through their letters. */
@@ -42,61 +44,78 @@
 .fg-key { --key: #2c3044; display: grid; place-items: center; flex: var(--wide, 1) 1 0; min-width: 0; height: 5.3cqw; border-radius: 0.9cqw; background: linear-gradient(#30333b, #1b1d22); box-shadow: inset 0 0.2cqw 0 rgba(255, 255, 255, 0.09), 0 0 0.5cqw 0.22cqw var(--key), 0 0 2cqw 0.2cqw var(--key); color: color-mix(in srgb, var(--key) 78%, white); font-family: inherit; font-size: calc(2.1cqw * var(--xe-cu, 1)); font-style: normal; font-weight: 600; line-height: 1; }
 
 /* ── The switches ─────────────────────────────────────────── */
-.fg-rows { display: grid; gap: 8px; margin-top: clamp(12px, calc(2vh * var(--xe-vp, 1)), 20px); }
+/* One column of equal cards, as in the other steps (.ua-cards). A card opens under its switch once it is on. */
+.fg-rows { --fg-open: 58px; display: grid; gap: 8px; margin-top: clamp(12px, calc(2vh * var(--xe-vp, 1)), 20px); }
+.ua-overlay .fg-rows { --fg-ink: #14161c; }   /* its sheet is dark in every theme */
+.fg-part { border-radius: 10px; background: var(--fg-well); }
 .fg-row {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   width: 100%;
-  min-height: 64px;
+  min-height: 68px;
   padding: 12px var(--fg-pad);
   border: 0;
   border-radius: 10px;
-  background: var(--fg-well);
+  background: none;
   color: var(--fg-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
   transition: background 0.18s ease;
 }
-.fg-row:hover { background: var(--fg-hover); }
-.fg-row:focus-visible { outline: 2px solid var(--fg-focus); outline-offset: 2px; }
+.fg-row:hover { background: var(--fg-well); }
+.fg-row:focus-visible { outline: 2px solid var(--fg-focus); outline-offset: -3px; }   /* inside: the choices are right under it */
 .fg-words { display: grid; flex: 1; gap: 3px; min-width: 0; }
 .fg-name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
 .fg-name b { font-size: 16.5px; font-weight: 700; }
-.fg-beta { padding: 1px 7px; border-radius: 6px; background: var(--fg-hover); font-size: 12.5px; font-weight: 600; color: var(--fg-muted); }
-.fg-line { font-size: 14px; line-height: 1.4; color: var(--fg-muted); overflow-wrap: anywhere; }
-.fg-row.is-on .fg-line { color: var(--fg-text); }
+.fg-beta { font-size: 14px; font-weight: 600; color: var(--fg-muted); }
+.fg-line { font-size: 14px; line-height: 1.4; color: var(--fg-muted); overflow-wrap: anywhere; text-wrap: pretty; }
 /* All a row can say lies in one place, one shown: no switch moves under a finger. */
 .fg-lines { display: grid; }
 .fg-lines > * { grid-area: 1 / 1; }
 .fg-room { visibility: hidden; }
-.fg-knob { position: relative; flex: none; width: 46px; height: 28px; border-radius: 14px; background: rgba(140, 144, 160, 0.42); transition: background 0.18s ease; }
+.fg-knob { position: relative; flex: none; width: 46px; height: 28px; border-radius: 14px; background: color-mix(in srgb, var(--fg-text) 50%, transparent); transition: background 0.18s ease; }
 .fg-knob::after { content: ""; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .fg-row.is-on .fg-knob { background: var(--wn-main); }
 .fg-row.is-on .fg-knob::after { transform: translateX(18px); }
 .fg-row.is-busy { cursor: progress; }
 
-/* ── What a part shows, under its switch ──────────────────── */
-.fg-choose { display: flex; align-items: center; gap: 18px; min-width: 0; padding: 2px var(--fg-pad) 8px; }
-.fg-choose > .fg-glass { position: relative; top: auto; left: auto; flex: none; width: clamp(104px, calc(11vw * var(--xe-vp, 1)), 148px); margin: 5px; transform: none; box-shadow: 0 0 0 4px #17191e, 0 0 0 5px rgba(255, 255, 255, 0.16); }
-.fg-picks { display: grid; gap: 7px; min-width: 0; }
-.fg-label { font-size: 14px; font-weight: 700; color: var(--fg-muted); }
-.fg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.fg-chip { position: relative; display: block; cursor: pointer; }
-.fg-chip > input { position: absolute; opacity: 0; pointer-events: none; }
-.fg-chip > span { display: grid; align-items: center; min-height: 44px; box-sizing: border-box; padding: 6px 13px; border-radius: 22px; background: var(--fg-well); font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--fg-text); }
-.fg-chip:hover > span { background: var(--fg-hover); }
-/* The ring in the colour of the words: it shows on a dark sheet and on a light one. */
-.fg-chip > input:checked + span { background: var(--fg-hover); box-shadow: inset 0 0 0 2px var(--fg-text); }
-.fg-chip > input:focus-visible + span { outline: 2px solid var(--fg-text); outline-offset: 2px; }
-.fg-more { margin: 0; font-size: 14px; line-height: 1.4; color: var(--fg-muted); text-wrap: pretty; }
+/* ── What a part shows ────────────────────────────────────── */
+/* How far each part is open, from 0 to 1. One value moves both the part and the sheet that makes room for
+   it: two transitions could drift apart, and the switch would move under the finger. */
+@property --fg-pump { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --fg-lights { syntax: "<number>"; inherits: true; initial-value: 0; }
+.ua-overlay[data-step="gear"] .ua-right, .fg-card { transition: --fg-pump 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), --fg-lights 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+:is(.ua-right, .fg-card):has(.is-open > [data-for="pump"]) { --fg-pump: 1; }
+:is(.ua-right, .fg-card):has(.is-open > [data-for="lights"]) { --fg-lights: 1; }
+.fg-choose { height: calc(var(--fg-open) * var(--fg-pump)); overflow: hidden; visibility: hidden; transition: visibility 0.24s; }
+.fg-choose[data-for="lights"] { height: calc(var(--fg-open) * var(--fg-lights)); }
+.fg-part.is-open > .fg-choose { visibility: visible; }
+.fg-options { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 0 var(--fg-pad) 14px; }
+.fg-option { position: relative; cursor: pointer; }
+.fg-option > input { position: absolute; opacity: 0; pointer-events: none; }
+.fg-option > span { display: grid; place-items: center; height: 44px; padding: 0 4px; border-radius: 8px; background: var(--fg-well); font-size: 14px; font-weight: 600; line-height: 1.15; color: var(--fg-text); text-align: center; transition: background 0.18s ease; }
+.fg-option:hover > span { background: var(--fg-hover); }
+/* Picked: the colour of the words turned round, so it shows on a dark sheet and on a light one. */
+.fg-option > input:checked + span { background: var(--fg-text); color: var(--fg-ink); }
+.fg-option > input:focus-visible + span { outline: 2px solid var(--fg-focus); outline-offset: -4px; }
+.fg-option > input:checked:focus-visible + span { outline-color: var(--fg-ink); }
 
-/* The first run's sheet is never taller than the window: the rows give way and scroll, "Continue" stays. */
-@media (min-width: 901px) {
-  .ua-overlay[data-step="gear"] .ua-right { max-height: calc(calc(100dvh * var(--xe-vp, 1)) - 32px); box-sizing: border-box; }
-  .ua-overlay[data-step="gear"] .fg-rows { min-height: 0; margin-inline: -4px; padding: 3px 4px; overflow: hidden auto; }
+@media (min-width: 1200px) and (min-height: 700px), (orientation: portrait) and (min-width: 481px) and (min-height: 1000px) {
+  /* The sheet stands in the middle: what opens is taken from under it, so its top, and every switch
+     above, stay where they are. */
+  .ua-overlay[data-step="gear"] .ua-right { margin-bottom: calc(-58px * (var(--fg-pump) + var(--fg-lights))); }
 }
+/* With less room it hangs from the top instead, and its rows scroll: "Continue" stays in the window. */
+@media (orientation: landscape) and (min-width: 901px) and (max-width: 1199px), (orientation: landscape) and (min-width: 901px) and (max-height: 699px) {
+  .ua-overlay[data-step="gear"] .ua-right { align-self: start; display: flex; flex-direction: column; max-height: calc(calc(100dvh * var(--xe-vp, 1)) - 32px); box-sizing: border-box; }
+  .ua-overlay[data-step="gear"] .ua-right > * { flex: none; }
+  .ua-overlay[data-step="gear"] .ua-box { min-height: calc(calc(100dvh * var(--xe-vp, 1)) - 32px); }
+  .ua-overlay[data-step="gear"] .fg-rows { flex: 0 1 auto; min-height: 0; margin-inline: -4px; padding: 3px 4px; overflow: hidden auto; }
+}
+/* The ring on "Continue" waits for the keyboard: here it has the focus from the start. */
+.ua-overlay[data-step="gear"]:not(.is-keyed) .ua-go:focus-visible { outline: none; }
 
 /* ── Bit's card ───────────────────────────────────────────── */
 /* The same in the card: its middle scrolls, its keys stay. */
@@ -105,40 +124,30 @@
 .bm-card:has(.fg-card) > .bm-body { flex: 0 1 auto; min-height: 0; overflow: hidden auto; }
 .fg-card { margin-top: 14px; }
 .bm-card:has(.fg-card) .bm-foot { padding-right: 18px; }   /* Done ends where the rows do */
-.fg-card .fg-pic { --side: min(300px, calc(34vh * var(--xe-vp, 1))); gap: 8px; }
+.fg-card .fg-pic { --side: min(240px, calc(34vh * var(--xe-vp, 1))); gap: 8px; }
+.fg-card .fg-case { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 0 0 10px #17191e, 0 0 0 11px rgba(255, 255, 255, 0.12); }   /* the card's middle would cut a long shadow */
 .fg-card .fg-rows { margin-top: 12px; }
 @media (min-width: 900px) {
   .bm-card.is-open:has(.fg-card) { width: min(820px, calc(calc(100vw * var(--xe-vp, 1)) - 48px)); }
-  .fg-card { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: center; gap: 20px; }
+  .fg-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 20px; }
+  .fg-card .fg-pic { width: calc(var(--side) + 22px); }
+  .fg-card .fg-rows { margin-top: 0; }   /* level with the frame of the PC */
 }
 
 /* An Edge, or a window as short: everything a little closer. */
 @media (max-height: 760px) and (min-width: 901px) {
   .ua-overlay .fg-pic { --side: min(560px, calc(76dvh * var(--xe-vp, 1))); }
-  .fg-pic, .fg-rows { --fg-pad: 12px; }
-  .fg-row { min-height: 56px; padding-block: 9px; }
-}
-/* Wide and not tall (an Edge, a laptop): the pump and the lights side by side, each with what it shows
-   under it, so it all fits without scrolling. */
-@media (max-height: 959px) and (min-width: 1200px) {
-  .ua-overlay[data-step="gear"] .ua-box { grid-template-columns: minmax(340px, 1fr) minmax(0, 860px); }
-  .bm-card.is-open:has(.fg-card) { width: min(1180px, calc(calc(100vw * var(--xe-vp, 1)) - 48px)); }
-  :is(.ua-overlay, .fg-card) .fg-rows:has([data-gear="pump"]):has([data-gear="lights"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
-  :is(.ua-overlay, .fg-card) .fg-rows:has([data-gear="pump"]):has([data-gear="lights"]) > [data-gear="pump"] { grid-area: 1 / 1; }
-  :is(.ua-overlay, .fg-card) .fg-rows:has([data-gear="pump"]):has([data-gear="lights"]) > [data-for="pump"] { grid-area: 2 / 1; align-self: start; }
-  :is(.ua-overlay, .fg-card) .fg-rows:has([data-gear="pump"]):has([data-gear="lights"]) > [data-gear="lights"] { grid-area: 1 / 2; }
-  :is(.ua-overlay, .fg-card) .fg-rows:has([data-gear="pump"]):has([data-gear="lights"]) > [data-for="lights"] { grid-area: 2 / 2; align-self: start; }
-  :is(.ua-overlay, .fg-card) .fg-rows:has([data-gear="pump"]):has([data-gear="lights"]) > [data-gear="fans"] { grid-area: 3 / 1 / 4 / -1; }
-  :is(.ua-overlay, .fg-card) .fg-row { align-items: flex-start; }   /* the two titles on one line */
-  :is(.ua-overlay, .fg-card) .fg-choose { gap: 12px; }
-  :is(.ua-overlay, .fg-card) .fg-choose > .fg-glass { width: 112px; }
+  .fg-row { min-height: 60px; padding-block: 9px; }
 }
 @media (max-width: 900px) {
   .ua-overlay .fg-pic { --side: min(260px, calc(34dvh * var(--xe-vp, 1))); }
-  .fg-choose { gap: 12px; }
-  .fg-choose > .fg-glass { width: 96px; }
   .fg-card .fg-pic { --side: min(210px, calc(26vh * var(--xe-vp, 1))); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fg-glass > iframe, .fg-knob, .fg-knob::after, .fg-row { transition: none; }
+  .fg-glass > iframe, .fg-knob, .fg-knob::after, .fg-row, .fg-choose, .fg-option > span, .fg-card, .ua-overlay[data-step="gear"] .ua-right { transition: none; }
+}
+@media (max-width: 480px) {
+  /* Four words do not fit side by side on a phone: two and two. */
+  .fg-choose[data-for="lights"] { --fg-open: 106px; }
+  .fg-choose[data-for="lights"] > .fg-options { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

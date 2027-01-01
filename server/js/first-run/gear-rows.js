@@ -1,9 +1,11 @@
 'use strict';
 
 // The rows beside the picture (js/first-run/gear-picture.js): one for each thing this PC can do, off
-// until it is tapped. A part Xenon can reach now does it for real at the tap (js/first-run/gear.js
-// flip) and the row says so; the others say what comes next. A second tap undoes the first. Used by
-// the first run's step and by Bit's card, with the words and elements of each (`tr`, `el`).
+// until it is tapped: its name, one short line, a switch. A part Xenon can reach now does it for real at
+// the tap (js/first-run/gear.js flip); the others say what comes next. A second tap undoes the first.
+// What a part shows is picked under its switch, and only once it is on: until then there is nothing to
+// decide. The picture is the preview. Used by the first run's step and by Bit's card, with the words and
+// elements of each (`tr`, `el`).
 (() => {
   const fill = (text, vars) => Object.entries(vars).reduce((out, [k, v]) => out.replace(`{${k}}`, () => String(v)), text);
 
@@ -11,67 +13,46 @@
   const PAGES = Object.freeze({ pump: ['xmenu_sec_screens', 'Screens'], lights: ['settings_cat_lighting', 'Lighting'], fans: ['xmenu_sec_airflow', 'Fans'] });
   const pageName = (id, tr) => tr(...PAGES[id]);
 
-  // [title, what it says while off, while on]. Each names the hardware found, so it is about this PC.
+  // [title, what it says while off, while on].
   function wordsOf(gear, id, tr) {
+    const live = window.XenonGear.isLive(gear, id);
     if (id === 'pump') {
-      const model = gear.pump.model;
       const next = gear.pump.way === 'cam'
-        ? tr('gear_pump_cam_on', 'Next: you paste one address into NZXT CAM. The page with it opens when you finish here.')
-        : tr('gear_pump_icue_on', 'Next: iCUE asks to add Xenon, you say yes. It opens when you finish here.');
-      return [tr('gear_pump_title', 'The screen on your pump'),
-        fill(tr('gear_pump_text', '{model}: temperatures while you play, the song you are listening to, a GIF of yours. It changes by itself.'), { model }),
-        window.XenonGear.isLive(gear, 'pump') ? tr('gear_pump_on', 'Look at your pump: that is Xenon.') : next];
+        ? tr('gear_pump_cam_on', 'When you finish here, you paste one address into NZXT CAM.')
+        : tr('gear_pump_icue_on', 'When you finish here, iCUE asks to add Xenon.');
+      return [tr('gear_pump_title', 'The screen on your pump'), tr('gear_pump_text', 'The time, temperatures, music or a GIF of yours.'),
+        live ? tr('gear_pump_on', 'Later you add your photos, your GIFs or a style of your own.') : next];
     }
     if (id === 'lights') {
-      const names = gear.lights.names.join(', ');
-      if (!gear.lights.ready) {
-        const what = tr('gear_lights_board', 'Motherboard, RAM, LED strips, fans, keyboard, mouse: colours in time with music, games and temperatures.');
-        return [tr('gear_lights_title', 'Your lights'), gear.lights.icue === 'closed' ? `${what} ${tr('gear_lights_icue', 'Open iCUE and I see your CORSAIR lights too.')}` : what,
-          tr('gear_lights_board_on', 'Next: you tell Xenon what is plugged in. The page opens when you finish here.')];
-      }
       return [tr('gear_lights_title', 'Your lights'),
-        names ? fill(tr('gear_lights_text', '{names}. Tap and they light up now.'), { names }) : tr('gear_lights_text_plain', 'Tap and they light up now.'),
-        tr('gear_lights_on', 'Look at your PC.')];
+        gear.lights.icue === 'closed' ? tr('gear_lights_icue', 'Colors in time with music. Open iCUE and I see CORSAIR lights too.') : tr('gear_lights_text', 'Colors in time with music, games and temperatures.'),
+        live ? fill(tr('gear_lights_on', 'More effects and colors in Settings, {page}.'), { page: pageName('lights', tr) })
+          : tr('gear_lights_board_on', 'When you finish here, you tell Xenon what is plugged in.')];
     }
-    return [tr('gear_fans_title', 'Your fans'),
-      tr('gear_fans_text', 'Quiet when you work, ready when you play: Xenon can run them by itself.'),
-      tr('gear_fans_on', 'Nothing changes yet: the page opens when you finish here, and you start it when you like.')];
+    return [tr('gear_fans_title', 'Your fans'), tr('gear_fans_text', 'Quiet when you work, ready when you play.'),
+      tr('gear_fans_on', 'When you finish here, you set them up.')];
   }
 
-  /**
-   * Under a live part's switch: what it shows, to be picked right there, and that there is much more
-   * later. A pump's screen is drawn large beside it, the one in the case being small.
-   */
+  /** What a part shows, one of a few side by side: folded away until the part is on. */
   function choosing(gear, id, { tr, el }) {
     const Gear = window.XenonGear;
     const box = el('div', 'fg-choose');
     box.dataset.for = id;
-    const screen = id === 'pump' ? window.XenonGearPicture.glassOf(gear.pump, window.XenonGearCase.pixelsOf(gear.pump)) : null;
-    const words = el('div', 'fg-picks');
-    const label = el('span', 'fg-label', id === 'pump' ? tr('gear_face_label', 'What the pump shows') : tr('gear_look_label', 'How they light up'));
-    label.id = `fg-label-${id}`;
-    const chips = el('div', 'fg-chips');
-    chips.setAttribute('role', 'radiogroup');
-    chips.setAttribute('aria-labelledby', label.id);
+    const options = el('div', 'fg-options');
+    options.setAttribute('role', 'radiogroup');
+    options.setAttribute('aria-label', id === 'pump' ? tr('gear_face_label', 'What the pump shows') : tr('gear_look_label', 'How they light up'));
     const inputs = Gear.CHOICES[id].map((choice, n) => {
-      const chip = el('label', 'fg-chip');
+      const option = el('label', 'fg-option');
       const input = el('input', '');
       input.type = 'radio';
       input.name = `fg-${id}`;
       input.addEventListener('change', () => Gear.choose(id, n, id === 'lights' && !Gear.isLive(gear, id)));
-      chip.append(input, el('span', '', tr(choice.key, choice.words)));
-      chips.append(chip);
+      option.append(input, el('span', '', tr(choice.key, choice.words)));
+      options.append(option);
       return input;
     });
-    const more = el('p', 'fg-more', id === 'pump'
-      ? tr('gear_pump_more', 'This is only the start: later you add your own photos and GIFs, change the style or make a face of your own.')
-      : fill(tr('gear_lights_more', 'Many more effects, and your own colours, are in Settings, {page}.'), { page: pageName('lights', tr) }));
-    words.append(label, chips, more);
-    box.append(...(screen ? [screen.glass] : []), words);
-    const paint = () => {
-      inputs.forEach((input, n) => { input.checked = Gear.chosen(id) === n; });
-      screen?.dress();
-    };
+    box.append(options);
+    const paint = () => inputs.forEach((input, n) => { input.checked = Gear.chosen(id) === n; });
     paint();
     return { box, paint };
   }
@@ -109,10 +90,10 @@
       const line = el('span', 'fg-line');
       line.setAttribute('aria-live', 'polite');
       const page = { page: pageName(id, tr) };
-      const failed = fill(id === 'pump' ? tr('gear_pump_failed', 'The pump did not answer. You can try again in Xenon, {page}.')
-        : tr('gear_lights_failed', 'The lights did not answer. You can try again in Settings, {page}.'), page);
-      const later = fill(tr('gear_page_later', 'Nothing changes yet. You find it in Xenon, {page}, when you like.'), page);
-      // Room for the longest of what it can say.
+      const failed = fill(id === 'pump' ? tr('gear_pump_failed', 'It did not answer. Try again in Xenon: {page}.')
+        : tr('gear_lights_failed', 'They did not answer. Try again in Settings: {page}.'), page);
+      const later = fill(tr('gear_page_later', 'Whenever you like, in Xenon: {page}.'), page);
+      // Room for the longest of what it can say, so the tap moves nothing.
       const lines = el('span', 'fg-lines');
       lines.append(line, ...[off, done, live(id) ? failed : later].map((text) => {
         const room = el('span', 'fg-line fg-room', text);
@@ -126,7 +107,7 @@
         const now = live(id) ? Gear.tryOf(id) : {};
         if (now.failed) return failed;
         if (!is) return off;
-        if (now.running) return tr('gear_wait', 'One moment...');
+        if (now.running) return tr('gear_wait', 'One moment…');
         return waits(id) ? later : done;
       };
       const paint = () => {
@@ -147,14 +128,30 @@
       return b;
     }
 
-    // A part's row, and what can be picked for it where there is something to pick.
+    // A part: its row, and what can be picked for it where there is something to pick.
     function part(id) {
+      const box = el('div', 'fg-part');
       const b = row(id);
-      if (id === 'fans') return [b];
+      box.append(b);
+      if (id === 'fans') return box;
       const choose = choosing(gear, id, { tr, el });
+      box.append(choose.box);
+      // Opened under the edge of what scrolls (a phone, Bit's card): brought in, or nobody would see it.
+      const still = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+      choose.box.addEventListener('transitionend', (e) => {
+        if (e.target === choose.box && isOn(id)) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      });
       const redraw = paints.get(id);
-      paints.set(id, () => { redraw(); choose.paint(); });
-      return [b, choose.box];
+      const paint = () => {
+        redraw();
+        const opens = isOn(id) && !box.classList.contains('is-open');
+        box.classList.toggle('is-open', isOn(id));
+        if (opens && box.isConnected && still()) box.scrollIntoView({ block: 'nearest' });   // no transition, so no end of one
+        choose.paint();
+      };
+      paints.set(id, paint);
+      paint();
+      return box;
     }
 
     // Every row again: what a page is for is said anew when another is picked.
@@ -163,7 +160,7 @@
       for (const paint of paints.values()) paint();
     }
 
-    node.append(...shown.flatMap(part));
+    node.append(...shown.map(part));
     Gear.listen(changed);
     return { node, picks: picked };
   }

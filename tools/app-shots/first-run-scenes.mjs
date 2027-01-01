@@ -7,7 +7,7 @@
 // language. `screens` is the desk: 'edge' (a monitor and an Edge, the default), 'one' (a
 // sole monitor) or 'two' (two monitors, no Edge). Run inside
 // the page, so it takes its options as the scene's `arg`, never from a closure.
-/* global setLang */
+/* global setLang, setAppearance */
 
 async function firstRun({ step = '', all = false, pick = '', mode = '', late = false, done = false, end = false, live = false, lang = '', screens = 'edge', on = [], pickFace = [] } = {}) {
   const MAIN = { id: 'M1', name: 'DELL U2723QE', primary: true, width: 2560, height: 1440, x: 0, y: 0 };
@@ -83,7 +83,7 @@ const gearScene = (found, sizes, arg = {}) => ({ sizes, open: firstRun, routes: 
 
 // Bit's one card, for whoever had Xenon before the first run showed it (js/first-run/gear-offer.js).
 async function gearCard({ light = false } = {}) {
-  if (light) document.documentElement.dataset.appearance = 'light';
+  if (light) setAppearance('light');
   window.UsageAsk?.close?.();
   window.SurfacePicker.close();
   const M = window.BitMessages;
@@ -97,10 +97,10 @@ async function gearCard({ light = false } = {}) {
 
 export const firstRunScenes = {
   'first-run-gear': gearScene({ pump: PUMP, lights: LIGHTS, fans: FANS }, ['desk', 'phone', 'edge', 'laptop', 'laptop-hd', 'monitor', 'tablet']),
-  'first-run-gear-on': gearScene({ pump: PUMP, lights: LIGHTS, fans: FANS }, ['desk', 'edge'], { on: ['pump', 'lights', 'fans'] }),
+  'first-run-gear-on': gearScene({ pump: PUMP, lights: LIGHTS, fans: FANS }, ['desk', 'edge', 'laptop', 'phone'], { on: ['pump', 'lights', 'fans'] }),
   'first-run-gear-pump': gearScene({ pump: { ...PUMP, brand: 'nzxt', model: 'NZXT Kraken Plus', shape: 'square', way: 'cam' } }, ['desk', 'edge'], { on: ['pump'] }),
   'first-run-gear-desk': gearScene({ lights: { ...LIGHTS, names: ['K70 RGB PRO', 'M75 WIRELESS'], place: 'desk' } }, ['desk', 'phone']),
-  'first-run-gear-picked': gearScene({ pump: PUMP, lights: LIGHTS, fans: FANS }, ['desk'], { pickFace: [['pump', 1], ['lights', 3]] }),
+  'first-run-gear-picked': gearScene({ pump: PUMP, lights: LIGHTS, fans: FANS }, ['desk', 'phone'], { on: ['pump', 'lights'], pickFace: [['pump', 1], ['lights', 3]] }),
   'first-run-gear-board': gearScene({ lights: { count: 1, names: [], place: 'case', ready: false, on: false, icue: 'closed' } }, ['desk', 'phone']),
   'first-run-gear-fans': gearScene({ fans: { count: 2, on: false } }, ['desk']),
   'gear-card': { sizes: ['desk', 'phone', 'edge', 'laptop-hd', 'tablet'], open: gearCard, routes: gearRoutes({ pump: PUMP, lights: LIGHTS, fans: FANS }), arg: {} },
