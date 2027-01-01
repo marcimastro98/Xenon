@@ -21,7 +21,7 @@
   // recorded at work (tools/first-run-shots/maker.mjs).
   const WAYS = Object.freeze({
     bit: { name: 'Bit', pkg: 'my-neon', fields: ['words', 'color'], ask: 'fm_f_words', link: '', start: (preset) => ({ words: SIGNS[preset] || 'HELLO', color: COLORS[0].color }) },
-    maker: { name: 'Xenon Maker', film: Object.freeze({ src: 'assets/first-make/maker.webm', poster: 'assets/first-make/maker.webp' }), link: 'https://xenon-app.com/maker/' },
+    maker: { name: 'Xenon Maker', film: Object.freeze({ src: 'assets/first-make/maker.mp4', poster: 'assets/first-make/maker.webp' }), link: 'https://xenon-app.com/maker/' },
     code: { name: '', pkg: 'my-drink', fields: ['color'], ask: '', link: 'https://xenon-app.com/create/#mcp', start: () => ({ color: COLORS[2].color }) },
   });
 

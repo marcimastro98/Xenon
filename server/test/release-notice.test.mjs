@@ -3,7 +3,7 @@
 // the two honest: a shipped version always has something to say.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, statSync, readdirSync } from 'node:fs';
 import { readFileSync } from './browser-source.mjs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
@@ -247,6 +247,9 @@ test('a video is served by range, or a WebView will not play it', () => {
   const route = SERVER.slice(SERVER.indexOf('const STATIC_MIME = {'), SERVER.indexOf('// ── Twitch live integration'));
   assert.match(route, /'\.mp4': 'video\/mp4'/);
   assert.match(route, /ext === '\.mp4'[\s\S]*serveFileRange\(req, res, abs, stat,/);
+  // Only .mp4 is typed and served by range above, and WebKitGTK cannot loop a .webm at all.
+  const others = readdirSync(new URL('../assets', import.meta.url), { recursive: true }).filter((name) => /\.(webm|mov|m4v|mkv)$/.test(name));
+  assert.deepEqual(others, [], 'ship a film as .mp4');
 });
 
 test('every button of a sheet has its words, and the drawn panels too', () => {

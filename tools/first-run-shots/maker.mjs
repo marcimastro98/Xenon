@@ -2,7 +2,8 @@
 // (server/js/first-run/first-make.js). The public Maker, in English, headless, with a drawn pointer:
 // a template is opened, one layer gets a gradient, a bar is added. Nothing is saved anywhere.
 // Run again after the Maker's editor changes: node tools/first-run-shots/maker.mjs
-// Writes server/assets/first-make/maker.webm and maker.webp. Needs ffmpeg and cwebp.
+// Writes server/assets/first-make/maker.mp4 and maker.webp. Needs ffmpeg and cwebp.
+// H.264, not WebM: WebKitGTK plays a .webm once and stops, so the loop never came back.
 import { execFileSync } from 'node:child_process';
 import { mkdtemp, mkdir, rm } from 'node:fs/promises';
 import os from 'node:os';
@@ -96,14 +97,14 @@ async function main() {
   try {
     await mkdir(OUT, { recursive: true });
     const { raw, from, length } = await record(dir);
-    const film = path.join(OUT, 'maker.webm');
+    const film = path.join(OUT, 'maker.mp4');
     const run = (cmd, args) => execFileSync(cmd, args, { stdio: ['ignore', 'ignore', 'inherit'] });
     run('ffmpeg', ['-v', 'error', '-y', '-ss', from.toFixed(2), '-t', length.toFixed(2), '-i', raw, '-vf', 'scale=960:432:flags=lanczos,fps=20',
-      '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '40', '-deadline', 'good', '-cpu-used', '1', '-an', film]);
+      '-c:v', 'libx264', '-preset', 'veryslow', '-pix_fmt', 'yuv420p', '-crf', '23', '-movflags', '+faststart', '-an', film]);
     const last = path.join(dir, 'last.png');
     run('ffmpeg', ['-v', 'error', '-y', '-sseof', '-0.3', '-i', film, '-frames:v', '1', '-update', '1', last]);
     run('cwebp', ['-quiet', '-q', '72', last, '-o', path.join(OUT, 'maker.webp')]);
-    console.log(`maker.webm ${length.toFixed(1)} s -> ${OUT}`);
+    console.log(`maker.mp4 ${length.toFixed(1)} s -> ${OUT}`);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
