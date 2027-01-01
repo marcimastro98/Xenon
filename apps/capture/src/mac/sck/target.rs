@@ -4,7 +4,7 @@ use block2::RcBlock;
 use objc2::{msg_send, sel};
 use objc2_core_foundation::CGRect;
 use objc2_core_media::CMTime;
-use objc2_foundation::{NSArray, NSError};
+use objc2_foundation::{NSArray, NSError, NSString};
 use objc2::rc::{Allocated, Retained};
 use objc2::runtime::{AnyClass, AnyObject};
 use crate::proto::Fail;
@@ -18,6 +18,8 @@ pub enum Target {
     Display(u32),
     /// A CoreGraphics window number.
     Window(u32),
+    /// Only the sound: of the whole Mac, or of the app with this process id.
+    Sound(Option<i32>),
 }
 
 pub struct Spec {
@@ -72,6 +74,42 @@ fn find(content: &AnyObject, window: bool, id: u32) -> Option<Retained<AnyObject
     })
 }
 
+/// The process ids of the running apps with this name.
+pub fn apps_named(name: &str) -> Result<Vec<i32>, Fail> {
+    let content = content()?;
+    let all: Retained<NSArray<AnyObject>> = unsafe { msg_send![&*content, applications] };
+    let mut pids: Vec<i32> = all
+        .iter()
+        .filter(|a| {
+            let shown: Option<Retained<NSString>> = unsafe { msg_send![&**a, applicationName] };
+            shown.is_some_and(|s| crate::listen::same_app(&s.to_string(), name))
+        })
+        .map(|a| unsafe { msg_send![&*a, processID] })
+        .collect();
+    pids.sort_unstable();
+    Ok(pids)
+}
+
+/// The sound of everything, or of one app: any display carries it.
+fn sound_filter(content: &AnyObject, new: Allocated<AnyObject>, app: Option<i32>) -> Result<Retained<AnyObject>, Fail> {
+    let displays: Retained<NSArray<AnyObject>> = unsafe { msg_send![content, displays] };
+    let display = displays.iter().next().ok_or(Fail::code("no_monitor"))?;
+    let none: Retained<NSArray<AnyObject>> = NSArray::new();
+    let Some(pid) = app else {
+        return Ok(unsafe { msg_send![new, initWithDisplay: &*display, excludingWindows: &*none] });
+    };
+    let all: Retained<NSArray<AnyObject>> = unsafe { msg_send![content, applications] };
+    let one = all
+        .iter()
+        .find(|a| {
+            let id: i32 = unsafe { msg_send![&**a, processID] };
+            id == pid
+        })
+        .ok_or(Fail::code("no_app"))?;
+    let only = NSArray::from_retained_slice(&[one]);
+    Ok(unsafe { msg_send![new, initWithDisplay: &*display, includingApplications: &*only, exceptingWindows: &*none] })
+}
+
 /// The content's windows whose numbers are in `ids` (sorted).
 fn windows_named(content: &AnyObject, ids: &[u32]) -> Retained<NSArray<AnyObject>> {
     if ids.is_empty() {
@@ -112,6 +150,7 @@ pub(in super::super) fn filter(content: &AnyObject, target: Target, hide: &[u32]
                 .ok_or(Fail::code("no_window"))?;
             Ok(unsafe { msg_send![new, initWithDesktopIndependentWindow: &*window] })
         }
+        Target::Sound(app) => sound_filter(content, new, app),
     }
 }
 

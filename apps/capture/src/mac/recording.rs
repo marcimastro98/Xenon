@@ -99,7 +99,7 @@ impl Backend {
         let sound = match target {
             _ if !opened.sound => Value::Null,
             sck::Target::Window(_) => json!("app"),
-            sck::Target::Display(_) => json!("system"),
+            sck::Target::Display(_) | sck::Target::Sound(_) => json!("system"),
         };
         let mut info = json!({
             "width": width, "height": height, "fps": fps, "hdr": false,

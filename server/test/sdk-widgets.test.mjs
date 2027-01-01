@@ -1044,3 +1044,20 @@ test('probe: a page at one or two frames a second, or that stutters, is seen as 
   stutter.run(12100);
   assert.ok(stutter.sent[0].fps > 0 && stutter.sent[0].fps < 20, `fps ${stutter.sent[0].fps}`);
 });
+
+// ── bundled sound ────────────────────────────────────────────────────────────
+
+test('package audio: a bundled clip installs and is served with its type', () => {
+  const b64 = (t) => Buffer.from(t).toString('base64');
+  for (const [file, mime] of [['click.mp3', 'audio/mpeg'], ['click.ogg', 'audio/ogg'], ['click.wav', 'audio/wav']]) {
+    const r = sdk.validateWidgetPayload({ id: 'clock', files: [
+      { path: 'manifest.json', data: b64(JSON.stringify({ api: 1, name: 'Clock' })) },
+      { path: 'index.html', data: b64('<p></p>') },
+      { path: file, data: b64('sound') },
+    ] });
+    assert.equal(r.ok, true, file);
+    assert.ok(r.files.some((f) => f.relPath === file), file);
+    assert.ok(sdk.resolveAsset(ROOT, 'clock', file), file);
+    assert.equal(sdk.mimeFor(path.join(ROOT, 'clock', file)), mime);
+  }
+});

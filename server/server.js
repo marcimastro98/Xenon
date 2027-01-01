@@ -358,6 +358,7 @@ require('./disk/mounted-disks');
 const calls = require('./transfer/calls');
 const wakeWord = require('./ai/wakeword');
 const sdkWidgets = require('./sdk-widgets');
+const { sendTrialAsset, sendWidgetAsset } = require('./widget-sdk/send-asset.js');
 const signalrgb = require('./lights/signalrgb');
 // Windowed-game detection: the fullscreen heuristic misses borderless/windowed
 // titles, so the game detector also gets PresentMon's busiest flip-model
@@ -4268,7 +4269,7 @@ const CSRF_MUTATION_PATHS = new Set([
   '/update/auto/postpone',
   // Marks What's New and the fixes of a release as read. A page on another site
   // could otherwise make sure the user never hears about an update. The hints, screens-off, pump screens and Bit the same.
-  '/update/notice-seen', '/hints/seen', '/hints/reset', '/screens-off', '/pump', '/pump/hello', '/pump/here', '/pump/colors', '/pump/picture', '/api/lighting/icue-import', '/api/bit/hatch', '/api/bit/wear', '/api/bit/name', '/api/bit/prefs', '/api/bit/seen', '/api/bit/talk', '/api/bit/day/did', '/api/bit/publish', '/api/bit/claim', '/api/bit/buy', '/api/bit/perk', '/api/home/cameras/consent', '/api/usage/mark', '/api/checkin/filed', '/api/checkin/answer', '/sdk/icue/convert', '/widget-options/media', '/sdk/files', '/sdk/socket', '/notifications/windows/remove',
+  '/update/notice-seen', '/hints/seen', '/hints/reset', '/screens-off', '/pump', '/pump/hello', '/pump/here', '/pump/colors', '/pump/picture', '/api/lighting/icue-import', '/api/bit/hatch', '/api/bit/wear', '/api/bit/name', '/api/bit/prefs', '/api/bit/seen', '/api/bit/talk', '/api/bit/day/did', '/api/bit/publish', '/api/bit/claim', '/api/bit/buy', '/api/bit/perk', '/api/home/cameras/consent', '/api/usage/mark', '/api/checkin/filed', '/api/checkin/answer', '/sdk/icue/convert', '/widget-options/media', '/sdk/files', '/sdk/socket', '/sdk/spectrum', '/notifications/windows/remove',
   // Bit's messages: filing one, or spending the day's on a page nobody sees, is
   // not something another site may do for the user.
   '/bit/messages/file',
@@ -5478,7 +5479,7 @@ const handleRequest = async (req, res) => {
   // accepts `Origin: null` (Qt WebEngine) — so a hostile page's sandboxed iframe
   // (opaque origin → Origin: null) could otherwise reach them. Prefix match:
   // /sdk/hook carries a /<pkg>/<id> tail. Loopback tools send no Sec-Fetch-Site.
-  const isSdkSensitive = reqPath === '/sdk/fetch' || reqPath === '/sdk/socket' || reqPath === '/sdk/files' || reqPath.startsWith('/sdk/hook/') || reqPath === '/sdk/handler-ack' || reqPath === '/sdk/deck-states' || reqPath === '/sdk/store' || reqPath === '/sdk/secret' || reqPath === '/state/set';
+  const isSdkSensitive = reqPath === '/sdk/fetch' || reqPath === '/sdk/socket' || reqPath === '/sdk/spectrum' || reqPath === '/sdk/files' || reqPath.startsWith('/sdk/hook/') || reqPath === '/sdk/handler-ack' || reqPath === '/sdk/deck-states' || reqPath === '/sdk/store' || reqPath === '/sdk/secret' || reqPath === '/state/set';
   // Pack DELETE carries a /<id> tail (not an exact CSRF_MUTATION_PATHS entry),
   // so guard it by prefix — the same belt-and-suspenders the POST installs get,
   // so an Origin:null iframe can never remove a user's installed packs even if
@@ -6245,14 +6246,7 @@ const handleRequest = async (req, res) => {
     const abs = (m && !trialPkg && !reservedAsset && !mediaFile)
       ? sdkWidgets.resolveAsset(SDK_WIDGETS_DIR, m[1], m[2]) : null;
     if (trialFile) {
-      res.writeHead(200, {
-        'Content-Type': trialFile.mime,
-        'Cache-Control': 'no-store',
-        'Content-Security-Policy': sdkWidgets.assetCsp(widgetCsp, trialFile.mime),
-        'X-Content-Type-Options': 'nosniff',
-      });
-      res.end(trialFile.mime.startsWith('text/html')
-        ? sdkWidgets.prepareWidgetHtml(trialFile.bytes.toString('utf8'), sdkWidgets.widgetAssetRoot(reqPath)) : trialFile.bytes);
+      sendTrialAsset(req, res, trialFile, { csp: widgetCsp, assetRoot: sdkWidgets.widgetAssetRoot(reqPath) });
     } else if (mediaFile) { await serveWidgetMedia(req, res, mediaFile, widgetCsp);
     } else if (m && reservedAsset) {
       res.writeHead(200, {
@@ -6265,20 +6259,7 @@ const handleRequest = async (req, res) => {
     } else if (!abs) { res.writeHead(404); res.end(); }
     else {
       try {
-        const data = await fs.promises.readFile(abs);
-        const mime = sdkWidgets.mimeFor(abs);
-        // Widget HTML gets the host scripts injected at serve time; every other
-        // asset streams verbatim.
-        const payload = mime.startsWith('text/html')
-          ? sdkWidgets.prepareWidgetHtml(data.toString('utf8'), sdkWidgets.widgetAssetRoot(reqPath))
-          : data;
-        res.writeHead(200, {
-          'Content-Type': mime,
-          'Cache-Control': 'no-cache',
-          'Content-Security-Policy': sdkWidgets.assetCsp(widgetCsp, mime),
-          'X-Content-Type-Options': 'nosniff',
-        });
-        res.end(payload);
+        await sendWidgetAsset(req, res, abs, { csp: widgetCsp, assetRoot: sdkWidgets.widgetAssetRoot(reqPath) });
       } catch (e) {
         if (e.code === 'ENOENT' || e.code === 'EISDIR') { res.writeHead(404); res.end(); }
         else err500(e.message);

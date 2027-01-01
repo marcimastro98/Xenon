@@ -148,7 +148,7 @@ window) does not report errors or pictures yet.
 | `name` | yes | ≤ 60 chars. |
 | `version`, `author`, `description` | no | Shown to the user (description ≤ 200 chars). |
 | `entry` | no | HTML entry document, defaults to `index.html`. Must live in the package root. |
-| `streams` | no | Data streams you request: `status`, `system`, `network`, `media`, `audio`, `audioLevels`, `wavelink`, `voicemeeter`, `sonar`, `stocks`, `football`, `news`, `claude`, `codex`, `obs`, `discord`, `discordChannels`, `discordSoundboard`, `discordNotifications`, `streamerbot`, `homeassistant`, `twitchWatch`, `twitchChat`, `youtubeLive`, `youtube`, `tasks`, `notes`, `agenda`, `weather`, `battery`. *Capability reference* below is generated from the code and is the list that cannot go stale. See *Hardware sensors* for fans/power/battery. |
+| `streams` | no | Data streams you request: `status`, `system`, `network`, `media`, `audio`, `audioLevels`, `audioSpectrum`, `wavelink`, `voicemeeter`, `sonar`, `stocks`, `football`, `news`, `claude`, `codex`, `obs`, `discord`, `discordChannels`, `discordSoundboard`, `discordNotifications`, `streamerbot`, `homeassistant`, `twitchWatch`, `twitchChat`, `youtubeLive`, `youtube`, `tasks`, `notes`, `agenda`, `weather`, `battery`. *Capability reference* below is generated from the code and is the list that cannot go stale. See *Hardware sensors* for fans/power/battery. |
 | `surface` | no | `"tile"` (default) or `"ambient"` — an ambient package renders fullscreen as an Ambient/screensaver scene instead of a dashboard tile (see *Ambient scenes*). |
 | `tile` | no | `false` → the widget **lives only in the top bar** (or on Deck keys): it is never offered or placed as a dashboard tile or a widget on the screen, and runs in a hidden service frame instead (`background` is implied). Use it when a tile would only be an empty box, such as a badge that shows device batteries. Honoured only with a capability that runs without a tile (`badge`, `mini`, `topbarButton`, `island: { "dynamic" | "full": true }`, `deck.handlers`), otherwise ignored, so a widget always has somewhere to run. Leave it out (or `true`) for a widget that may also sit on a page. Three choices: page only (no bar capability), bar only (`"tile": false`), both (a bar capability + `"background": true`). A tile already on a page from an older version says where the widget went. Older Xenon ignores the key and still lets it be placed. (v5.3) |
 | `actions` | no | Action categories you request: `media`, `volume`, `audioDevice`, `mic`, `lighting`, `chroma`, `wavelink`, `voicemeeter`, `sonar`, `spotify`, `steam`, `obs`, `discord`, `homeassistant`, `twitch`, `youtube`, `youtubePlayer`, `streamerbot`, `url`, `browser`, `watch`, `tasks`, `soundboard`. *Capability reference* below is generated from the code and is the list that cannot go stale. |
@@ -522,6 +522,7 @@ The payloads are the dashboard's own SSE events, unmodified:
 - `media` — `title`, `artist`, `album`, playback state, source, plus `position` and `duration` in seconds. A zero/absent `duration` means the current source has no seekable timeline. `position` is a whole number of seconds and can trail the real position by up to a second or two; when you need to time something to the song (lyrics, a beat-synced effect), read `positionMs` instead, the unrounded position in milliseconds as of the moment the event was sent (absent from an older Xenon Helper: fall back to `position * 1000`). Between events, add the time since you received the event to it while `playbackStatus` is `Playing`. `thumbnail` is the cover picture, or `null`/empty when there is none: a `data:image/...` URL you can put straight into an `<img>`, or an `https://` URL (some players give one, and Xenon looks the cover up online when the player gives none), which the sandbox cannot load directly: show it through `/sdk/tile/` (see "Map & radar tiles") with its host in `hosts`. Every update carries the cover of the song playing, and it can change during a song (a cover looked up online first, the player's own a moment later), so redraw it when `thumbnail` changes
 - `audio` — volume, mute, output device (`speaker` is the current default output; `speakers[]` lists every connected one, each with an `id` and `isDefault`), and `speakerApps[]` / `micApps[]`: the per-application mixer (one entry per active session, with `proc`, `volume`, `muted` and a resolved `icon`). Polled, so it updates about every 8 seconds
 - `audioLevels` — **how loud each app actually is right now**: `{ "discord": 0.42, "spotify": 0.81 }`, peak per process in `0..1`, roughly 12 times a second. See *Real audio levels* below — this one has conditions
+- `audioSpectrum` (v5.5.1) — `{ app, state, bands:[32], bass, mid, treble, level, beats }`: **the spectrum and the beat of what the PC plays, or of one app**, about 30 times a second. See *Spectrum and beat* below
 - `stocks` — the quotes/indices the user follows (same payload the Stocks tile gets)
 - `football` — followed teams' fixtures, live scores and results
 - `news` — merged headlines from the user's news sources
@@ -590,6 +591,66 @@ than the one that introduced it — the host sends one payload of the shape
 `{ peaks: {}, problem: 'helper-too-old', minVersion: '0.7.0' }` on this same
 stream. Handle it if you want to explain yourself to the user; ignore it and you
 simply get no data, which is the case you already handle.
+
+### Spectrum and beat (`audioSpectrum`) (v5.5.1)
+
+What the sound is made of, for a visualizer, a scene or a light that moves with
+the music. By default it is everything the PC plays:
+
+```js
+if (m.type === 'data' && m.stream === 'audioSpectrum') {
+  const { state, bands, bass, mid, treble, level, beats } = m.data;
+  bands.forEach((v, i) => { bars[i].style.transform = `scaleY(${v})`; });
+  if (beats !== lastBeats) { lastBeats = beats; pulse(); }
+}
+```
+
+| Field | What it is |
+|---|---|
+| `bands` | 32 numbers in `0..1`, low to high, from 40 Hz to 16 kHz. Each slice is the same musical width, so music fills them evenly |
+| `bass`, `mid`, `treble` | The average of the slices below 250 Hz, from 250 Hz to 4 kHz, and above |
+| `level` | How loud it all is |
+| `beats` | How many beats were heard so far. Compare it with the last one you saw: a new number is a beat, and you never lose one. It starts again from a low number when the listening restarts |
+| `app` | What you are hearing: `''` for the whole PC, or the app you asked for |
+| `state` | `playing`, or why there is nothing to hear (below) |
+
+Heights are on a decibel scale: `1` is full scale, `0` is 60 dB below it. A bar
+rises at once and falls gently, so you can draw the numbers as they are.
+
+**To hear one app**, send its process name, the same `proc` the `audio` stream
+gives. Spotify without Discord, for example:
+
+```js
+window.parent.postMessage({ xenonSdk: 1, type: 'spectrum', app: 'spotify' }, '*');
+window.parent.postMessage({ xenonSdk: 1, type: 'spectrum', app: '' }, '*');     // the whole PC again
+window.parent.postMessage({ xenonSdk: 1, type: 'spectrum', on: false }, '*');   // stop (on: true to go on)
+```
+
+Each widget has its own choice. An app that is closed gives `no_app`, and the
+readings start by themselves when it opens. Xenon listens to four sources at most
+at the same time, across every widget.
+
+Things to design around:
+
+1. **`state` says when there is nothing to hear.** `no_app`: that app is not open
+   (on Linux, not playing; on a Mac, without any window). `no_permission`: macOS asks once for Screen Recording,
+   the permission that includes the sound of other apps, and the person said no.
+   `unsupported`: this computer cannot do it. `failed`: the sound device did not
+   answer, or the Mac's screen is off, and Xenon tries again. In all of these every number is `0`.
+2. **Silence sends one empty reading, then nothing** until there is sound again.
+3. **It runs only while you are on screen.** Xenon stops listening when no widget
+   on screen wants it. A background `service` frame never receives it.
+4. **Thirty readings a second is a lot.** Move `transform` and `opacity`, or draw
+   on one canvas, and ease between two readings in `requestAnimationFrame`.
+5. **Only numbers reach you**, never the sound, and never the microphone.
+
+| System | The whole PC | One app |
+|---|---|---|
+| Windows | Yes | Windows 10 version 2004 and later |
+| macOS | macOS 13 and later, with Screen Recording allowed | The same |
+| Linux | PulseAudio or PipeWire, with `parec` (package `pulseaudio-utils` or `libpulse`) | The same |
+
+An older Xenon does not have this stream, and the widget just never hears from it.
 
 ### Which apps are busy (`processes`)
 
@@ -3831,7 +3892,7 @@ The exact set the SDK exposes today, generated from the code. Request
 these in your manifest `streams` / `actions`; the host only forwards what
 the user granted, and every action is re-validated server-side.
 
-**Data streams** (`streams`): `agenda`, `airflow`, `audio`, `audioLevels`, `battery`, `bit`, `claude`, `codex`, `devStorage`, `discord`, `discordChannels`, `discordNotifications`, `discordSoundboard`, `diskIo`, `energy`, `files`, `football`, `gameSessions`, `homeEvents`, `homeassistant`, `lighting`, `media`, `netPath`, `network`, `news`, `notes`, `notificationCount`, `obs`, `perf`, `processes`, `scriptStates`, `sensors`, `sonar`, `spotify`, `status`, `stocks`, `streamerbot`, `system`, `tasks`, `twitchChat`, `twitchWatch`, `vitals`, `voicemeeter`, `wavelink`, `weather`, `youtube`, `youtubeLive`
+**Data streams** (`streams`): `agenda`, `airflow`, `audio`, `audioLevels`, `audioSpectrum`, `battery`, `bit`, `claude`, `codex`, `devStorage`, `discord`, `discordChannels`, `discordNotifications`, `discordSoundboard`, `diskIo`, `energy`, `files`, `football`, `gameSessions`, `homeEvents`, `homeassistant`, `lighting`, `media`, `netPath`, `network`, `news`, `notes`, `notificationCount`, `obs`, `perf`, `processes`, `scriptStates`, `sensors`, `sonar`, `spotify`, `status`, `stocks`, `streamerbot`, `system`, `tasks`, `twitchChat`, `twitchWatch`, `vitals`, `voicemeeter`, `wavelink`, `weather`, `youtube`, `youtubeLive`
 
 **Action categories** (`actions`) → the action `type`s each unlocks:
 
@@ -4831,6 +4892,10 @@ move the request to a different host than the one you declared.
 Your widget **can** make sound, which surprises people who read "no network, no
 storage, sandboxed" and assume otherwise. There is no grant for it and no bridge
 message: it is ordinary web audio inside your frame, and the CSP allows it.
+
+A clip you ship is an `.mp3`, `.ogg` or `.wav` file in your package, within the
+usual 512 KB per file. Serving bundled clips needs Xenon 5.5.1: older versions
+leave the file out at install, so treat a clip that does not play as normal.
 
 Two ways, both needing nothing from the host:
 

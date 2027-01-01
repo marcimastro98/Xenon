@@ -39,6 +39,7 @@ mod export;
 mod ffi;
 mod frame;
 mod image;
+pub mod listen;
 mod kit_shot;
 mod media;
 mod mic;

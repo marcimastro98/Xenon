@@ -119,6 +119,7 @@ const CLASSIFIED = Object.freeze({
   'POST /sdk/files': { remote: true },
   // A widget's socket to a program on this PC it was allowed: a paired phone shows the same widget, like /sdk/fetch.
   'POST /sdk/socket': { remote: true },
+  'POST /sdk/spectrum': { remote: true },
   // How many notifications wait on the PC (the number only), for a widget on any screen.
   'GET /notifications/windows/count': { remote: true },
   // Taking notifications off Xenon's own list: the phone shows the same list, and the PC keeps its copy.

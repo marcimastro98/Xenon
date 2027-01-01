@@ -5,7 +5,7 @@
 //! disk full) and says so with an event line. Sound (sound.rs) is written
 //! next to the frames, on the same clock.
 
-mod audio;
+pub(super) mod audio;
 pub(super) mod badge;
 mod bubble_pass;
 mod camera;

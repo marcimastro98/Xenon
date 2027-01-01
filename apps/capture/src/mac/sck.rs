@@ -25,7 +25,7 @@ use crate::proto::Fail;
 
 mod target;
 
-pub use target::{Spec, Target, window_frame};
+pub use target::{apps_named, Spec, Target, window_frame};
 use target::{configuration, start_failure};
 pub(super) use target::{content, filter};
 
@@ -144,7 +144,7 @@ impl Stream {
         let content = content()?;
         let hide = match spec.target {
             Target::Display(_) => no_share::windows(),
-            Target::Window(_) => Vec::new(),
+            Target::Window(_) | Target::Sound(_) => Vec::new(),
         };
         let filter = filter(&content, spec.target, &hide)?;
         let config = configuration(spec)?;
@@ -174,7 +174,7 @@ impl Stream {
         }
         let keeper = match spec.target {
             Target::Display(id) => no_share::Keeper::start(&stream, id, hide),
-            Target::Window(_) => None,
+            Target::Window(_) | Target::Sound(_) => None,
         };
         Ok(Stream {
             stream,

@@ -63,6 +63,9 @@ person's own dashboard, so you can see it run and fix it.
   hand. Read sdk_reference section "bit". `new_widget` with `bit: true` writes a starter with the kit.
 - For what happened at home (Xenon 5.3), the `homeEvents` stream: rings, what the cameras picked out, doors and windows
   opened, newest first, never a picture. Read sdk_reference section "homeEvents".
+- A widget that moves with the music: the `audioSpectrum` stream (Xenon 5.5.1+), 32 `bands` from low to high, `bass`,
+  `mid`, `treble`, `level` in 0..1 and a count of `beats`, of the whole PC or of one app. Say why it is still when `state`
+  is not `playing`. Read sdk_reference section "Spectrum and beat".
 - For a badge with how many notifications wait on the PC (Xenon 5.5.1), the `notificationCount` stream: the
   number only, never who or what. Read sdk_reference section "notificationCount".
 - To read a file or folder on the PC (Xenon 5.5.1), the manifest `files` list with the `files` stream: text only,

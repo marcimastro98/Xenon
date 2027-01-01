@@ -363,14 +363,13 @@
         if (window.CustomWidget) window.CustomWidget.onData('audio', d);
       } catch {}
     });
-    // Real per-app peak meters from the native helper (opt-in in Settings, so this
-    // event simply never arrives when the feature is off). Widget-only: nothing in
-    // the built-in dashboard draws meters, so there is no applyX() here.
-    es.addEventListener('audiolevels', e => {
+    es.addEventListener('audiospectrum', e => {
+      try { window.CustomWidgetSpectrum?.deliver(JSON.parse(e.data)); } catch {}
+    });
+    es.addEventListener('audiolevels', e => {   // from the native helper, only while something wants them
       try {
         const d = JSON.parse(e.data);
-        // `problem` rides the same event so a widget can explain a feed that
-        // never starts (helper too old) instead of just showing dead meters.
+        // `problem`: why it never starts (helper too old), so a widget can say it.
         if (window.CustomWidget) {
           window.CustomWidget.onData('audioLevels', d && d.problem
             ? { peaks: {}, problem: d.problem, minVersion: d.minVersion || '' }

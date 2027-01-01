@@ -22,6 +22,7 @@ mod shots;
 mod frames;
 mod recording;
 mod jobs;
+pub mod listen;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;

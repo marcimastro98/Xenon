@@ -21,6 +21,7 @@
   // handlers are not here: only the page that owns the background frames
   // answers them, or two windows would run them twice.
   const SHAPED_STREAMS = Object.freeze({
+    audiospectrum: (_cw, d) => window.CustomWidgetSpectrum?.deliver(d),
     audiolevels: (cw, d) => cw.onData('audioLevels', d && d.problem
       ? { peaks: {}, problem: d.problem, minVersion: d.minVersion || '' }
       : ((d && d.peaks) || {})),

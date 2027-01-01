@@ -16,6 +16,8 @@ const SDK_API_VERSION = 1;
 // It carries nothing `audio` does not already expose about WHICH apps exist — only
 // how loud each one currently is — so it is no wider a permission, but a widget
 // that takes it should expect to be re-rendered continuously.
+// `audioSpectrum` is bass, mids, highs, 32 slices and the beat of what the PC (or one app) plays, ~30/s
+// while a widget on screen wants it (audio/spectrum-watch.js). Numbers only: never sound, never the mic.
 // `twitchWatch` / `twitchChat` / `youtubeLive` are the watching and broadcasting
 // sides of the two builtin tiles. None of them opens a connection of its own:
 // each is fed by the tile that was already reading it (see publishStream in
@@ -39,7 +41,7 @@ const SDK_API_VERSION = 1;
 // `energy` is what this PC drew, in Wh per hour (72 h) and per day (90 days),
 // from the sensor history (sensor-history/energy.js). Pulled, numbers only.
 // `sonar` is the SteelSeries GG Sonar mixer (audio/sonar-*.js): read only while on, granted and a dashboard is open.
-const SDK_STREAMS = Object.freeze(['status', 'system', 'network', 'diskIo', 'devStorage', 'media', 'audio', 'audioLevels', 'wavelink', 'voicemeeter', 'sonar', 'stocks', 'football', 'news', 'claude', 'codex', 'obs', 'discord', 'discordChannels', 'discordSoundboard', 'discordNotifications', 'streamerbot', 'homeassistant', 'twitchWatch', 'twitchChat', 'youtubeLive', 'youtube', 'tasks', 'notes', 'agenda', 'weather', 'battery', 'processes', 'sensors', 'spotify', 'scriptStates', 'lighting', 'perf', 'gameSessions', 'vitals', 'netPath', 'energy', 'airflow', 'bit', 'homeEvents', 'notificationCount', 'files']);
+const SDK_STREAMS = Object.freeze(['status', 'system', 'network', 'diskIo', 'devStorage', 'media', 'audio', 'audioLevels', 'audioSpectrum', 'wavelink', 'voicemeeter', 'sonar', 'stocks', 'football', 'news', 'claude', 'codex', 'obs', 'discord', 'discordChannels', 'discordSoundboard', 'discordNotifications', 'streamerbot', 'homeassistant', 'twitchWatch', 'twitchChat', 'youtubeLive', 'youtube', 'tasks', 'notes', 'agenda', 'weather', 'battery', 'processes', 'sensors', 'spotify', 'scriptStates', 'lighting', 'perf', 'gameSessions', 'vitals', 'netPath', 'energy', 'airflow', 'bit', 'homeEvents', 'notificationCount', 'files']);
 
 // Action categories a package may request → the deck-action types each grants.
 // Deliberately a small, low-blast-radius subset of the action registry; every

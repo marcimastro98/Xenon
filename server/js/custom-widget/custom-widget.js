@@ -929,8 +929,10 @@
     if (visible) replayTo(entry);
   }
 
+  window.CustomWidgetSpectrum?.use({ frames, api: landedApi, post, hears: (e) => entryOnScreen(e) && grantsFor(e.pkgId).streams.includes('audioSpectrum') });
   function syncVisibility() {
     for (const [, entry] of frames) { postVisibility(entry); window.SdkPerf?.noteScreen(entry, entryOnScreen(entry), Date.now()); }
+    window.CustomWidgetSpectrum?.sync();
     reconcileSdkPlayer();
   }
 
@@ -2042,16 +2044,14 @@
       postShape(entry);  // and the silhouette its content has to stay inside
       // A widget must know where it stands the moment it starts, not at the first
       // transition — one mounted into an inactive tab has never been on screen.
-      // Posted directly rather than through postVisibility: the seed above already
-      // served as this frame's replay, and going through it would repeat it.
+      // Not through postVisibility, which would repeat the seed above.
       entry.visible = entryOnScreen(entry);
       post(entry, { type: 'visibility', visible: entry.visible });
+      window.CustomWidgetSpectrum?.start(entry);
       // Same reasoning for pop-ups: a widget mounting while a toast is already up
       // must start in the right state, not learn about it at the next transition.
       if (!entry.service) post(entry, { type: 'notice', active: noticeActive });
-      // Same again for expand: a widget that reloads (Rescan, asset bump) while
-      // its tile is the expanded one must come back knowing it is fullscreen,
-      // not draw itself as a small tile inside a full-screen box.
+      // Same again for expand: a widget that reloads while expanded is still full screen.
       if (!entry.service) postExpandState(entry, expandedEntry === entry);
     } else if (d.type === 'action') {
       if (entry.ready) onBridgeAction(entry, grant, d);
@@ -2060,6 +2060,8 @@
     } else if (d.type === 'socket' || d.type === 'fileRead') {
       const relay = d.type === 'socket' ? window.CustomWidgetSocketRelay : window.CustomWidgetFileRelay;
       if (entry.ready) relay.relay(entry, grant, d, post, landedApi);
+    } else if (d.type === 'spectrum') {
+      if (entry.ready) window.CustomWidgetSpectrum?.ask(entry, grant, d);
     } else if (d.type === 'spotifyQuery') {
       if (entry.ready) onBridgeSpotifyQuery(entry, grant, d);
     } else if (d.type === 'youtubeQuery') {
@@ -2107,8 +2109,7 @@
       // gated on entry.ready either: a pure HTML/CSS widget never says hello.
       entry.frame.classList.toggle('cw-frame--dark', d.dark === true);
     } else if (d.type === 'blocked') {
-      // Same probe, same reasoning: not gated on entry.ready, because a widget
-      // whose inline script was refused never got to say 'hello'.
+      // Same probe: a widget whose inline script was refused never got to say 'hello'.
       onBridgeBlocked(entry, d);
     } else if (d.type === 'error') {
       // Same probe again: an error before 'hello' is the one worth knowing.
@@ -2129,8 +2130,7 @@
     }
   });
 
-  // SSE relay (main.js): cache lastData for a frame coming back, post to granted, ready frames only,
-  // never to a hidden tab or an off-page frame: a sandboxed widget must not wake off-screen.
+  // SSE relay: cached for a frame coming back, posted only to granted, ready frames on screen.
   function onData(stream, payload) {
     if (stream === 'system') payload = withFanLabels(payload);
     else if (stream === 'agenda') payload = Readers.agenda(payload);

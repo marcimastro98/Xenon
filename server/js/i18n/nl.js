@@ -4634,6 +4634,7 @@ module.exports = {
   cw_stream_media: 'Nu speelt',
   cw_stream_audio: 'Volume en audioapparaten',
   cw_stream_audiolevels: 'Hoe hard elke app speelt',
+  cw_stream_audiospectrum: 'De bassen, hoge tonen en het ritme van wat deze pc afspeelt (nooit je microfoon)',
   cw_act_media: 'Media-afspelen bedienen',
   cw_act_audiodevice: 'Kiezen uit welke luidsprekers je geluid komt',
   cw_act_volume: 'Volume wijzigen',

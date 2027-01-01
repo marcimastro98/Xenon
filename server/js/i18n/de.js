@@ -4574,6 +4574,7 @@ module.exports = {
   cw_stream_media: 'Wiedergabe',
   cw_stream_audio: 'Lautstärke & Audiogeräte',
   cw_stream_audiolevels: 'Wie laut jede App gerade spielt',
+  cw_stream_audiospectrum: 'Bässe, Höhen und Takt dessen, was dieser PC abspielt (nie dein Mikrofon)',
   cw_act_media: 'Medienwiedergabe steuern',
   cw_act_audiodevice: 'Wählen, aus welchen Lautsprechern dein Ton kommt',
   cw_act_volume: 'Lautstärke ändern',

@@ -4638,6 +4638,7 @@ module.exports = {
   cw_stream_media: '正在播放',
   cw_stream_audio: '音量与音频设备',
   cw_stream_audiolevels: '每个应用的播放音量',
+  cw_stream_audiospectrum: '这台电脑正在播放的声音的低音、高音和节拍（绝不使用麦克风）',
   cw_act_media: '控制媒体播放',
   cw_act_audiodevice: '选择声音从哪对音箱输出',
   cw_act_volume: '调整音量',

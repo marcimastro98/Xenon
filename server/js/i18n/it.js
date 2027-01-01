@@ -4644,6 +4644,7 @@ module.exports = {
   cw_stream_media: 'In riproduzione',
   cw_stream_audio: 'Volume e dispositivi audio',
   cw_stream_audiolevels: 'Quanto sta suonando ogni app',
+  cw_stream_audiospectrum: 'Bassi, alti e ritmo di quello che suona questo PC (mai il microfono)',
   cw_act_media: 'Controllare la riproduzione',
   cw_act_audiodevice: 'Scegliere da quali altoparlanti esce il tuo audio',
   cw_act_volume: 'Cambiare il volume',

@@ -4565,6 +4565,7 @@ module.exports = {
   cw_stream_media: 'Lecture en cours',
   cw_stream_audio: 'Volume et périphériques audio',
   cw_stream_audiolevels: 'Le volume auquel joue chaque application',
+  cw_stream_audiospectrum: 'Les basses, les aigus et le rythme de ce que joue ce PC (jamais votre micro)',
   cw_act_media: 'Contrôler la lecture',
   cw_act_audiodevice: 'Choisir par quels haut-parleurs sort votre son',
   cw_act_volume: 'Modifier le volume',

@@ -22,6 +22,7 @@
     media: ['cw_stream_media', 'Now playing'],
     audio: ['cw_stream_audio', 'Volume & audio devices'],
     audioLevels: ['cw_stream_audiolevels', 'How loud each app is playing'],
+    audioSpectrum: ['cw_stream_audiospectrum', 'The bass, highs and beat of what this PC is playing (never your microphone)'],
     battery: ['cw_stream_battery', 'Battery level of your wireless devices'],
     wavelink: ['cw_stream_wavelink', 'Wave Link mixer state'],
     voicemeeter: ['cw_stream_voicemeeter', 'Voicemeeter mixer state'],

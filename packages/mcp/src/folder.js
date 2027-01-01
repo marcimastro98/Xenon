@@ -13,7 +13,7 @@ const MAX_FILES = 40;
 const MAX_FILE_BYTES = 512 * 1024;
 const MAX_TOTAL_BYTES = 3 * 1024 * 1024;
 const MAX_DEPTH = 8;
-const EXTENSIONS = new Set(['.html', '.htm', '.js', '.css', '.json', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.woff', '.woff2', '.txt', '.md']);
+const EXTENSIONS = new Set(['.html', '.htm', '.js', '.css', '.json', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.woff', '.woff2', '.mp3', '.ogg', '.wav', '.txt', '.md']);
 const SEGMENT_RE = /^[A-Za-z0-9._-]+$/;
 const WIDGET_ID_RE = /^[a-z0-9][a-z0-9-]{1,40}$/;
 // Never part of a widget: tooling, version control, dependencies.

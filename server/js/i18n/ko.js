@@ -4638,6 +4638,7 @@ module.exports = {
   cw_stream_media: '지금 재생 중',
   cw_stream_audio: '볼륨 및 오디오 장치',
   cw_stream_audiolevels: '각 앱의 재생 음량',
+  cw_stream_audiospectrum: '이 PC에서 재생 중인 소리의 저음, 고음, 박자 (마이크는 사용하지 않음)',
   cw_act_media: '미디어 재생 제어',
   cw_act_audiodevice: '소리가 나올 스피커를 선택합니다',
   cw_act_volume: '볼륨 변경',

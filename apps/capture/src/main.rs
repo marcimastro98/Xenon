@@ -4,6 +4,7 @@
 //! replay runs, while steps are recorded or while the
 //! folder dialog is open), or when stdin closes (the server went away, a
 //! recording is finished first), so it never outlives what it serves.
+//! `xenon-capture listen` is the spectrum of what the PC plays (listen.rs).
 
 #[cfg_attr(not(windows), allow(dead_code))]
 mod audio;
@@ -17,6 +18,8 @@ mod faststart;
 mod inspect;
 #[cfg(target_os = "linux")]
 mod linux;
+#[cfg(any(windows, target_os = "macos", target_os = "linux"))]
+mod listen;
 #[cfg(target_os = "macos")]
 mod mac;
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -36,6 +39,8 @@ mod region;
 mod ring;
 #[cfg_attr(not(windows), allow(dead_code))]
 mod sketch;
+#[cfg(any(windows, target_os = "macos", target_os = "linux"))]
+mod spectrum;
 #[cfg_attr(not(windows), allow(dead_code))]
 mod speech;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
@@ -100,6 +105,10 @@ mod linux_steps_plan;
 #[allow(dead_code)]
 #[path = "linux/portal_plan.rs"]
 mod linux_portal_plan;
+#[cfg(all(test, not(target_os = "linux")))]
+#[allow(dead_code)]
+#[path = "linux/listen_plan.rs"]
+mod linux_listen_plan;
 #[cfg(windows)]
 mod win;
 mod serve;
@@ -242,9 +251,11 @@ impl Backend {
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("serve") => serve(),
+        #[cfg(any(windows, target_os = "macos", target_os = "linux"))]
+        Some("listen") => listen::listen(),
         Some("--version") => println!("{}", env!("CARGO_PKG_VERSION")),
         _ => {
-            eprintln!("usage: xenon-capture serve");
+            eprintln!("usage: xenon-capture serve|listen");
             std::process::exit(2);
         }
     }

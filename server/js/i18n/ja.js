@@ -4638,6 +4638,7 @@ module.exports = {
   cw_stream_media: '再生中',
   cw_stream_audio: '音量とオーディオデバイス',
   cw_stream_audiolevels: 'アプリごとの再生音量',
+  cw_stream_audiospectrum: 'このPCで再生中の音の低音、高音、リズム（マイクは使いません）',
   cw_act_media: 'メディア再生の操作',
   cw_act_audiodevice: '音の出るスピーカーを選びます',
   cw_act_volume: '音量の変更',

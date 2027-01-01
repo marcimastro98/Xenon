@@ -155,6 +155,50 @@ fn start(
     }
 }
 
+/// Hands over what `kind` plays as it comes, until `stop`; `gone` is set when
+/// the device or the app went away. None when it cannot be opened.
+pub fn tap(
+    kind: Kind,
+    stop: Arc<AtomicBool>,
+    gone: Arc<AtomicBool>,
+    mut heard: impl FnMut(&[i16]) + Send + 'static,
+) -> Option<JoinHandle<()>> {
+    let (tx, packets) = mpsc::channel();
+    let origin = Arc::new(AtomicI64::new(now_ticks()));
+    let (ready_tx, ready) = mpsc::channel();
+    let thread = std::thread::spawn(move || {
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        }
+        let opened = open_client(kind);
+        let _ = ready_tx.send(opened.is_ok());
+        if let Ok((client, capture)) = opened {
+            let source = Source { lane: 0, tx, origin, stop };
+            while !source.stop.load(Ordering::SeqCst) {
+                std::thread::sleep(POLL);
+                if source.drain(&capture, source.origin.load(Ordering::SeqCst)).is_err() {
+                    gone.store(true, Ordering::SeqCst);
+                    break;
+                }
+                for packet in packets.try_iter() {
+                    if let Packet::Sound { samples, .. } = packet {
+                        heard(&samples);
+                    }
+                }
+            }
+            unsafe {
+                let _ = client.Stop();
+            }
+        }
+        unsafe { CoUninitialize() };
+    });
+    if ready.recv().unwrap_or(false) {
+        return Some(thread);
+    }
+    let _ = thread.join();
+    None
+}
+
 impl Source {
     /// Reads packets until the recording stops; after a device error, says
     /// "quiet" instead, so the track stays as long as the video.

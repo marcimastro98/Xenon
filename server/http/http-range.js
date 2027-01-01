@@ -42,9 +42,11 @@ function parseByteRange(header, size) {
   // `bytes=-500` means the LAST 500 bytes, not "from 0 to 500".
   const suffixLength = match[1] === '' ? Number(match[2]) : null;
   const start = suffixLength !== null ? Math.max(0, size - suffixLength) : Number(match[1]);
-  const end = match[2] === '' || suffixLength !== null ? size - 1 : Number(match[2]);
+  // An end past the file means "up to the end" (RFC 9110, 14.1.2): a client that asks in fixed chunks
+  // does it on the last one.
+  const end = match[2] === '' || suffixLength !== null ? size - 1 : Math.min(Number(match[2]), size - 1);
 
-  if (!Number.isFinite(start) || !Number.isFinite(end) || start > end || start < 0 || end >= size) {
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start > end || start < 0) {
     return { invalid: true };
   }
   return { start, end };
@@ -89,4 +91,21 @@ function serveFileRange(req, res, abs, stat, baseHeaders) {
   streamFile(abs, res);
 }
 
-module.exports = { parseByteRange, serveFileRange };
+/** The same answer for a file held in memory. */
+function serveBytesRange(req, res, bytes, baseHeaders) {
+  const parsed = parseByteRange(req.headers?.range, bytes.length);
+  if (parsed?.invalid) {
+    res.writeHead(416, { ...baseHeaders, 'Content-Range': `bytes */${bytes.length}` });
+    res.end();
+    return;
+  }
+  const body = parsed ? bytes.subarray(parsed.start, parsed.end + 1) : bytes;
+  res.writeHead(parsed ? 206 : 200, {
+    ...baseHeaders,
+    ...(parsed && { 'Content-Range': `bytes ${parsed.start}-${parsed.end}/${bytes.length}` }),
+    'Content-Length': String(body.length),
+  });
+  res.end(String(req.method || '').toUpperCase() === 'HEAD' ? undefined : body);
+}
+
+module.exports = { serveBytesRange, parseByteRange, serveFileRange };
