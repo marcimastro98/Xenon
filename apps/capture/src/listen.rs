@@ -34,8 +34,9 @@ const LOOK_EVERY: Duration = Duration::from_secs(2);
 /// After a refusal or a failure, which the next seconds will not change.
 const LOOK_AGAIN: Duration = Duration::from_secs(20);
 const MAX_SOURCES: usize = 4;
-/// Several copies of one app can play at once; more than this is a mistake.
-const MAX_TAPS: usize = 4;
+/// Several copies of one app can play at once; of more than this, the system's
+/// listener names first the ones that play.
+pub const MAX_TAPS: usize = 4;
 const MAX_NAME: usize = 64;
 
 /// The latest sound of one tap, one channel, newest last.
