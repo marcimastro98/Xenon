@@ -129,6 +129,9 @@ const CLASSIFIED = Object.freeze({
   'GET /deck/app-pick': { remote: false },
   // Whether the mic is muted or a stream is live: what a phone's own Deck keys already show.
   'GET /deck/states-now': { remote: true },
+  // Removing Xenon from the PC: only the person at it.
+  'GET /api/uninstall': { remote: false },
+  'POST /api/uninstall': { remote: false },
 });
 
 const SERVER = engineSource();

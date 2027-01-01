@@ -4595,7 +4595,7 @@ const CSRF_MUTATION_PATHS = new Set([
   // A vertical, smaller or GIF copy of a video, and stopping one.
   '/captures/export', '/captures/export-cancel',
   '/api/ai-local/scan', // the hardware scan for local models: it saves what it found in the settings
-  '/startup/auto-open', '/api/starter/browser',   // ask for a browser tab at every sign-in: never from another site
+  '/startup/auto-open', '/api/starter/browser', '/api/uninstall',   // a tab at every sign-in, or Xenon removed: never from another site
 ]);
 
 function isAllowedRequest(req) {

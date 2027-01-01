@@ -131,3 +131,9 @@ test('the bootstrap never deletes its temp folders with Remove-Item -Recurse', (
   assert.ok(!/Remove-Item[^\n]*-Recurse/.test(code), 'Remove-Item -Recurse fails on an 8.3 %TEMP% path');
   assert.match(text, /\[IO\.Directory\]::Delete\(\$Path, \$true\)/);
 });
+
+test('refreshing PATH keeps each entry once, so it never outgrows Windows', () => {
+  const source = readFileSync(new URL('../install.ps1', import.meta.url), 'utf8');
+  const body = source.slice(source.indexOf('function Refresh-Path'), source.indexOf('function Test-IsElevated'));
+  assert.match(body, /Select-Object -Unique/);
+});

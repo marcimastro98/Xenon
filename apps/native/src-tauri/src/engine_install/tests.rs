@@ -162,7 +162,7 @@ mod uninstall_tests {
 
     #[test]
     fn the_goodbye_page_follows_the_windows_language_and_is_https_only() {
-        use super::super::uninstall::bye_page;
+        use super::super::uninstall_bye::bye_page;
         assert_eq!(bye_page(0x10, None), "https://xenon-app.com/it/bye.html?os=win");
         assert_eq!(bye_page(0x04, None), "https://xenon-app.com/zh/bye.html?os=win");
         // German has no site page: English, never a page that does not exist.
@@ -175,7 +175,7 @@ mod uninstall_tests {
 
     #[test]
     fn the_fps_word_is_read_from_the_engine_only_when_it_is_one_of_the_known() {
-        use super::super::uninstall::fps_outcome;
+        use super::super::uninstall_bye::fps_outcome;
         let root = std::env::temp_dir().join(format!("xenon-fps-outcome-{}", std::process::id()));
         let data = root.join("server").join("data");
         std::fs::create_dir_all(&data).unwrap();

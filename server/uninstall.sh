@@ -25,7 +25,7 @@ set -uo pipefail
 SERVER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SERVER_DIR/.." && pwd)"
 DATA_DIR="$SERVER_DIR/data"
-PORT=3030
+PORT="${XENON_PORT:-3030}"
 
 KEEP_DATA=0
 KEEP_FILES=0
@@ -98,27 +98,8 @@ if [ "$REMOVE_ROOT" = 1 ] && [ -e "$ROOT_DIR/.git" ]; then
   ROOT_SKIP='kept: this is a git checkout, not an install'
 fi
 
-# The folder is removed with `rm -rf`, and ROOT_DIR is only "the parent of the
-# directory this script sits in". Copied or symlinked somewhere unexpected (or
-# run from a broken tree), that can be /, the home folder, or something that is
-# not Xenon at all. Refuse unless it is a real directory that is visibly ours:
-# not /, not $HOME, not empty, and holding Xenon's own package.json.
-root_dir_is_removable() { # $1 = dir; echoes the reason and fails when it is not
-  local dir="$1" real home
-  [ -n "$dir" ] || { echo 'the install path is empty'; return 1; }
-  real="$(cd "$dir" 2>/dev/null && pwd -P)" || { echo 'the install path cannot be resolved'; return 1; }
-  [ -n "$real" ] && [ "$real" != '/' ] || { echo 'the install path is the filesystem root'; return 1; }
-  if [ -n "${HOME:-}" ]; then
-    home="$(cd "$HOME" 2>/dev/null && pwd -P)"
-    if [ -n "$home" ] && { [ "$real" = "$home" ] || [ "$real" = "$(dirname "$home")" ]; }; then
-      echo 'the install path is the home folder'; return 1
-    fi
-  fi
-  [ -f "$real/package.json" ] && [ -f "$real/server/server.js" ] \
-    && grep -q '"name"[[:space:]]*:[[:space:]]*"xenon-edge-widget"' "$real/package.json" 2>/dev/null \
-    || { echo "no Xenon package.json in it"; return 1; }
-  return 0
-}
+# shellcheck source=uninstall/root-guard.sh
+. "$ROOT_DIR/server/uninstall/root-guard.sh"
 if [ "$REMOVE_ROOT" = 1 ] && ! ROOT_UNSAFE="$(root_dir_is_removable "$ROOT_DIR")"; then
   REMOVE_ROOT=0
   ROOT_SKIP="kept: refusing to delete it ($ROOT_UNSAFE)"
@@ -170,17 +151,8 @@ EOF
   printf '%s' "$found"
 }
 
-# Linux: the .deb/.rpm package, if the app was installed from one.
-linux_pkg_kind() {
-  if command -v dpkg-query >/dev/null 2>&1 &&
-     dpkg-query -W -f='${Status}' xenon 2>/dev/null | grep -q 'install ok installed'; then
-    printf 'deb'; return 0
-  fi
-  if command -v rpm >/dev/null 2>&1 && rpm -q xenon >/dev/null 2>&1; then
-    printf 'rpm'; return 0
-  fi
-  return 1
-}
+# shellcheck source=uninstall/linux-app.sh
+. "$ROOT_DIR/server/uninstall/linux-app.sh"
 
 # Linux: AppImages, which live wherever the user put them. Only the folders a
 # person actually drops one into, one level deep, so this cannot turn into a
@@ -191,22 +163,6 @@ linux_appimages() {
              "$HOME/Downloads" "$HOME/Desktop" "$HOME/Scaricati" /opt; do
     [ -d "$dir" ] || continue
     find "$dir" -maxdepth 1 -type f -iname 'Xenon*.AppImage' 2>/dev/null
-  done
-}
-
-# Linux: the launcher entries that put the icon in the app menu. The package
-# owns the one in /usr/share and takes it with it; these are the ones written
-# per-user, by AppImage integration or by the app itself, which nothing else
-# would ever remove. Matched on content, so a launcher of the user's own that
-# merely has "xenon" in its filename is left alone.
-linux_desktop_entries() {
-  local dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
-  [ -d "$dir" ] || return 0
-  local entry
-  for entry in "$dir"/*.desktop; do
-    [ -f "$entry" ] || continue
-    grep -qi -e "^Exec=.*[Xx]enon" -e "^Icon=.*[Xx]enon" -e "$APP_ID" "$entry" 2>/dev/null &&
-      printf '%s\n' "$entry"
   done
 }
 
@@ -269,6 +225,12 @@ if [ "$DRY_RUN" != 1 ] && [ "$ASSUME_YES" != 1 ]; then
   fi
 fi
 printf '\n'
+
+# The one step somebody can refuse, a password, comes first: a No leaves Xenon as it was.
+if [ -n "$LINUX_PKG" ] && ! remove_linux_package "$LINUX_PKG"; then
+  printf '\n  %sNothing else was removed.%s\n\n' "$C_WARN" "$C_OFF" >&2
+  exit 1
+fi
 
 # ── 1) Stop everything that is running ───────────────────────────────────────
 step 'Stopping Xenon'
@@ -378,36 +340,19 @@ fi
 # another program, pointing at a Xenon that is no longer there.
 step 'Undoing what Xenon set up in other programs'
 
-# The Claude Code link. Xenon writes hooks and a status line into the user's own
-# Claude Code settings.json — the only configuration of another program Xenon
-# touches. Left behind, every Claude Code session runs a status-line script that
-# no longer exists and posts each hook at a port with nothing listening.
-if [ -f "$SERVER_DIR/claude-link.js" ] && command -v node >/dev/null 2>&1; then
-  if [ "$DRY_RUN" = 1 ]; then
-    info "would remove Xenon's hooks and status line from Claude Code"
-  else
-    CLAUDE_OUT="$(node "$SERVER_DIR/claude-link.js" unlink 2>&1)"
-    case "$CLAUDE_OUT" in
-      unlinked)   ok "removed Xenon's hooks and status line from Claude Code" ;;
-      not-linked) : ;;
-      *)          warn "could not unlink Claude Code: $CLAUDE_OUT" ;;
-    esac
-  fi
-fi
-
-# The OpenAI Codex link: Xenon's hooks in the user's Codex hooks.json. Left
-# behind, each one starts a script that no longer exists on every prompt.
-if [ -f "$SERVER_DIR/codex-link.js" ] && command -v node >/dev/null 2>&1; then
-  if [ "$DRY_RUN" = 1 ]; then
-    info "would remove Xenon's hooks from Codex"
-  else
-    CODEX_OUT="$(node "$SERVER_DIR/codex-link.js" unlink 2>&1)"
-    case "$CODEX_OUT" in
-      unlinked)   ok "removed Xenon's hooks from Codex" ;;
-      not-linked) : ;;
-      *)          warn "could not unlink Codex: $CODEX_OUT" ;;
-    esac
-  fi
+# Xenon's hooks in Claude Code, Codex and Antigravity: the only places it writes into another
+# program's configuration. Left behind, each runs a script that no longer exists. The engine the
+# app installed has its own Node, which is on nobody's PATH.
+NODE_BIN="$(command -v node 2>/dev/null || true)"
+[ -n "$NODE_BIN" ] || { [ -x "$ROOT_DIR/node-runtime/bin/node" ] && NODE_BIN="$ROOT_DIR/node-runtime/bin/node"; }
+if [ "$DRY_RUN" = 1 ]; then
+  info "would remove Xenon's hooks from Claude Code, Codex and Antigravity"
+elif [ -n "$NODE_BIN" ]; then
+  UNLINK_OUT="$("$NODE_BIN" "$SERVER_DIR/uninstall/unlink-integrations.js" 2>&1)" ||
+    warn 'could not remove every hook from the AI tools:'
+  printf '%s\n' "$UNLINK_OUT" | grep -v 'not-linked$' | while IFS= read -r line; do [ -n "$line" ] && info "$line"; done
+else
+  warn "Node.js not found: Xenon's hooks in Claude Code, Codex and Antigravity were left in place"
 fi
 
 if [ "$IS_MAC" = 1 ]; then
@@ -528,31 +473,6 @@ $APP_BUNDLES
 EOF
   fi
 else
-  if [ -n "$LINUX_PKG" ]; then
-    case "$LINUX_PKG" in
-      deb) PKG_CMD='apt-get remove -y xenon' ;;
-      *)   PKG_CMD='rpm -e xenon' ;;
-    esac
-    if [ "$DRY_RUN" = 1 ]; then
-      info "would remove the $LINUX_PKG package: $PKG_CMD"
-    elif [ "$(id -u)" = 0 ]; then
-      sh -c "$PKG_CMD" >/dev/null 2>&1 && ok "removed the $LINUX_PKG package" ||
-        warn "the package manager refused — remove it with: $PKG_CMD"
-    elif command -v sudo >/dev/null 2>&1; then
-      # Removing a system package needs root, and asking for the password here
-      # is honest: the alternative is telling the user the uninstall is done
-      # while the icon is still in their menu.
-      info 'Removing the Xenon package needs administrator rights.'
-      if sudo -n true >/dev/null 2>&1 || [ -t 0 ]; then
-        sudo sh -c "$PKG_CMD" && ok "removed the $LINUX_PKG package" ||
-          warn "the package manager refused — remove it with: sudo $PKG_CMD"
-      else
-        warn "not removed (no terminal to ask for a password) — run: sudo $PKG_CMD"
-      fi
-    else
-      warn "sudo is not installed — remove the package as root with: $PKG_CMD"
-    fi
-  fi
   while IFS= read -r img; do
     [ -n "$img" ] || continue
     rm_path "$img" "$img"

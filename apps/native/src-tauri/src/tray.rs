@@ -30,6 +30,8 @@ pub fn build(app: &App) -> tauri::Result<()> {
     // kind of instruction that gets a report abandoned instead of answered.
     let crash_log = MenuItem::with_id(app, "crash-log", words.crash_log, true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", words.quit, true, None::<&str>)?;
+    #[cfg(not(windows))] // Windows lists Xenon in "Installed apps".
+    let uninstall = MenuItem::with_id(app, "uninstall", words.uninstall, true, None::<&str>)?;
     // Xenon over the screen (screen-menu.js), for a forgotten shortcut; only where the shell draws it.
     let xenon_menu = crate::layers::draws_menu()
         .then(|| MenuItem::with_id(app, "xenon-menu", words.open, true, None::<&str>))
@@ -159,6 +161,8 @@ pub fn build(app: &App) -> tauri::Result<()> {
     menu.append(&sign_in)?;
     menu.append(&PredefinedMenuItem::separator(app)?)?;
     menu.append(&crash_log)?;
+    #[cfg(not(windows))]
+    menu.append(&uninstall)?;
     menu.append(&restart)?;
     menu.append(&quit)?;
     crate::tray_words::keep(menu.clone());
@@ -259,6 +263,8 @@ pub fn build(app: &App) -> tauri::Result<()> {
                     app.restart()
                 }
                 "quit" => app.exit(0),
+                #[cfg(not(windows))]
+                "uninstall" => monitor::ask_uninstall(app),
                 // Asked of the server, which owns whether the menu is open: the
                 // page in the main window (dashboard or driver) is on its origin.
                 "xenon-menu" => {

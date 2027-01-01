@@ -67,7 +67,7 @@
 <link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/mac.html">
 <link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/mac.html">
 <link rel="alternate" hreflang="x-default" href="https://xenon-app.com/mac.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Xenon は Mac で動きますか？","acceptedAnswer":{"@type":"Answer","text":"はい、macOS 11 以降で動きます。1つのユニバーサル .dmg が Apple シリコンと Intel の両方で動きます。ダッシュボード、ウィジェット、各種連携は Windows と同じで、一部のシステム機能は使えません。"}},{"@type":"Question","name":"macOS に Xenon を開けないと表示されるのはなぜですか？","acceptedAnswer":{"@type":"Answer","text":"4.11.13 までのバージョンは公証を受けていなかったため、macOS が確認できませんでした。5.0 から Xenon は Apple の公証を受けています。初回は、インターネットからダウンロードしたアプリを開くかどうかを macOS が確認するだけなので、「開く」をクリックします。それでも macOS が Xenon を確認できないと表示する場合、そのコピーは 5.0 より前のものなので、最新の .dmg をダウンロードしてください。"}},{"@type":"Question","name":"Mac で Xenon に必要な権限は何ですか？","acceptedAnswer":{"@type":"Answer","text":"ダッシュボードはどの権限がなくても動きます。フルディスクアクセスがあると、検索とディスク容量ウィジェットがホームフォルダーとゴミ箱を見られます。アクセシビリティがあると、Deck キーからキーボードショートカットを送れ、手順の記録がクリックしたボタンの名前を書き留められます。画面収録は、スクリーンショット、録画、インスタントリプレイ、AI の画面認識のためのものです。マイクは音声入力と録画に入れる声のため、カメラは録画の Web カメラバブルのためのものです。入力監視があると、手順の記録がクリックを見られ、Xenon が USB ドングル接続のマウスやキーボードのバッテリーを読み取れます。"}},{"@type":"Question","name":"Mac で Xenon をアンインストールするには？","acceptedAnswer":{"@type":"Answer","text":"~/Library/Application Support/Xenon にある UNINSTALL.command をダブルクリックし、求められたら REMOVE と入力します。アプリ、ログイン項目、ローカルサーバー、データ、インストールフォルダーが削除されます。"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Xenon は Mac で動きますか？","acceptedAnswer":{"@type":"Answer","text":"はい、macOS 11 以降で動きます。1つのユニバーサル .dmg が Apple シリコンと Intel の両方で動きます。ダッシュボード、ウィジェット、各種連携は Windows と同じで、一部のシステム機能は使えません。"}},{"@type":"Question","name":"macOS に Xenon を開けないと表示されるのはなぜですか？","acceptedAnswer":{"@type":"Answer","text":"4.11.13 までのバージョンは公証を受けていなかったため、macOS が確認できませんでした。5.0 から Xenon は Apple の公証を受けています。初回は、インターネットからダウンロードしたアプリを開くかどうかを macOS が確認するだけなので、「開く」をクリックします。それでも macOS が Xenon を確認できないと表示する場合、そのコピーは 5.0 より前のものなので、最新の .dmg をダウンロードしてください。"}},{"@type":"Question","name":"Mac で Xenon に必要な権限は何ですか？","acceptedAnswer":{"@type":"Answer","text":"ダッシュボードはどの権限がなくても動きます。フルディスクアクセスがあると、検索とディスク容量ウィジェットがホームフォルダーとゴミ箱を見られます。アクセシビリティがあると、Deck キーからキーボードショートカットを送れ、手順の記録がクリックしたボタンの名前を書き留められます。画面収録は、スクリーンショット、録画、インスタントリプレイ、AI の画面認識のためのものです。マイクは音声入力と録画に入れる声のため、カメラは録画の Web カメラバブルのためのものです。入力監視があると、手順の記録がクリックを見られ、Xenon が USB ドングル接続のマウスやキーボードのバッテリーを読み取れます。"}},{"@type":"Question","name":"Mac で Xenon をアンインストールするには？","acceptedAnswer":{"@type":"Answer","text":"In Xenon, open Settings, then About, and press Uninstall. If Xenon no longer opens, double-click UNINSTALL.command in ~/Library/Application Support/Xenon and type REMOVE when asked."}}]}</script>
 
 <style>
   /* A label, not a button: smaller, squarer and unfilled (brand-tokens.js). */
@@ -290,12 +290,12 @@
 
     <h2 id="remove" data-i18n="mac.h.remove">アンインストール</h2>
     <ol>
-      <li data-i18n-html="mac.rm.1">Finder で <strong>移動</strong>、<strong>フォルダへ移動</strong> を選び、<code>~/Library/Application Support/Xenon</code> と入力します。</li>
-      <li data-i18n-html="mac.rm.2"><code>UNINSTALL.command</code> をダブルクリックします。</li>
-      <li data-i18n-html="mac.rm.3">削除するものをすべて一覧にして待機します。続けるには <code>REMOVE</code> と入力します。</li>
+      <li data-i18n-html="mac.rm.1">Xenon で<strong>設定</strong>の<strong>情報</strong>を開きます。メニューバーのアイコンから<strong>Xenon をアンインストール</strong>を選ぶこともできます。</li>
+      <li data-i18n-html="mac.rm.2"><strong>アンインストール</strong>を押します。</li>
+      <li data-i18n-html="mac.rm.3"><strong>データを残す</strong>か<strong>すべて削除</strong>を選びます。</li>
     </ol>
-    <p data-i18n="mac.rm.p1">アプリケーションフォルダーのアプリ、ログイン項目、ローカルサーバー、データ、インストールフォルダーを削除し、最後に自分のターミナルのウィンドウを閉じます。</p>
-    <p data-i18n-html="mac.rm.p2">設定、レイアウト、メモを残したい場合は、これが起動するスクリプト <code>UNINSTALL.sh</code> を、ターミナルから <code>--keep-data</code> を付けて実行します:</p>
+    <p data-i18n="mac.rm.p1">「アプリケーション」からアプリを削除し、ログイン項目とローカルサーバーも削除します。「すべて削除」を選ぶと、データとインストールフォルダーも削除します。</p>
+    <p data-i18n-html="mac.rm.p2">5.5.1 より前のバージョンの場合や Xenon が開かない場合は、Finder で<strong>移動</strong>の<strong>フォルダへ移動</strong>を選び、<code>~/Library/Application Support/Xenon</code> を入力して <code>UNINSTALL.command</code> をダブルクリックします。確認されたら <code>REMOVE</code> と入力します。データを残すには、ターミナルから <code>--keep-data</code> を付けて実行します:</p>
     <pre><code>cd "$HOME/Library/Application Support/Xenon"
 ./UNINSTALL.sh --keep-data</code></pre>
     <p data-i18n-html="mac.rm.p2b">代わりに <code>--dry-run</code> を付けると、一覧を表示するだけで何も変更しません。</p>
@@ -305,7 +305,7 @@
     <details><summary data-i18n="mac.faq.mac.q">Xenon は Mac で動きますか？</summary><div class="body"><p data-i18n="mac.faq.mac.a">はい、macOS 11 以降で動きます。1つのユニバーサル .dmg が Apple シリコンと Intel の両方で動きます。ダッシュボード、ウィジェット、各種連携は Windows と同じで、一部のシステム機能は使えません。</p></div></details>
     <details><summary data-i18n="mac.faq.open.q">macOS に Xenon を開けないと表示されるのはなぜですか？</summary><div class="body"><p data-i18n="mac.faq.open.a">4.11.13 までのバージョンは公証を受けていなかったため、macOS が確認できませんでした。5.0 から Xenon は Apple の公証を受けています。初回は、インターネットからダウンロードしたアプリを開くかどうかを macOS が確認するだけなので、「開く」をクリックします。それでも macOS が Xenon を確認できないと表示する場合、そのコピーは 5.0 より前のものなので、最新の .dmg をダウンロードしてください。</p></div></details>
     <details><summary data-i18n="mac.faq.perm.q">Mac で Xenon に必要な権限は何ですか？</summary><div class="body"><p data-i18n="mac.faq.perm.a">ダッシュボードはどの権限がなくても動きます。フルディスクアクセスがあると、検索とディスク容量ウィジェットがホームフォルダーとゴミ箱を見られます。アクセシビリティがあると、Deck キーからキーボードショートカットを送れ、手順の記録がクリックしたボタンの名前を書き留められます。画面収録は、スクリーンショット、録画、インスタントリプレイ、AI の画面認識のためのものです。マイクは音声入力と録画に入れる声のため、カメラは録画の Web カメラバブルのためのものです。入力監視があると、手順の記録がクリックを見られ、Xenon が USB ドングル接続のマウスやキーボードのバッテリーを読み取れます。</p></div></details>
-    <details><summary data-i18n="mac.faq.rm.q">Mac で Xenon をアンインストールするには？</summary><div class="body"><p data-i18n="mac.faq.rm.a">~/Library/Application Support/Xenon にある UNINSTALL.command をダブルクリックし、求められたら REMOVE と入力します。アプリ、ログイン項目、ローカルサーバー、データ、インストールフォルダーが削除されます。</p></div></details>
+    <details><summary data-i18n="mac.faq.rm.q">Mac で Xenon をアンインストールするには？</summary><div class="body"><p data-i18n="mac.faq.rm.a">Xenon で設定の情報を開き、「アンインストール」を押します。Xenon が開かない場合は、~/Library/Application Support/Xenon の UNINSTALL.command をダブルクリックし、確認されたら REMOVE と入力してください。</p></div></details>
 
     <div class="card accent">
       <h3 data-i18n="mac.cta.h">Mac 版 Xenon をダウンロード</h3>

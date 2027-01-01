@@ -13,22 +13,19 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+use super::uninstall_bye::{bye_page, fps_outcome};
+use super::uninstall_steps::{chosen, unlink_integrations, unregister};
 use super::uninstall_words::{self as words, Words};
 use super::win_api::{self as api, is_inside};
-use super::windows::{local_app_data, quiet, UNINSTALL_KEY};
+use super::windows::{local_app_data, quiet};
 use crate::BACKEND_TASK;
 
-const APP_TASK: &str = "Xenon App";
 /// enable-sensors.ps1's task and folder name (under Program Files and ProgramData).
 const SENSOR_SERVICE: &str = "Xenon Sensors";
 /// fps-relay.ps1's trace names: its PresentMon ends with the service, the traces
 /// stay until a reboot unless stopped by name.
 const SENSOR_TRACES: [&str; 2] = ["XenonFpsService", "XenonFpsServiceGame"];
-const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
-const APPROVED_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"; // Task Manager's switch
 const APP_DATA_DIR: &str = "com.marcimastro98.xenon";
-/// The words server/performance/fps-outcome.js writes (its STATES), and nothing else.
-const FPS_STATES: [&str; 8] = ["service", "own", "nopm", "signin", "rights", "stopping", "behind", "quiet"];
 
 pub fn run() -> i32 {
     let words = words::for_language(api::ui_language());
@@ -39,10 +36,14 @@ pub fn run() -> i32 {
         say(words, &words.not_ours.replace("{path}", &root.to_string_lossy()), api::MB_ICONINFORMATION);
         return 1;
     }
-    let keep = match api::message(words.title, words.ask, api::MB_YESNOCANCEL | api::MB_ICONQUESTION) {
-        api::IDYES => true,
-        api::IDNO => false,
-        _ => return 0,
+    // The button in Settings already asked; "Installed apps" has not.
+    let keep = match chosen(std::env::args().skip(1)) {
+        Some(keep) => keep,
+        None => match api::message(words.title, words.ask, api::MB_YESNOCANCEL | api::MB_ICONQUESTION) {
+            api::IDYES => true,
+            api::IDNO => false,
+            _ => return 0,
+        },
     };
     let shell = std::env::current_exe().ok();
     unregister();
@@ -50,6 +51,9 @@ pub fn run() -> i32 {
         say(words, &words.task_left.replace("{task}", BACKEND_TASK), api::MB_ICONWARNING);
     }
     stop_processes(engine, shell.as_deref());
+    if let Some(root) = engine {
+        unlink_integrations(root);
+    }
     remove_engine_files_beside_app();
     // Read before the engine's files go: the goodbye page may carry it.
     let fps = engine.and_then(fps_outcome);
@@ -73,31 +77,6 @@ pub fn run() -> i32 {
     0
 }
 
-/// The goodbye page in the Windows language when the site has it (docs/<lang>/bye.html),
-/// in English otherwise, with what the Game performance tile last said about the FPS.
-/// Primary language ids from winnt.h.
-pub(super) fn bye_page(primary: u16, fps: Option<&str>) -> String {
-    let lang = match primary {
-        0x10 => "it/",
-        0x0a => "es/",
-        0x0c => "fr/",
-        0x11 => "ja/",
-        0x12 => "ko/",
-        0x04 => "zh/",
-        _ => "",
-    };
-    let fps = fps.filter(|s| FPS_STATES.contains(s)).map(|s| format!("&fps={s}")).unwrap_or_default();
-    format!("https://xenon-app.com/{lang}bye.html?os=win{fps}")
-}
-
-/// server/data/fps-outcome.json: one word from FPS_STATES, or nothing.
-pub(super) fn fps_outcome(root: &Path) -> Option<&'static str> {
-    let text = std::fs::read_to_string(root.join("server").join("data").join("fps-outcome.json")).ok()?;
-    let value: serde_json::Value = serde_json::from_str(&text).ok()?;
-    let state = value.get("state")?.as_str()?;
-    FPS_STATES.iter().copied().find(|s| *s == state)
-}
-
 fn say(words: &Words, text: &str, icon: u32) {
     api::message(words.title, text, api::MB_OK | icon);
 }
@@ -109,16 +88,6 @@ pub(super) fn is_carried(root: &Path) -> bool {
         .ok()
         .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
         .is_some_and(|v| v.get("engine").and_then(|e| e.as_str()) == Some("carried"))
-}
-
-/// Login tasks, the Run value and the engine's entry. Each may already be
-/// gone, which is the wanted state.
-fn unregister() {
-    for task in [BACKEND_TASK, APP_TASK] {
-        let _ = quiet("schtasks.exe").args(["/Delete", "/TN", task, "/F"]).status();
-    }
-    for key in [RUN_KEY, APPROVED_KEY] { let _ = quiet("reg.exe").args(["delete", key, "/v", "Xenon", "/f"]).status(); }
-    let _ = quiet("reg.exe").args(["delete", UNINSTALL_KEY, "/f"]).status();
 }
 
 /// What only an administrator can remove: the sensor service, an engine task

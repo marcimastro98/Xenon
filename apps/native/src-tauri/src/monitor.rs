@@ -57,6 +57,8 @@ pub use home_motion::listen as listen_to_home_motion;
 pub use notch::notch_at;
 pub use restart::{forget_restart, note_restart, resume_after_restart};
 pub use placement::{move_to_named_monitor, push_display_state, set_fullscreen_pref, set_placement};
+#[cfg(not(windows))]
+pub use reveal::ask_uninstall;
 pub use reveal::{backend_port, come_back, note_startup, open_dashboard, reveal, show_now};
 use screens::PlacementCache;
 #[cfg(not(windows))]

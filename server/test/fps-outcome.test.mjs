@@ -85,7 +85,7 @@ test('the engine wires it, Windows only', () => {
 });
 
 test('the uninstaller and the goodbye page accept the same words', () => {
-  const rust = readFileSync(new URL('../../apps/native/src-tauri/src/engine_install/uninstall.rs', import.meta.url), 'utf8');
+  const rust = readFileSync(new URL('../../apps/native/src-tauri/src/engine_install/uninstall_bye.rs', import.meta.url), 'utf8');
   const bye = readFileSync(new URL('../../docs/bye.js', import.meta.url), 'utf8');
   const list = (src, re) => JSON.parse('[' + src.match(re)[1].replace(/'/g, '"') + ']');
   assert.deepEqual(list(rust, /const FPS_STATES: \[&str; \d+\] = \[([^\]]+)\]/), STATES);

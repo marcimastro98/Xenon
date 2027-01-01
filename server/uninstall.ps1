@@ -38,7 +38,8 @@ param(
   [switch]$Yes,           # skip the REMOVE confirmation prompt (shared packages still ask - see -RemoveShared)
   [switch]$KeepData,      # keep server\data (settings, notes, events, ...) and the folder
   [switch]$KeepFiles,     # keep the install folder itself (still removes external artifacts)
-  [switch]$RemoveShared   # also remove the shared winget packages (Node, Tailscale, ...) without asking
+  [switch]$RemoveShared,  # also remove the shared winget packages (Node, Tailscale, ...) without asking
+  [switch]$KeepShared     # keep them without asking (the button in Settings)
 )
 
 $ErrorActionPreference = 'SilentlyContinue'
@@ -166,6 +167,7 @@ function Remove-RegValue($path, $name, $label) {
 function Ask-YesNo($question, $default = $false, [switch]$SharedPackage) {
   if ($SharedPackage) {
     if ($RemoveShared) { return $true }
+    if ($KeepShared) { return $false }
   } elseif ($Yes -or $RemoveShared) { return $true }
   $suffix = if ($default) { '[Y/n]' } else { '[y/N]' }
   $ans = Read-Host "   $question $suffix"
@@ -186,19 +188,19 @@ if (-not $isAdmin) {
 $removeData   = -not $KeepData
 $removeFolder = (-not $KeepFiles) -and (-not $KeepData)
 
-# A git checkout is somebody's working copy, not an install: it holds their
-# branches, their unpushed commits and whatever they keep next to it. A release
-# download has no .git, so this costs a real user nothing. Same guard as
-# server\uninstall.sh, so the three uninstallers agree on what is safe to delete.
+# A git checkout is somebody's working copy, not an install (same guard as
+# server\uninstall.sh), and a release download has no .git.
 $rootIsCheckout = Test-Path -LiteralPath (Join-Path $root '.git')
 if ($removeFolder -and $rootIsCheckout) { $removeFolder = $false }
+. (Join-Path $PSScriptRoot 'uninstall\root-guard.ps1')
+$rootIsUserFolder = Test-UserFolder $root; if ($rootIsUserFolder) { $removeFolder = $false }
 
 Write-Host ''
 Write-Host '  Xenon - full uninstall' -ForegroundColor White
 Write-Host '  ----------------------' -ForegroundColor White
 Info "Install folder : $root"
 Info ("User data      : " + $(if ($removeData) { 'WILL BE DELETED (server\data)' } else { 'kept (-KeepData)' }))
-Info ("Install folder : " + $(if ($removeFolder) { 'WILL BE DELETED' } elseif ($rootIsCheckout) { 'kept (this is a git checkout, not an install)' } elseif ($KeepFiles) { 'kept (-KeepFiles)' } else { 'kept (-KeepData implies keeping it)' }))
+Info ("Install folder : " + $(if ($removeFolder) { 'WILL BE DELETED' } elseif ($rootIsCheckout) { 'kept (this is a git checkout, not an install)' } elseif ($rootIsUserFolder) { 'kept (it is one of your own folders)' } elseif ($KeepFiles) { 'kept (-KeepFiles)' } else { 'kept (-KeepData implies keeping it)' }))
 Info ("Shared apps    : " + $(if ($RemoveShared) { 'removed without asking (-RemoveShared)' } else { 'asked one by one (only -RemoveShared skips these prompts)' }))
 if ($DryRun) { Warn 'DRY RUN - nothing will actually be removed.' }
 
@@ -413,53 +415,27 @@ Remove-RegItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\XenonE
 # "silently does nothing forever" kind of leftover.
 Step 'Undoing what Xenon set up in other programs'
 
-# Claude Code. Xenon adds hooks and a status line to the user's Claude Code
-# settings.json; left behind, every session runs a status-line script that no
-# longer exists and posts each hook at a port with nothing listening.
-$claudeLink = Join-Path $serverDir 'claude-link.js'
-if (-not (Test-Path -LiteralPath $claudeLink)) {
-  Info 'Claude Code: nothing to undo'
+# Xenon's hooks in Claude Code, Codex and Antigravity. Left behind, each one runs a script that
+# no longer exists, on every prompt, and posts at a port with nothing listening.
+$unlink = Join-Path $serverDir 'uninstall\unlink-integrations.js'
+if (-not (Test-Path -LiteralPath $unlink)) {
+  Info 'AI tools: nothing to undo'
 } elseif ($DryRun) {
-  Info "$tag would remove Xenon's hooks and status line from the Claude Code settings"
+  Info "$tag would remove Xenon's hooks from Claude Code, Codex and Antigravity"
 } else {
   # node.exe may not be on PATH in an elevated shell even when it is installed.
   $nodeExe = (Get-Command node.exe -ErrorAction SilentlyContinue).Source
   if (-not $nodeExe) {
-    foreach ($p in @("$env:ProgramFiles\nodejs\node.exe", "${env:ProgramFiles(x86)}\nodejs\node.exe", "$localAppData\Programs\nodejs\node.exe")) {
+    foreach ($p in @("$root\node-runtime\node.exe", "$env:ProgramFiles\nodejs\node.exe", "${env:ProgramFiles(x86)}\nodejs\node.exe", "$localAppData\Programs\nodejs\node.exe")) {
       if (Test-Path -LiteralPath $p) { $nodeExe = $p; break }
     }
   }
   if (-not $nodeExe) {
-    Warn 'Node.js not found - if you use Claude Code, run "node server\claude-link.js unlink" before deleting the folder'
+    Warn 'Node.js not found - the hooks Xenon added to Claude Code, Codex or Antigravity were left in place'
   } else {
-    $out = & $nodeExe $claudeLink unlink 2>&1
-    if ($LASTEXITCODE -ne 0) { Warn "could not unlink Claude Code ($out)" }
-    elseif ($out -match 'unlinked')  { Ok "removed Xenon's hooks and status line from Claude Code" }
-    else { Info 'Claude Code was not linked' }
-  }
-}
-
-# OpenAI Codex. Same reason: Xenon adds hooks to the user's Codex hooks.json, and
-# left behind each one starts a script that no longer exists on every prompt.
-$codexLink = Join-Path $serverDir 'codex-link.js'
-if (-not (Test-Path -LiteralPath $codexLink)) {
-  Info 'Codex: nothing to undo'
-} elseif ($DryRun) {
-  Info "$tag would remove Xenon's hooks from the Codex hooks.json"
-} else {
-  $nodeExe = (Get-Command node.exe -ErrorAction SilentlyContinue).Source
-  if (-not $nodeExe) {
-    foreach ($p in @("$env:ProgramFiles\nodejs\node.exe", "${env:ProgramFiles(x86)}\nodejs\node.exe", "$localAppData\Programs\nodejs\node.exe")) {
-      if (Test-Path -LiteralPath $p) { $nodeExe = $p; break }
-    }
-  }
-  if (-not $nodeExe) {
-    Warn 'Node.js not found - if you use Codex, run "node server\codex-link.js unlink" before deleting the folder'
-  } else {
-    $out = & $nodeExe $codexLink unlink 2>&1
-    if ($LASTEXITCODE -ne 0) { Warn "could not unlink Codex ($out)" }
-    elseif ($out -match 'unlinked')  { Ok "removed Xenon's hooks from Codex" }
-    else { Info 'Codex was not linked' }
+    $out = & $nodeExe $unlink 2>&1
+    if ($LASTEXITCODE -ne 0) { Warn "could not remove every hook ($($out -join '; '))" }
+    else { foreach ($line in @($out) -notmatch 'not-linked$') { Ok "$line" } }
   }
 }
 

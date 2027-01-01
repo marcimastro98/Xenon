@@ -56,7 +56,7 @@ test('update-apply.sh: manifest entries that escape the install are never candid
 });
 
 test('uninstall.sh: refuses to remove /, $HOME, an empty path or a non-Xenon folder', posix, () => {
-  const fn = bashFunction(read('uninstall.sh'), 'root_dir_is_removable');
+  const fn = bashFunction(read('uninstall/root-guard.sh'), 'root_dir_is_removable');
   const dir = scratch();
   try {
     const home = path.join(dir, 'home', 'me');
@@ -77,6 +77,18 @@ test('uninstall.sh: refuses to remove /, $HOME, an empty path or a non-Xenon fol
       assert.ok(r.stdout.trim().length > 0, 'says why');
     }
     assert.equal(check(xenon).status, 0, 'a real Xenon install is removable');
+    // Unpacked loose into Downloads, the folder holds everything else that was downloaded.
+    const downloads = path.join(home, 'Downloads');
+    fs.cpSync(xenon, downloads, { recursive: true });
+    assert.notEqual(check(downloads).status, 0, 'never a folder a person keeps things in');
+    fs.cpSync(xenon, path.join(downloads, 'Xenon'), { recursive: true });
+    assert.equal(check(path.join(downloads, 'Xenon')).status, 0, 'its own folder inside it is fine');
+    // Downloads moved to another disk and linked back: the script is handed where it really is.
+    const elsewhere = path.join(dir, 'disk', 'stuff');
+    fs.cpSync(xenon, elsewhere, { recursive: true });
+    fs.rmSync(downloads, { recursive: true });
+    fs.symlinkSync(elsewhere, downloads);
+    assert.notEqual(check(elsewhere).status, 0);
     // Through a symlink to / it is still /.
     fs.symlinkSync('/', path.join(dir, 'rootlink'));
     assert.notEqual(check(path.join(dir, 'rootlink')).status, 0);

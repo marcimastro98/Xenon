@@ -166,6 +166,21 @@ pub fn show_now(app: &AppHandle) {
     let _ = window.set_focus();
 }
 
+/// The tray's "Uninstall Xenon": the dashboard comes forward and asks what to keep
+/// (js/uninstall/uninstall.js). The "widgets only" driver becomes the dashboard first,
+/// told on its address since its page is not there yet to be asked.
+#[cfg(not(windows))]
+pub fn ask_uninstall(app: &AppHandle) {
+    let Some(window) = app.get_webview_window("main") else { return };
+    if DRIVER.load(Ordering::SeqCst) {
+        crate::layers::keep_focus_here(app);
+        load_dashboard(&window, "&uninstall=1");
+        return;
+    }
+    show_now(app);
+    let _ = window.eval("window.XenonUninstall&&window.XenonUninstall.open()");
+}
+
 /// The window is out, minimized or behind others, and its middle is on a screen: a
 /// window left where no screen is any more has to be placed again.
 fn open_on_a_screen(window: &WebviewWindow) -> bool {

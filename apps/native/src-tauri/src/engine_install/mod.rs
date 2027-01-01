@@ -33,6 +33,10 @@ mod posix;
 #[cfg(windows)]
 mod uninstall;
 #[cfg(windows)]
+mod uninstall_bye;
+#[cfg(windows)]
+mod uninstall_steps;
+#[cfg(windows)]
 mod uninstall_words;
 #[cfg(windows)]
 mod win_api;

@@ -807,6 +807,8 @@
         "server/install.sh",
         "server/uninstall.ps1",
         "server/uninstall.sh",
+        "server/uninstall/**",
+        "server/js/uninstall/**",
         "server/install-native.ps1",
         "server/start.bat",
         "server/start-hidden.vbs",

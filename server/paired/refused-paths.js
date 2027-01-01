@@ -249,6 +249,8 @@ const REMOTE_ADMIN = new Set([
   '/api/community/trial/forget',
   // Widens where Claude Code may start work on this PC: the person at the PC decides.
   '/api/claude/folder',
+  // Removing Xenon from the PC (uninstall/routes.js), and asking whether it can be.
+  '/api/uninstall',
 ]);
 
 module.exports = { REMOTE_DENY, REMOTE_DENY_PREFIXES, REMOTE_ADMIN };

@@ -28,6 +28,13 @@ pub(super) fn quiet(exe: &str) -> Command {
     cmd
 }
 
+/// A program by its full path, with no console window.
+pub(super) fn quiet_at(exe: &Path) -> Command {
+    let mut cmd = Command::new(exe);
+    cmd.creation_flags(CREATE_NO_WINDOW);
+    cmd
+}
+
 /// The engine root the registered task points at, from its own XML (never
 /// the localised listing): `<Arguments>"…\server\start-hidden.vbs"</Arguments>`.
 pub fn registered_root() -> Option<PathBuf> {

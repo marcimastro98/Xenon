@@ -37,3 +37,15 @@ fn only_the_edge_swipe_block_xenon_writes_is_removed_on_uninstall() {
     assert!(!blocks_edge_swipe(&query("0x1")), "turned on by someone else");
     assert!(!blocks_edge_swipe(""), "no value");
 }
+
+#[test]
+fn the_dashboards_answer_is_taken_only_when_it_is_one_answer() {
+    use super::super::uninstall_steps::chosen;
+    let args = |list: &[&str]| chosen(list.iter().map(|a| a.to_string()));
+    assert_eq!(args(&["--uninstall", "--keep-data"]), Some(true));
+    assert_eq!(args(&["--uninstall", "--delete-data"]), Some(false));
+    // "Installed apps" passes nothing, and a doubled or unknown flag is no answer: the window asks.
+    assert_eq!(args(&["--uninstall"]), None);
+    assert_eq!(args(&["--uninstall", "--keep-data", "--delete-data"]), None);
+    assert_eq!(args(&["--uninstall", "--yes"]), None);
+}

@@ -311,7 +311,7 @@ Just open **`http://127.0.0.1:3030/`**.
 
 > **Nothing.** The engine starts automatically when you log in and the native app reopens itself on its display: the dashboard is live before you even settle in. (Using iCUE instead? It remembers your layout too.)
 
-To remove Xenon on Windows, open **Settings → Apps → Installed apps**, find **Xenon** and press **Uninstall**, the same as any other program. The entry is registered by the installer from 4.11.8 on; on an older install, and on macOS and Linux, use the uninstaller in the folder instead: double-click **`UNINSTALL.bat`** on Windows or **`UNINSTALL.command`** on macOS, and run `./UNINSTALL.sh` on Linux. All three ask once, then take the whole thing with them: the app, the startup entry, the local server, your data and the install folder. Add `--keep-data` (`-KeepData` on Windows) to keep your settings, layouts and notes, or `--dry-run` to see what would go without changing anything.
+To remove Xenon, open **Settings → About** in Xenon and press **Uninstall**, then choose whether to keep your data or delete everything (Windows, macOS and Linux; on macOS and Linux the same choice is in the tray icon's menu). It removes the app, the startup entry, the local server and the hooks it added to Claude Code, Codex and Antigravity. On Windows, **Settings → Apps → Installed apps** does the same. If Xenon no longer opens, or on a version older than 5.5.1, use the uninstaller in the folder: **`UNINSTALL.bat`** on Windows, **`UNINSTALL.command`** on macOS, `./UNINSTALL.sh` on Linux. Add `--keep-data` (`-KeepData` on Windows) to keep your settings, layouts and notes, or `--dry-run` to see what would go without changing anything.
 
 ### Updating
 

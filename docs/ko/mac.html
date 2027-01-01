@@ -67,7 +67,7 @@
 <link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/mac.html">
 <link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/mac.html">
 <link rel="alternate" hreflang="x-default" href="https://xenon-app.com/mac.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Mac에서 Xenon을 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네, macOS 11 이상에서 쓸 수 있습니다. 유니버설 .dmg 하나가 Apple 실리콘과 Intel에서 모두 실행됩니다. 대시보드, 위젯, 연동은 Windows와 같고, 일부 시스템 기능은 쓸 수 없습니다."}},{"@type":"Question","name":"macOS가 Xenon을 열 수 없다고 하는 이유는 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"4.11.13까지의 버전은 공증을 받지 않아 macOS가 확인할 수 없었습니다. 5.0부터 Xenon은 Apple의 공증을 받았습니다. 처음 열 때 macOS는 인터넷에서 다운로드한 앱을 열지 여부만 묻고, 열기를 클릭하면 됩니다. 그래도 macOS가 Xenon을 확인할 수 없다고 하면 그 사본은 5.0보다 오래된 버전이므로 최신 .dmg를 다운로드하세요."}},{"@type":"Question","name":"Mac에서 Xenon에 필요한 권한은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"대시보드는 권한 없이도 실행됩니다. 전체 디스크 접근 권한이 있으면 검색과 디스크 위젯이 홈 폴더와 휴지통을 볼 수 있습니다. 손쉬운 사용 권한이 있으면 Deck 키가 키보드 단축키를 보낼 수 있고, 단계 기록이 클릭한 버튼의 이름을 적을 수 있습니다. 화면 기록은 스크린샷, 녹화, 인스턴트 리플레이, AI의 화면 인식에 쓰입니다. 마이크는 음성 입력과 녹화 속 목소리에, 카메라는 녹화의 웹캠 창에 쓰입니다. 입력 모니터링이 있으면 단계 기록이 클릭을 볼 수 있고, Xenon이 USB 동글에 연결된 마우스와 키보드의 배터리를 읽을 수 있습니다."}},{"@type":"Question","name":"Mac에서 Xenon을 제거하려면 어떻게 하나요?","acceptedAnswer":{"@type":"Answer","text":"~/Library/Application Support/Xenon에 있는 UNINSTALL.command를 더블 클릭하고, 확인을 요청하면 REMOVE를 입력하세요. 앱, 로그인 항목, 로컬 서버, 데이터, 설치 폴더를 제거합니다."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Mac에서 Xenon을 쓸 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네, macOS 11 이상에서 쓸 수 있습니다. 유니버설 .dmg 하나가 Apple 실리콘과 Intel에서 모두 실행됩니다. 대시보드, 위젯, 연동은 Windows와 같고, 일부 시스템 기능은 쓸 수 없습니다."}},{"@type":"Question","name":"macOS가 Xenon을 열 수 없다고 하는 이유는 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"4.11.13까지의 버전은 공증을 받지 않아 macOS가 확인할 수 없었습니다. 5.0부터 Xenon은 Apple의 공증을 받았습니다. 처음 열 때 macOS는 인터넷에서 다운로드한 앱을 열지 여부만 묻고, 열기를 클릭하면 됩니다. 그래도 macOS가 Xenon을 확인할 수 없다고 하면 그 사본은 5.0보다 오래된 버전이므로 최신 .dmg를 다운로드하세요."}},{"@type":"Question","name":"Mac에서 Xenon에 필요한 권한은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"대시보드는 권한 없이도 실행됩니다. 전체 디스크 접근 권한이 있으면 검색과 디스크 위젯이 홈 폴더와 휴지통을 볼 수 있습니다. 손쉬운 사용 권한이 있으면 Deck 키가 키보드 단축키를 보낼 수 있고, 단계 기록이 클릭한 버튼의 이름을 적을 수 있습니다. 화면 기록은 스크린샷, 녹화, 인스턴트 리플레이, AI의 화면 인식에 쓰입니다. 마이크는 음성 입력과 녹화 속 목소리에, 카메라는 녹화의 웹캠 창에 쓰입니다. 입력 모니터링이 있으면 단계 기록이 클릭을 볼 수 있고, Xenon이 USB 동글에 연결된 마우스와 키보드의 배터리를 읽을 수 있습니다."}},{"@type":"Question","name":"Mac에서 Xenon을 제거하려면 어떻게 하나요?","acceptedAnswer":{"@type":"Answer","text":"In Xenon, open Settings, then About, and press Uninstall. If Xenon no longer opens, double-click UNINSTALL.command in ~/Library/Application Support/Xenon and type REMOVE when asked."}}]}</script>
 
 <style>
   /* A label, not a button: smaller, squarer and unfilled (brand-tokens.js). */
@@ -290,12 +290,12 @@
 
     <h2 id="remove" data-i18n="mac.h.remove">제거</h2>
     <ol>
-      <li data-i18n-html="mac.rm.1">Finder에서 <strong>이동</strong>, <strong>폴더로 이동</strong>을 차례로 선택하고 <code>~/Library/Application Support/Xenon</code>을 입력하세요.</li>
-      <li data-i18n-html="mac.rm.2"><code>UNINSTALL.command</code>를 더블 클릭하세요.</li>
-      <li data-i18n-html="mac.rm.3">제거할 항목을 모두 보여 주고 기다립니다. 계속하려면 <code>REMOVE</code>를 입력하세요.</li>
+      <li data-i18n-html="mac.rm.1">Xenon에서 <strong>설정</strong>을 연 다음 <strong>정보</strong>를 여세요. 메뉴 막대 아이콘에서 <strong>Xenon 제거</strong>를 골라도 됩니다.</li>
+      <li data-i18n-html="mac.rm.2"><strong>제거</strong>를 누릅니다.</li>
+      <li data-i18n-html="mac.rm.3"><strong>데이터 남기기</strong> 또는 <strong>모두 삭제</strong>를 고릅니다.</li>
     </ol>
-    <p data-i18n="mac.rm.p1">응용 프로그램의 앱, 로그인 항목, 로컬 서버, 데이터, 설치 폴더를 제거한 뒤 자신의 터미널 창을 닫습니다.</p>
-    <p data-i18n-html="mac.rm.p2">설정, 레이아웃, 메모를 남기려면 이 명령이 실행하는 스크립트인 <code>UNINSTALL.sh</code>를 터미널에서 <code>--keep-data</code>를 붙여 실행하세요.</p>
+    <p data-i18n="mac.rm.p1">응용 프로그램에서 앱을 지우고 로그인 항목과 로컬 서버도 없앱니다. 모두 삭제를 고르면 데이터와 설치 폴더도 함께 지워집니다.</p>
+    <p data-i18n-html="mac.rm.p2">5.5.1보다 이전 버전이거나 Xenon이 더 이상 열리지 않으면: Finder에서 <strong>이동</strong>, <strong>폴더로 이동</strong>을 고르고 <code>~/Library/Application Support/Xenon</code>를 입력한 뒤 <code>UNINSTALL.command</code>를 더블클릭하세요. 물어보면 <code>REMOVE</code>를 입력합니다. 데이터를 남기려면 터미널에서 <code>--keep-data</code>를 붙여 실행하세요:</p>
     <pre><code>cd "$HOME/Library/Application Support/Xenon"
 ./UNINSTALL.sh --keep-data</code></pre>
     <p data-i18n-html="mac.rm.p2b">대신 <code>--dry-run</code>을 붙이면 목록만 보여 주고 아무것도 바꾸지 않습니다.</p>
@@ -305,7 +305,7 @@
     <details><summary data-i18n="mac.faq.mac.q">Mac에서 Xenon을 쓸 수 있나요?</summary><div class="body"><p data-i18n="mac.faq.mac.a">네, macOS 11 이상에서 쓸 수 있습니다. 유니버설 .dmg 하나가 Apple 실리콘과 Intel에서 모두 실행됩니다. 대시보드, 위젯, 연동은 Windows와 같고, 일부 시스템 기능은 쓸 수 없습니다.</p></div></details>
     <details><summary data-i18n="mac.faq.open.q">macOS가 Xenon을 열 수 없다고 하는 이유는 무엇인가요?</summary><div class="body"><p data-i18n="mac.faq.open.a">4.11.13까지의 버전은 공증을 받지 않아 macOS가 확인할 수 없었습니다. 5.0부터 Xenon은 Apple의 공증을 받았습니다. 처음 열 때 macOS는 인터넷에서 다운로드한 앱을 열지 여부만 묻고, 열기를 클릭하면 됩니다. 그래도 macOS가 Xenon을 확인할 수 없다고 하면 그 사본은 5.0보다 오래된 버전이므로 최신 .dmg를 다운로드하세요.</p></div></details>
     <details><summary data-i18n="mac.faq.perm.q">Mac에서 Xenon에 필요한 권한은 무엇인가요?</summary><div class="body"><p data-i18n="mac.faq.perm.a">대시보드는 권한 없이도 실행됩니다. 전체 디스크 접근 권한이 있으면 검색과 디스크 위젯이 홈 폴더와 휴지통을 볼 수 있습니다. 손쉬운 사용 권한이 있으면 Deck 키가 키보드 단축키를 보낼 수 있고, 단계 기록이 클릭한 버튼의 이름을 적을 수 있습니다. 화면 기록은 스크린샷, 녹화, 인스턴트 리플레이, AI의 화면 인식에 쓰입니다. 마이크는 음성 입력과 녹화 속 목소리에, 카메라는 녹화의 웹캠 창에 쓰입니다. 입력 모니터링이 있으면 단계 기록이 클릭을 볼 수 있고, Xenon이 USB 동글에 연결된 마우스와 키보드의 배터리를 읽을 수 있습니다.</p></div></details>
-    <details><summary data-i18n="mac.faq.rm.q">Mac에서 Xenon을 제거하려면 어떻게 하나요?</summary><div class="body"><p data-i18n="mac.faq.rm.a">~/Library/Application Support/Xenon에 있는 UNINSTALL.command를 더블 클릭하고, 확인을 요청하면 REMOVE를 입력하세요. 앱, 로그인 항목, 로컬 서버, 데이터, 설치 폴더를 제거합니다.</p></div></details>
+    <details><summary data-i18n="mac.faq.rm.q">Mac에서 Xenon을 제거하려면 어떻게 하나요?</summary><div class="body"><p data-i18n="mac.faq.rm.a">Xenon에서 설정의 정보를 열고 제거를 누르세요. Xenon이 더 이상 열리지 않으면 ~/Library/Application Support/Xenon의 UNINSTALL.command를 더블클릭하고 물어보면 REMOVE를 입력하세요.</p></div></details>
 
     <div class="card accent">
       <h3 data-i18n="mac.cta.h">Mac용 Xenon 다운로드</h3>

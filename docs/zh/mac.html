@@ -67,7 +67,7 @@
 <link rel="alternate" hreflang="ko" href="https://xenon-app.com/ko/mac.html">
 <link rel="alternate" hreflang="zh" href="https://xenon-app.com/zh/mac.html">
 <link rel="alternate" hreflang="x-default" href="https://xenon-app.com/mac.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Xenon 能在 Mac 上运行吗？","acceptedAnswer":{"@type":"Answer","text":"能，需要 macOS 11 或更高版本。一个通用 .dmg 可以在 Apple 芯片和 Intel 上运行。仪表盘、小组件和各项集成与 Windows 上相同；少数系统功能不可用。"}},{"@type":"Question","name":"为什么 macOS 提示无法打开 Xenon？","acceptedAnswer":{"@type":"Answer","text":"4.11.13 及更早的版本没有经过公证，所以 macOS 无法检查它们。从 5.0 起，Xenon 经过了 Apple 公证：第一次打开时，macOS 只会询问是否打开从互联网下载的应用，点击“打开”即可。如果 macOS 仍提示无法检查 Xenon，说明这份副本早于 5.0，请下载最新的 .dmg。"}},{"@type":"Question","name":"Xenon 在 Mac 上需要哪些权限？","acceptedAnswer":{"@type":"Answer","text":"仪表盘不需要任何权限就能运行。完全磁盘访问权限让搜索和磁盘空间小组件能看到你的用户文件夹和废纸篓。辅助功能让 Deck 按键能发送键盘快捷键，也让步骤录制能写出你点击的按钮名称。屏幕录制用于截图、录屏、即时回放和 AI 查看屏幕。麦克风用于语音输入和录屏中你的声音，摄像头用于录屏中的摄像头气泡。输入监控让步骤录制能看到你的点击，也让 Xenon 能读取通过 USB 接收器连接的鼠标和键盘的电量。"}},{"@type":"Question","name":"如何在 Mac 上卸载 Xenon？","acceptedAnswer":{"@type":"Answer","text":"双击 ~/Library/Application Support/Xenon 中的 UNINSTALL.command，并在提示时输入 REMOVE。它会移除应用、登录项、本地服务器、你的数据和安装文件夹。"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Xenon 能在 Mac 上运行吗？","acceptedAnswer":{"@type":"Answer","text":"能，需要 macOS 11 或更高版本。一个通用 .dmg 可以在 Apple 芯片和 Intel 上运行。仪表盘、小组件和各项集成与 Windows 上相同；少数系统功能不可用。"}},{"@type":"Question","name":"为什么 macOS 提示无法打开 Xenon？","acceptedAnswer":{"@type":"Answer","text":"4.11.13 及更早的版本没有经过公证，所以 macOS 无法检查它们。从 5.0 起，Xenon 经过了 Apple 公证：第一次打开时，macOS 只会询问是否打开从互联网下载的应用，点击“打开”即可。如果 macOS 仍提示无法检查 Xenon，说明这份副本早于 5.0，请下载最新的 .dmg。"}},{"@type":"Question","name":"Xenon 在 Mac 上需要哪些权限？","acceptedAnswer":{"@type":"Answer","text":"仪表盘不需要任何权限就能运行。完全磁盘访问权限让搜索和磁盘空间小组件能看到你的用户文件夹和废纸篓。辅助功能让 Deck 按键能发送键盘快捷键，也让步骤录制能写出你点击的按钮名称。屏幕录制用于截图、录屏、即时回放和 AI 查看屏幕。麦克风用于语音输入和录屏中你的声音，摄像头用于录屏中的摄像头气泡。输入监控让步骤录制能看到你的点击，也让 Xenon 能读取通过 USB 接收器连接的鼠标和键盘的电量。"}},{"@type":"Question","name":"如何在 Mac 上卸载 Xenon？","acceptedAnswer":{"@type":"Answer","text":"In Xenon, open Settings, then About, and press Uninstall. If Xenon no longer opens, double-click UNINSTALL.command in ~/Library/Application Support/Xenon and type REMOVE when asked."}}]}</script>
 
 <style>
   /* A label, not a button: smaller, squarer and unfilled (brand-tokens.js). */
@@ -290,12 +290,12 @@
 
     <h2 id="remove" data-i18n="mac.h.remove">卸载</h2>
     <ol>
-      <li data-i18n-html="mac.rm.1">在访达中选择<strong>前往</strong> &gt; <strong>前往文件夹</strong>，然后输入 <code>~/Library/Application Support/Xenon</code>。</li>
-      <li data-i18n-html="mac.rm.2">双击 <code>UNINSTALL.command</code>。</li>
-      <li data-i18n-html="mac.rm.3">它会列出将要移除的所有内容，然后等待。输入 <code>REMOVE</code> 继续。</li>
+      <li data-i18n-html="mac.rm.1">在 Xenon 中打开<strong>设置</strong>，再打开<strong>关于</strong>。也可以在菜单栏图标中选择<strong>卸载 Xenon</strong>。</li>
+      <li data-i18n-html="mac.rm.2">点击<strong>卸载</strong>。</li>
+      <li data-i18n-html="mac.rm.3">选择<strong>保留我的数据</strong>或<strong>全部删除</strong>。</li>
     </ol>
-    <p data-i18n="mac.rm.p1">它会移除“应用程序”中的应用、登录项、本地服务器、你的数据和安装文件夹，然后关闭自己的终端窗口。</p>
-    <p data-i18n-html="mac.rm.p2">如果想保留设置、布局和笔记，请在终端中运行它所启动的脚本 <code>UNINSTALL.sh</code>，并加上 <code>--keep-data</code>：</p>
+    <p data-i18n="mac.rm.p1">它会从“应用程序”中移除应用，并删除登录项和本地服务器。选择“全部删除”时，你的数据和安装文件夹也会一并删除。</p>
+    <p data-i18n-html="mac.rm.p2">如果版本早于 5.5.1，或 Xenon 打不开了：在访达中选择<strong>前往</strong>、<strong>前往文件夹</strong>，输入 <code>~/Library/Application Support/Xenon</code>，然后双击 <code>UNINSTALL.command</code>。出现提示时输入 <code>REMOVE</code>。要保留数据，请在终端中加上 <code>--keep-data</code> 运行：</p>
     <pre><code>cd "$HOME/Library/Application Support/Xenon"
 ./UNINSTALL.sh --keep-data</code></pre>
     <p data-i18n-html="mac.rm.p2b">如果改加 <code>--dry-run</code>，它只显示列表，不做任何改动。</p>
@@ -305,7 +305,7 @@
     <details><summary data-i18n="mac.faq.mac.q">Xenon 能在 Mac 上运行吗？</summary><div class="body"><p data-i18n="mac.faq.mac.a">能，需要 macOS 11 或更高版本。一个通用 .dmg 可以在 Apple 芯片和 Intel 上运行。仪表盘、小组件和各项集成与 Windows 上相同；少数系统功能不可用。</p></div></details>
     <details><summary data-i18n="mac.faq.open.q">为什么 macOS 提示无法打开 Xenon？</summary><div class="body"><p data-i18n="mac.faq.open.a">4.11.13 及更早的版本没有经过公证，所以 macOS 无法检查它们。从 5.0 起，Xenon 经过了 Apple 公证：第一次打开时，macOS 只会询问是否打开从互联网下载的应用，点击“打开”即可。如果 macOS 仍提示无法检查 Xenon，说明这份副本早于 5.0，请下载最新的 .dmg。</p></div></details>
     <details><summary data-i18n="mac.faq.perm.q">Xenon 在 Mac 上需要哪些权限？</summary><div class="body"><p data-i18n="mac.faq.perm.a">仪表盘不需要任何权限就能运行。完全磁盘访问权限让搜索和磁盘空间小组件能看到你的用户文件夹和废纸篓。辅助功能让 Deck 按键能发送键盘快捷键，也让步骤录制能写出你点击的按钮名称。屏幕录制用于截图、录屏、即时回放和 AI 查看屏幕。麦克风用于语音输入和录屏中你的声音，摄像头用于录屏中的摄像头气泡。输入监控让步骤录制能看到你的点击，也让 Xenon 能读取通过 USB 接收器连接的鼠标和键盘的电量。</p></div></details>
-    <details><summary data-i18n="mac.faq.rm.q">如何在 Mac 上卸载 Xenon？</summary><div class="body"><p data-i18n="mac.faq.rm.a">双击 ~/Library/Application Support/Xenon 中的 UNINSTALL.command，并在提示时输入 REMOVE。它会移除应用、登录项、本地服务器、你的数据和安装文件夹。</p></div></details>
+    <details><summary data-i18n="mac.faq.rm.q">如何在 Mac 上卸载 Xenon？</summary><div class="body"><p data-i18n="mac.faq.rm.a">在 Xenon 中打开设置中的关于，点击卸载。如果 Xenon 打不开了，双击 ~/Library/Application Support/Xenon 中的 UNINSTALL.command，并按提示输入 REMOVE。</p></div></details>
 
     <div class="card accent">
       <h3 data-i18n="mac.cta.h">下载 Mac 版 Xenon</h3>

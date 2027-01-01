@@ -322,7 +322,7 @@ function Show-Banner {
 function Refresh-Path {
   $machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
   $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
-  $env:Path = @($machinePath, $userPath, $env:Path) -join ';'
+  $env:Path = ((@($machinePath, $userPath, $env:Path) -join ';') -split ';' | Where-Object { $_ } | Select-Object -Unique) -join ';'   # once each, or it passes 32767
 }
 
 function Test-IsElevated {

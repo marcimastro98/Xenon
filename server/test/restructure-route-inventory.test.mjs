@@ -78,6 +78,8 @@ const NAMED = [
   ['POST', '/remote/tailscale/login', 'no: REMOTE_DENY', ''],
   ['POST', '/backup/import', 'no: REMOTE_DENY', ''],
   ['POST', '/api/ffmpeg/install', 'no: REMOTE_ADMIN', 'CSRF_MUTATION_PATHS'],
+  ['GET', '/api/uninstall', 'no: REMOTE_ADMIN', 'CSRF_MUTATION_PATHS'],
+  ['POST', '/api/uninstall', 'no: REMOTE_ADMIN', 'CSRF_MUTATION_PATHS'],
   ['GET', '/api/ffmpeg/status', 'yes', ''],
   ['POST', '/api/devclean/compact', 'no: REMOTE_ADMIN', 'CSRF_MUTATION_PATHS'],
   ['POST', '/api/features/devclean/unlock', 'no: REMOTE_ADMIN', 'CSRF_MUTATION_PATHS'],
