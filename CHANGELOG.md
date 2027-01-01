@@ -171,6 +171,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Developer cleanup fits a small tile before it is unlocked.** The space it found on your PC was at the top, out of reach even by scrolling. It also no longer offers the free week, which does not open it.
 - **A game or a widget with your Bit in it shows your real Bit.** With its colors and what it wears: before, Bit could only draw a look-alike.
 - **A security fix in the library Xenon uses for live connections.** The `ws` library had four flaws that let specially made data fill the memory or stop the program (GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w, GHSA-25qv-j4h4-x525). Xenon now ships version 8.23.4, which fixes them all.
+- **Linux: a fix in the library the app uses to talk to the desktop.** The `zbus` library could stop answering (RUSTSEC-2026-0752). Xenon now ships version 5.19.3, which fixes it.
 
 ### Fixed
 
