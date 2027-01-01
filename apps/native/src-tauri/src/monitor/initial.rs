@@ -130,14 +130,36 @@ pub(super) fn place_windowed_on(window: &WebviewWindow, monitor: &Monitor, focus
     crate::title_bar::set(window, true);
     super::taskbar::chosen_button(window);
     let _ = window.set_size(windowed_size_for(monitor));
-    // Sit on the target monitor, then centre within it.
-    let rect = monitor_rect(monitor);
-    let _ = window.set_position(point(rect.x, rect.y));
-    let _ = window.center();
+    centre_on(window, monitor);
     crate::show_desktop::set_excluded_from_peek(window, false);
     if focus {
         let _ = window.set_focus();
     }
+}
+
+/// Sit on the target monitor, then centre within it.
+#[cfg(not(target_os = "linux"))]
+fn centre_on(window: &WebviewWindow, monitor: &Monitor) {
+    let rect = monitor_rect(monitor);
+    let _ = window.set_position(point(rect.x, rect.y));
+    let _ = window.center();
+}
+
+/// Not `center()` here: it reads the size the window last reported, and on X11 that is not
+/// yet the one just asked for, so on XFCE the window jumped half off the screen.
+#[cfg(target_os = "linux")]
+fn centre_on(window: &WebviewWindow, monitor: &Monitor) {
+    let area = monitor.work_area();
+    let size = windowed_size_for(monitor).to_physical::<u32>(monitor.scale_factor());
+    let (x, y) = centred((area.position.x, area.position.y), (area.size.width, area.size.height), (size.width, size.height));
+    let _ = window.set_position(point(x, y));
+}
+
+/// The top-left that puts a window in the middle of a screen's free area.
+#[cfg(any(target_os = "linux", test))]
+fn centred(origin: (i32, i32), area: (u32, u32), window: (u32, u32)) -> (f64, f64) {
+    let middle = |at: i32, room: u32, size: u32| f64::from(at) + (f64::from(room) - f64::from(size)) / 2.0;
+    (middle(origin.0, area.0, window.0), middle(origin.1, area.1, window.1))
 }
 
 /// Full-screen on the given monitor, but still reachable on an ordinary PC: it
@@ -183,4 +205,17 @@ fn allow_full_screen(window: &WebviewWindow) {
 /// The primary monitor, or the first available one if the primary is unknown.
 pub(super) fn primary_or_first(window: &WebviewWindow) -> Option<Monitor> {
     primary_of(window).or_else(|| monitors_of(window).and_then(|m| m.into_iter().next()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::centred;
+
+    #[test]
+    fn a_window_sits_in_the_middle_of_the_free_area() {
+        // 1280x800 with a 27px panel on top, and the window Xenon asks for there.
+        assert_eq!(centred((0, 27), (1280, 773), (1126, 680)), (77.0, 73.5));
+        // A second screen to the right keeps its own origin.
+        assert_eq!(centred((1920, 0), (1920, 1080), (1920, 1080)), (1920.0, 0.0));
+    }
 }

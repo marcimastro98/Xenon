@@ -102,6 +102,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Going to the desktop now follows your finger.** In the Xenon app, swipe up from the bottom and the whole dashboard shrinks under your finger, with Bit coming up on it. Let go high, or flick, and it closes into the round button; let go low and it comes back. Tap the button and the dashboard opens out of it again. On Windows the desktop shows around it as you drag. With animations turned off in your system, it switches at once, as before.
 
 ### 🐛 Fixed
+- **Linux: Xenon's window opens in the middle of the screen.** On some desktops, XFCE among them, it jumped low and to the right a second after opening, with half of it off the screen.
 - **The Settings button has its name again for screen readers.** With something new in the Store, they read only the number next to it.
 - **Widgets and Ambient scenes can play the sounds they come with.** A sound file shipped inside a widget was dropped when you installed it, so it stayed silent. MP3, OGG and WAV files are now kept. If you already installed a widget with its own sounds, remove it and install it again.
 - **Keys no longer stick to what is above them.** In the December note the Become a supporter key touched the supporter pass, in Settings → Create and share the key for the installed widgets touched the line above, and on a phone the marks of a video touched its transcript. The December note also fits the Edge with a larger interface: in some languages its close key ended up off the screen.
