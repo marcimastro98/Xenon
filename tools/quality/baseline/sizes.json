@@ -114,7 +114,7 @@
     "server/processes.ps1": 329,
     "server/server.js": 7615,
     "server/uninstall.ps1": 620,
-    "server/uninstall.sh": 607,
+    "server/uninstall.sh": 537,
     "server/update-apply.ps1": 781,
     "server/update-apply.sh": 601,
     "server/windows.ps1": 390,

@@ -96,8 +96,51 @@ test('uninstall.sh: refuses to remove /, $HOME, an empty path or a non-Xenon fol
 });
 
 test('uninstall.sh: the detached deleter itself refuses / and an empty target', () => {
-  const src = read('uninstall.sh');
+  const src = read('uninstall/install-folder.sh');
   assert.match(src, /case "\$target" in ''\|\/\|\/\/\*\) rm -f "\$self"; exit 1 ;; esac/);
+});
+
+// The real file, sourced on a folder made for the test: which installs are trimmed to their
+// data, and that trimming keeps the data and never follows a link out.
+test('uninstall.sh --keep-data: an engine the app installed keeps server/data alone', posix, () => {
+  const dir = scratch();
+  try {
+    const root = path.join(dir, 'Xenon');
+    const data = path.join(root, 'server', 'data');
+    const outside = path.join(dir, 'outside');
+    fs.mkdirSync(data, { recursive: true });
+    fs.mkdirSync(outside);
+    fs.writeFileSync(path.join(outside, 'theirs'), 'x');
+    fs.writeFileSync(path.join(root, 'package.json'), '{ "name": "xenon-edge-widget" }');
+    fs.writeFileSync(path.join(root, 'server', 'server.js'), '');
+    fs.writeFileSync(path.join(data, 'note'), 'mine');
+    fs.writeFileSync(path.join(root, '.gitignore'), '');
+    fs.symlinkSync(outside, path.join(root, 'server', 'shared'));
+    fs.symlinkSync(outside, path.join(root, 'node-runtime'));
+    fs.symlinkSync(root, path.join(dir, 'link'));
+
+    const run = (script, at = root, keepFiles = 0) => execFileSync('bash', ['-c',
+      'step() { :; }; ok() { :; }; info() { :; }; warn() { :; }; '
+      + `ROOT_DIR="$1"; DATA_DIR="$1/server/data"; KEEP_DATA=1; KEEP_FILES=${keepFiles}; DRY_RUN=0; `
+      + `. "$2"; . "$3"; decide_install_folder; ${script}`,
+      'x', at, path.join(serverDir, 'uninstall', 'root-guard.sh'), path.join(serverDir, 'uninstall', 'install-folder.sh')],
+      { encoding: 'utf8', env: { ...process.env, HOME: path.join(dir, 'home') } });
+    const fate = (at, keepFiles) => run('printf %s "$ROOT_FATE"', at, keepFiles);
+
+    assert.equal(fate(), 'keep', 'a folder the person downloaded stays whole');
+    fs.writeFileSync(path.join(data, 'install-mode.json'), '{"at":"x","engine":"carried","mode":"native"}');
+    assert.equal(fate(), 'trim');
+    assert.equal(fate(root, 1), 'keep', '--keep-files still keeps everything');
+    fs.mkdirSync(path.join(root, '.git'));
+    assert.equal(fate(), 'keep', 'never a git checkout');
+    fs.rmdirSync(path.join(root, '.git'));
+
+    run('apply_install_folder', path.join(dir, 'link'));
+    assert.deepEqual(fs.readdirSync(root), ['server']);
+    assert.deepEqual(fs.readdirSync(path.join(root, 'server')), ['data']);
+    assert.equal(fs.readFileSync(path.join(data, 'note'), 'utf8'), 'mine');
+    assert.ok(fs.existsSync(path.join(outside, 'theirs')), 'what a link points at is not ours');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('install.sh and the app bootstrap create server/data owner-only', () => {

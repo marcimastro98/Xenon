@@ -10,7 +10,7 @@
 # work" to anyone who is not the person who wrote it, which is everyone.
 #
 #   ./server/uninstall.sh              remove everything (asks once first)
-#   ./server/uninstall.sh --keep-data  keep server/data and the install folder
+#   ./server/uninstall.sh --keep-data  keep server/data; of an engine the app installed, only that
 #   ./server/uninstall.sh --keep-files keep the install folder, delete the data
 #   ./server/uninstall.sh --dry-run    list what would go; change nothing
 #   ./server/uninstall.sh --yes        skip the confirmation (for scripts)
@@ -86,24 +86,12 @@ rm_path() {
 # ── What is going, decided before anything is touched ────────────────────────
 REMOVE_DATA=1
 [ "$KEEP_DATA" = 1 ] && REMOVE_DATA=0
-REMOVE_ROOT=1
-{ [ "$KEEP_DATA" = 1 ] || [ "$KEEP_FILES" = 1 ]; } && REMOVE_ROOT=0
-
-# A git checkout is somebody's working copy, not an install: it holds their
-# branches, their unpushed commits and whatever else they keep next to it. A
-# release download has no .git, so this costs a real user nothing.
-ROOT_SKIP=''
-if [ "$REMOVE_ROOT" = 1 ] && [ -e "$ROOT_DIR/.git" ]; then
-  REMOVE_ROOT=0
-  ROOT_SKIP='kept: this is a git checkout, not an install'
-fi
 
 # shellcheck source=uninstall/root-guard.sh
 . "$ROOT_DIR/server/uninstall/root-guard.sh"
-if [ "$REMOVE_ROOT" = 1 ] && ! ROOT_UNSAFE="$(root_dir_is_removable "$ROOT_DIR")"; then
-  REMOVE_ROOT=0
-  ROOT_SKIP="kept: refusing to delete it ($ROOT_UNSAFE)"
-fi
+# shellcheck source=uninstall/install-folder.sh
+. "$ROOT_DIR/server/uninstall/install-folder.sh"
+decide_install_folder
 
 # ── Finding the app ──────────────────────────────────────────────────────────
 # macOS: the bundle identifier is the test, never the name or the location. A
@@ -203,13 +191,7 @@ if [ "$REMOVE_DATA" = 1 ]; then
 else
   info "Your data      : kept (--keep-data)"
 fi
-if [ "$REMOVE_ROOT" = 1 ]; then
-  info "Install folder : WILL BE DELETED ($ROOT_DIR)"
-elif [ -n "$ROOT_SKIP" ]; then
-  info "Install folder : $ROOT_SKIP ($ROOT_DIR)"
-else
-  info "Install folder : kept ($ROOT_DIR)"
-fi
+install_folder_summary
 [ "$DRY_RUN" = 1 ] && warn 'DRY RUN — nothing will actually be removed.'
 
 if [ "$DRY_RUN" != 1 ] && [ "$ASSUME_YES" != 1 ]; then
@@ -527,59 +509,7 @@ else
 fi
 
 # ── 6) The install folder ────────────────────────────────────────────────────
-if [ "$REMOVE_ROOT" = 1 ]; then
-  step 'Removing the install folder'
-  if [ "$DRY_RUN" = 1 ]; then
-    info "would remove: $ROOT_DIR"
-  else
-    # This script lives inside the folder it is deleting. Unlinking an open file
-    # is legal here — unlike on Windows — but the shell is still reading from it
-    # and the user's own working directory is inside it, so the delete is handed
-    # to a detached copy that waits for this process to exit first and then
-    # removes itself.
-    SELF_DEL="$(mktemp -t xenon-selfdelete.XXXXXX 2>/dev/null)"
-    # Re-checked right before scheduling: the tree may have changed since the
-    # decision at the top.
-    if ! ROOT_UNSAFE="$(root_dir_is_removable "$ROOT_DIR")"; then
-      warn "not removing $ROOT_DIR: $ROOT_UNSAFE"
-      rm -f "$SELF_DEL" 2>/dev/null
-    elif [ -z "$SELF_DEL" ]; then
-      warn "could not schedule the folder delete — remove it by hand: $ROOT_DIR"
-    else
-      {
-        printf '#!/bin/bash\n'
-        printf 'target=%q\n' "$ROOT_DIR"
-        printf 'self=%q\n'   "$SELF_DEL"
-        printf 'parent=%d\n' "$$"
-        cat <<'SELFDEL'
-# Wait for the uninstaller to exit (bounded: never outlive a stuck parent).
-waited=0
-while kill -0 "$parent" 2>/dev/null && [ "$waited" -lt 60 ]; do
-  sleep 1
-  waited=$((waited + 1))
-done
-# Last guard, in the copy that actually runs rm -rf: never / or an empty path.
-case "$target" in ''|/|//*) rm -f "$self"; exit 1 ;; esac
-attempt=0
-while [ -d "$target" ] && [ "$attempt" -lt 15 ]; do
-  rm -rf "$target" 2>/dev/null
-  [ -d "$target" ] || break
-  sleep 2
-  attempt=$((attempt + 1))
-done
-rm -f "$self"
-SELFDEL
-      } > "$SELF_DEL"
-      chmod +x "$SELF_DEL" 2>/dev/null
-      nohup bash "$SELF_DEL" >/dev/null 2>&1 &
-      ok "the install folder will be removed once this window closes ($ROOT_DIR)"
-    fi
-  fi
-elif [ -n "$ROOT_SKIP" ]; then
-  step 'Keeping the install folder'
-  info "$ROOT_DIR — $ROOT_SKIP"
-  info 'Delete it yourself when you no longer want it.'
-fi
+apply_install_folder
 
 # ── Done ─────────────────────────────────────────────────────────────────────
 printf '\n'
