@@ -46,6 +46,7 @@ features = [
   "Win32_System_Com",
   "Win32_System_Com_StructuredStorage",
   "Win32_System_DataExchange",
+  "Win32_System_Diagnostics_ToolHelp",
   "Win32_System_LibraryLoader",
   "Win32_System_Memory",
   "Win32_System_Ole",
@@ -84,7 +85,7 @@ objc2-image-io = { version = "0.3.2", default-features = false, features = ["std
 # driven by zbus's own executor (no async runtime), and libc to hand its
 # PipeWire descriptor to gst-launch. Everything else on Linux is a system tool.
 [target.'cfg(target_os = "linux")'.dependencies]
-ashpd = { version = "0.13.13", default-features = false, features = ["async-io", "screencast"] }
+ashpd = { version = "0.14.3", default-features = false, features = ["async-io", "screencast"] }
 libc = "0.2"
 
 [features]

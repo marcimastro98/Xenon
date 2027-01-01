@@ -62,7 +62,7 @@
     "microphone"
   ],
   "dependencies": {
-    "koffi": "^3.0.2",
+    "koffi": "^3.6.0",
     "msedge-tts": "^2.1.1",
     "ws": "^8.23.4"
   },

@@ -4,7 +4,7 @@ version = "5.5.0"
 description = "Xenon native kiosk shell for any second screen"
 authors = ["Marcello Mastroeni (marcimastro98)"]
 edition = "2021"
-rust-version = "1.90"
+rust-version = "1.92"
 
 # The library the desktop and (future) mobile entry points call into.
 [lib]
@@ -12,7 +12,7 @@ name = "xenon_native_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2.7.4", features = [] }
+tauri-build = { version = "2.8.1", features = [] }
 
 [dependencies]
 # `macos-private-api` is required by `macOSPrivateApi` in tauri.conf.json, and
@@ -21,10 +21,10 @@ tauri-build = { version = "2.7.4", features = [] }
 # opaque WHITE under the page, and the switch that turns that off is a private key
 # wry only compiles in under this feature. It affects macOS builds alone, and
 # Xenon does not ship through the App Store, where private APIs are refused.
-tauri = { version = "2.12.5", features = ["tray-icon", "macos-private-api"] }
-tauri-plugin-single-instance = "2.4.2"
-tauri-plugin-autostart = "2.5.1"
-tauri-plugin-opener = "2.5.4"
+tauri = { version = "2.13.1", features = ["tray-icon", "macos-private-api"] }
+tauri-plugin-single-instance = "2.5.5"
+tauri-plugin-autostart = "2.7.0"
+tauri-plugin-opener = "2.7.3"
 # 2.14.1 is the first updater that unpacks with zip 9: the zip 4 line before it
 # carries four open advisories (RUSTSEC-2026-0367, -0368, -0369, -0429) and gets
 # no fix. It needs Tauri 2.12, which is why the two moved together.
@@ -33,7 +33,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # The per-launch nonce the main webview's signal URLs must carry (nav_policy.rs).
 # Already in the graph through tauri itself, so no new crate is fetched.
-getrandom = "0.3"
+getrandom = "0.4"
 
 # Windows only, and pinned to the exact versions wry already resolves, for the
 # same reason as webkit2gtk below: `with_webview` hands over wry's own WebView2
@@ -46,7 +46,7 @@ windows-core = "=0.62.2"
 # widget layers set their window level, Spaces behaviour and mouse pass-through
 # (layers/macos.rs), which Tauri has no call for.
 [target.'cfg(target_os = "macos")'.dependencies]
-objc2 = "0.6.4"
+objc2 = "0.6.5"
 objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSArray", "NSEnumerator", "NSGeometry", "NSString", "NSUserDefaults"] }
 objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "objc2-core-foundation", "NSApplication", "NSEvent", "NSGraphics", "NSGraphicsContext", "NSResponder", "NSView", "NSWindow"] }
 
@@ -55,11 +55,11 @@ objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std"
 # copy of webkit2gtk would compile and then refuse to match. Used by
 # `webview_guard` to hear the render process die.
 [target.'cfg(target_os = "linux")'.dependencies]
-webkit2gtk = "=2.0.2"
+webkit2gtk = "=3.1.0"
 # Same versions already in the lockfile via webkit2gtk's transitive graph; pinned
 # with `=` so Cargo keeps the single copy rather than resolving a second one.
-gdk = "=0.18.2"
-gtk = "=0.18.2"
+gdk = "=0.19.0"
+gtk = "=0.19.0"
 
 [features]
 # Keep default empty; custom Cargo features can be added later without touching

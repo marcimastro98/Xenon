@@ -89,15 +89,15 @@ pub fn open() -> Result<(Stream, Session), Fail> {
                 let cursor = proxy
                     .available_cursor_modes()
                     .await
-                    .is_ok_and(|m| m.contains(CursorMode::Embedded));
+                    .is_ok_and(|m| m.contains(CursorMode::EMBEDDED));
                 let token = read_token();
                 let mut options = SelectSourcesOptions::default()
-                    .set_sources(ashpd::enumflags2::BitFlags::from(SourceType::Monitor))
+                    .set_sources(SourceType::MONITOR)
                     .set_multiple(false)
                     .set_persist_mode(PersistMode::ExplicitlyRevoked)
                     .set_restore_token(token.as_deref());
                 if cursor {
-                    options = options.set_cursor_mode(CursorMode::Embedded);
+                    options = options.set_cursor_mode(CursorMode::EMBEDDED);
                 }
                 proxy.select_sources(&session, options).await?;
                 let streams = proxy.start(&session, None, Default::default()).await?.response()?;
