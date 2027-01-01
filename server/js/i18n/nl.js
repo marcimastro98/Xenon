@@ -9439,7 +9439,7 @@ module.exports = {
   gear_fans_text: 'Stil als je werkt, klaar als je speelt.',
   gear_wait: 'Een moment…',
   gear_card_title: 'Je pc kan meer dan je ziet',
-  gear_card_text: 'Ik keek in je pc en vond een paar dingen die met Xenon werken. Probeer ze hier: nog een tik zet alles terug.',
+  gear_card_text: 'Ik keek in je pc en vond {parts}. Probeer hier wat Xenon ermee kan: nog een tik zet alles terug.',
   gear_card_text_pump: 'Je koeler heeft een scherm, en Xenon kan het gebruiken.',
   gear_card_text_lights: 'Ik vond lampjes die Xenon kan laten meebewegen met je muziek, games en temperaturen.',
   gear_card_text_fans: 'Ik vond ventilatoren die Xenon zelf kan regelen. Kijk maar: er verandert niets tot jij begint.',
@@ -9517,4 +9517,7 @@ module.exports = {
   gear_next_pump: 'Pomp instellen',
   gear_next_lights: 'Lampjes instellen',
   gear_next_fans: 'Ventilatoren instellen',
+  gear_part_pump: 'een scherm op je pomp',
+  gear_part_lights: 'RGB-lampjes',
+  gear_part_fans: 'ventilatoren',
 };

@@ -9451,7 +9451,7 @@ module.exports = {
   gear_fans_text: 'Quiet when you work, ready when you play.',
   gear_wait: 'One moment…',
   gear_card_title: 'Your PC can do more than you see',
-  gear_card_text: 'I looked at your PC and found a few things that work with Xenon. Try them here: a second tap puts everything back.',
+  gear_card_text: 'I looked at your PC and found {parts}. Try here what Xenon can do with them: a second tap puts everything back.',
   gear_card_text_pump: 'Your cooler has a screen, and Xenon can use it.',
   gear_card_text_lights: 'I found lights Xenon can move with your music, your games and your temperatures.',
   gear_card_text_fans: 'I found fans Xenon can run by itself. Have a look: nothing changes until you start it.',
@@ -9529,4 +9529,7 @@ module.exports = {
   gear_next_pump: 'Set up the pump',
   gear_next_lights: 'Set up the lights',
   gear_next_fans: 'Set up the fans',
+  gear_part_pump: 'a screen on your pump',
+  gear_part_lights: 'RGB lights',
+  gear_part_fans: 'fans',
 };

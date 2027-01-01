@@ -47,6 +47,18 @@ export async function finishGear(page, shot) {
   return { byItself, keys, opened };
 }
 
+// Read, the message stays in the chat: its key must open the same card again, with something to press in it.
+export async function gearInChat(page, shot) {
+  const go = '#ai-chat [data-bit-told^="gear:"] .ai-told-go';
+  const found = await page.waitForSelector(go, { state: 'attached', timeout: 10000 }).then(() => true, () => false);
+  await shot('9-gear-in-chat');
+  if (!found) return { inChat: false, again: 0 };
+  await page.$eval(go, (key) => key.click());
+  await page.waitForSelector('.bm-card.is-open .bm-answer', { timeout: 10000 }).catch(() => {});
+  await shot('9-gear-card-again');
+  return { inChat: true, again: await page.locator('.bm-card.is-open .bm-answer').count() };
+}
+
 /** @param {any} seen what turnOn and finishGear saw @param {{ gear: string, mode: string }} asked @param {string[]} [refused] the writes the copy refused */
 export function gearProblems(seen, { gear, mode }, refused = []) {
   if (!seen) return ['the hardware step did not come'];
@@ -62,6 +74,8 @@ export function gearProblems(seen, { gear, mode }, refused = []) {
     if (!refused.includes('POST /screen-menu')) out.push('the last key did not ask for its page over the screen');
     return out;
   }
+  if (!seen.inChat) out.push('what is left is not in the chat with a key');
+  else if (seen.again !== left.length) out.push(`opened again from the chat, Bit's card has ${seen.again} keys, not ${left.length}`);
   if (!seen.opened?.open || seen.opened.page !== want) out.push(`the last key opened "${seen.opened?.page || 'nothing'}", not ${want}`);
   return out;
 }

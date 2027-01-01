@@ -123,12 +123,14 @@
     }
   }
 
+  const tipOf = async (msg) => TIPS[msg.id.slice(idOf('').length)]?.();
+
   function draw(_body, _foot, close, msg) {
     const go = makeEl('button', 'bm-go');
     go.type = 'button';
     go.hidden = true;
     // Worked out again now: the card may have waited, and what it offers may be done already.
-    Promise.resolve(TIPS[msg.id.slice(idOf('').length)]?.()).then((tip) => {
+    tipOf(msg).then((tip) => {
       if (!tip) return;
       go.textContent = tip.label;
       go.hidden = false;
@@ -144,7 +146,7 @@
   }
 
   function init() {
-    window.BitMessages.kind('tip', { extra: draw, card: { quiet: 'bm_not_now' }, off: () => ({ label: t('tip_off'), run: stop }) });
+    window.BitMessages.kind('tip', { extra: draw, again: async (msg) => !!await tipOf(msg), card: { quiet: 'bm_not_now' }, off: () => ({ label: t('tip_off'), run: stop }) });
     // Somebody who opened the Store needs nobody to tell them about it (usage-marks/usage-marks.js).
     addEventListener('xenon-usage-mark', async (e) => {
       if (e.detail === 'start.store' && await window.XenonHints.once(STORE_KNOWN, () => true)) fileNext();

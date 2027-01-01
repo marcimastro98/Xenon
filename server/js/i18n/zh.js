@@ -9435,7 +9435,7 @@ module.exports = {
   gear_fans_text: '工作时安静，玩游戏时跟上。',
   gear_wait: '稍等…',
   gear_card_title: '你的电脑还能做更多',
-  gear_card_text: '我看了看你的电脑，找到几样能和 Xenon 一起用的东西。在这里试试，再点一下就恢复原样。',
+  gear_card_text: '我看了看你的电脑，找到了{parts}。在这里试试 Xenon 能用它们做什么，再点一下就恢复原样。',
   gear_card_text_pump: '你的散热器上有块屏幕，Xenon 可以用它。',
   gear_card_text_lights: '我找到了一些灯，Xenon 能让它们随音乐、游戏和温度变化。',
   gear_card_text_fans: '我找到了 Xenon 可以自动调节的风扇。看看吧：你开始之前什么都不会变。',
@@ -9513,4 +9513,7 @@ module.exports = {
   gear_next_pump: '设置水泵',
   gear_next_lights: '设置灯光',
   gear_next_fans: '设置风扇',
+  gear_part_pump: '水泵上的屏幕',
+  gear_part_lights: 'RGB 灯光',
+  gear_part_fans: '风扇',
 };

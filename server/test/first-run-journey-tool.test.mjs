@@ -44,12 +44,14 @@ test('the pump and the lights may be asked only where they are invented', () => 
 });
 
 test('the hardware step is wrong when Settings opens by itself, or a key opens another page', () => {
-  const seen = { on: ['pump', 'lights', 'fans'], byItself: false, keys: ['Fans'], opened: { open: true, page: 'airflow' } };
+  const seen = { on: ['pump', 'lights', 'fans'], byItself: false, keys: ['Fans'], opened: { open: true, page: 'airflow' }, inChat: true, again: 1 };
   const asked = { gear: 'live', mode: 'dashboard' };
   assert.deepEqual(gearProblems(seen, asked), []);
   assert.match(gearProblems({ ...seen, byItself: true }, asked).join(), /opened by itself/);
   assert.match(gearProblems({ ...seen, opened: { open: true, page: 'screens' } }, asked).join(), /opened "screens", not airflow/);
   assert.match(gearProblems({ ...seen, keys: [] }, asked).join(), /0 keys, 1 parts/);
+  assert.match(gearProblems({ ...seen, inChat: false }, asked).join(), /not in the chat with a key/);
+  assert.match(gearProblems({ ...seen, again: 0 }, asked).join(), /opened again from the chat, Bit's card has 0 keys/);
   assert.match(gearProblems(seen, { ...asked, mode: 'widgets' }).join(), /over the screen/);
   assert.deepEqual(gearProblems(seen, { ...asked, mode: 'widgets' }, ['POST /screen-menu']), []);
 });
@@ -238,12 +240,13 @@ test('the update journey\'s arguments, and the install moved back in its own set
   assert.deepEqual(JSON.parse(readBack(file, 'utf8')), { usageMode: 'dashboard', firstRunDay: '2026-11-07' }, 'nothing else changes');
 });
 
-test('a fresh install to try by hand: a folder, a port and a time limit it keeps to', async () => {
-  const { readTryArgs } = await import('../../tools/first-run-journey/try.mjs');
-  assert.deepEqual(readTryArgs(['copy', '3062']), { folder: 'copy', port: '3062', minutes: 90 });
-  assert.equal(readTryArgs(['copy', '3062', '120']).minutes, 120);
-  assert.throws(() => readTryArgs(['copy']), /usage/);
-  for (const bad of ['0', '121', '1.5', 'soon']) assert.throws(() => readTryArgs(['copy', '3062', bad]), /between 1 and 120/);
+test('a fresh install to try by hand: a folder, a time limit it keeps to, and an address no browser has seen', async () => {
+  const { freshPort, readTryArgs } = await import('../../tools/first-run-journey/try.mjs');
+  assert.deepEqual(readTryArgs(['copy']), { folder: 'copy', minutes: 90 });
+  assert.equal(readTryArgs(['copy', '120']).minutes, 120);
+  assert.throws(() => readTryArgs([]), /usage/);
+  for (const bad of ['0', '121', '1.5', 'soon']) assert.throws(() => readTryArgs(['copy', bad]), /between 1 and 120/);
+  assert.match(await freshPort(), /^\d{4,5}$/);
 });
 
 test('the first page is read tile by tile: missing, small, blank, raw words, spilling, empty Deck keys', async () => {

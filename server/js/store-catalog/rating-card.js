@@ -227,5 +227,22 @@
     return remove;
   }
 
-  window.XenonRatingCard = Object.freeze({ card, voter, given });
+  // What Bit's card does for a vote asked for (js/ai/bit-messages.js lends its own hands): it is sent only
+  // after the wait to undo it.
+  function hands(msg, { tr, post, finish, pin }) {
+    return {
+      tr,
+      vote: (stars, why) => (msg.preview
+        ? Promise.resolve({ ok: true })
+        : post('/api/community/rate', { entryId: msg.entryId, stars, why })),
+      pin,
+      close: () => {
+        if (!msg.preview) post('/api/community/rating-close', { entryId: msg.entryId });
+        finish(msg);
+      },
+      done: () => finish(msg),
+    };
+  }
+
+  window.XenonRatingCard = Object.freeze({ card, hands, voter, given });
 })();

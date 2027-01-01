@@ -9336,7 +9336,7 @@ module.exports = {
   gear_fans_text: 'Silenciosos cuando trabajas, listos cuando juegas.',
   gear_wait: 'Un momento…',
   gear_card_title: 'Tu PC puede hacer más de lo que ves',
-  gear_card_text: 'Miré en tu PC y encontré algunas cosas que funcionan con Xenon. Pruébalas aquí: con un segundo toque todo vuelve a como estaba.',
+  gear_card_text: 'Miré en tu PC y encontré {parts}. Prueba aquí lo que Xenon sabe hacer: con un segundo toque todo vuelve a como estaba.',
   gear_card_text_pump: 'Tu refrigeración tiene una pantalla, y Xenon puede usarla.',
   gear_card_text_lights: 'Encontré luces que Xenon puede mover con tu música, tus juegos y tus temperaturas.',
   gear_card_text_fans: 'Encontré ventiladores que Xenon puede regular solo. Échale un vistazo: nada cambia hasta que tú empieces.',
@@ -9414,4 +9414,7 @@ module.exports = {
   gear_next_pump: 'Configurar la bomba',
   gear_next_lights: 'Configurar las luces',
   gear_next_fans: 'Configurar los ventiladores',
+  gear_part_pump: 'una pantalla en la bomba',
+  gear_part_lights: 'luces RGB',
+  gear_part_fans: 'ventiladores',
 };

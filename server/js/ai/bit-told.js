@@ -18,6 +18,10 @@
   const FIRST_LOOK_MS = 1500;  // after sheet-chat.js has put a saved talk back
   const K_CLEARED = 'xeneonedge.bitToldCleared';
 
+  // Their card does something the chat cannot draw: here they are its words and a key that opens it again
+  // (BitMessages.reopen), and only while it still has something to do. "Try it here" with nothing to try is a dead end.
+  const CARD_ONLY = new Set(['gear', 'tip', 'desk']);
+
   const drawn = new Map();     // id -> message
   let first = true;
 
@@ -34,6 +38,7 @@
   // after a top-up, "running low" over a balance of 700 reads as a fault, and Bit
   // would take it for the present too.
   function stillTrue(msg) {
+    if (CARD_ONLY.has(msg.kind)) return window.BitMessages.still(msg);
     if (msg.kind !== 'sparks') return true;
     const C = window.XenonCredits;
     const level = C && typeof C.level === 'function' ? C.level() : '';
@@ -70,8 +75,9 @@
     if (words) bubble.append(part('span', 'ai-msg-text', words));
     const answer = answerOf(msg);
     if (answer) bubble.append(part('span', 'ai-told-answer', window.t('bm_noted').replace('{answer}', answer)));
-    if (msg.action) {
-      const go = part('button', 'ai-told-go', msg.action.label);
+    const label = CARD_ONLY.has(msg.kind) ? window.t('rn_see') : msg.action?.label;
+    if (label) {
+      const go = part('button', 'ai-told-go', label);
       go.type = 'button';
       go.dataset.bitToldGo = msg.id;
       bubble.append(go);
@@ -99,8 +105,10 @@
     if (!chat || !window.BitMessages) return;
     const told = (await window.BitMessages.told()) || [];
     const since = clearedAt();
-    const fresh = told
-      .filter((m) => m.readAt && m.readAt > since && !drawn.has(m.id) && stillTrue(m))
+    const read = told.filter((m) => m.readAt && m.readAt > since && !drawn.has(m.id));
+    const holds = await Promise.all(read.map(stillTrue));
+    const fresh = read
+      .filter((m, i) => holds[i] && !drawn.has(m.id))   // another look may have drawn it meanwhile
       .sort((a, b) => a.readAt - b.readAt)
       .slice(-KEEP);
     // Read before this page opened: above what is already in the chat.
@@ -159,10 +167,19 @@
     if (typeof mirrorChatCopies === 'function') mirrorChatCopies();
   }
 
+  // What it offered was done meanwhile: the message goes, with its key.
+  async function openAgain(msg) {
+    if (await window.BitMessages.reopen(msg)) return;
+    drawn.delete(msg.id);
+    document.getElementById('ai-chat')?.querySelector(`[data-bit-told="${CSS.escape(msg.id)}"]`)?.remove();
+    if (typeof mirrorChatCopies === 'function') mirrorChatCopies();
+  }
+
   document.addEventListener('click', (e) => {
     const go = e.target.closest && e.target.closest('[data-bit-told-go]');
     const msg = go && drawn.get(go.dataset.bitToldGo);
     if (!msg) return;
+    if (CARD_ONLY.has(msg.kind)) { openAgain(msg); return; }
     if (!msg.ask) { window.BitMessages.run(msg); return; }
     drawn.delete(msg.id);   // one fix asked per note
     go.disabled = true;

@@ -9,7 +9,7 @@ import path from 'node:path';
 import { launchBrowser } from '../toast-gallery/shoot.mjs';
 import { handoff, meet, watchHandoff } from './birth.mjs';
 import { followGuide } from './first-widget.mjs';
-import { finishGear, turnOn } from './gear.mjs';
+import { finishGear, gearInChat, turnOn } from './gear.mjs';
 import { later } from './later.mjs';
 import { followMake } from './make.mjs';
 import { bringPhone } from './phone.mjs';
@@ -175,6 +175,7 @@ export async function journey({ base, preset, mode, outDir, laterPreset = '', hu
     await page.waitForTimeout(ROOM_WAIT_MS + 3000);
     await stage('6-reload');
     seen.reload = await read();
+    if (seen.gear && mode !== 'phone' && mode !== 'widgets') Object.assign(seen.gear, await gearInChat(page, shot));
     if (laterPreset) seen.later = await later({ page, api, stage }, laterPreset);
   } catch (e) {
     seen.failed = String(e.message).slice(0, 400);

@@ -178,25 +178,10 @@
     up = { id: msg.id, remove: window.XenonBitCard.stage(msg, h) };
   }
 
-  // A vote asked for: its own card, and it is sent only after the wait to undo it.
-  function rateHands(msg) {
-    return {
-      tr,
-      vote: (stars, why) => (msg.preview
-        ? Promise.resolve({ ok: true })
-        : post('/api/community/rate', { entryId: msg.entryId, stars, why })),
-      pin: () => { if (up) up.pinned = true; },
-      close: () => {
-        if (!msg.preview) post('/api/community/rating-close', { entryId: msg.entryId });
-        finish(msg);
-      },
-      done: () => finish(msg),
-    };
-  }
-
   function present(msg) {
     if (msg.kind === 'rate') {
-      up = { id: msg.id, remove: window.XenonRatingCard.card(msg, rateHands(msg)) };
+      const R = window.XenonRatingCard;
+      up = { id: msg.id, remove: R.card(msg, R.hands(msg, { tr, post, finish, pin: () => { if (up) up.pinned = true; } })) };
       return;
     }
     // The stage opens by itself once in an install's life (shownAt is the engine's) and only
@@ -279,6 +264,16 @@
   const told = async () => { const data = await view(); return Array.isArray(data?.messages) ? data.messages : null; };
   const kind = (name, parts) => { kinds.set(name, parts); };
 
+  // A card that draws more than its words (a kind's `again`): the chat asks whether there is still something to do
+  // in it, and opens it again. False where this screen does not know the kind.
+  const still = async (msg) => (await kinds.get(msg.kind)?.again?.(msg)) === true;
+  async function reopen(msg) {
+    if (!await still(msg)) return false;
+    if (up) up.remove();
+    up = { id: msg.id, pinned: true, remove: window.XenonBitCard.card(msg, { ...hands(msg), opened: true }) };
+    return true;
+  }
+
   // On screen right now, not through the inbox: HubMessages._preview and app-shots.
   function preview(raw) {
     if (up) up.remove();
@@ -288,7 +283,7 @@
     return msg;
   }
 
-  window.BitMessages = Object.freeze({ start, stop, check, file, told, kind, run, preview, firstLine, openSheet: sheet, surface: SURFACE });
+  window.BitMessages = Object.freeze({ start, stop, check, file, told, kind, run, still, reopen, preview, firstLine, openSheet: sheet, surface: SURFACE });
 
   if (SCREEN || (typeof isLayerPage === 'function' && isLayerPage())) return;
   window.addEventListener('load', () => {

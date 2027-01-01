@@ -86,7 +86,7 @@
 
   // ── The card ───────────────────────────────────────────────────
   // h: { tr, bit(parent, cls, clip), read(), run(), answer(option), done(),
-  //      off: { label, run }, extra(body, foot, close) -> main button, openStage(),
+  //      off: { label, run }, extra(body, foot, close) -> main button, openStage(), opened: asked for from the chat,
   //      card: { open, eyebrow(), offer(msg) -> words or a node, count(), stays, quiet,
 //        dress(root, msg): its own colours, art(msg): what fills a picture that did not come } } (news: js/store-catalog/catalog-drop.js;
   //      quiet: the key of the closing button's word beside an offer, js/first-run/desk-offer.js)
@@ -209,7 +209,7 @@
       h.after?.(option, { el, button, root, reset, remove, hold: () => clearTimeout(timer), face: (row, mood) => { player = h.bit(row, 'bm-bit', mood); }, done: h.done, tr: h.tr });
     }
 
-    const drawFirst = () => (msg.poll ? drawPoll() : look.open ? drawOpen() : drawClosed());
+    const drawFirst = () => (msg.poll ? drawPoll() : look.open || h.opened ? drawOpen() : drawClosed());
 
     function drawFace() {
       reset('is-face');

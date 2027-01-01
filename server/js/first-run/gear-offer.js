@@ -24,10 +24,14 @@
     return ids.length ? Object.fromEntries(Gear().PARTS.map((id) => [id, ids.includes(id) ? gear[id] : null])) : null;
   };
 
+  const NAMES = { pump: ['gear_part_pump', 'a screen on your pump'], lights: ['gear_part_lights', 'RGB lights'], fans: ['gear_part_fans', 'fans'] };
+
+  // It names what was found: "a few things" left people asking which ones.
   const words = (gear) => {
-    const one = Gear().toShow(gear);
-    if (one.length > 1) return t('gear_card_text', 'I looked at your PC and found things Xenon can light up. Try them here: a second tap puts everything back.');
-    return t(`gear_card_text_${one[0]}`, t('gear_card_text', 'I looked at your PC and found something Xenon can light up.'));
+    const ids = Gear().toShow(gear);
+    if (ids.length === 1) return t(`gear_card_text_${ids[0]}`, 'I looked at your PC and found something Xenon can use.');
+    const parts = new Intl.ListFormat(typeof lang === 'string' ? lang : 'en').format(ids.map((id) => t(...NAMES[id])));
+    return t('gear_card_text', 'I looked at your PC and found {parts}. Try here what Xenon can do with them: a second tap puts everything back.').replace('{parts}', () => parts);
   };
 
   // ── What is left to do ─────────────────────────────────────────
@@ -94,10 +98,17 @@
     return go;
   }
 
+  /** Is there still something to do in this card? The chat keeps it only then (js/ai/bit-told.js). */
+  async function again(msg) {
+    const gear = left(await Gear().read(true));
+    const asked = Gear().nextOf(msg.id);
+    return !!gear && (!asked.length || asked.some((id) => gear[id]));
+  }
+
   // ── Filing ─────────────────────────────────────────────────────
   async function fileIfDue() {
     const M = window.BitMessages;
-    if (!M || window.UsageAsk?.shouldAsk() || document.querySelector('.ua-overlay')) return;   // the first run shows them itself
+    if (!M || window.UsageAsk?.shouldAsk() || window.SurfacePicker?.shouldAsk() || document.querySelector('.ua-overlay')) return;   // the first run shows them itself
     const seen = await window.XenonHints?.seen(true);
     if (!seen || seen.includes(HINT)) return;
     const gear = left(await Gear().read());
@@ -109,7 +120,7 @@
   }
 
   function init() {
-    window.BitMessages?.kind('gear', { extra: draw, card: { quiet: 'bm_not_now' } });
+    window.BitMessages?.kind('gear', { extra: draw, again, card: { quiet: 'bm_not_now' } });
     if (window.BitMessages?.surface === 'screen') return;   // the picture needs a dashboard: here only what is left to do
     const cards = window.XenonStartupCards;
     if (typeof cards?.whenReady === 'function') cards.whenReady(fileIfDue); else fileIfDue();

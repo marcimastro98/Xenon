@@ -22,15 +22,17 @@ class Node {
     this.children.splice(at < 0 ? this.children.length : at, 0, node);
   }
   insertAdjacentHTML() {}
-  querySelector(selector) { return selector === '[data-bit-welcome]' ? this.children.find((c) => c.dataset.bitWelcome) || null : null; }
+  remove() { this.gone = true; }
+  querySelector(selector) { const id = /^\[data-bit-told="(.+)"\]$/.exec(selector)?.[1]; if (id) return this.children.find((c) => c.dataset.bitTold === id) || null; return selector === '[data-bit-welcome]' ? this.children.find((c) => c.dataset.bitWelcome) || null : null; }
 }
 
-function page({ messages = [], summary = '', store = new Map(), sparks = '', packages = [] } = {}) {
+function page({ still = () => true, messages = [], summary = '', store = new Map(), sparks = '', packages = [] } = {}) {
   const chat = new Node('div');
   const listeners = {};
   const ran = [];
   const sent = [];
   const waits = new Map();
+  const reopened = [];
   const ctx = {
     aiConversationSummary: summary,
     aiSendMessage: (text) => sent.push(text),
@@ -42,18 +44,18 @@ function page({ messages = [], summary = '', store = new Map(), sparks = '', pac
     localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) },
     requestAnimationFrame: (fn) => fn(),
     setTimeout: () => 0,
-    Map, Number, String, Date,
+    Map, Number, String, Date, Set, Promise, CSS: { escape: (s) => s },
   };
   ctx.window = {
     addEventListener() {},
     t: (key) => ({ bm_noted: 'Noted: {answer}', bm_fit_ask: 'Fix {name}' }[key] || key),
     XenonBitCard: { mediaFrame: (media, cls) => { if (!media) return null; const n = new Node('div'); n.className = cls; return n; } },
-    BitMessages: { told: async () => messages, run: (m) => ran.push(m.id) },
+    BitMessages: { told: async () => messages, run: (m) => ran.push(m.id), still: async (m) => still(m), reopen: async (m) => { if (!still(m)) return false; reopened.push(m.id); return true; } },
     XenonCredits: { level: () => sparks },
     CustomWidget: { cachedPackages: () => packages, whenFit: (id, fn, ms) => waits.set(id, { fn, ms }) },
   };
   vm.runInNewContext(read('js/ai/bit-told.js'), ctx);
-  return { chat, ctx, ran, sent, waits, store, told: ctx.window.BitTold, click: (target) => listeners.click({ target }) };
+  return { chat, ctx, ran, reopened, sent, waits, store, told: ctx.window.BitTold, click: (target) => listeners.click({ target }) };
 }
 
 const said = (over = {}) => ({ id: 'hub:news', kind: 'hub', title: 'News', line: 'One line.', body: 'The whole text.', readAt: 1000, ...over });
@@ -132,6 +134,28 @@ test('its button runs the message, also from a copy of the chat', async () => {
   assert.deepEqual(p.ran, ['hub:news']);
   p.click({ closest: () => ({ dataset: { bitToldGo: 'hub:gone' } }) });
   assert.equal(p.ran.length, 1, 'an id it never drew runs nothing');
+});
+
+test('a message whose card does the work has a key that opens it again, and goes once there is nothing left to do', async () => {
+  let left = true;
+  for (const kind of ['gear', 'tip', 'desk']) {
+    left = true;
+    const p = page({ messages: [said({ id: `${kind}:x`, kind })], still: () => left });
+    await p.told.sync();
+    const [row] = toldNodes(p.chat);
+    assert.equal(find(row, 'ai-told-go').textContent, 'rn_see', 'never words with nothing to press');
+    const press = () => p.click({ closest: () => ({ dataset: { bitToldGo: `${kind}:x` } }) });
+    press();
+    await new Promise(setImmediate);
+    assert.deepEqual([p.reopened, p.ran], [[`${kind}:x`], []]);
+    left = false;
+    press();
+    await new Promise(setImmediate);
+    assert.equal(row.gone, true);
+  }
+  const done = page({ messages: [said({ id: 'gear:found', kind: 'gear' })], still: () => false });
+  await done.told.sync();
+  assert.equal(toldNodes(done.chat).length, 0, 'a phone, or a part already in use: not told');
 });
 
 test('Bit knows through the memory, with the entry and the answer, without repeating it', async () => {

@@ -9435,7 +9435,7 @@ module.exports = {
   gear_fans_text: '作業中は静かに、ゲーム中はしっかり。',
   gear_wait: '少しお待ちください…',
   gear_card_title: 'このPCには、まだできることがあります',
-  gear_card_text: 'このPCで、Xenonと一緒に使えるものを見つけました。ここで試せます。もう一度タップすると元に戻ります。',
+  gear_card_text: 'このPCで{parts}を見つけました。Xenonでできることをここで試せます。もう一度タップすると元に戻ります。',
   gear_card_text_pump: 'このPCのクーラーには画面があり、Xenonで使えます。',
   gear_card_text_lights: '音楽やゲーム、温度に合わせてXenonが動かせるライトを見つけました。',
   gear_card_text_fans: 'Xenonが自動で調整できるファンを見つけました。始めるまで何も変わりません。',
@@ -9513,4 +9513,7 @@ module.exports = {
   gear_next_pump: 'ポンプを設定',
   gear_next_lights: 'ライトを設定',
   gear_next_fans: 'ファンを設定',
+  gear_part_pump: 'ポンプの画面',
+  gear_part_lights: 'RGBライト',
+  gear_part_fans: 'ファン',
 };

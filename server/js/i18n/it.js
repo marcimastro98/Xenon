@@ -9450,7 +9450,7 @@ module.exports = {
   gear_fans_text: 'Silenziose quando lavori, pronte quando giochi.',
   gear_wait: 'Un attimo…',
   gear_card_title: 'Il tuo PC può fare più di quel che vedi',
-  gear_card_text: 'Ho guardato nel tuo PC e ho trovato alcune cose che funzionano con Xenon. Provale qui: con un secondo tocco torna tutto come prima.',
+  gear_card_text: 'Ho guardato nel tuo PC e ho trovato {parts}. Prova qui cosa ci fa Xenon: con un secondo tocco torna tutto come prima.',
   gear_card_text_pump: 'Il tuo dissipatore ha uno schermo, e Xenon può usarlo.',
   gear_card_text_lights: 'Ho trovato luci che Xenon può muovere con la musica, i giochi e le temperature.',
   gear_card_text_fans: 'Ho trovato ventole che Xenon può regolare da solo. Dai un’occhiata: non cambia niente finché non parti tu.',
@@ -9528,4 +9528,7 @@ module.exports = {
   gear_next_pump: 'Imposta la pompa',
   gear_next_lights: 'Imposta le luci',
   gear_next_fans: 'Imposta le ventole',
+  gear_part_pump: 'uno schermo sulla pompa',
+  gear_part_lights: 'luci RGB',
+  gear_part_fans: 'ventole',
 };

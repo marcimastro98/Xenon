@@ -133,7 +133,7 @@
     if (filed) remember();
   }
 
-  if (window.BitMessages) window.BitMessages.kind('desk', { extra: draw, card: { quiet: 'bm_not_now' } });
+  if (window.BitMessages) window.BitMessages.kind('desk', { extra: draw, again: () => settings()?.usageMode === 'dashboard' && widgets().length > 0, card: { quiet: 'bm_not_now' } });
 
   function init() {
     const c = cards();

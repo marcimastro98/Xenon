@@ -432,21 +432,24 @@ test('the picture holds only the pump and the fans that were found, and the scre
 });
 
 // ── Bit's card ────────────────────────────────────────────────────
-function offer({ gear, seen = [], asking = false }) {
+function offer({ gear, seen = [], asking = false, browserAsks = false }) {
   const filed = [];
+  let kind = null;
   const marked = [];
   let ready = null;
   const window = {
     t: (k) => k,
-    XenonGear: { PARTS: ['pump', 'lights', 'fans'], read: async () => gear, toShow: (g) => ['pump', 'lights', 'fans'].filter((id) => g[id] && !g[id].on) },
-    BitMessages: { kind() {}, firstLine: (s) => s, file: async (list) => { filed.push(...list); return true; } },
+    XenonGear: { PARTS: ['pump', 'lights', 'fans'], read: async () => gear, toShow: (g) => ['pump', 'lights', 'fans'].filter((id) => g[id] && !g[id].on),
+      nextOf: (id) => (id.startsWith('gear:next:') ? id.slice(10).split('.') : []) },
+    BitMessages: { kind: (_k, how) => { kind = how; }, firstLine: (s) => s, file: async (list) => { filed.push(...list); return true; } },
     XenonHints: { seen: async () => seen, once: async (id, show) => { marked.push(id); await show(); } },
     XenonStartupCards: { whenReady: (fn) => { ready = fn; } },
     UsageAsk: { shouldAsk: () => asking },
+    SurfacePicker: { shouldAsk: () => browserAsks },
   };
-  const ctx = vm.createContext({ window, Object, Promise, document: { readyState: 'complete', querySelector: () => null }, addEventListener() {} });
+  const ctx = vm.createContext({ window, Object, Promise, Intl, lang: 'en', document: { readyState: 'complete', querySelector: () => null }, addEventListener() {} });
   vm.runInContext(src('first-run/gear-offer.js'), ctx);
-  return { go: () => ready(), filed, marked };
+  return { go: () => ready(), filed, marked, again: (id) => kind.again({ id }) };
 }
 
 test('Bit tells it once: not during a first run, not twice, not when there is nothing left to show', async () => {
@@ -454,11 +457,20 @@ test('Bit tells it once: not during a first run, not twice, not when there is no
   const due = offer({ gear });
   await due.go();
   assert.deepEqual([due.filed.map((m) => [m.id, m.kind, m.surface]), due.marked], [[['gear:found', 'gear', 'dashboard']], ['gear']].map(plain));
-  for (const not of [{ gear, asking: true }, { gear, seen: ['gear'] }, { gear: { pump: { ...PUMP, on: true }, lights: null, fans: null } }, { gear: null }]) {
+  for (const not of [{ gear, asking: true }, { gear, browserAsks: true }, { gear, seen: ['gear'] }, { gear: { pump: { ...PUMP, on: true }, lights: null, fans: null } }, { gear: null }]) {
     const o = offer(not);
     await o.go();
     assert.deepEqual([o.filed, o.marked], [[], []], 'and a PC with nothing is not marked, so a pump bought later is still told about');
   }
+});
+
+test('it names what it found, and the chat keeps it only while there is something to do', async () => {
+  const two = offer({ gear: { pump: PUMP, lights: null, fans: { count: 3, on: false } } });
+  await two.go();
+  assert.match(two.filed[0].body, /found a screen on your pump and fans\./);
+  assert.deepEqual([await two.again('gear:found'), await two.again('gear:next:fans'), await two.again('gear:next:lights')], [true, true, false]);
+  const used = offer({ gear: { pump: { ...PUMP, on: true }, lights: null, fans: null } });
+  assert.equal(await used.again('gear:found'), false);
 });
 
 test('a key for each part left: it opens that page, and the others are kept for another day', async () => {
