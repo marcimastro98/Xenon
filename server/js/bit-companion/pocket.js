@@ -42,6 +42,7 @@
     const away = sheet && document.documentElement.classList.contains('is-pocket-window');
     close();
     if (away) window.XenonSheet?.back(); // gone at once: a screenshot key must not catch it
+    if (what.again) { window.BitTold.openAgain(what.again); return; }   // only the dashboard has any (ai/bit-told.js)
     if (what.chat || what.ask) {
       if (sheet) await post('/screen-menu', { sheet: { open: 'chat' }, ...(what.ask ? { ask: what.ask } : {}) });
       else if (what.ask && typeof window.aiAsk === 'function') window.aiAsk(what.ask);
@@ -263,6 +264,7 @@
     root.addEventListener('click', (e) => { if (e.target === root) leave(); }, { signal: ui.ac.signal });
     addEventListener('xenon-bit', drawKeys, { signal: ui.ac.signal }); // its keys, once its Bit is read (menu's window)
     addEventListener('xenon-bit-day', dayChanged, { signal: ui.ac.signal }); // the day's thing (day.js)
+    addEventListener('xenon-bit-told', () => { drawNow(); moved(); }, { signal: ui.ac.signal }); // a step left was done
     addEventListener('xenon-bit-timer', drawKeys, { signal: ui.ac.signal }); // a timer started or stopped (timer-now.js)
     addEventListener('xenon-bit-mic', drawKeys, { signal: ui.ac.signal }); // the microphone muted or live (mic-now.js)
     addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); leave(); } }, { signal: ui.ac.signal, capture: true });
@@ -275,6 +277,7 @@
     if (sign) window.BitApp?.seen?.(`sign.${sign}`); // which sign was seen, never what it was about
     window.BitSignals?.seen();
     window.BitDay?.read();
+    window.BitTold?.tidy();
     window.BitTimer?.load(); // the menu's window has no stream: what runs now
     window.BitMic?.load(); // and whether the microphone is muted
     loadKeys().then(() => { if (ui && !o.sheet) placeBy(card, o.anchor); });

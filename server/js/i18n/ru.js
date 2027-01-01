@@ -9478,6 +9478,7 @@ module.exports = {
   gear_need_lights: 'Вы укажете Xenon, что подключено к материнской плате.',
   gear_need_icue: 'iCUE предложит добавить Xenon: нужно только подтвердить.',
   gear_need_cam: 'Вы вставите один адрес в NZXT CAM.',
+  fm_done_page: 'Он на вашем дашборде, на странице {n}.',
   mybit_recap_days_few: '{n} дня вместе',
   mybit_recap_days_many: '{n} дней вместе',
   mybit_recap_gaming_few: '{n} часа игр',

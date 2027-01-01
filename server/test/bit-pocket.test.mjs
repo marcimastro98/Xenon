@@ -647,3 +647,19 @@ test('who used up the free week is offered the pass first, the Sparks after it',
   assert.equal(opened, 1);
   assert.ok(r.btnNamed('bit_nokey_cta'));
 });
+
+test('a step left for later is in the pocket, its button opens it again, and it goes once done', async () => {
+  const r = pocketRig();
+  const again = [];
+  let left = { id: 'gear:next:fans', title: 'One step left for the fans' };
+  r.ctx.BitTold = { unfinished: () => left, tidy: async () => {}, openAgain: (msg) => again.push(msg.id) };
+  r.P.open();
+  assert.equal(r.all('.bitp-line')[0].textContent, 'One step left for the fans');
+  r.btnNamed('rn_see').click();
+  await settle();
+  assert.deepEqual([again, r.P.isOpen()], [['gear:next:fans'], false]);
+  r.P.open();
+  left = null;
+  r.fire('xenon-bit-told');
+  assert.match(r.all('.bitp-line')[0].textContent, /^mybit_doing_/);
+});

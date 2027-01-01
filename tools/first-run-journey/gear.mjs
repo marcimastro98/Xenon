@@ -53,10 +53,17 @@ export async function gearInChat(page, shot) {
   const found = await page.waitForSelector(go, { state: 'attached', timeout: 10000 }).then(() => true, () => false);
   await shot('9-gear-in-chat');
   if (!found) return { inChat: false, again: 0 };
+  // Closed by mistake, it is looked for by tapping Bit.
+  await page.evaluate(() => window.BitCompanion.pocket({ anchor: window.BitCompanion.spots().chip }));
+  await page.waitForSelector('.bitp-key', { timeout: 10000 });
+  await page.waitForTimeout(600);
+  await shot('9-gear-in-pocket');
+  const inPocket = await page.locator('.bitp-now .bitp-btn').count() > 0;
+  await page.keyboard.press('Escape');
   await page.$eval(go, (key) => key.click());
   await page.waitForSelector('.bm-card.is-open .bm-answer', { timeout: 10000 }).catch(() => {});
   await shot('9-gear-card-again');
-  return { inChat: true, again: await page.locator('.bm-card.is-open .bm-answer').count() };
+  return { inChat: true, inPocket, again: await page.locator('.bm-card.is-open .bm-answer').count() };
 }
 
 /** @param {any} seen what turnOn and finishGear saw @param {{ gear: string, mode: string }} asked @param {string[]} [refused] the writes the copy refused */
@@ -75,6 +82,7 @@ export function gearProblems(seen, { gear, mode }, refused = []) {
     return out;
   }
   if (!seen.inChat) out.push('what is left is not in the chat with a key');
+  else if (!seen.inPocket) out.push('what is left is not in Bit\'s pocket');
   else if (seen.again !== left.length) out.push(`opened again from the chat, Bit's card has ${seen.again} keys, not ${left.length}`);
   if (!seen.opened?.open || seen.opened.page !== want) out.push(`the last key opened "${seen.opened?.page || 'nothing'}", not ${want}`);
   return out;

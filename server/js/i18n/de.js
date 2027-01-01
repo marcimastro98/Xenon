@@ -9392,4 +9392,5 @@ module.exports = {
   gear_need_lights: 'Du sagst Xenon, was an deinem Mainboard angeschlossen ist.',
   gear_need_icue: 'iCUE fragt, ob du Xenon hinzufügen willst: Du bestätigst nur.',
   gear_need_cam: 'Du fügst eine Adresse in NZXT CAM ein.',
+  fm_done_page: 'Es ist auf deinem Dashboard, auf Seite {n}.',
 };

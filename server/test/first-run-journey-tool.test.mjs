@@ -44,13 +44,14 @@ test('the pump and the lights may be asked only where they are invented', () => 
 });
 
 test('the hardware step is wrong when Settings opens by itself, or a key opens another page', () => {
-  const seen = { on: ['pump', 'lights', 'fans'], byItself: false, keys: ['Fans'], opened: { open: true, page: 'airflow' }, inChat: true, again: 1 };
+  const seen = { on: ['pump', 'lights', 'fans'], byItself: false, keys: ['Fans'], opened: { open: true, page: 'airflow' }, inChat: true, inPocket: true, again: 1 };
   const asked = { gear: 'live', mode: 'dashboard' };
   assert.deepEqual(gearProblems(seen, asked), []);
   assert.match(gearProblems({ ...seen, byItself: true }, asked).join(), /opened by itself/);
   assert.match(gearProblems({ ...seen, opened: { open: true, page: 'screens' } }, asked).join(), /opened "screens", not airflow/);
   assert.match(gearProblems({ ...seen, keys: [] }, asked).join(), /0 keys, 1 parts/);
   assert.match(gearProblems({ ...seen, inChat: false }, asked).join(), /not in the chat with a key/);
+  assert.match(gearProblems({ ...seen, inPocket: false }, asked).join(), /not in Bit's pocket/);
   assert.match(gearProblems({ ...seen, again: 0 }, asked).join(), /opened again from the chat, Bit's card has 0 keys/);
   assert.match(gearProblems(seen, { ...asked, mode: 'widgets' }).join(), /over the screen/);
   assert.deepEqual(gearProblems(seen, { ...asked, mode: 'widgets' }, ['POST /screen-menu']), []);

@@ -9523,4 +9523,5 @@ module.exports = {
   gear_need_lights: '메인보드에 무엇이 연결되어 있는지 Xenon에 알려 주면 돼요.',
   gear_need_icue: 'iCUE가 Xenon을 추가할지 물어봐요. 확인만 하면 돼요.',
   gear_need_cam: 'NZXT CAM에 주소 하나를 붙여 넣으면 돼요.',
+  fm_done_page: '대시보드 {n}페이지에 있어요.',
 };

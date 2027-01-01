@@ -9523,4 +9523,5 @@ module.exports = {
   gear_need_lights: 'マザーボードに何がつながっているかをXenonに教えます。',
   gear_need_icue: 'iCUEがXenonの追加を確認します。承認するだけです。',
   gear_need_cam: 'NZXT CAMにアドレスを1つ貼り付けます。',
+  fm_done_page: 'ダッシュボードの{n}ページ目に置きました。',
 };

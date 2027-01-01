@@ -9523,4 +9523,5 @@ module.exports = {
   gear_need_lights: '告诉 Xenon 主板上接了什么。',
   gear_need_icue: 'iCUE 会询问是否添加 Xenon，确认即可。',
   gear_need_cam: '把一个地址粘贴到 NZXT CAM 里。',
+  fm_done_page: '它在你的仪表盘上，第 {n} 页。',
 };

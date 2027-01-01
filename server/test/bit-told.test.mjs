@@ -33,6 +33,7 @@ function page({ still = () => true, messages = [], summary = '', store = new Map
   const sent = [];
   const waits = new Map();
   const reopened = [];
+  const events = [];
   const ctx = {
     aiConversationSummary: summary,
     aiSendMessage: (text) => sent.push(text),
@@ -44,7 +45,7 @@ function page({ still = () => true, messages = [], summary = '', store = new Map
     localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) },
     requestAnimationFrame: (fn) => fn(),
     setTimeout: () => 0,
-    Map, Number, String, Date, Set, Promise, CSS: { escape: (s) => s },
+    Map, Number, String, Date, Set, Promise, CSS: { escape: (s) => s }, CustomEvent: class { constructor(type) { this.type = type; } }, dispatchEvent: (e) => events.push(e.type),
   };
   ctx.window = {
     addEventListener() {},
@@ -55,7 +56,7 @@ function page({ still = () => true, messages = [], summary = '', store = new Map
     CustomWidget: { cachedPackages: () => packages, whenFit: (id, fn, ms) => waits.set(id, { fn, ms }) },
   };
   vm.runInNewContext(read('js/ai/bit-told.js'), ctx);
-  return { chat, ctx, ran, reopened, sent, waits, store, told: ctx.window.BitTold, click: (target) => listeners.click({ target }) };
+  return { chat, ctx, ran, reopened, events, sent, waits, store, told: ctx.window.BitTold, click: (target) => listeners.click({ target }) };
 }
 
 const said = (over = {}) => ({ id: 'hub:news', kind: 'hub', title: 'News', line: 'One line.', body: 'The whole text.', readAt: 1000, ...over });
@@ -156,6 +157,23 @@ test('a message whose card does the work has a key that opens it again, and goes
   const done = page({ messages: [said({ id: 'gear:found', kind: 'gear' })], still: () => false });
   await done.told.sync();
   assert.equal(toldNodes(done.chat).length, 0, 'a phone, or a part already in use: not told');
+});
+
+test('a step left for later is there for the pocket, for a week, until it is done', async () => {
+  let left = true;
+  const step = said({ id: 'gear:next:fans', kind: 'gear', readAt: Date.now() });
+  const p = page({ messages: [step, said({ id: 'gear:found', kind: 'gear', readAt: Date.now() })], still: () => left });
+  assert.equal(p.told.unfinished(), null);
+  await p.told.sync();
+  assert.equal(p.told.unfinished().id, 'gear:next:fans', 'never what they only looked at');
+  await p.told.tidy();
+  assert.equal(p.told.unfinished().id, 'gear:next:fans');
+  left = false;
+  await p.told.tidy();
+  assert.deepEqual([p.told.unfinished(), p.events], [null, ['xenon-bit-told']]);
+  const old = page({ messages: [{ ...step, readAt: Date.now() - 8 * 24 * 3600 * 1000 }] });
+  await old.told.sync();
+  assert.equal(old.told.unfinished(), null);
 });
 
 test('Bit knows through the memory, with the entry and the answer, without repeating it', async () => {

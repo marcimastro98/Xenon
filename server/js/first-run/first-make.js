@@ -80,7 +80,7 @@
   function close(finished = !!ui && Object.keys(ui.kept).length > 0) {
     if (!ui) return;
     save();
-    const { root, play, saves, timer, release, onClose } = ui;
+    const { root, play, saves, timer, release, onClose, page } = ui;
     play?.stop();
     clearTimeout(timer);
     release();
@@ -89,6 +89,9 @@
     window.BitApp?.sweep();
     due = null;
     if (typeof window.ambientFreeze === 'function') window.ambientFreeze('first-make', false);
+    // A full page gives the widget one of its own and goes there: the dashboard they chose is where they start.
+    const pager = window.DashboardPager;
+    if (page && pager.getCurrentPage() !== page) pager.goToPage(page);
     if (saves) saves.then(letGo); else letGo();   // a page that leaves would cut the last one short
     onClose?.(finished);
   }
@@ -187,6 +190,11 @@
     ui.saves = saves;
   }
 
+  function where(way, kept) {
+    if (!ui.dash || kept === 'both') return t('fm_done_desk');
+    return ui.onPage[way] ? t('fm_done_page').replace('{n}', ui.onPage[way]) : t('fm_done_dash');
+  }
+
   // The keys under it: keep this one; once kept, the desktop too, and the end.
   function foot() {
     const { way } = ui;
@@ -194,7 +202,7 @@
     const kept = ui.kept[way];
     ui.leave.hidden = film || !!kept;
     ui.said.className = 'fm-said';
-    ui.said.textContent = kept ? t(ui.dash && kept !== 'both' ? 'fm_done_dash' : 'fm_done_desk') : '';
+    ui.said.textContent = kept ? where(way, kept) : '';
     const keys = [];
     if (!kept && !film) keys.push(button('ua-go', t(ui.dash ? 'fm_keep_dash' : 'fm_keep_desk'), () => during(way, keepIt)));
     if (kept === 'here' && ui.dash && ui.desk) keys.push(button('fm-also', t('fm_also_desk'), () => during(way, alsoOnDesk)));
@@ -230,6 +238,8 @@
     const placed = await window.FirstMakeKeep.keep(window.FirstMakeKit.WAYS[way].pkg, values, ui.dash, () => ui === mine);
     if (!placed || ui !== mine) return placed;
     ui.kept[way] = 'here';
+    const now = window.DashboardPager?.getCurrentPage();
+    if (ui.dash && now !== ui.page) ui.onPage[way] = getDashboardLayout().pages.findIndex((p) => p.id === now) + 1;
     if (ui.way === way && ui.values[way] !== values) later();
     mark('make.keep');
     if (!ui.dash) mark('make.desk');
@@ -259,7 +269,7 @@
   async function open({ preset = '', dash = true, onClose } = {}) {
     const CW = window.CustomWidget;
     if (ui || window.__xenonRemote || hubSettings?.safeMode === true || !CW?.requestGrants || (!dash && !native()) || !await parts()) return false;
-    ui = { ...window.FirstMakeView.build({ ways: bitHere() ? Object.keys(window.FirstMakeKit.WAYS) : Object.keys(window.FirstMakeKit.WAYS).filter((w) => w !== 'bit'), pick: go, leave: () => close() }), preset, dash, desk: native(), way: '', values: {}, got: {}, kept: {}, busy: new Set(), unsaved: '', saving: 0, saves: null, play: null, timer: 0, release: () => {}, onClose };
+    ui = { ...window.FirstMakeView.build({ ways: bitHere() ? Object.keys(window.FirstMakeKit.WAYS) : Object.keys(window.FirstMakeKit.WAYS).filter((w) => w !== 'bit'), pick: go, leave: () => close() }), preset, dash, desk: native(), way: '', values: {}, got: {}, kept: {}, onPage: {}, page: dash ? window.DashboardPager?.getCurrentPage() : '', busy: new Set(), unsaved: '', saving: 0, saves: null, play: null, timer: 0, release: () => {}, onClose };
     document.body.append(ui.root);
     if (typeof window.ambientFreeze === 'function') window.ambientFreeze('first-make', true);
     ui.root.addEventListener('pointerdown', heed);

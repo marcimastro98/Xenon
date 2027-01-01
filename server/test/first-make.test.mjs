@@ -17,7 +17,7 @@ const { EXAMPLE_WIDGETS } = require('../widget-sdk/example-widgets.js');
 const manifestOf = (id) => require(`../sdk-example/${id}/manifest.json`);
 const plain = (v) => JSON.parse(JSON.stringify(v));   // out of the page's own realm
 
-function page({ layers = true, remote = false, safeMode = false, usageMode = 'dashboard', bitOff = false, refuse = '', allow = true, placed = 'inst-1', broken = false } = {}) {
+function page({ layers = true, remote = false, safeMode = false, usageMode = 'dashboard', bitOff = false, refuse = '', allow = true, placed = 'inst-1', broken = false, full = false } = {}) {
   const { document } = makeDom();
   document.head = document.createElement('head');
   const make = document.createElement;
@@ -65,6 +65,11 @@ function page({ layers = true, remote = false, safeMode = false, usageMode = 'da
       placeCreated: async (pkg) => { seen.actions.push('dashboard ' + pkg); return placed; },
     },
   };
+  let at = 'dashboard';
+  ctx.getDashboardLayout = () => ({ pages: [{ id: 'dashboard' }, { id: 'own' }] });
+  ctx.DashboardPager = { getCurrentPage: () => at, goToPage: (to) => { at = to; } };
+  const place = ctx.CustomWidget.placeCreated;
+  ctx.CustomWidget.placeCreated = (pkg) => { if (full) at = 'own'; return place(pkg); };
   ctx.window = ctx;
   vm.createContext(ctx);
   [KIT, FIELDS, STAGE, WAYS, KEEP, VIEW, MAKE].forEach((code) => vm.runInContext(code, ctx));
@@ -360,6 +365,16 @@ test('kept on the dashboard: the options first, the permission, the settings sav
   ]);
   assert.equal(p.one('.fm-said').textContent, 'fm_done_dash');
   assert.deepEqual(p.seen.marks, ['start.make', 'start.make.keep']);
+});
+
+test('a full page gives it one of its own: it says which, and the end is back on the first page', async () => {
+  const p = await opened({ full: true });
+  await keep(p);
+  assert.equal(p.ctx.DashboardPager.getCurrentPage(), 'own');
+  assert.equal(p.one('.fm-said').textContent, 'fm_done_page');
+  p.all('.ua-go').at(-1).click();
+  assert.equal(p.root(), null);
+  assert.equal(p.ctx.DashboardPager.getCurrentPage(), 'dashboard');
 });
 
 test('then on the desktop too: the PC shows both, and the later card about it is not needed', async () => {

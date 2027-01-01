@@ -15,6 +15,7 @@
   const MEMO_MAX = 700;        // a fit note's class names and sizes
   const FIT_WAIT_MS = 10 * 60 * 1000;   // the person may approve its permissions first
   const MEMORY_MAX = 2000;     // what the server keeps of the conversation memory
+  const LEFT_MS = 7 * 24 * 3600 * 1000;
   const FIRST_LOOK_MS = 1500;  // after sheet-chat.js has put a saved talk back
   const K_CLEARED = 'xeneonedge.bitToldCleared';
 
@@ -168,11 +169,27 @@
   }
 
   // What it offered was done meanwhile: the message goes, with its key.
-  async function openAgain(msg) {
-    if (await window.BitMessages.reopen(msg)) return;
+  function drop(msg) {
     drawn.delete(msg.id);
     document.getElementById('ai-chat')?.querySelector(`[data-bit-told="${CSS.escape(msg.id)}"]`)?.remove();
     if (typeof mirrorChatCopies === 'function') mirrorChatCopies();
+    dispatchEvent(new CustomEvent('xenon-bit-told'));
+  }
+
+  async function openAgain(msg) {
+    if (!await window.BitMessages.reopen(msg)) drop(msg);
+  }
+
+  // What the person turned on and left for later (first-run/gear.js fileNext): closed by mistake, it is looked for
+  // by tapping Bit, and the chat may be on another page. So its pocket shows it too, for a week.
+  function unfinished() {
+    return [...drawn.values()].filter((msg) => String(msg.id).startsWith('gear:next:') && Date.now() - msg.readAt < LEFT_MS).at(-1) || null;
+  }
+
+  /** As the pocket opens: a step done since is no longer there. */
+  async function tidy() {
+    const msg = unfinished();
+    if (msg && !await window.BitMessages.still(msg)) drop(msg);
   }
 
   document.addEventListener('click', (e) => {
@@ -188,5 +205,5 @@
 
   window.addEventListener('load', () => setTimeout(sync, FIRST_LOOK_MS), { once: true });
 
-  window.BitTold = Object.freeze({ sync, forget, watchFit });
+  window.BitTold = Object.freeze({ sync, forget, watchFit, unfinished, openAgain, tidy });
 })();

@@ -1,6 +1,7 @@
 'use strict';
 // The first rows of Bit's pocket (pocket.js): what Bit has to tell now (signals.js) with the one thing to do about it,
-// then the one thing it tells today about this PC (day.js). With neither, what it is doing.
+// then a step the person left for later (ai/bit-told.js), then the one thing it tells today about this PC (day.js).
+// With none of them, what it is doing.
 (() => {
   const say = (key, vars = {}) => String(t(key)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
   const pick = (keys) => keys[Math.floor(Math.random() * keys.length)];
@@ -49,6 +50,14 @@
     const said = NOW[sign.kind];
     const row = rowOf('bitp-now', say(said.plain && !sign.vars?.title ? said.plain : said.line, sign.vars), sign.kind);
     if (said.go) row.append(button('bitp-btn is-main', t(said.go), () => act(said.act(sign.vars))));
+    return row;
+  }
+
+  function leftRow({ act, button }, under) {
+    const msg = window.BitTold?.unfinished();
+    if (!msg) return null;
+    const row = rowOf('bitp-now', msg.title);
+    row.append(button(under ? 'bitp-btn' : 'bitp-btn is-main', t('rn_see'), () => act({ again: msg })));
     return row;
   }
 
@@ -112,10 +121,12 @@
    * @param {{ act: (what: object) => void, ask: (question: string, shown: string, note: string) => void, failed: () => void,
    *   moved: () => void, button: (cls: string, text: string, onClick: () => void) => HTMLElement }} pocket
    *   moved: a row is taller now
-   * @returns {HTMLElement[]} one or two rows
+   * @returns {HTMLElement[]} one to three rows
    */
   function rows(sign, pocket) {
-    const all = [sign && signRow(sign, pocket), dayRow(pocket, !!sign && !!NOW[sign.kind].go)].filter(Boolean);
+    const pressed = !!sign && !!NOW[sign.kind].go;   // one main button at a time: the first row that has one
+    const left = leftRow(pocket, pressed);
+    const all = [sign && signRow(sign, pocket), left, dayRow(pocket, pressed || !!left)].filter(Boolean);
     return all.length ? all : [rowOf('bitp-now is-quiet', doing())];
   }
 

@@ -72,7 +72,7 @@ export async function followMake(page, shot, dash, kind = 'neon', desk = true) {
       on: sdk.enabled === true, granted: !!sdk.grants?.[id],
       tiles: Object.values(sdk.assign || {}).filter((pkg) => pkg === id).length,
       layers: JSON.stringify(settings.layers || {}).includes(id),
-      words, color,
+      words, color, page: window.DashboardPager?.getCurrentPage(), first: settings.dashboardLayout?.pages?.[0]?.id,
       deskOfferSeen: settings.deskOfferSeen === true,
     };
   }, KINDS[kind]);
@@ -92,6 +92,7 @@ export function makeProblems(made, mode, desk = true) {
   }
   const { kept, wanted } = made;
   for (const [option, value] of Object.entries(wanted)) if (kept[option] !== value) out.push(`make: its ${option} are ${kept[option]}, not ${value} as changed once it was kept`);
+  if (mode !== 'widgets' && kept.page !== kept.first) out.push(`make: it ends on page "${kept.page}", not on the first one`);
   if (!kept.on || !kept.granted) out.push('make: the widget kept is not allowed to run');
   if (kept.tiles !== (mode === 'widgets' ? 0 : 1)) out.push(`make: ${kept.tiles} tiles of it on the dashboard`);
   if (kept.layers !== desk) out.push(desk ? 'make: it is not on the desktop' : 'make: it is on the desktop, from a browser');
