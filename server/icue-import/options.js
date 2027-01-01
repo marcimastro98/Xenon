@@ -17,6 +17,16 @@ const AUTOMATIC = Object.freeze({
   en: 'Automatic', it: 'Automatico', de: 'Automatisch', es: 'Automático', fr: 'Automatique', ja: '自動',
   ko: '자동', nl: 'Automatisch', pt: 'Automático', ru: 'Автоматически', zh: '自动',
 });
+// Xenon's own switch on every imported widget drawn at fixed sizes: the host gives the page the whole
+// tile (js/custom-widget/canvas-fit.js, FILL_OPTION). Off: a design tuned to the exact slot breaks.
+const FILL_OPTION = Object.freeze({
+  id: 'xenon-fill', kind: 'toggle', default: false,
+  label: Object.freeze({
+    en: 'Fill the whole tile', it: 'Riempi tutto il riquadro', de: 'Ganze Kachel ausfüllen', es: 'Llenar todo el recuadro',
+    fr: 'Remplir toute la tuile', ja: 'タイル全体に広げる', ko: '타일 전체 채우기', nl: 'Hele tegel vullen',
+    pt: 'Preencher todo o bloco', ru: 'Заполнить всю плитку', zh: '填满整个磁贴',
+  }),
+});
 const SENSOR_TYPES = Object.freeze(['temperature', 'load', 'fan', 'pump', 'power', 'voltage']);
 // iCUE's translation codes against the two-letter codes of Xenon's languages.
 const LANGS = Object.freeze({
@@ -173,4 +183,9 @@ function toOptions(props, groups, translations) {
   return { options: options.slice(0, MAX_OPTIONS), properties, kept };
 }
 
-module.exports = { toOptions, labelOf, LANGS };
+/** The widget's options with Xenon's Fill switch first, where its own leave room for one more. */
+function withFill(options) {
+  return options.length < MAX_OPTIONS && !options.some((o) => o.id === FILL_OPTION.id) ? [FILL_OPTION, ...options] : options;
+}
+
+module.exports = { toOptions, withFill, labelOf, LANGS };

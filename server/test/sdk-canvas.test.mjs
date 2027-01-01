@@ -63,3 +63,25 @@ test('the host draws at the slot nearest the tile shape and scales it inside the
   delete globalThis.ResizeObserver;
   delete globalThis.__fitWin;
 });
+
+test('with the Fill switch on the page takes the whole tile, never less room than the slot, and a change applies at once', () => {
+  const win = {};
+  vm.runInNewContext(fs.readFileSync(new URL('../js/custom-widget/canvas-fit.js', import.meta.url), 'utf8'),
+    { window: win, ResizeObserver: class { observe() {} disconnect() {} } });
+  const fit = win.CustomWidgetCanvasFit;
+  const slots = [{ width: 840, height: 344 }, { width: 840, height: 696 }];
+  const classList = { toggle() {}, add() {} };
+  const box = { clientWidth: 500, clientHeight: 320, classList };
+  const frame = { style: {}, isConnected: true, classList };
+  const scale = 320 / 696;
+  fit.attach(box, frame, slots, { 'xenon-fill': true });
+  assert.equal(parseFloat(frame.style.width) * scale, 500);
+  assert.equal(parseFloat(frame.style.height), 696);
+  assert.ok(parseFloat(frame.style.width) >= 840);
+  assert.equal(frame.style.transform, `translate(0px, 0px) scale(${scale})`);
+  fit.optionsChanged(frame, { 'xenon-fill': false });
+  assert.equal(frame.style.width, '840px');
+  fit.optionsChanged(frame, { 'xenon-fill': true });
+  assert.equal(parseFloat(frame.style.width) * scale, 500);
+  fit.optionsChanged({}, { 'xenon-fill': true });   // a frame that is not drawn at fixed sizes
+});

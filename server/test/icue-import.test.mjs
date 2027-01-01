@@ -364,3 +364,22 @@ test('convert: the report carries the page of the program a widget frames, never
   assert.deepEqual(frame(3030), { url: '' }, 'the engine\'s own port is refused');
   assert.deepEqual(frame(9222), { url: '' }, 'so is a debugger\'s');
 });
+
+test('a widget drawn for fixed screens gets the Fill switch, off; the settings reader ships only where used', () => {
+  const convert = (code, devices) => convertIcueWidget({
+    files: [
+      { path: 'manifest.json', bytes: Buffer.from(JSON.stringify({ id: 'com.example.fill', name: 'F', version: '1.0.0', supported_devices: devices })) },
+      { path: 'index.html', bytes: Buffer.from(`<!DOCTYPE html><html><head></head><body><script>${code}</script></body></html>`) },
+    ],
+    bridge: Buffer.from(''), kit: Buffer.from(''), plugins: { reader: Buffer.from('/* reader */') },
+  });
+  const edge = convert("new Function('return theme')()", [{ type: 'dashboard_lcd' }]);
+  const fill = edge.manifest.options.find((o) => o.id === 'xenon-fill');
+  assert.equal(fill.kind, 'toggle');
+  assert.equal(fill.default, false);
+  assert.equal(Object.keys(fill.label).length, 11, 'named in every language of the app');
+  assert.ok(edge.files.some((f) => f.path === 'xenon-icue/reader.js'));
+  const plain = convert('function draw() {}', []);
+  assert.equal((plain.manifest.options || []).length, 0);
+  assert.equal(plain.files.some((f) => f.path === 'xenon-icue/reader.js'), false);
+});

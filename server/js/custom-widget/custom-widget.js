@@ -593,7 +593,7 @@
     }
     const values = optionValuesOf(pkgId);
     for (const entry of frames.values()) {
-      if (entry.pkgId === pkgId && entry.ready) post(entry, { type: 'options', values });
+      if (entry.pkgId === pkgId) { window.CustomWidgetCanvasFit.optionsChanged(entry.frame, values); if (entry.ready) post(entry, { type: 'options', values }); }
     }
   }
 
@@ -3122,7 +3122,7 @@
       try { frame.remove(); } catch { /* gone */ }
       paint();
     });
-    body.replaceChildren(frame); window.CustomWidgetCanvasFit.attach(body, frame, pkg.canvas);   // fixed-size designs (canvas-fit.js)
+    body.replaceChildren(frame); window.CustomWidgetCanvasFit.attach(body, frame, pkg.canvas, pkg.optionValues);   // fixed-size designs (canvas-fit.js)
     observeSize(entry);   // report tile size to the widget on mount + on every resize
   }
 

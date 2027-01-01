@@ -14,7 +14,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const sdkFile = (f) => fs.readFileSync(path.join(here, '..', 'sdk-example', f));
 const BRIDGE = sdkFile('icue-bridge.js');
 const KIT = sdkFile('icue-kit.js');
-const PLUGIN_FILES = Object.fromEntries(['media', 'fps', 'notifications', 'link', 'filesystem', 'storage'].map((n) => [n, sdkFile(`icue-${n}.js`)]));
+const PLUGIN_FILES = Object.fromEntries(['media', 'fps', 'notifications', 'link', 'filesystem', 'storage', 'reader'].map((n) => [n, sdkFile(`icue-${n}.js`)]));
 
 const tick = () => new Promise((r) => setTimeout(r, 5));
 
@@ -59,7 +59,8 @@ function frame({ plugins, metas = '', widgetCode, permissions, parsing = false, 
     parent, log: [],
   };
   sandbox.window = sandbox;
-  const ctx = vm.createContext(sandbox);
+  // No code made from text, as the widget sandbox's CSP (`script-src 'self'`).
+  const ctx = vm.createContext(sandbox, { codeGeneration: { strings: false, wasm: false } });
   vm.runInContext(env, ctx);
   // The page's own order: env, the kit, the plugin files it ships, the bridge.
   const html = Buffer.from(res.files.find((f) => f.path === 'index.html').data, 'base64').toString('utf8');
@@ -518,4 +519,40 @@ test('storage: what the page saves while it loads is written once the host answe
 
 test('storage: a widget that never names it gets no store', () => {
   assert.equal(frame({ plugins: [], widgetCode: '' }).manifest.storage, undefined);
+});
+
+// Real widgets read a setting by name with generated code, which the sandbox refuses (Flow for Discord).
+const THEME = '<meta name="x-icue-property" content="theme" data-label="Theme" data-type="textfield" data-default="\'dark\'">';
+const READ = (body) => `try { out = new Function(${body})(); } catch (e) { out = 'refused: ' + e.name; }`;
+
+test('a setting read by name through new Function has the chosen value, and follows a change', async () => {
+  const code = `var out; var name = 'theme'; function readIt() { ${READ(`'return typeof ' + name + " !== 'undefined' ? " + name + ' : undefined'`)} return out; }
+    var kept = new Function('return typeof ' + name + " !== 'undefined' ? " + name + ' : (window.' + name + ')');`;
+  const f = frame({ plugins: [], metas: THEME, widgetCode: code, pageCode: code });
+  f.send({ type: 'init', options: { theme: 'light' }, streams: [] });
+  await tick();
+  assert.equal(f.run('readIt()'), 'light');
+  f.send({ type: 'options', values: { theme: 'blue' } });
+  assert.equal(f.run('readIt()'), 'blue');
+  assert.equal(f.run('kept()'), 'blue', 'a reader made once answers with the value as it is now');
+});
+
+test('the reader knows the plain ways of reading, and nothing that runs code', async () => {
+  const code = 'var out; var calls = 0; function hit() { calls += 1; } // new Function(';
+  const f = frame({ plugins: [], metas: THEME, widgetCode: code, pageCode: code });
+  f.send({ type: 'init', options: { theme: 'light' }, streams: [] });
+  await tick();
+  const read = (body) => { f.run(READ(JSON.stringify(body))); return f.ctx.out; };
+  assert.equal(read('return theme'), 'light');
+  assert.equal(read('"use strict"; return (theme);'), 'light');
+  assert.equal(read("return window['theme'] || null;"), 'light');
+  assert.equal(read('try { return nothere; } catch (e) { return undefined; }'), undefined);
+  assert.equal(read("return typeof nothere === 'undefined' ? null : nothere"), null);
+  assert.equal(read('return nothere'), 'refused: ReferenceError');
+  assert.equal(read('return iCUE_initialized'), true, "iCUE's own top-level bindings");
+  for (const body of ['hit()', 'return hit()', 'theme = 1', 'return theme = 1', 'return `x`', 'return theme; hit()', 'return new Date', 'return this']) {
+    assert.equal(read(body), 'refused: EvalError', body);
+  }
+  assert.equal(f.ctx.calls, 0);
+  assert.equal(f.run('hit instanceof Function && Function.prototype === hit.__proto__'), true);
 });

@@ -14,7 +14,7 @@ const { normalizeManifestFiles } = require('../widget-sdk/manifest-files.js');
 const { normalizeAssetRelPath } = require('../widget-sdk/package-assets.js');
 const { readProperties, readGroups, rewriteHtml, SHARED_DIR } = require('./html.js');
 const { rewriteFonts, FONT_DIR } = require('./fonts.js');
-const { toOptions } = require('./options.js');
+const { toOptions, withFill } = require('./options.js');
 
 const ENV_FILE = 'xenon-icue/env.js';
 const BRIDGE_FILE = 'xenon-icue/bridge.js';
@@ -93,7 +93,8 @@ function jsonOf(file) {
 // A file a Store package can hold, by the installer's own rule (name and type): an iCUE widget folder often
 // carries others (its sources, a README, an icon@2x.png), left out and listed instead of failing the import.
 const STORAGE_RE = /\b(localStorage|sessionStorage)\b/;
-const usesStorage = (files) => files.some((f) => /\.(m?js|html?)$/i.test(f.path) && STORAGE_RE.test(f.bytes.toString('utf8')));
+const READER_RE = /\bFunction\s*\(/;   // a setting read by name with generated code (icue-reader.js)
+const codeHas = (files, re) => files.some((f) => /\.(m?js|html?)$/i.test(f.path) && re.test(f.bytes.toString('utf8')));
 
 function servable(relPath) {
   return normalizeAssetRelPath(relPath) === relPath;
@@ -170,6 +171,7 @@ function xenonManifest(icue, id, need, options, hosts, files, local) {
   const size = device && SIZE_BY_DEVICE[device.type];
   const canvas = canvasOf(icue.supported_devices);
   const pump = pumpOf(icue.supported_devices);
+  const shown = canvas.length ? withFill(options) : options;
   return {
     api: 1,
     id,
@@ -183,7 +185,7 @@ function xenonManifest(icue, id, need, options, hosts, files, local) {
     ...(hosts.length ? { hosts } : {}),
     ...local,
     ...(files.length ? { files } : {}),
-    ...(options.length ? { options } : {}),
+    ...(shown.length ? { options: shown } : {}),
     ...(size ? { size } : {}),
     ...(canvas.length ? { canvas } : {}),
     ...(pump.length ? { pump } : {}),
@@ -255,8 +257,9 @@ function convertIcueWidget(input) {
   report.settings = kept;
   const net = (hosts.length || localPorts.length) && input.net ? [NET_FILE] : [];
   // localStorage lives in the widget's Xenon store, read before the widget starts (icue-storage.js).
-  const storage = usesStorage(input.files) && input.plugins?.storage ? ['storage'] : [];
+  const storage = codeHas(input.files, STORAGE_RE) && input.plugins?.storage ? ['storage'] : [];
   if (storage.length) need.files.push('storage');
+  if (codeHas(input.files, READER_RE)) need.files.push('reader');
   const pluginFiles = need.files.filter((f) => input.plugins?.[f]).map((f) => `xenon-icue/${f}.js`);
   const page = rewriteHtml(html, { headScripts: [ENV_FILE, KIT_FILE, ...pluginFiles, BRIDGE_FILE, ...net] });
   report.handlers = page.handlers;
