@@ -19,6 +19,10 @@ pub(crate) fn on_page_load(_webview: &tauri::webview::Webview, _payload: &tauri:
             _payload.url().host_str(),
             Some("127.0.0.1") | Some("localhost")
         ) && page_load::real(_webview.label(), started);
+        // A page loaded afresh (the server restarted) has no card: the window it cut is whole again.
+        if is_dashboard && started && _webview.label() == "main" {
+            monitor::whole_window(_webview.app_handle());
+        }
         // "Widgets only" (server/js/first-run/usage-mode.js): the server sends the
         // main window to the driver page instead of the dashboard. The
         // URL alone says which one loaded, so the window hides before the

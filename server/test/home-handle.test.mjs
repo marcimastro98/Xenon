@@ -206,10 +206,10 @@ test('a widget page that reloads is heard again, and still only on its first por
 });
 
 test('the app brought the dashboard back by its own button: the page follows, and tells it nothing', () => {
-  const start = BRIDGE.indexOf('leftHome = () => document');
+  const start = BRIDGE.indexOf('leftHome = () => { motion');
   const classes = new Set(['xenon-home-mode']);
-  const ctx = { leftHome: null, HOME_CLASS: 'xenon-home-mode', document: { body: { classList: { remove: (c) => classes.delete(c) } } } };
-  vm.runInNewContext(BRIDGE.slice(start, BRIDGE.indexOf(';', start)), ctx);
+  const ctx = { leftHome: null, motion: null, HOME_CLASS: 'xenon-home-mode', document: { body: { classList: { remove: (c) => classes.delete(c) } } } };
+  vm.runInNewContext(BRIDGE.slice(start, BRIDGE.indexOf('\n', start)), ctx);
   ctx.leftHome();
   assert.equal(classes.size, 0);
   assert.match(BRIDGE, /leftHome: \(\) => leftHome\(\)/);

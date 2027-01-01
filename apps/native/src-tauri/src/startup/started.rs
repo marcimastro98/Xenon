@@ -42,6 +42,7 @@ pub(super) fn after_window(app: &tauri::App, window: tauri::WebviewWindow, autos
     #[cfg(windows)]
     {
         focus_guard::start(&window);
+        monitor::listen_to_home_motion(&window);
         let focused = window.clone();
         window.on_window_event(move |event| {
             if let tauri::WindowEvent::Focused(true) = event {

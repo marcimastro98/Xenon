@@ -83,6 +83,9 @@ pub(super) fn build(
         // The round button over an app that covers the dashboard (layers/return_button.rs):
         // it needs the places of the other apps' windows, like a widget that follows one.
         "returnButton": layers_why.is_none() && layers::draws_anchor(),
+        // The window is cut to the card the page shrinks into on the way to the desktop
+        // (monitor/home_motion.rs), so the desktop shows around it.
+        "homeMotion": cfg!(windows),
         // It says which virtual desktop is shown (layers/desks.rs).
         "desks": layers_why.is_none() && layers::desks::supported(),
         // The own Bit on the taskbar (layers/bit_desk.rs).

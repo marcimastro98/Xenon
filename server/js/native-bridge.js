@@ -599,17 +599,20 @@
     // reserved band: starting the swipe a finger-width from the bottom works
     // immediately, on every install.
     const EDGE_ZONE = 96;   // px from the bottom where an up-swipe means "go home"
-    const TRIGGER = 56;     // px of upward travel needed to fire
-    const MAX_MS = 600;     // must be a quick flick, not a slow drag
 
-    const { bar } = window.NativeBridgeHomeButton({ HOME_CLASS, SERVER, tr });
+    const { bar, face } = window.NativeBridgeHomeButton({ HOME_CLASS, SERVER, tr });
+    let motion = null;
 
     function inHome() { return document.body.classList.contains(HOME_CLASS); }
     function goHome() {
-      if (inHome()) return;
-      setTimeout(reconcileHomeMode, 1500); // the shell can decline (a window opened for a visit)
-      document.body.classList.add(HOME_CLASS); // show the strip handle before the shrink
-      try { window.location.href = (window.__xenonSignal || String)('xenon-home:go'); } catch (e) { /* not native */ }
+      if (inHome() || motion?.leaving()) return;
+      const send = () => { try { window.location.href = (window.__xenonSignal || String)('xenon-home:go'); } catch (e) { /* not native */ } };
+      const rest = () => {
+        document.body.classList.add(HOME_CLASS); // the button's face, for the small window
+        setTimeout(reconcileHomeMode, 1500); // the shell can decline (a window opened for a visit)
+      };
+      if (motion) motion.out(send, rest);
+      else { rest(); send(); } // a page nobody swipes on: the hidden driver, the desktop's own windows
     }
     function goBack() {
       if (!inHome()) return;
@@ -649,65 +652,18 @@
       return false;
     }
 
-    // Bottom-zone up-flick → home. Passive: we only act once travel clears the
-    // threshold, so ordinary taps on bottom controls are never swallowed.
-    // Fingers are tracked with raw TOUCH events, not pointer events: as soon as
-    // the browser claims a touch drag for panning (the pager's horizontal snap,
-    // any scroll surface) it fires pointercancel and stops delivering
-    // pointermove — which killed the gesture for touch while a mouse drag,
-    // which never pans, sailed through. Passive touchmove keeps streaming even
-    // while the browser pans, so the flick is detected reliably without taking
-    // scrolling away from anything.
-    let sx = 0, sy = 0, st = 0, tracking = false;
-    function beginTrack(x, y, target) {
-      if (inHome() || !(homeGestureEnabled || homeHandle?.owns(target))) return;
-      if (y >= window.innerHeight - EDGE_ZONE && !ownsVerticalDrag(target)) {
-        tracking = true; sx = x; sy = y; st = performance.now();
-      }
-    }
-    function moveTrack(x, y) {
-      if (!tracking) return;
-      if (performance.now() - st > MAX_MS) { tracking = false; return; }
-      if (sy - y >= TRIGGER && Math.abs(x - sx) < 90) {
-        tracking = false;
-        goHome();
-      }
-    }
-    const stop = () => { tracking = false; };
+    // The swipe and the way the dashboard moves with it are in native-bridge/home-motion.js.
+    motion = window.NativeBridgeHomeMotion?.({
+      EDGE_ZONE, goHome, face, zoom: () => (window.__XENON_NATIVE_CAPS__?.nativePageZoom ? currentNativeZoom : 1), // engine zoom
+      canStart: (target) => !inHome() && (homeGestureEnabled || homeHandle?.owns(target)) && !ownsVerticalDrag(target),
+    });
 
     homeHandle = window.NativeBridgeHomeHandle?.({
       EDGE_ZONE, goHome, tr, frameSwipes, canSwipe: () => homeGestureEnabled && !inHome() && !document.body.classList.contains('layout-editing'),
     });
     setHomeHandle(homeHandleShown);
     showDesktop = () => { goHome(); return true; };
-    leftHome = () => document.body.classList.remove(HOME_CLASS);
-
-    // Mouse / pen path (touch is handled below — ignore its pointer twins).
-    document.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch') return;
-      beginTrack(e.clientX, e.clientY, e.target);
-    }, { passive: true });
-    document.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'touch') return;
-      moveTrack(e.clientX, e.clientY);
-    }, { passive: true });
-    document.addEventListener('pointerup', (e) => { if (e.pointerType !== 'touch') stop(); }, { passive: true });
-    document.addEventListener('pointercancel', (e) => { if (e.pointerType !== 'touch') stop(); }, { passive: true });
-
-    // Finger path, one finger only.
-    document.addEventListener('touchstart', (e) => {
-      if (e.touches.length !== 1) { stop(); return; }
-      const t = e.touches[0];
-      beginTrack(t.clientX, t.clientY, e.target);
-    }, { passive: true });
-    document.addEventListener('touchmove', (e) => {
-      if (!tracking) return;
-      if (e.touches.length !== 1) { stop(); return; }
-      const t = e.touches[0];
-      moveTrack(t.clientX, t.clientY);
-    }, { passive: true });
-    document.addEventListener('touchend', stop, { passive: true });
-    document.addEventListener('touchcancel', stop, { passive: true });
+    leftHome = () => { motion?.cancel(); document.body.classList.remove(HOME_CLASS); };
 
     // Return: ANY tap/click on the button restores the dashboard. `click` is
     // synthesized reliably from touch (the bar has touch-action:none, so the

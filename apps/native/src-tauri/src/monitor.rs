@@ -33,6 +33,7 @@ mod pick;
 mod target;
 mod reveal;
 mod home;
+mod home_motion;
 mod placement;
 mod watch_notes;
 mod watchdog;
@@ -50,6 +51,9 @@ mod taskbar;
 pub use driver::{end_visit, opened_to_nothing, seed_driver, set_driver, started_by_hand};
 pub(crate) use driver::{pointer, pointer_monitor};
 pub use home::{enter_home, exit_home};
+pub use home_motion::whole_window;
+#[cfg(windows)]
+pub use home_motion::listen as listen_to_home_motion;
 pub use notch::notch_at;
 pub use restart::{forget_restart, note_restart, resume_after_restart};
 pub use placement::{move_to_named_monitor, push_display_state, set_fullscreen_pref, set_placement};

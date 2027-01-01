@@ -4,10 +4,10 @@ use std::sync::atomic::Ordering;
 use tauri::{LogicalSize, Manager, Monitor, WebviewWindow};
 use crate::layers::return_button;
 use crate::prefs::Placement;
-use super::{DRIVER, extent, find_edge, HOME_BTN_DIAMETER, HOME_BTN_TOP_MARGIN, HOME_MODE, monitor_rect, place_windowed_on, point, primary_or_first, top_bar, VISIT};
+use super::{DRIVER, extent, find_edge, HOME_BTN_DIAMETER, HOME_BTN_TOP_MARGIN, HOME_MODE, home_motion, monitor_rect, place_windowed_on, point, primary_or_first, top_bar, VISIT};
 use super::pick::chosen_monitor;
 use super::screens::{current_of, placement_cache, PlacementCache};
-use super::target::place_now;
+use super::target::{in_home_mode, place_now};
 
 /// Windows 11 rounds the corners of a small window and draws a faint light border
 /// around it: under the round button that would peek out as a pale ghost.
@@ -70,21 +70,29 @@ fn disc_on(screen: &Monitor) -> Option<([f64; 4], f64)> {
 /// full-screen while the user is on the desktop.
 pub fn enter_home(window: &WebviewWindow) {
     let cache = placement_cache();
-    // Nothing to collapse when this PC shows nothing, and a visit has a title bar.
-    if cache.mode == Placement::Phone || DRIVER.load(Ordering::SeqCst) || VISIT.load(Ordering::SeqCst) {
+    // Nothing to collapse when this PC shows nothing or the window was hidden while the page was on
+    // its way (Remote Desktop, the tray), and a visit has a title bar.
+    let shown = window.is_visible().unwrap_or(true);
+    if !shown || cache.mode == Placement::Phone || DRIVER.load(Ordering::SeqCst) || VISIT.load(Ordering::SeqCst) {
         return;
     }
     HOME_MODE.store(true, Ordering::SeqCst);
     // The round button is not a screen of its own: it fades with the rest.
     crate::show_desktop::set_excluded_from_peek(window, false);
     let target = home_screen(window, &cache);
+    let _ = window.set_always_on_top(true);
+    // The page has already gathered the window into the button (home-motion.js): the disc goes up
+    // first, and the window stays out of sight while it takes the button's shape under it.
+    if let Some((frame, scale)) = target.as_ref().and_then(disc_on) {
+        return_button::at_home(window.app_handle(), frame, scale);
+        home_motion::hide(window);
+    }
     // The kiosk carries a 640×240 minimum; drop it so the button can be this small.
     let _ = window.set_min_size(None::<LogicalSize<f64>>);
     let _ = window.set_fullscreen(false);
     let _ = window.set_decorations(false);
     crate::title_bar::set(window, false);
     super::taskbar::no_button(window);
-    let _ = window.set_always_on_top(true);
     // The shadow is drawn around the window's rectangle, and would peek out behind the
     // round button. Only an undecorated window can turn its shadow off on Windows.
     let _ = window.set_shadow(false);
@@ -94,6 +102,7 @@ pub fn enter_home(window: &WebviewWindow) {
     if let Some(monitor) = target {
         shrink(window, &monitor);
     }
+    home_motion::stop(window);
 }
 
 /// Size the window to the button and put it at the top of its screen.
@@ -152,7 +161,13 @@ pub fn exit_home(window: &WebviewWindow) {
     // keeps the window this session already has. From there the round button did
     // nothing, "Show Xenon" could not rescue it, the watchdog skips `Phone`, and the only way out was killing
     // the app.
+    let disc = in_home_mode()
+        .then(|| home_screen(window, &placement_cache()).and_then(|monitor| disc_on(&monitor)))
+        .flatten();
     leave_home(window);
+    if disc.is_some() {
+        home_motion::hide(window);
+    }
     // Only the RE-PLACEMENT depends on the mode. Under `Phone`, place_now means
     // "this PC shows nothing", which would take away the window set_placement
     // just promised the current session it could keep — so give it back as an
@@ -165,6 +180,9 @@ pub fn exit_home(window: &WebviewWindow) {
         place_now(window);
     }
     let _ = window.set_focus();
+    if let Some((frame, _)) = disc {
+        home_motion::closed(window, frame);
+    }
 }
 
 /// The window is a window again: no disc, no always-on-top, its shadow and its
@@ -173,6 +191,7 @@ pub fn exit_home(window: &WebviewWindow) {
 /// out used to leave a full-size dashboard cut to a circle.
 pub(super) fn leave_home(window: &WebviewWindow) {
     HOME_MODE.store(false, Ordering::SeqCst);
+    home_motion::stop(window);
     return_button::left_home(window.app_handle());
     let _ = window.eval("window.XenonNative && window.XenonNative.leftHome && window.XenonNative.leftHome()");
     #[cfg(windows)]

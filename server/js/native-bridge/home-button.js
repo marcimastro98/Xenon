@@ -19,16 +19,24 @@ window.NativeBridgeHomeButton = (wrapper) => {
     const style = document.createElement('style');
     style.textContent = [
       '#xenon-home-bar{position:fixed;inset:0;z-index:2147483000;display:none;',
-      'align-items:center;justify-content:center;gap:8px;box-sizing:border-box;',
-      'touch-action:none;cursor:pointer;',
+      'gap:8px;touch-action:none;cursor:pointer;',
+      'transition:transform .12s ease;}',
+      // The face itself, also worn by the card the dashboard shrinks into on its way out (.xhb-face),
+      // whose ground comes up by --veil and Bit on it by --mark (home-motion.js).
+      '#xenon-home-bar,.xhb-face{align-items:center;justify-content:center;box-sizing:border-box;',
       '-webkit-user-select:none;user-select:none;color:#f3f5f7;',
       'font:600 12px/1 "Sofia Sans",Inter,system-ui,-apple-system,sans-serif;',
+      '}',
+      '#xenon-home-bar,.xhb-face::before{',
       // Clean dark-slate face (not a muddy black orb) so the white/purple/blue
       // brand mark pops; a thin accent ring + top highlight read it as a button.
       'background:radial-gradient(125% 125% at 50% 30%,#1b2431,#0a0e13);',
       'box-shadow:inset 0 1px 0 rgba(255,255,255,0.10),',
-      'inset 0 0 0 1.5px rgba(var(--accent-rgb,80,200,180),0.55);',
-      'transition:transform .12s ease;}',
+      'inset 0 0 0 1.5px rgba(var(--accent-rgb,80,200,180),0.55);}',
+      '.xhb-face{position:fixed;z-index:2147483000;display:flex;pointer-events:none;}',
+      '.xhb-face::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:var(--veil,1);}',
+      '.xhb-face .xhb-logo{position:relative;width:var(--mark-side);height:var(--mark-side);opacity:var(--mark,1);}',
+      '.xhb-face .xhb-label{display:none;}',
       '#xenon-home-bar:active{transform:scale(0.93);}',
       'body.' + HOME_CLASS + '{overflow:hidden;}',
       'body.' + HOME_CLASS + ' #xenon-home-bar{display:flex;}',
@@ -39,7 +47,7 @@ window.NativeBridgeHomeButton = (wrapper) => {
       // stay clickable behind it. Hidden + non-interactive, nothing shows or can
       // be hit behind the button; the webview itself stays alive.
       'body.' + HOME_CLASS + ' .shell{visibility:hidden;pointer-events:none;}',
-      '#xenon-home-bar .xhb-logo{flex:0 0 auto;object-fit:contain;pointer-events:none;',
+      '.xhb-logo{flex:0 0 auto;object-fit:contain;pointer-events:none;',
       'filter:drop-shadow(0 2px 6px rgba(0,0,0,0.45));}',
       // Round-button window (current shell): circle, the logo fills most of it.
       '@media (max-width:200px){',
@@ -77,5 +85,13 @@ window.NativeBridgeHomeButton = (wrapper) => {
     bar.appendChild(barLabel);
     (document.body || document.documentElement).appendChild(bar);
 
-    return { bar };
+    const face = () => {
+      const copy = bar.cloneNode(true);
+      for (const name of ['id', 'role', 'tabindex', 'aria-label', 'title']) copy.removeAttribute(name);
+      copy.className = 'xhb-face';
+      copy.setAttribute('aria-hidden', 'true');
+      return copy;
+    };
+
+    return { bar, face };
 };
