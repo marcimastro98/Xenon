@@ -43,10 +43,14 @@ test('the ticket says the same words in the app, on the home and in the catalog'
     assert.equal(catalog[l]['plan.unit'], inside('small', home[l]['tier.3.price']), l);
     const either = app.support_sheet_either.replace('{year}', '{year} USD').replace('{month}', '{month} USD');
     assert.equal(catalog[l]['plan.price'], either, l);
+    for (const [onHome, inCatalog, inApp] of [['sup.drops', 'plan.packs', 'pass_get_packs'], ['sup.all', 'plan.sparks', 'pass_get_sparks'], ['sup.keep', 'plan.keep', 'pass_get_keep']]) {
+      assert.equal(catalog[l][inCatalog], app[inApp], `${l} ${inCatalog}`);
+      assert.equal(home[l][onHome], app[inApp].replace('{n}', '300'), `${l} ${onHome}`);
+    }
     assert.match(catalog[l]['plan.or'], /\{month\} USD/, `${l} names the monthly plan too`);
   }
   for (const words of [home.en['sup.pass'], inside('b', home.en['sup.trial']), inside('small', home.en['sup.trial']),
-    catalog.en['plan.or'].replace('{month}', SUPPORT_PRICES.monthly), catalog.en['plan.packs'], catalog.en['plan.keep'], catalog.en['trial.what'], catalog.en['trial.go']]) {
+    catalog.en['plan.or'].replace('{month}', SUPPORT_PRICES.monthly), catalog.en['plan.packs'], catalog.en['plan.keep'], catalog.en['plan.sparks'].replace('{n}', '${SPARKS_MONTHLY}'), catalog.en['trial.what'], catalog.en['trial.go']]) {
     assert.ok(seo.includes(words), `the item pages say "${words}"`);
   }
 });

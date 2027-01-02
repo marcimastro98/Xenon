@@ -6,6 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -168,8 +169,8 @@ test('supporters see the prices in USD beside the names', () => {
   assert.doesNotMatch(home, /--blue|#008DFF;\s*margin/);
 });
 
-// Three plans beat four, the year is the one that stays and earns most, and the free week and
-// the one-off month come under them with no fill, so the section has one filled key.
+// Three plans beat four, the year is the one that stays and earns most, and the free week comes
+// under them with no fill, so the section has one filled key.
 test('three plans, the year in front, renewals said aloud', () => {
   const s = section('support');
   const cards = [...s.matchAll(/<a class="tier( pick)?" href="([^"]+)"[^>]*data-track-location="([^"]+)"/g)];
@@ -181,37 +182,41 @@ test('three plans, the year in front, renewals said aloud', () => {
   // The plans are the stubs of the supporter ticket, side by side (docs/pass.css).
   assert.match(home, /<link rel="stylesheet" href="\/pass\.css">/);
   assert.match(pass, /\.tiers \{ display: grid; grid-auto-flow: column; grid-auto-columns: minmax\(0, 1fr\);/);
-  const TEN = { en: /price of ten/, it: /prezzo di dieci/, es: /precio de diez/, fr: /prix de dix/, ja: /10 か月分の価格/, ko: /10개월 가격/, zh: /十个月的价格/ };
+  const { SUPPORT_PRICES } = createRequire(import.meta.url)('../../packages/core/src/constants.js');
+  assert.equal(12 * SUPPORT_PRICES.monthly - SUPPORT_PRICES.yearly, 2 * SUPPORT_PRICES.monthly, 'two months free is what the prices say');
+  const YEAR = { en: /^2 months free\. Renews every year/, it: /^2 mesi gratis\. Si rinnova ogni anno/, es: /^2 meses gratis\. Se renueva cada año/, fr: /^2 mois offerts\. Se renouvelle chaque année/, ja: /^2か月分無料。毎年更新/, ko: /^2개월분 무료\. 매년 갱신/, zh: /^赠送 2 个月。每年自动续费/ };
+  const MONTH = { en: /Cancel/, it: /Disdici/, es: /Cancela/, fr: /Résiliable/, ja: /解約/, ko: /해지/, zh: /取消/ };
+  const ONCE = { en: /Nothing renews/, it: /Nessun rinnovo/, es: /Sin renovación/, fr: /Aucun renouvellement/, ja: /自動更新なし/, ko: /자동 갱신 없음/, zh: /不会自动续费/ };
   const FIVE = { en: /5 coffees/, it: /5 caffè/, es: /5 cafés/, fr: /5 cafés/, ja: /コーヒー 5 杯/, ko: /커피 5잔/, zh: /5 杯咖啡/ };
   for (const l of SITE_LANGS) {
-    assert.match(I18N[l]['tier.3.what'], TEN[l], `${l} says what the year saves`);
+    assert.match(I18N[l]['tier.3.what'], YEAR[l], `${l} says what the year saves, and that it renews`);
+    assert.match(I18N[l]['tier.month.what'], MONTH[l], `${l} says the month can be stopped`);
+    assert.match(I18N[l]['tier.2.what'], ONCE[l], `${l} says the pass does not renew`);
     assert.match(I18N[l]['sup.pay'], FIVE[l], `${l} says how to pay the pass`);
     assert.equal(I18N[l]['tier.1.price'], undefined, `${l} keeps the old card`);
   }
   assert.doesNotMatch(home, /most popular|best value/i, 'a claim nobody can check');
 });
 
-test('the free week and the one-off month come under the plans, unfilled, in every language', () => {
+test('the free week comes under the plans, unfilled, in every language', () => {
   const s = section('support');
-  const places = ['id="tiers"', 'class="pass-pay"', 'class="pass-try"', 'class="pass-once"'].map((part) => s.indexOf(part));
+  const places = ['id="tiers"', 'class="pass-pay"', 'class="pass-try"'].map((part) => s.indexOf(part));
   assert.ok(places.every((at) => at > 0));
-  assert.deepEqual([...places].sort((a, b) => a - b), places, 'the plans, how to pay, the free week, the one-off month last');
+  assert.deepEqual([...places].sort((a, b) => a - b), places, 'the plans, how to pay, the free week last');
   const key = /\n\.pass-key \{([^}]*)\}/.exec(pass)[1];
   assert.match(key, /border: 1\.5px solid currentColor/);
   assert.doesNotMatch(key, /background:/, 'the year keeps the only filled key');
-  const WORD = { it: /Testi delle canzoni/, es: /Letra/, fr: /Paroles/, ja: /歌詞/, ko: /가사/, zh: /歌词/ };
+  const NO_SPARKS = { en: /without Sparks/, it: /senza Scintille/, es: /sin Chispas/, fr: /sans Étincelles/, ja: /スパークは含まれません/, ko: /스파크는 포함되지 않습니다/, zh: /不含火花/ };
   for (const l of SITE_LANGS) {
     const trial = I18N[l]['sup.trial'];
     const wants = l === 'en' ? "/trial'" : `/trial?lang=${l}'`;
     assert.ok(trial.includes(wants), `${l} keeps the reader's language: ${trial}`);
     assert.match(trial, /data-track='trial_click' data-track-location='home_support'/, l);
     assert.match(trial, /<b>[^<]*7[^<]*<\/b><small>[^<]+<\/small>/, `${l} says how it ends under its name`);
-    assert.match(I18N[l]['sup.once'], /5 USD/, l);
-    assert.match(I18N[l]['sup.once'], /data-track-location='tier_coffee'/, l);
     // It used to say only Lyrics could be tried. The trial opens the drops too.
     const unlock = I18N[l]['sup.unlock'];
     assert.match(unlock, /30/, `${l} names the 30 days`);
-    if (WORD[l]) assert.match(unlock, WORD[l], `${l} keeps the app's name for Lyrics`);
+    assert.match(unlock, NO_SPARKS[l], `${l} does not promise the Sparks of the pass`);
   }
   for (const l of SITE_LANGS.filter((x) => x !== 'en')) {
     const copy = readFileSync(join(root, 'docs', l, 'index.html'), 'utf8');
@@ -271,12 +276,12 @@ test('one line over the plans names the 300 Sparks of every plan, with the spark
   const UNIT = { en: 'Sparks', it: 'Scintille', es: 'Chispas', fr: 'Étincelles', ja: 'スパーク', ko: '스파크', zh: '火花' };
   const gets = home.slice(home.indexOf('<ul class="pass-gets">'), home.indexOf('</ul>', home.indexOf('<ul class="pass-gets">')));
   assert.ok(home.indexOf('<ul class="pass-gets">') < home.indexOf('id="tiers"'), 'what you get, then what it costs');
-  assert.equal(gets.match(/<li>/g).length, 3);
+  assert.deepEqual([...gets.matchAll(/<li>.*?data-i18n="([^"]+)"/g)].map((m) => m[1]), ['sup.drops', 'sup.all', 'sup.keep'], 'the packs and widgets, the Sparks, what stays: Lyrics and Developer cleanup are not a line of their own');
   assert.match(gets, /<span class="pass-pic is-sparks"><img src="\/images\/brand\/spark\.svg" width="96" height="96" alt="" loading="lazy" decoding="async"><\/span><span data-i18n="sup\.all">/);
   assert.ok(existsSync(join(root, 'docs', 'images', 'brand', 'spark.svg')), 'the spark file is there');
   for (const l of SITE_LANGS) {
     const v = I18N[l]['sup.all'];
-    assert.ok(v && v.includes('300') && v.includes(UNIT[l]) && v.includes('Xenon'), `${l}: ${v}`);
+    assert.ok(v && v.includes('300') && v.includes(UNIT[l]), `${l}: ${v}`);
     assert.doesNotMatch(v, /\bBit\b|—/, `${l} ties them to Bit or uses a dash`);
   }
   for (const l of SITE_LANGS.filter((x) => x !== 'en')) {

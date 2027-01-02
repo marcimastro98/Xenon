@@ -48,7 +48,7 @@ test('the monthly Sparks match the app Store', () => {
 
 test('the plan card shows once: in the Supporters strip, else in the Sparks block', () => {
   assert.match(site, /let planShown = false;/);
-  assert.match(site, /sparksBlock\(sellsForSparks, !planShown\)\); sparksShown = true; planShown = true;/);
+  assert.match(site, /sparksBlock\(!planShown\)\); sparksShown = true; planShown = true;/);
   assert.match(site, /const withPlan = !planShown;\n\s*planShown = true;/);
   assert.match(site, /if \(withPlan\) s\.appendChild\(planCard\('catalog_supporters'\)\);/);
   assert.match(site, /if \(withPlan\) s\.appendChild\(planCard\('catalog_sparks_join'\)\);/);
@@ -65,12 +65,15 @@ test('the strips skip what the spotlight shows', () => {
 test('a pack is the app\'s: the same heap, the same words, the price in its key', () => {
   const packs = read('../js/store-supporters/sparks-packs.js');
   assert.deepEqual(literal(site, /const SPARK_HEAPS = (\[[\s\S]*?\n  \]);/), literal(packs, /const HEAPS = (\[[\s\S]*?\n  \]);/));
-  const words = { 'sp.amount': 'xai_pack_credits', 'sp.gift': 'xai_pack_bonus', 'sp.best': 'sparks_shop_best', 'sp.makes': 'sparks_pack_models_head',
-    'sp.haiku': 'xai_model_haiku', 'sp.sonnet': 'xai_model_sonnet', 'sp.opus': 'xai_model_opus', 'sp.buy': 'sparks_pack_buy' };
+  const words = { 'sp.amount': 'xai_pack_credits', 'sp.gift': 'xai_pack_bonus', 'sp.best': 'sparks_shop_best', 'sp.makes': 'sparks_pack_range',
+    'sp.sub': 'sparks_shop_line', 'sp.buy': 'sparks_pack_buy', 'plan.packs': 'pass_get_packs', 'plan.sparks': 'pass_get_sparks', 'plan.keep': 'pass_get_keep' };
   for (const l of SITE_LANGS) {
     const app = createRequire(import.meta.url)(`../js/i18n/${l}.js`);
     for (const [here, there] of Object.entries(words)) assert.equal(I18N[l][here], app[there], `${l}.${here}`);
   }
+  // What it makes: the fewest and the most of the counts at every level, as the app says it.
+  assert.match(site, /const counts = Object\.values\(SPARK_COST\)\.map\(\(cost\) => Math\.floor\(p\.credits \/ cost\)\);/);
+  assert.match(site, /replace\('\{from\}', count\(Math\.min\(\.\.\.counts\)\)\)\.replace\('\{to\}', count\(Math\.max\(\.\.\.counts\)\)\)/);
   assert.match(site, /twoLine\(el\('span'\), 'sp-buy', T\('sp\.buy'\), p\.usd \+ '\\u00a0USD'\)/);
 });
 
@@ -84,10 +87,10 @@ test('the block sits after the supporters one, once, and links out safely', () =
 });
 
 test('the Sparks strings are in all 7 site languages, placeholders kept, no dash', () => {
-  const PH = { 'sp.amount': ['{n}'], 'sp.gift': ['{n}'], 'plan.price': ['{year}', '{month}'], 'plan.or': ['{month}'], 'plan.sparks': ['{n}'] };
+  const PH = { 'sp.amount': ['{n}'], 'sp.gift': ['{n}'], 'plan.price': ['{year}', '{month}'], 'plan.or': ['{month}'], 'plan.sparks': ['{n}'], 'sp.makes': ['{from}', '{to}'] };
   const keys = Object.keys(I18N.en).filter((k) => /^(sp|plan|trial)\./.test(k));
-  assert.equal(keys.length, 25);
-  for (const gone of ['sp.sub_t', 'sp.sub_d', 'sp.cost', 'sp.widgets', 'sec.supporters_sub']) assert.equal(I18N.en[gone], undefined, gone + ' is unused');
+  assert.equal(keys.length, 21);
+  for (const gone of ['sp.sub_t', 'sp.sub_d', 'sp.cost', 'sp.widgets', 'sec.supporters_sub', 'sp.store', 'sp.haiku', 'sp.sonnet', 'sp.opus', 'plan.widgets']) assert.equal(I18N.en[gone], undefined, gone + ' is unused');
   for (const l of SITE_LANGS) {
     for (const k of keys) {
       const v = I18N[l][k];

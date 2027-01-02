@@ -87,7 +87,7 @@
 }
 .pass-pay { margin: 14px 0 0; font: 400 16px/1.45 var(--pass-text); }
 
-/* The free way in, shaped as the app's keys (its name, its terms under it), and the one payment. */
+/* The free way in, shaped as the app's keys (its name, its terms under it). */
 .pass-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 26px; }
 .pass-ways p { margin: 0; font: 400 17px/1.5 var(--pass-text); }
 .pass-key {
@@ -97,8 +97,6 @@
 .pass-key:hover { background: color-mix(in oklab, currentColor 13%, transparent); text-decoration: none; }
 .pass-key b { font: 700 18px/1.2 var(--pass-display); letter-spacing: .004em; }
 .pass-key small { font: 500 15px/1.3 var(--pass-text); }
-.pass-once a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
-.pass-once a:hover { text-decoration-thickness: 2px; }
 
 /* Anywhere on these pages, a key that costs, or ends by itself, says so under its name. */
 .two-line { flex-direction: column; gap: 3px; text-align: center; text-decoration: none; }

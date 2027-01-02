@@ -561,7 +561,6 @@ html:not(.js) .ask, html:not(.js) .pz { display: none; }
 /* ── Supporters: Bit's yellow. What they get and the ticket with the three plans are in pass.css; the
    names below are set like a film poster's billing block, the three largest contributions biggest ── */
 .sheet-sup { --k: #2A2200; --fg: var(--k); --fg-2: var(--k); --fg-3: var(--k); --rule: rgba(42,34,0,.28); --rule-2: var(--k); --focus: var(--k); background: #FFD75E; color: var(--k); padding-block: clamp(72px, 8vw, 120px); }
-.sup-also { margin: 22px 0 0; font-size: 17px; line-height: 1.45; }
 .sup-more { margin-top: 2px; font-size: 16px; }
 .sup-more summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .sup-more p { margin: 6px 0 0; max-width: 72ch; line-height: 1.5; }
@@ -1196,9 +1195,9 @@ html[data-mobile] .onphone { display: block; }
       </div>
       <div class="pass-box">
         <ul class="pass-gets">
-          <li><span class="pass-pic"><img src="/images/home/supporter-drops.webp" width="948" height="592" alt="" loading="lazy" decoding="async"></span><span data-i18n="sup.drops">限定テーマとパック、毎月新作を追加</span></li>
-          <li><span class="pass-pic"><img src="/images/home/lyrics-widget.webp" width="1280" height="800" alt="" loading="lazy" decoding="async"></span><span data-i18n="sup.widgets">歌詞と開発者向けクリーンアップのウィジェット</span></li>
-          <li><span class="pass-pic is-sparks"><img src="/images/brand/spark.svg" width="96" height="96" alt="" loading="lazy" decoding="async"></span><span data-i18n="sup.all">毎月 300 スパーク、Xenon のクレジット</span></li>
+          <li><span class="pass-pic"><img src="/images/home/supporter-drops.webp" width="948" height="592" alt="" loading="lazy" decoding="async"></span><span data-i18n="sup.drops">サポーター限定のパックとウィジェット</span></li>
+          <li><span class="pass-pic is-sparks"><img src="/images/brand/spark.svg" width="96" height="96" alt="" loading="lazy" decoding="async"></span><span data-i18n="sup.all">毎月 300 スパーク</span></li>
+          <li><span class="pass-pic"><img src="/images/home/lyrics-widget.webp" width="1280" height="800" alt="" loading="lazy" decoding="async"></span><span data-i18n="sup.keep">アンロックしたものはずっとあなたのもの</span></li>
         </ul>
         <!-- The supporter ticket, as the app draws it (server/components/SupporterPass): the plans are its stubs. -->
         <div class="pass">
@@ -1206,13 +1205,13 @@ html[data-mobile] .onphone { display: block; }
             <img class="pass-stage" src="/images/brand/pass-stage.svg" width="240" height="240" alt="" loading="lazy" decoding="async">
             <div class="pass-words">
               <h3 data-i18n="sup.pass">サポーターパス</h3>
-              <p data-i18n-html="sup.bit">毎月 Bit の新しいアイテムが 1 つ。ずっとあなたのものです。<a href="/ja/bit.html#wardrobe">ワードローブを見る</a></p>
+              <p data-i18n-html="sup.bit">毎月、Bit に新しいアイテム。<a href="/ja/bit.html#wardrobe">ワードローブを見る</a></p>
             </div>
           </div>
           <div class="tiers" id="tiers">
             <a class="tier pick" href="https://www.buymeacoffee.com/marcimastro98/membership" target="_blank" rel="noopener" data-track="coffee_click" data-track-location="tier_year">
               <span class="tier-price" data-i18n-html="tier.3.price">50 USD <small>年額</small></span>
-              <span class="tier-what" data-i18n="tier.3.what">10 か月分の価格で 12 か月分。あなた専用のテーマも制作します。停止するまで毎年更新されます。</span>
+              <span class="tier-what" data-i18n="tier.3.what">2か月分無料。毎年更新。</span>
               <span class="tier-go" data-i18n="tier.go">支援する</span>
             </a>
             <a class="tier" href="https://www.buymeacoffee.com/marcimastro98/membership" target="_blank" rel="noopener" data-track="coffee_click" data-track-location="tier_month">
@@ -1222,23 +1221,21 @@ html[data-mobile] .onphone { display: block; }
             </a>
             <a class="tier" href="https://www.buymeacoffee.com/marcimastro98" target="_blank" rel="noopener" data-track="coffee_click" data-track-location="tier_pass">
               <span class="tier-price" data-i18n-html="tier.2.price">25 USD <small>1回</small></span>
-              <span class="tier-what" data-i18n="tier.2.what">5 か月分を 1 回のお支払いで。自動更新はありません。</span>
+              <span class="tier-what" data-i18n="tier.2.what">5か月分。自動更新なし。</span>
               <span class="tier-go" data-i18n="tier.go">支援する</span>
             </a>
           </div>
         </div>
-        <p class="pass-pay" data-i18n="sup.pay">お支払いは Buy Me a Coffee で行います。月額か年額、または 5 か月分ならコーヒー 5 杯を選んでください。</p>
+        <p class="pass-pay" data-i18n="sup.pay">Buy Me a Coffee で月額、年額、またはコーヒー 5 杯を選択。</p>
         <div class="pass-ways">
           <p class="pass-try" data-i18n-html="sup.trial"><a class='pass-key' href='https://xenon-supporter-hub.xenonedge.workers.dev/trial?lang=ja' target='_blank' rel='noopener' data-track='trial_click' data-track-location='home_support'><b>7日間無料で試す</b><small>カード不要、自動で終了します</small></a></p>
-          <p class="pass-once" data-i18n-html="sup.once">1 か月だけなら <a href='https://www.buymeacoffee.com/marcimastro98' target='_blank' rel='noopener' data-track='coffee_click' data-track-location='tier_coffee'>5 USD を 1 回</a>。解約の手続きはありません。</p>
         </div>
       </div>
-      <p class="sup-also" data-i18n="sup.also">どのプランにも Discord のロールと、下へのお名前の掲載が付きます。アンロックしたものはずっとあなたのものです。</p>
       <details class="sup-more">
         <summary data-i18n="sup.more">無料体験、スパーク、コードについて</summary>
-        <p data-i18n="sup.unlock">無料体験で開くのはサポーターの配布と「歌詞」で、PC ごとに 1 回です。スパークと「開発者向けクリーンアップ」は含まれません。新しい配布は通常、公開から 30 日後に対象になり、限定の配布には専用のコードが必要です。</p>
+        <p data-i18n="sup.unlock">無料体験で開くのはサポーター限定パックで、PC ごとに 1 回、スパークは含まれません。新しいパックは通常 30 日後に対象になり、数量限定のパックには専用のコードが必要です。</p>
         <p data-i18n="sup.sparks">毎月のスパークは繰り越されません。追加の購入にサポーターである必要はありません。Xenon 5.0.0 からアプリのストアで 500、1050、2200 のパックを 5、10、20 USD で販売します。購入したスパークに期限はありません。</p>
-        <p data-i18n="sup.note">コードはメールで届き、「設定」の「Xenonを応援」で有効にできます。年額プランのテーマのリクエストは月 1 回です。</p>
+        <p data-i18n="sup.note">コードはメールで届き、「設定」の「Xenonを応援」で有効にできます。サポーターには Discord のロールと、このページへのお名前の掲載もあります。</p>
       </details>
       <div class="bill" id="bill" hidden><h3 class="bill-h" data-i18n="bill.thanks">ありがとう</h3></div>
     </div>
@@ -1253,7 +1250,7 @@ html[data-mobile] .onphone { display: block; }
       <div class="faq">
         <details open><summary data-i18n="faq.1.q">セカンドスクリーンは必要?</summary><p data-i18n="faq.1.a">いいえ。ウィジェット、FPS オーバーレイ、キャプチャは今の画面で使えます。スマホもセカンドスクリーンになります。</p></details>
         <details><summary data-i18n="faq.2.q">ゲームに手を加えますか?</summary><p data-i18n="faq.2.a">いいえ。Xenon は自分のウィンドウに描画し、フレームタイムは Windows から読み取ります。ゲームには何も注入しないので、アンチチートに検知されるものはありません。</p></details>
-        <details><summary data-i18n="faq.3.q">本当に無料?</summary><p data-i18n="faq.3.a">はい。サポーターは毎月の配布と Sparks を受け取り、歌詞と開発者クリーンアップが使えるようになります。</p></details>
+        <details><summary data-i18n="faq.3.q">本当に無料?</summary><p data-i18n="faq.3.a">はい。サポーターには、さらにパック、ウィジェット、スパークがあります。</p></details>
         <details><summary data-i18n="faq.4.q">どの温度と GPU を読み取れますか?</summary><p data-i18n="faq.4.a">Windows では NVIDIA、AMD、Intel の CPU と GPU に加え、メモリと SSD も。macOS と Linux はシステムが公開している値を読み取ります。</p></details>
         <details><summary data-i18n="faq.5.q">CORSAIR Xeneon Edge で使えますか?</summary><p data-i18n-html="faq.5.a">はい。横置きでも縦置きでも、Xeneon Edge の上で作られました。<a href="/ja/xeneon-edge-widgets.html#icue-widgets">iCUE のウィジェットを取り込む</a>こともでき、動かない部分は先に Xenon が知らせます。ほかのモニター、タブレット、スマホでも使えます。</p></details>
       </div>
@@ -1610,13 +1607,13 @@ html[data-mobile] .onphone { display: block; }
     "sup.h2": "Supporters",
     "sup.p": "Xenon is free and made by one developer. Supporters get:",
     "tier.2.price": "25 USD <small>once</small>",
-    "tier.2.what": "Five months, paid once. Nothing renews by itself.",
+    "tier.2.what": "Five months. Nothing renews.",
     "tier.month.price": "5 USD <small>a month</small>",
     "tier.month.what": "Renews every month. Cancel any time.",
     "tier.3.price": "50 USD <small>a year</small>",
-    "tier.3.what": "Twelve months for the price of ten, plus a theme built for you. Renews every year until you stop it.",
+    "tier.3.what": "2 months free. Renews every year.",
     "tier.go": "Support",
-    "sup.note": "Codes arrive by email and unlock in Settings, Support Xenon. The yearly plan's theme is one request a month.",
+    "sup.note": "Codes arrive by email and unlock in Settings, Support Xenon. Supporters also get the Discord role and their name on this page.",
     "bill.top": "Top supporters",
     "bill.mem": "Active members",
     "bill.rest": "With the support of",
@@ -1664,7 +1661,7 @@ html[data-mobile] .onphone { display: block; }
     "hero.try": "Try it in your browser",
     "bit.p": "The assistant inside Xenon, by voice or by text.",
     "make.open": "Open Xenon Maker",
-    "sup.unlock": "The trial opens the supporter drops and Lyrics, once per PC. Sparks and Developer cleanup are not part of it. New drops usually join it after their first 30 days, and limited drops need their own code.",
+    "sup.unlock": "The trial opens the supporter packs, once per PC, without Sparks. New packs usually join it after 30 days, and limited ones need their own code.",
     "sup.sparks": "The monthly Sparks do not carry over. To buy more you don't need to be a supporter: from Xenon 5.0.0 the app's Store sells packs of 500, 1050 or 2200 for 5, 10 or 20 USD, and the Sparks you buy never expire.",
     "bill.thanks": "Thank you",
     "inst.all": "All downloads",
@@ -1710,7 +1707,7 @@ html[data-mobile] .onphone { display: block; }
     "faq.2.q": "Does it touch my games?",
     "faq.2.a": "No. Xenon draws in its own windows and reads frame times from Windows, so nothing is injected into the game for anti-cheat to flag.",
     "faq.3.q": "Is it really free?",
-    "faq.3.a": "Yes. Supporters get the monthly drops and Sparks, and unlock Lyrics and Developer cleanup.",
+    "faq.3.a": "Yes. Supporters get packs, widgets and Sparks on top.",
     "faq.4.q": "Which temperatures and GPUs does it read?",
     "faq.4.a": "CPU and GPU from NVIDIA, AMD and Intel on Windows, plus your RAM and solid-state drives. macOS and Linux read what the system exposes.",
     "faq.5.q": "Does it work with the CORSAIR Xeneon Edge?",
@@ -1751,10 +1748,9 @@ html[data-mobile] .onphone { display: block; }
     "games.scene": "A game made up for this page. The overlay is the real one.",
     "games.saved": "Replay saved",
     "make.alt": "Xenon Maker building a widget",
-    "sup.all": "300 Sparks a month, Xenon's credits",
-    "sup.bit": "A new item for your Bit every month, and it stays yours. <a href=\"/ja/bit.html#wardrobe\">See the wardrobe<\/a>",
+    "sup.all": "300 Sparks a month",
+    "sup.bit": "A new item for your Bit every month. <a href=\"/ja/bit.html#wardrobe\">See the wardrobe<\/a>",
     "sup.trial": "<a class='pass-key' href='https://xenon-supporter-hub.xenonedge.workers.dev/trial' target='_blank' rel='noopener' data-track='trial_click' data-track-location='home_support'><b>Try 7 days free<\/b><small>No card, it ends by itself<\/small><\/a>",
-    "sup.once": "Only one month? <a href='https://www.buymeacoffee.com/marcimastro98' target='_blank' rel='noopener' data-track='coffee_click' data-track-location='tier_coffee'>5 USD once</a>, with nothing to cancel.",
     "sup.more": "More about the trial, Sparks and codes",
     "inst.win.p": "A signed installer for Windows 10 and 11.",
     "inst.win.a": "Download for Windows",
@@ -1815,13 +1811,12 @@ html[data-mobile] .onphone { display: block; }
     "pl.more.own.h": "Your own",
     "pl.more.own.p": "Ask <a href=\"/ja/bit.html\">Bit<\/a> for one in the chat, or draw it in <a href=\"/maker/\">Xenon Maker<\/a>. Then share it in the Store.",
     "pl.l.pump": "The pump's screen",
-    "sup.drops": "Supporter-only themes and packs, a new one each month",
-    "sup.widgets": "The Lyrics and Developer cleanup widgets",
+    "sup.drops": "Supporter packs and widgets",
     "sup.pass": "Supporter pass",
-    "sup.pay": "You pay on Buy Me a Coffee. There, choose monthly or yearly, or 5 coffees for the five months.",
-    "sup.also": "Every plan also brings the Discord role and your name below. What you unlock stays yours.",
+    "sup.pay": "On Buy Me a Coffee, choose monthly, yearly or 5 coffees.",
     "square.go": "Go to Bitville",
     "square.note": "Bitville, alive here on the site: tap a Bit to meet it.",
+    "sup.keep": "What you unlock stays yours",
   };
 
   I18N.fr = {
@@ -1894,13 +1889,13 @@ html[data-mobile] .onphone { display: block; }
     "sup.h2": "Supporters",
     "sup.p": "Xenon est gratuit et fait par un seul développeur. Les supporters reçoivent :",
     "tier.2.price": "25 USD <small>une fois</small>",
-    "tier.2.what": "Cinq mois, payés une seule fois. Rien ne se renouvelle tout seul.",
+    "tier.2.what": "Cinq mois. Aucun renouvellement.",
     "tier.month.price": "5 USD <small>par mois</small>",
     "tier.month.what": "Se renouvelle chaque mois. Résiliable à tout moment.",
     "tier.3.price": "50 USD <small>par an</small>",
-    "tier.3.what": "Douze mois au prix de dix, plus un thème conçu pour vous. Se renouvelle chaque année jusqu'à l'annulation.",
+    "tier.3.what": "2 mois offerts. Se renouvelle chaque année.",
     "tier.go": "Soutenir",
-    "sup.note": "Les codes sont envoyés par e-mail et se débloquent dans Réglages, Soutenir Xenon. Pour le thème de la formule annuelle, une demande par mois.",
+    "sup.note": "Les codes sont envoyés par e-mail et se débloquent dans Réglages, Soutenir Xenon. Les supporters ont aussi le rôle Discord et leur nom sur cette page.",
     "bill.top": "Principaux supporters",
     "bill.mem": "Membres actifs",
     "bill.rest": "Avec le soutien de",
@@ -1948,7 +1943,7 @@ html[data-mobile] .onphone { display: block; }
     "hero.try": "Essayez-le dans le navigateur",
     "bit.p": "L'assistant intégré à Xenon, à la voix ou par écrit.",
     "make.open": "Ouvrir Xenon Maker",
-    "sup.unlock": "L'essai ouvre les sorties des supporters et Paroles, une fois par PC. Les Étincelles et Nettoyage développeur n'en font pas partie. Les nouvelles sorties y entrent en général après leurs 30 premiers jours, et les sorties limitées ont besoin de leur propre code.",
+    "sup.unlock": "L'essai ouvre les packs supporters, une fois par PC, sans Étincelles. Les nouveaux packs y entrent en général après 30 jours, et les packs limités ont leur propre code.",
     "sup.sparks": "Les Étincelles du mois ne sont pas reportées. Pas besoin d’être supporter pour en acheter : à partir de Xenon 5.0.0, le Store de l’app vend des packs de 500, 1050 ou 2200 pour 5, 10 ou 20 USD, et les Étincelles achetées n’expirent jamais.",
     "bill.thanks": "Merci",
     "inst.all": "Tous les téléchargements",
@@ -1994,7 +1989,7 @@ html[data-mobile] .onphone { display: block; }
     "faq.2.q": "Est-ce qu'il touche à mes jeux ?",
     "faq.2.a": "Non. Xenon dessine dans ses propres fenêtres et lit les temps de trame depuis Windows : rien n'est injecté dans le jeu que l'anti-triche pourrait signaler.",
     "faq.3.q": "C'est vraiment gratuit ?",
-    "faq.3.a": "Oui. Les supporters reçoivent les sorties de chaque mois et des Étincelles, et débloquent Paroles et Nettoyage développeur.",
+    "faq.3.a": "Oui. Les supporters reçoivent en plus des packs, des widgets et des Étincelles.",
     "faq.4.q": "Quelles températures et quels GPU lit-il ?",
     "faq.4.a": "CPU et GPU NVIDIA, AMD et Intel sous Windows, ainsi que la RAM et les SSD. macOS et Linux lisent ce que le système expose.",
     "faq.5.q": "Est-ce qu'il marche avec le CORSAIR Xeneon Edge ?",
@@ -2035,10 +2030,9 @@ html[data-mobile] .onphone { display: block; }
     "games.scene": "Un jeu inventé pour cette page. L'overlay est le vrai.",
     "games.saved": "Replay enregistré",
     "make.alt": "Xenon Maker en train de créer un widget",
-    "sup.all": "300 Étincelles par mois, les crédits de Xenon",
-    "sup.bit": "Chaque mois un nouvel objet pour votre Bit, et il reste à vous. <a href=\"/fr/bit.html#wardrobe\">Voir la garde-robe<\/a>",
+    "sup.all": "300 Étincelles par mois",
+    "sup.bit": "Chaque mois, un nouvel objet pour votre Bit. <a href=\"/fr/bit.html#wardrobe\">Voir la garde-robe<\/a>",
     "sup.trial": "<a class='pass-key' href='https://xenon-supporter-hub.xenonedge.workers.dev/trial?lang=fr' target='_blank' rel='noopener' data-track='trial_click' data-track-location='home_support'><b>7\u00a0jours gratuits<\/b><small>Sans carte, se termine tout seul<\/small><\/a>",
-    "sup.once": "Un seul mois ? <a href='https://www.buymeacoffee.com/marcimastro98' target='_blank' rel='noopener' data-track='coffee_click' data-track-location='tier_coffee'>5 USD une fois</a>, sans rien à résilier.",
     "sup.more": "En savoir plus sur l'essai, les Étincelles et les codes",
     "inst.win.p": "Un installeur signé pour Windows 10 et 11.",
     "inst.win.a": "Télécharger pour Windows",
@@ -2099,13 +2093,12 @@ html[data-mobile] .onphone { display: block; }
     "pl.more.own.h": "Le vôtre",
     "pl.more.own.p": "Demandez-en un à <a href=\"/ja/bit.html\">Bit<\/a> dans le chat, ou dessinez-le dans <a href=\"/maker/\">Xenon Maker<\/a>. Puis partagez-le dans le Store.",
     "pl.l.pump": "L'écran de la pompe",
-    "sup.drops": "Thèmes et packs réservés, un nouveau chaque mois",
-    "sup.widgets": "Les widgets Paroles et Nettoyage développeur",
+    "sup.drops": "Packs et widgets supporters",
     "sup.pass": "Pass supporter",
-    "sup.pay": "Le paiement se fait sur Buy Me a Coffee. Choisissez-y mensuel ou annuel, ou 5 cafés pour les cinq mois.",
-    "sup.also": "Chaque formule donne aussi le rôle Discord et votre nom ci-dessous. Ce que vous débloquez reste à vous.",
+    "sup.pay": "Sur Buy Me a Coffee, choisissez mensuel, annuel ou 5 cafés.",
     "square.go": "Aller à Bitville",
     "square.note": "Bitville, vivante ici sur le site : touchez un Bit pour le rencontrer.",
+    "sup.keep": "Ce que vous débloquez reste à vous",
   };
 
   I18N.it = {
@@ -2178,13 +2171,13 @@ html[data-mobile] .onphone { display: block; }
     "sup.h2": "Sostenitori",
     "sup.p": "Xenon è gratis e lo fa uno sviluppatore solo. I sostenitori ricevono:",
     "tier.2.price": "25 USD <small>una volta</small>",
-    "tier.2.what": "Cinque mesi, pagati una volta. Non si rinnova da solo.",
+    "tier.2.what": "Cinque mesi. Nessun rinnovo.",
     "tier.month.price": "5 USD <small>al mese</small>",
     "tier.month.what": "Si rinnova ogni mese. Disdici quando vuoi.",
     "tier.3.price": "50 USD <small>all’anno</small>",
-    "tier.3.what": "Dodici mesi al prezzo di dieci, più un tema fatto per te. Si rinnova ogni anno finché non lo fermi.",
+    "tier.3.what": "2 mesi gratis. Si rinnova ogni anno.",
     "tier.go": "Sostieni",
-    "sup.note": "I codici arrivano via email e si sbloccano in Impostazioni, Sostieni Xenon. Per il tema del piano annuale puoi fare una richiesta al mese.",
+    "sup.note": "I codici arrivano via email e si sbloccano in Impostazioni, Sostieni Xenon. I sostenitori hanno anche il ruolo su Discord e il nome in questa pagina.",
     "bill.top": "I maggiori sostenitori",
     "bill.mem": "Membri attivi",
     "bill.rest": "Con il sostegno di",
@@ -2232,7 +2225,7 @@ html[data-mobile] .onphone { display: block; }
     "hero.try": "Provalo nel browser",
     "bit.p": "L'assistente dentro Xenon, a voce o per iscritto.",
     "make.open": "Apri Xenon Maker",
-    "sup.unlock": "La prova apre le uscite dei sostenitori e Testi delle canzoni, una volta per PC. Le Scintille e Pulizia sviluppatore non ne fanno parte. Le uscite nuove di solito entrano dopo i primi 30 giorni, e quelle limitate hanno un codice tutto loro.",
+    "sup.unlock": "La prova apre i pacchetti dei sostenitori, una volta per PC, senza Scintille. I pacchetti nuovi di solito entrano dopo 30 giorni, e quelli limitati hanno un codice loro.",
     "sup.sparks": "Le Scintille del mese non passano al mese dopo. Per comprarne altre non serve essere sostenitori: da Xenon 5.0.0 lo Store dell'app vende pacchetti da 500, 1050 o 2200 per 5, 10 o 20 USD, e le Scintille comprate non scadono mai.",
     "bill.thanks": "Grazie",
     "inst.all": "Tutti i download",
@@ -2278,7 +2271,7 @@ html[data-mobile] .onphone { display: block; }
     "faq.2.q": "Tocca i miei giochi?",
     "faq.2.a": "No. Xenon disegna nelle sue finestre e legge i frame time da Windows, quindi nel gioco non entra niente che l'anti-cheat possa segnalare.",
     "faq.3.q": "È davvero gratis?",
-    "faq.3.a": "Sì. I sostenitori ricevono le uscite di ogni mese e le Scintille, e sbloccano Testi e Pulizia sviluppatore.",
+    "faq.3.a": "Sì. I sostenitori hanno in più pacchetti, widget e Scintille.",
     "faq.4.q": "Quali temperature e GPU legge?",
     "faq.4.a": "CPU e GPU NVIDIA, AMD e Intel su Windows, più RAM e SSD. macOS e Linux leggono quello che il sistema mette a disposizione.",
     "faq.5.q": "Funziona con il CORSAIR Xeneon Edge?",
@@ -2319,10 +2312,9 @@ html[data-mobile] .onphone { display: block; }
     "games.scene": "Gioco inventato per questa pagina. L'overlay è quello vero.",
     "games.saved": "Replay salvato",
     "make.alt": "Xenon Maker mentre costruisce un widget",
-    "sup.all": "300 Scintille al mese, i crediti di Xenon",
-    "sup.bit": "Ogni mese un oggetto nuovo per il tuo Bit, e resta tuo. <a href=\"/it/bit.html#wardrobe\">Guarda il guardaroba<\/a>",
+    "sup.all": "300 Scintille al mese",
+    "sup.bit": "Ogni mese un oggetto nuovo per il tuo Bit. <a href=\"/it/bit.html#wardrobe\">Guarda il guardaroba<\/a>",
     "sup.trial": "<a class='pass-key' href='https://xenon-supporter-hub.xenonedge.workers.dev/trial?lang=it' target='_blank' rel='noopener' data-track='trial_click' data-track-location='home_support'><b>Prova 7 giorni gratis<\/b><small>Senza carta, finisce da sola<\/small><\/a>",
-    "sup.once": "Solo un mese? <a href='https://www.buymeacoffee.com/marcimastro98' target='_blank' rel='noopener' data-track='coffee_click' data-track-location='tier_coffee'>5 USD una volta</a>, senza niente da disdire.",
     "sup.more": "Di più su prova, Scintille e codici",
     "inst.win.p": "Un installer firmato per Windows 10 e 11.",
     "inst.win.a": "Scarica per Windows",
@@ -2383,13 +2375,12 @@ html[data-mobile] .onphone { display: block; }
     "pl.more.own.h": "Il tuo",
     "pl.more.own.p": "Chiedine uno a <a href=\"/ja/bit.html\">Bit<\/a> nella chat, o disegnalo in <a href=\"/maker/\">Xenon Maker<\/a>. Poi condividilo nello Store.",
     "pl.l.pump": "Lo schermo della pompa",
-    "sup.drops": "Temi e pacchetti riservati, uno nuovo ogni mese",
-    "sup.widgets": "I widget Testi delle canzoni e Pulizia sviluppatore",
+    "sup.drops": "Pacchetti e widget dei sostenitori",
     "sup.pass": "Pass sostenitore",
-    "sup.pay": "Si paga su Buy Me a Coffee. Lì scegli mensile o annuale, oppure 5 caffè per i cinque mesi.",
-    "sup.also": "In ogni piano anche il ruolo su Discord e il tuo nome qui sotto. Quello che sblocchi resta tuo.",
+    "sup.pay": "Su Buy Me a Coffee scegli mensile, annuale o 5 caffè.",
     "square.go": "Vai a Bitville",
     "square.note": "Bitville, viva qui sul sito: tocca un Bit per conoscerlo.",
+    "sup.keep": "Quello che sblocchi resta tuo",
   };
 
   I18N.es = {
@@ -2462,13 +2453,13 @@ html[data-mobile] .onphone { display: block; }
     "sup.h2": "Mecenas",
     "sup.p": "Xenon es gratis y lo hace un solo desarrollador. Quienes lo apoyan reciben:",
     "tier.2.price": "25 USD <small>una vez</small>",
-    "tier.2.what": "Cinco meses, pagados una vez. No se renueva solo.",
+    "tier.2.what": "Cinco meses. Sin renovación.",
     "tier.month.price": "5 USD <small>al mes</small>",
     "tier.month.what": "Se renueva cada mes. Cancela cuando quieras.",
     "tier.3.price": "50 USD <small>al año</small>",
-    "tier.3.what": "Doce meses al precio de diez, más un tema hecho para ti. Se renueva cada año hasta que lo canceles.",
+    "tier.3.what": "2 meses gratis. Se renueva cada año.",
     "tier.go": "Apoyar",
-    "sup.note": "Los códigos llegan por correo y se desbloquean en Ajustes, Apoya a Xenon. Para el tema del plan anual puedes hacer una petición al mes.",
+    "sup.note": "Los códigos llegan por correo y se desbloquean en Ajustes, Apoya a Xenon. Los mecenas también tienen el rol en Discord y su nombre en esta página.",
     "bill.top": "Los mayores mecenas",
     "bill.mem": "Miembros activos",
     "bill.rest": "Con el apoyo de",
@@ -2516,7 +2507,7 @@ html[data-mobile] .onphone { display: block; }
     "hero.try": "Pruébalo en el navegador",
     "bit.p": "El asistente dentro de Xenon, por voz o por texto.",
     "make.open": "Abrir Xenon Maker",
-    "sup.unlock": "La prueba abre las novedades para quienes apoyan y Letra, una vez por PC. Las Chispas y Limpieza para desarrolladores no forman parte de ella. Las novedades suelen entrar pasados sus primeros 30 días, y las limitadas necesitan su propio código.",
+    "sup.unlock": "La prueba abre los paquetes de mecenas, una vez por PC, sin Chispas. Los nuevos suelen entrar a los 30 días, y los limitados necesitan su propio código.",
     "sup.sparks": "Las Chispas del mes no pasan al siguiente. Para comprar más no hace falta ser mecenas: desde Xenon 5.0.0 la Store de la app vende packs de 500, 1050 o 2200 por 5, 10 o 20 USD, y las Chispas compradas nunca caducan.",
     "bill.thanks": "Gracias",
     "inst.all": "Todas las descargas",
@@ -2562,7 +2553,7 @@ html[data-mobile] .onphone { display: block; }
     "faq.2.q": "¿Toca mis juegos?",
     "faq.2.a": "No. Xenon dibuja en sus propias ventanas y lee los tiempos de fotograma de Windows, así que no se inyecta nada en el juego que el antitrampas pueda marcar.",
     "faq.3.q": "¿De verdad es gratis?",
-    "faq.3.a": "Sí. Quienes apoyan reciben las novedades de cada mes y Chispas, y desbloquean Letras y Limpieza para desarrolladores.",
+    "faq.3.a": "Sí. Quienes apoyan reciben además paquetes, widgets y Chispas.",
     "faq.4.q": "¿Qué temperaturas y GPU lee?",
     "faq.4.a": "CPU y GPU de NVIDIA, AMD e Intel en Windows, además de la RAM y los SSD. macOS y Linux leen lo que el sistema ofrece.",
     "faq.5.q": "¿Funciona con el CORSAIR Xeneon Edge?",
@@ -2603,10 +2594,9 @@ html[data-mobile] .onphone { display: block; }
     "games.scene": "Un juego inventado para esta página. El overlay es el de verdad.",
     "games.saved": "Repetición guardada",
     "make.alt": "Xenon Maker creando un widget",
-    "sup.all": "300 Chispas al mes, los créditos de Xenon",
-    "sup.bit": "Cada mes un objeto nuevo para tu Bit, y es tuyo para siempre. <a href=\"/es/bit.html#wardrobe\">Ver el armario<\/a>",
+    "sup.all": "300 Chispas al mes",
+    "sup.bit": "Cada mes, un objeto nuevo para tu Bit. <a href=\"/es/bit.html#wardrobe\">Ver el armario<\/a>",
     "sup.trial": "<a class='pass-key' href='https://xenon-supporter-hub.xenonedge.workers.dev/trial?lang=es' target='_blank' rel='noopener' data-track='trial_click' data-track-location='home_support'><b>Prueba 7 días gratis<\/b><small>Sin tarjeta, termina sola<\/small><\/a>",
-    "sup.once": "¿Solo un mes? <a href='https://www.buymeacoffee.com/marcimastro98' target='_blank' rel='noopener' data-track='coffee_click' data-track-location='tier_coffee'>5 USD una vez</a>, sin nada que cancelar.",
     "sup.more": "Más sobre la prueba, las Chispas y los códigos",
     "inst.win.p": "Un instalador firmado para Windows 10 y 11.",
     "inst.win.a": "Descargar para Windows",
@@ -2667,13 +2657,12 @@ html[data-mobile] .onphone { display: block; }
     "pl.more.own.h": "El tuyo",
     "pl.more.own.p": "Pídele uno a <a href=\"/ja/bit.html\">Bit<\/a> en el chat, o dibújalo en <a href=\"/maker/\">Xenon Maker<\/a>. Luego compártelo en la Tienda.",
     "pl.l.pump": "La pantalla de la bomba",
-    "sup.drops": "Temas y paquetes exclusivos, uno nuevo cada mes",
-    "sup.widgets": "Los widgets Letra y Limpieza para desarrolladores",
+    "sup.drops": "Paquetes y widgets de mecenas",
     "sup.pass": "Pase de mecenas",
-    "sup.pay": "Se paga en Buy Me a Coffee. Allí elige mensual o anual, o 5 cafés para los cinco meses.",
-    "sup.also": "Todos los planes traen también el rol en Discord y tu nombre aquí abajo. Lo que desbloqueas sigue siendo tuyo.",
+    "sup.pay": "En Buy Me a Coffee, elige mensual, anual o 5 cafés.",
     "square.go": "Ir a Bitville",
     "square.note": "Bitville, viva aquí en la web: toca un Bit para conocerlo.",
+    "sup.keep": "Lo que desbloqueas es tuyo para siempre",
   };
 
   I18N.ja = {
@@ -2746,13 +2735,13 @@ html[data-mobile] .onphone { display: block; }
     "sup.h2": "サポーター",
     "sup.p": "Xenon は無料で、1 人の開発者が作っています。サポーターが受け取るもの:",
     "tier.2.price": "25 USD <small>1回</small>",
-    "tier.2.what": "5 か月分を 1 回のお支払いで。自動更新はありません。",
+    "tier.2.what": "5か月分。自動更新なし。",
     "tier.month.price": "5 USD <small>月額</small>",
     "tier.month.what": "毎月更新。いつでも解約できます。",
     "tier.3.price": "50 USD <small>年額</small>",
-    "tier.3.what": "10 か月分の価格で 12 か月分。あなた専用のテーマも制作します。停止するまで毎年更新されます。",
+    "tier.3.what": "2か月分無料。毎年更新。",
     "tier.go": "支援する",
-    "sup.note": "コードはメールで届き、「設定」の「Xenonを応援」で有効にできます。年額プランのテーマのリクエストは月 1 回です。",
+    "sup.note": "コードはメールで届き、「設定」の「Xenonを応援」で有効にできます。サポーターには Discord のロールと、このページへのお名前の掲載もあります。",
     "bill.top": "トップサポーター",
     "bill.mem": "継続メンバー",
     "bill.rest": "ご支援いただいた皆さん",
@@ -2800,7 +2789,7 @@ html[data-mobile] .onphone { display: block; }
     "hero.try": "ブラウザで試す",
     "bit.p": "Xenon に入っているアシスタント。声でも文字でも。",
     "make.open": "Xenon Makerを開く",
-    "sup.unlock": "無料体験で開くのはサポーターの配布と「歌詞」で、PC ごとに 1 回です。スパークと「開発者向けクリーンアップ」は含まれません。新しい配布は通常、公開から 30 日後に対象になり、限定の配布には専用のコードが必要です。",
+    "sup.unlock": "無料体験で開くのはサポーター限定パックで、PC ごとに 1 回、スパークは含まれません。新しいパックは通常 30 日後に対象になり、数量限定のパックには専用のコードが必要です。",
     "sup.sparks": "毎月のスパークは繰り越されません。追加の購入にサポーターである必要はありません。Xenon 5.0.0 からアプリのストアで 500、1050、2200 のパックを 5、10、20 USD で販売します。購入したスパークに期限はありません。",
     "bill.thanks": "ありがとう",
     "inst.all": "すべてのダウンロード",
@@ -2846,7 +2835,7 @@ html[data-mobile] .onphone { display: block; }
     "faq.2.q": "ゲームに手を加えますか?",
     "faq.2.a": "いいえ。Xenon は自分のウィンドウに描画し、フレームタイムは Windows から読み取ります。ゲームには何も注入しないので、アンチチートに検知されるものはありません。",
     "faq.3.q": "本当に無料?",
-    "faq.3.a": "はい。サポーターは毎月の配布と Sparks を受け取り、歌詞と開発者クリーンアップが使えるようになります。",
+    "faq.3.a": "はい。サポーターには、さらにパック、ウィジェット、スパークがあります。",
     "faq.4.q": "どの温度と GPU を読み取れますか?",
     "faq.4.a": "Windows では NVIDIA、AMD、Intel の CPU と GPU に加え、メモリと SSD も。macOS と Linux はシステムが公開している値を読み取ります。",
     "faq.5.q": "CORSAIR Xeneon Edge で使えますか?",
@@ -2887,10 +2876,9 @@ html[data-mobile] .onphone { display: block; }
     "games.scene": "このページ用に作った架空のゲームです。オーバーレイは本物です。",
     "games.saved": "リプレイを保存しました",
     "make.alt": "ウィジェットを作っている Xenon Maker",
-    "sup.all": "毎月 300 スパーク、Xenon のクレジット",
-    "sup.bit": "毎月 Bit の新しいアイテムが 1 つ。ずっとあなたのものです。<a href=\"/ja/bit.html#wardrobe\">ワードローブを見る<\/a>",
+    "sup.all": "毎月 300 スパーク",
+    "sup.bit": "毎月、Bit に新しいアイテム。<a href=\"/ja/bit.html#wardrobe\">ワードローブを見る<\/a>",
     "sup.trial": "<a class='pass-key' href='https://xenon-supporter-hub.xenonedge.workers.dev/trial?lang=ja' target='_blank' rel='noopener' data-track='trial_click' data-track-location='home_support'><b>7日間無料で試す<\/b><small>カード不要、自動で終了します<\/small><\/a>",
-    "sup.once": "1 か月だけなら <a href='https://www.buymeacoffee.com/marcimastro98' target='_blank' rel='noopener' data-track='coffee_click' data-track-location='tier_coffee'>5 USD を 1 回</a>。解約の手続きはありません。",
     "sup.more": "無料体験、スパーク、コードについて",
     "inst.win.p": "Windows 10 と 11 向けの署名付きインストーラーです。",
     "inst.win.a": "Windows版をダウンロード",
@@ -2951,13 +2939,12 @@ html[data-mobile] .onphone { display: block; }
     "pl.more.own.h": "自分で作る",
     "pl.more.own.p": "チャットで <a href=\"/ja/bit.html\">Bit<\/a> に頼むか、<a href=\"/maker/\">Xenon Maker<\/a> で描きます。できたらストアで共有できます。",
     "pl.l.pump": "ポンプの画面",
-    "sup.drops": "限定テーマとパック、毎月新作を追加",
-    "sup.widgets": "歌詞と開発者向けクリーンアップのウィジェット",
+    "sup.drops": "サポーター限定のパックとウィジェット",
     "sup.pass": "サポーターパス",
-    "sup.pay": "お支払いは Buy Me a Coffee で行います。月額か年額、または 5 か月分ならコーヒー 5 杯を選んでください。",
-    "sup.also": "どのプランにも Discord のロールと、下へのお名前の掲載が付きます。アンロックしたものはずっとあなたのものです。",
+    "sup.pay": "Buy Me a Coffee で月額、年額、またはコーヒー 5 杯を選択。",
     "square.go": "Bitville へ行く",
     "square.note": "このサイトで動いている Bitville です。Bit をタップして会ってみましょう。",
+    "sup.keep": "アンロックしたものはずっとあなたのもの",
   };
 
   I18N.ko = {
@@ -3030,13 +3017,13 @@ html[data-mobile] .onphone { display: block; }
     "sup.h2": "후원자",
     "sup.p": "Xenon은 무료이며 개발자 한 명이 만듭니다. 후원자가 받는 것:",
     "tier.2.price": "25 USD <small>1회</small>",
-    "tier.2.what": "5개월분을 한 번에 결제합니다. 자동으로 갱신되지 않습니다.",
+    "tier.2.what": "5개월. 자동 갱신 없음.",
     "tier.month.price": "5 USD <small>월간</small>",
     "tier.month.what": "매달 갱신됩니다. 언제든 해지할 수 있습니다.",
     "tier.3.price": "50 USD <small>연간</small>",
-    "tier.3.what": "10개월 가격으로 12개월. 나를 위해 만든 테마도 받습니다. 중단할 때까지 매년 갱신됩니다.",
+    "tier.3.what": "2개월분 무료. 매년 갱신됩니다.",
     "tier.go": "후원하기",
-    "sup.note": "코드는 이메일로 받고 설정 → Xenon 후원에서 잠금 해제합니다. 연간 요금제의 테마 요청은 한 달에 한 번입니다.",
+    "sup.note": "코드는 이메일로 받고 설정 → Xenon 후원에서 잠금 해제합니다. 후원자는 Discord 역할과 이 페이지의 이름 게재도 받습니다.",
     "bill.top": "최고 후원자",
     "bill.mem": "활동 멤버",
     "bill.rest": "함께 후원해 주신 분들",
@@ -3084,7 +3071,7 @@ html[data-mobile] .onphone { display: block; }
     "hero.try": "브라우저에서 체험하기",
     "bit.p": "Xenon 안의 어시스턴트, 음성으로도 글로도.",
     "make.open": "Xenon Maker 열기",
-    "sup.unlock": "체험으로 열리는 것은 후원자 팩과 가사이며, PC당 한 번입니다. 스파크와 개발자 정리는 포함되지 않습니다. 새 팩은 보통 공개 후 30일이 지나면 포함되며, 한정 팩은 별도의 코드가 필요합니다.",
+    "sup.unlock": "체험으로 후원자 팩이 열립니다. PC당 한 번이며 스파크는 포함되지 않습니다. 새 팩은 보통 30일 뒤에 포함되고, 한정 팩은 별도의 코드가 필요합니다.",
     "sup.sparks": "매달 받는 스파크는 이월되지 않습니다. 더 사는 데 후원자일 필요는 없습니다. Xenon 5.0.0부터 앱의 스토어에서 500, 1050, 2200 묶음을 5, 10, 20 USD에 판매하며, 구매한 스파크는 만료되지 않습니다.",
     "bill.thanks": "감사합니다",
     "inst.all": "모든 다운로드",
@@ -3130,7 +3117,7 @@ html[data-mobile] .onphone { display: block; }
     "faq.2.q": "게임에 손을 대나요?",
     "faq.2.a": "아니요. Xenon은 자체 창에 그리고 프레임 타임은 Windows에서 읽으므로, 안티치트가 문제 삼을 만한 것이 게임에 주입되지 않습니다.",
     "faq.3.q": "정말 무료인가요?",
-    "faq.3.a": "네. 후원자는 매달 나오는 팩과 Sparks를 받고, 가사와 개발자 정리 기능이 열립니다.",
+    "faq.3.a": "네. 후원자는 팩, 위젯, 스파크를 더 받습니다.",
     "faq.4.q": "어떤 온도와 GPU를 읽나요?",
     "faq.4.a": "Windows에서는 NVIDIA, AMD, Intel의 CPU와 GPU, 그리고 RAM과 SSD. macOS와 Linux는 시스템이 제공하는 값을 읽습니다.",
     "faq.5.q": "CORSAIR Xeneon Edge에서 작동하나요?",
@@ -3171,10 +3158,9 @@ html[data-mobile] .onphone { display: block; }
     "games.scene": "이 페이지를 위해 만든 가상의 게임입니다. 오버레이는 실제 화면입니다.",
     "games.saved": "리플레이 저장됨",
     "make.alt": "위젯을 만드는 Xenon Maker",
-    "sup.all": "매달 300 스파크, Xenon 크레딧",
-    "sup.bit": "매달 Bit의 새 아이템 하나, 계속 내 것이에요. <a href=\"/ko/bit.html#wardrobe\">옷장 보기<\/a>",
-    "sup.trial": "<a class='pass-key' href='https://xenon-supporter-hub.xenonedge.workers.dev/trial?lang=ko' target='_blank' rel='noopener' data-track='trial_click' data-track-location='home_support'><b>7일 무료 체험<\/b><small>카드 없이, 저절로 끝나요<\/small><\/a>",
-    "sup.once": "한 달만 원하시나요? <a href='https://www.buymeacoffee.com/marcimastro98' target='_blank' rel='noopener' data-track='coffee_click' data-track-location='tier_coffee'>5 USD 1회</a>, 해지할 것이 없습니다.",
+    "sup.all": "매달 300 스파크",
+    "sup.bit": "매달 Bit의 새 아이템 하나. <a href=\"/ko/bit.html#wardrobe\">옷장 보기<\/a>",
+    "sup.trial": "<a class='pass-key' href='https://xenon-supporter-hub.xenonedge.workers.dev/trial?lang=ko' target='_blank' rel='noopener' data-track='trial_click' data-track-location='home_support'><b>7일 무료 체험<\/b><small>카드 없이, 자동으로 끝나요<\/small><\/a>",
     "sup.more": "체험, 스파크, 코드에 대해",
     "inst.win.p": "Windows 10 및 11용 서명된 설치 프로그램입니다.",
     "inst.win.a": "Windows용 다운로드",
@@ -3235,13 +3221,12 @@ html[data-mobile] .onphone { display: block; }
     "pl.more.own.h": "직접 만들기",
     "pl.more.own.p": "채팅에서 <a href=\"/ja/bit.html\">Bit<\/a>에게 부탁하거나 <a href=\"/maker/\">Xenon Maker<\/a>에서 그리세요. 그다음 스토어에 공유할 수 있습니다.",
     "pl.l.pump": "펌프 화면",
-    "sup.drops": "전용 테마와 팩, 매달 새로 추가",
-    "sup.widgets": "가사 및 개발자 정리 위젯",
+    "sup.drops": "후원자 팩과 위젯",
     "sup.pass": "후원자 패스",
-    "sup.pay": "결제는 Buy Me a Coffee에서 합니다. 월간이나 연간을 고르고, 5개월분은 커피 5잔을 고르세요.",
-    "sup.also": "모든 요금제에 Discord 역할과 아래 이름 게재가 포함됩니다. 잠금 해제한 것은 계속 당신의 것입니다.",
+    "sup.pay": "Buy Me a Coffee에서 월간, 연간 또는 커피 5잔을 고르세요.",
     "square.go": "Bitville로 가기",
     "square.note": "이 사이트에서 살아 움직이는 Bitville이에요. Bit를 눌러 만나 보세요.",
+    "sup.keep": "잠금 해제한 것은 계속 내 것",
   };
 
   I18N.zh = {
@@ -3314,13 +3299,13 @@ html[data-mobile] .onphone { display: block; }
     "sup.h2": "支持者",
     "sup.p": "Xenon 免费，由一位开发者制作。支持者可获得：",
     "tier.2.price": "25 USD <small>一次性</small>",
-    "tier.2.what": "五个月，一次付清。不会自动续费。",
+    "tier.2.what": "五个月。不会自动续费。",
     "tier.month.price": "5 USD <small>每月</small>",
     "tier.month.what": "每月自动续费，随时可以取消。",
     "tier.3.price": "50 USD <small>每年</small>",
-    "tier.3.what": "十个月的价格，享十二个月，外加一套为你制作的主题。每年自动续费，直到你取消。",
+    "tier.3.what": "赠送 2 个月。每年自动续费。",
     "tier.go": "支持",
-    "sup.note": "代码会通过电子邮件发送，在“设置”>“支持 Xenon”中解锁。年付方案的主题每月可以提一次需求。",
+    "sup.note": "代码会通过电子邮件发送，在“设置”>“支持 Xenon”中解锁。支持者还会获得 Discord 身份组，名字也会列在本页。",
     "bill.top": "主要支持者",
     "bill.mem": "活跃会员",
     "bill.rest": "感谢以下支持者",
@@ -3368,7 +3353,7 @@ html[data-mobile] .onphone { display: block; }
     "hero.try": "在浏览器中试用",
     "bit.p": "Xenon 内置的助手，语音或文字都可以。",
     "make.open": "打开 Xenon Maker",
-    "sup.unlock": "试用会解锁支持者内容和“歌词”，每台电脑一次，不包含火花和“开发者清理”。新内容通常在上线 30 天后加入试用，限量内容需要单独的代码。",
+    "sup.unlock": "试用会解锁支持者套装，每台电脑一次，不含火花。新套装通常在 30 天后加入试用，限量套装需要单独的代码。",
     "sup.sparks": "每月的火花不会结转。购买更多火花不必成为支持者：从 Xenon 5.0.0 起，应用的商店出售 500、1050 或 2200 的包，价格为 5、10 或 20 USD，购买的火花永不过期。",
     "bill.thanks": "谢谢",
     "inst.all": "全部下载",
@@ -3414,7 +3399,7 @@ html[data-mobile] .onphone { display: block; }
     "faq.2.q": "它会动我的游戏吗？",
     "faq.2.a": "不会。Xenon 在自己的窗口中绘制，从 Windows 读取帧时间，不向游戏注入任何东西，反作弊没有可标记的内容。",
     "faq.3.q": "真的免费吗？",
-    "faq.3.a": "是的。支持者每月获得新内容和 Sparks，并解锁歌词和开发者清理。",
+    "faq.3.a": "是的。支持者还能获得套装、小组件和火花。",
     "faq.4.q": "能读取哪些温度和 GPU？",
     "faq.4.a": "Windows 上支持 NVIDIA、AMD 和 Intel 的 CPU 与 GPU，还有内存和固态硬盘。macOS 和 Linux 读取系统提供的数据。",
     "faq.5.q": "支持 CORSAIR Xeneon Edge 吗？",
@@ -3455,10 +3440,9 @@ html[data-mobile] .onphone { display: block; }
     "games.scene": "这是为本页虚构的游戏，叠加层是真实的。",
     "games.saved": "回放已保存",
     "make.alt": "Xenon Maker 正在制作小组件",
-    "sup.all": "每月 300 火花，Xenon 的点数",
-    "sup.bit": "每月为你的 Bit 带来一件新物品，永久归你所有。<a href=\"/zh/bit.html#wardrobe\">查看衣橱<\/a>",
+    "sup.all": "每月 300 火花",
+    "sup.bit": "每月为你的 Bit 带来一件新物品。<a href=\"/zh/bit.html#wardrobe\">查看衣橱<\/a>",
     "sup.trial": "<a class='pass-key' href='https://xenon-supporter-hub.xenonedge.workers.dev/trial?lang=zh' target='_blank' rel='noopener' data-track='trial_click' data-track-location='home_support'><b>免费试用 7 天<\/b><small>无需银行卡，到期自动结束<\/small><\/a>",
-    "sup.once": "只要一个月？<a href='https://www.buymeacoffee.com/marcimastro98' target='_blank' rel='noopener' data-track='coffee_click' data-track-location='tier_coffee'>一次性 5 USD</a>，无需取消。",
     "sup.more": "关于试用、火花和代码",
     "inst.win.p": "适用于 Windows 10 和 11 的已签名安装程序。",
     "inst.win.a": "下载 Windows 版",
@@ -3519,13 +3503,12 @@ html[data-mobile] .onphone { display: block; }
     "pl.more.own.h": "你自己的",
     "pl.more.own.p": "在聊天里请 <a href=\"/ja/bit.html\">Bit<\/a> 做一个，或者在 <a href=\"/maker/\">Xenon Maker<\/a> 里画一个，然后分享到商店。",
     "pl.l.pump": "水泵屏幕",
-    "sup.drops": "专属主题和资源包，每月上新",
-    "sup.widgets": "歌词和开发者清理小组件",
+    "sup.drops": "支持者套装和小组件",
     "sup.pass": "支持者通行证",
-    "sup.pay": "付款在 Buy Me a Coffee 上完成。在那里选择月付或年付，五个月则选择 5 杯咖啡。",
-    "sup.also": "每个方案都包含 Discord 身份组，名字也会列在下方。你解锁的内容永久归你。",
+    "sup.pay": "在 Buy Me a Coffee 上选择月付、年付或 5 杯咖啡。",
     "square.go": "去 Bitville",
     "square.note": "Bitville，就在本站实时上演：点一个 Bit 认识一下。",
+    "sup.keep": "解锁的内容永久归你",
   };
 
   // Language engine. Every language has a URL of its own, generated by
