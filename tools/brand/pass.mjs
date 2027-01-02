@@ -1,13 +1,13 @@
-// The stage of the supporter ticket as a picture, for the pages that do not run the app's own drawing
-// (js/store-supporters/supporter-pass.js): the site and what is made from it. Same cells and same
-// colours, with the classic Bit in the supporters' crown. Pure: build.mjs writes the file.
+// The supporter pass as a picture, for the pages that do not run the app's own drawing
+// (js/store-supporters/supporter-pass.js): the site and what is made from it. The Bit on its stage
+// in the ticket's colours, with the classic Bit in the supporters' crown. Pure: build.mjs writes the file.
 import { createRequire } from 'node:module';
 import { CROWN } from '../app-shots/store-bit-scenes.mjs';
 
 const require = createRequire(import.meta.url);
 const bit = require('../../packages/core/src/bit.js');
 const { lookOf } = require('../../packages/core/src/bit-look.js');
-const { STAGE, BIT_BOX, GLINTS } = require('../../server/js/store-supporters/supporter-pass.js');
+const { BIT_BOX } = require('../../server/js/store-supporters/supporter-pass.js');
 
 // The ticket's own colours (server/components/SupporterPass/SupporterPass.css).
 export const PASS = Object.freeze({ gold: '#ecbf5a', wall: '#1f1b14', light: '#2f2818', floor: '#5a4a26', edge: '#a08a52' });
@@ -15,6 +15,11 @@ export const PASS = Object.freeze({ gold: '#ecbf5a', wall: '#1f1b14', light: '#2
 const POSE = bit.clip('pose');
 const HAPPY = Object.freeze({ id: 'pass', tint: POSE.tint, frames: [{ ...POSE.frames.at(-1), noShadow: true }] });
 const CLASSIC = Object.freeze({ palette: 'classic', pattern: 'plain', patternColor: 'shadow', tip: 'bulb', eyes: 'ink', cheeks: 'pink', shiny: false });
+
+// The stage in Bit's own cells: its light, its floor, and where the Bit stands on it.
+const STAGE = { w: 20, h: 20, floor: 17 };
+// [x, y] of the glints on the wall around it: the first two are crosses of five cells, the others one cell.
+const GLINTS = [[2, 4], [16, 2], [3, 10], [17, 8], [5, 1]];
 
 const rect = (x, y, w, h, fill, o = 1) => ({ x, y, w, h, fill, o });
 

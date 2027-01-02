@@ -161,6 +161,10 @@ body.low-power-gpu .preset-modal.cst { backdrop-filter: none; }
 .cst-hero-offer .cgal-ic { font-size: 17px; }
 .cst-hero-offer [data-xspark] svg { display: block; width: 17px; height: 17px; }
 .cst-hero-keys { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 6px; }
+.cst-hero-keys:has(> .spass-ticket) { display: grid; grid-template-columns: minmax(0, 340px); justify-items: start; }
+/* The picture beside it is the show here: nobody stands on the ticket, and the name keeps its room. */
+.cst-hero-keys .spass-bit { display: none; }
+:is(#settings-overlay, body) .cst-hero-keys > .spass-ticket.has-bit { margin-top: 0; }
 .cst-hero .cst-plain { color: inherit; opacity: 0.78; }
 .cst-hero .cst-plain:hover { opacity: 1; }
 /* The picture fills the rest of the hero, edge to edge, from its own shape (--cst-ar, set

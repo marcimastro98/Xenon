@@ -76,7 +76,7 @@ The catalog of looks and widgets, and what supporters get.
 
 | Feature | What it does | Where |
 |---|---|---|
-| **Supporters and Sparks** | Supporter codes, Sparks, the trial pass asked by email, what they unlock, the sheet before joining, the hub's messages. | `server/store-supporters/**` `server/components/SparksStore/**` `server/components/SupportAsk/**` `server/components/SupportGoal/**` `server/components/SupportSheet/**` `server/components/SupporterPass/**` and 5 more |
+| **Supporters and Sparks** | Supporter codes, Sparks, the free week in one tap, what they unlock, the window of the pass, the hub's messages. | `server/store-supporters/**` `server/components/SparksStore/**` `server/components/SupportAsk/**` `server/components/SupportGoal/**` `server/components/SupportSheet/**` `server/components/SupporterPass/**` and 7 more |
 | **Store** | The catalog: browse, buy, install, rate and update looks, widgets and packs. | `server/store-catalog/**` `server/store-drops/**` `server/community-*.js` `server/icon-packs.js` `server/sound-packs.js` `server/js/community-gallery/**` and 5 more |
 | **Sharing a look** | Export and import of themes, pages and packs as a code, with the safety checks on what comes in. | `server/js/presets/**` |
 

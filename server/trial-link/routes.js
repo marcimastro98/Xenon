@@ -5,7 +5,7 @@
 //
 // Every path is closed to paired devices (REMOTE_ADMIN in paired/refused-paths.js):
 // the request names this PC to the hub and the poll hands back a trial code, so a
-// paired phone opens the hub's /trial page instead. The three POSTs are in
+// paired phone opens the hub's /trial page instead. The four POSTs are in
 // CSRF_MUTATION_PATHS. The trial pass comes with the engine's hands (trialPass).
 
 const { createTrialClaim } = require('./trial-link.js');
@@ -32,6 +32,10 @@ async function request(req, _res, { json, err500, readBody, dataDir }, hands) {
   } catch (e) { err500(e.message); }
 }
 
+async function tap(_req, _res, { json, err500, dataDir }, hands) {
+  try { json(await claimsOf(dataDir, hands).tap()); } catch (e) { err500(e.message); }
+}
+
 async function poll(_req, _res, { json, err500, dataDir }, hands) {
   try { json(await claimsOf(dataDir, hands).poll()); } catch (e) { err500(e.message); }
 }
@@ -46,6 +50,7 @@ module.exports = {
   routes: {
     'GET /api/community/trial/pending': pending,
     'POST /api/community/trial/request': request,
+    'POST /api/community/trial/tap': tap,
     'POST /api/community/trial/poll': poll,
     'POST /api/community/trial/forget': forget,
   },

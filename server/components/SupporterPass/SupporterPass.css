@@ -1,102 +1,85 @@
-/* The supporter pass (js/store-supporters/supporter-pass.js): the gold ticket every invitation to
-   support Xenon shares, and what a supporter gets beside its real pictures. The ticket keeps its own
-   colours on every look, light and dark: the gold of the supporters' items and the wall of the
-   person's own Bit, which the script sets. --px is one cell of its pixels: its cut corners, its
-   holes and the Bit on its stage are all drawn at that size. The box around it measures the room. */
+/* The supporter pass (js/store-supporters/supporter-pass.js): the gold ticket that is the key of
+   every invitation to support Xenon, and the quieter keys beside it. The ticket keeps its own
+   colours on every look, light and dark. --px is one cell of its pixels: its cut corners, its holes
+   and the Bit that stands on it are all drawn at that size. */
 
-/* The packs of Sparks stand on the same stage (SparksStore.css). */
-.spass, .sparks-pack-stage {
+/* The packs of Sparks stand on a stage of the same colours (SparksStore.css). */
+:is(.spass-ticket, .pshow, .sparks-pack-stage, .is-sparks) {
   --pass-gold: #ecbf5a;
   --pass-wall: #1f1b14;
   --pass-light: #2f2818;
   --pass-floor: #5a4a26;
   --pass-edge: #a08a52;
 }
-.spass { --px: 7px; container: spass / inline-size; min-width: 0; }
-.spass-ticket {
-  position: relative; display: flex; min-width: 0; box-sizing: border-box;
-  color: var(--pass-wall);
-  clip-path: polygon(
-    0 calc(2 * var(--px)), var(--px) calc(2 * var(--px)), var(--px) var(--px), calc(2 * var(--px)) var(--px), calc(2 * var(--px)) 0,
-    calc(100% - 2 * var(--px)) 0, calc(100% - 2 * var(--px)) var(--px), calc(100% - var(--px)) var(--px), calc(100% - var(--px)) calc(2 * var(--px)), 100% calc(2 * var(--px)),
-    100% calc(100% - 2 * var(--px)), calc(100% - var(--px)) calc(100% - 2 * var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - 2 * var(--px)) calc(100% - var(--px)), calc(100% - 2 * var(--px)) 100%,
+/* The id is there for its weight, as for the quieter keys: whatever key the place draws, a ticket is a ticket. */
+:is(#settings-overlay, body) .spass-ticket {
+  --px: 6px; --stub: 104px;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--px) var(--stub); align-items: stretch; gap: 0;
+  box-sizing: border-box; width: 100%; max-width: 432px; min-width: 0; height: auto; min-height: 108px; margin: 0; padding: 0;
+  border: 0; border-radius: 6px; background: none; box-shadow: none; filter: none;
+  color: var(--pass-wall); font-family: inherit; letter-spacing: 0; text-align: start; text-decoration: none; white-space: normal;
+}
+:is(#settings-overlay, body) .spass-ticket[hidden] { display: none; }
+:is(#settings-overlay, body) :is(a, button).spass-ticket { cursor: pointer; }
+:is(#settings-overlay, body) .spass-ticket:hover { background: none; filter: none; }
+:is(#settings-overlay, body) .spass-ticket:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+:is(#settings-overlay, body) .spass-ticket:disabled { opacity: 1; cursor: default; }
+.spass-ticket:disabled > .spass-main > * { opacity: 0.6; }
+/* A darker row of cells along the foot gives the gold its thickness, as Bit's own shading does. */
+.spass-main, .spass-stub {
+  display: grid; align-content: center; min-width: 0; box-sizing: border-box; padding-bottom: var(--px);
+  background: var(--pass-gold); box-shadow: inset 0 calc(-1 * var(--px)) 0 color-mix(in oklab, var(--pass-gold) 78%, var(--pass-wall));
+}
+.spass-main {
+  container-type: inline-size; gap: 2px; padding: 8px calc(2 * var(--px)) calc(var(--px) + 8px) calc(4 * var(--px));
+  clip-path: polygon(0 calc(2 * var(--px)), var(--px) calc(2 * var(--px)), var(--px) var(--px), calc(2 * var(--px)) var(--px), calc(2 * var(--px)) 0, 100% 0, 100% 100%,
     calc(2 * var(--px)) 100%, calc(2 * var(--px)) calc(100% - var(--px)), var(--px) calc(100% - var(--px)), var(--px) calc(100% - 2 * var(--px)), 0 calc(100% - 2 * var(--px)));
 }
-.spass-stage { flex: none; display: flex; align-items: flex-end; background: linear-gradient(var(--pass-light) 0 0) center / calc(8 * var(--px)) 100% no-repeat, var(--pass-wall); }
-.spass-stage > svg { display: block; width: calc(20 * var(--px)); height: calc(20 * var(--px)); }
-.spass-light { fill: var(--pass-light); }
-.spass-edge { fill: var(--pass-edge); }
-.spass-floor { fill: var(--pass-floor); }
-.spass-glint { fill: var(--pass-gold); }
-.spass-glint.is-arm { opacity: 0.5; }
+/* As large as its longest word allows (--longest, its letters): a label never breaks inside a word. */
+.spass-main > b { font-size: clamp(15px, calc(calc(100cqi * var(--xe-cu, 1)) / (var(--longest, 5) * 0.6)), var(--label, 25px)); font-weight: 800; line-height: 1.1; text-wrap: balance; }
+.spass-main > small { display: block; margin: 0; color: inherit; font-size: 15px; font-weight: 600; line-height: 1.25; text-wrap: balance; }
+.spass-main > small:empty { display: none; }
+.spass-holes { background: repeating-linear-gradient(to bottom, var(--pass-gold) 0 var(--px), transparent var(--px) calc(2 * var(--px))); }
+.spass-stub {
+  justify-items: center; line-height: 1; text-align: center;
+  clip-path: polygon(0 0, calc(100% - 2 * var(--px)) 0, calc(100% - 2 * var(--px)) var(--px), calc(100% - var(--px)) var(--px), calc(100% - var(--px)) calc(2 * var(--px)), 100% calc(2 * var(--px)),
+    100% calc(100% - 2 * var(--px)), calc(100% - var(--px)) calc(100% - 2 * var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - 2 * var(--px)) calc(100% - var(--px)), calc(100% - 2 * var(--px)) 100%, 0 100%);
+}
+.spass-stub > b { font-size: calc(var(--stub) * 0.48); font-weight: 800; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.spass-stub > span { font-size: 16px; font-weight: 700; white-space: nowrap; }
 .spass-heart { fill: currentColor; }
-.spass-stage .spass-heart { color: var(--pass-gold); }
-/* When the ticket appears the Bit steps up from behind the floor, a cell at a time, and a light
-   crosses the gold in the same steps. Once each. */
-.spass-ticket::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(105deg, transparent 44%, rgb(255 255 255 / 0.5) 44% 49%, transparent 49% 51%, rgb(255 255 255 / 0.32) 51% 53%, transparent 53%) 130% 0 / 300% 100% no-repeat;
-}
-@keyframes spass-up { from { transform: translateY(16px); } to { transform: none; } }
-@keyframes spass-shine { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+.spass-stub .spass-heart { width: calc(var(--stub) * 0.52); height: auto; }
+/* The Bit stands on the ticket, beside the stub. It takes the room above unless the place says it may
+   stand over what is there (pass-window.js: over the screen). */
+.spass-bit { position: absolute; right: calc(var(--stub) + 3 * var(--px)); bottom: 100%; display: block; width: calc(var(--bit-w) * var(--px)); pointer-events: none; }
+.spass-bit > svg { display: block; width: 100%; height: auto; overflow: visible; }
+:is(#settings-overlay, body) .spass-ticket.has-bit { margin-top: calc(var(--bit-h) * var(--px)); }
+
+:is(#settings-overlay, body) .spass-ticket.is-small { --px: 5px; --stub: 76px; --label: 19px; min-height: 76px; }
+.spass-ticket.is-small > .spass-main > small { font-size: 14px; }
+.spass-ticket.is-small > .spass-stub > span { font-size: 14px; }
+
+/* The stub comes away under the pointer, and off once the week is on. */
+.spass-ticket.is-on > .spass-stub { visibility: hidden; }
+@media (hover: hover) { :is(a, button).spass-ticket:not(:disabled, .is-on):hover > .spass-stub { transform: translateX(var(--px)); } }
+:is(a, button).spass-ticket:not(:disabled, .is-on):active > .spass-stub { transform: translate(calc(2 * var(--px)), var(--px)); }
+@keyframes spass-tear { 25% { transform: translate(18px, -12px) rotate(7deg); } 100% { transform: translate(90px, 260px) rotate(48deg); } }
+@keyframes spass-hop { 50% { transform: translateY(-18px); } }
+@keyframes spass-leap { 20% { transform: translateY(-48px); } 40%, 80% { transform: none; } 60% { transform: translateY(-28px); } }
 @media (prefers-reduced-motion: no-preference) {
-  .spass-who { animation: spass-up 0.36s steps(8, end) 0.12s both; }
-  .spass:not(.is-over) > .spass-ticket::after { animation: spass-shine 0.9s steps(26, end) 0.55s both; }
+  .spass-stub { transition: transform 0.12s steps(2); }
+  .do-tear > .spass-stub { animation: spass-tear 0.85s steps(16) forwards; }
+  .do-hop > .spass-bit { animation: spass-hop 0.36s steps(6); }
+  .do-leap > .spass-bit { animation: spass-leap 0.9s steps(15); }
 }
 
-/* A darker row of cells along the foot gives the gold its thickness, as Bit's own shading does. */
-.spass-words, .spass-stub { background: var(--pass-gold); box-shadow: inset 0 calc(-1 * var(--px)) 0 color-mix(in oklab, var(--pass-gold) 78%, var(--pass-wall)); }
-.spass-words { container-type: inline-size; flex: 1 1 auto; display: grid; align-content: center; gap: 2px; min-width: 0; padding: 10px 10px 14px 16px; box-sizing: border-box; overflow-wrap: anywhere; }
-.spass-kind { font-size: 14px; font-weight: 600; line-height: 1.3; }
-/* As large as its longest word allows (--longest, its letters): a name never breaks inside a word. */
-.spass-name { font-size: clamp(14px, calc(calc(100cqi * var(--xe-cu, 1)) / (var(--longest, 5) * 0.62)), 26px); font-weight: 800; line-height: 1.1; text-wrap: balance; }
-.spass-item { margin-top: 4px; font-size: 14px; font-weight: 500; line-height: 1.3; }
-.spass-holes { flex: none; width: var(--px); background: repeating-linear-gradient(to bottom, var(--pass-gold) 0 var(--px), transparent var(--px) calc(2 * var(--px))); }
-.spass-stub { flex: none; display: grid; align-content: center; justify-items: center; min-width: 74px; padding: 0 6px var(--px); box-sizing: border-box; text-align: center; }
-.spass-stub .spass-heart { width: 45px; height: 40px; }
-.spass-stub b { font-size: 44px; font-weight: 800; line-height: 0.95; font-variant-numeric: tabular-nums; }
-.spass-stub span { font-size: 15px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
-/* Over: the stub is torn off and the gold has gone out. */
-.spass.is-over { filter: saturate(0.35) brightness(0.86); }
-/* A narrow box: smaller cells and type, so the words keep the room of a word. */
-@container spass (max-width: 400px) {
-  .spass-ticket { --px: 5px; }
-  .spass-words { padding: 8px 8px 12px 12px; }
-  .spass-kind, .spass-item { font-size: 13.5px; }
-  .spass-stub { min-width: 62px; padding-inline: 4px; }
-  .spass-stub .spass-heart { width: 36px; height: 32px; }
-  .spass-stub b { font-size: 36px; }
-  .spass-stub span { font-size: 14px; }
-}
-
-/* ── What a supporter gets ─────────────────────────────────────────── */
-.spass-gets { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.spass-gets > li { display: grid; grid-template-columns: 108px minmax(0, 1fr); align-items: center; gap: 14px; min-width: 0; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
-.spass-pic { display: grid; grid-template: 100% / 100%; place-items: center; height: 72px; overflow: hidden; border-radius: 6px; background: #17150f; color: #ecbf5a; }
-.spass-pic > * { grid-area: 1 / 1; }
-.spass-pic img { display: block; width: 100%; height: 100%; min-width: 0; object-fit: cover; }
-.spass-pic .spass-heart { width: 36px; height: 32px; }
-/* A detail of each widget, not the whole of it made tiny: the song from under its bar, whole lines
-   only; the cleanup from its corner, where its number is. */
-.spass-pic.is-lyrics img { object-position: 50% 79%; }
-.spass-pic.is-devclean img { object-position: 0 0; transform: scale(2.3); transform-origin: 1% 3%; }
-/* The newest drops pass by once, the latest stays: they lie one on the other over the heart, newest on top. */
-.is-drops img:nth-of-type(1) { z-index: 2; }
-.is-drops img:nth-of-type(2) { z-index: 1; }
-@keyframes spass-turn { from { opacity: 0; } }
-@media (prefers-reduced-motion: no-preference) {
-  .is-drops img:nth-of-type(1):not(:only-of-type) { animation: spass-turn 0.3s ease 3.4s backwards; }
-  .is-drops img:nth-of-type(2) { animation: spass-turn 0.3s ease 1.8s backwards; }
-}
-.is-sparks > .spass-pic { display: flex; align-items: center; justify-content: center; gap: 4px; }
-.is-sparks > .spass-pic svg { width: 24px; height: 24px; }
-.is-sparks > .spass-pic svg:nth-child(2) { width: 40px; height: 40px; }
-.spass-also { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted-text); text-wrap: pretty; overflow-wrap: anywhere; }
-
-@media (max-width: 560px) {
-  .spass-gets > li { grid-template-columns: 96px minmax(0, 1fr); }
-  .spass-pic { height: 54px; }
-}
+/* What a pass holds (facts), in three short lines: its icons in one column, its words in the next. */
+.spass-facts { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; list-style: none; color: inherit; font-size: 16px; font-weight: 500; line-height: 24px; text-wrap: pretty; }
+.spass-facts[hidden] { display: none; }
+.spass-facts > li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; margin: 0; }
+.spass-fact-icon { display: grid; place-items: center; width: 24px; height: 24px; opacity: 0.8; }
+.spass-fact-icon svg { display: block; width: 22px; height: 22px; }
+.spass-fact-icon svg:not(.xspark) { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ── The keys of an invitation ─────────────────────────────────────────
    What the key does and, small under it, its price or its terms: one shape and one size wherever
@@ -111,10 +94,6 @@
 :is(#settings-overlay, body) .spass-key[hidden] { display: none; }
 :is(#settings-overlay, body) .spass-key > small { display: block; margin: 0; color: inherit; font-size: 13px; font-weight: 500; line-height: 1.3; opacity: 1; }
 :is(#settings-overlay, body) .spass-key > small:empty { display: none; }
-/* The key that joins, or starts the free week, has one colour wherever it stands: the accent of the look. */
-:is(#settings-overlay, body) .spass-key:is(.settings-btn.primary, .cst-key, .sparks-plan-btn, .bit-main-btn, .discord-invite-join, .bm-answer.is-main) {
-  background: var(--accent); border-color: var(--accent); color: var(--on-accent);
-}
 /* Keys that share a row: less air at their sides, so their words stay on one line. */
 .spass-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 :is(#settings-overlay, body) :is(.spass-pair, .trial-end-keys) > .spass-key { padding-inline: 8px; }
@@ -146,22 +125,18 @@
 
 /* Korean breaks at its spaces; Japanese between phrases where the engine can (Chromium), never
    before a small kana. */
-:is(.spass, .spass-gets, .spass-also, .spass-key):lang(ko) { word-break: keep-all; }
-:is(.spass, .spass-gets, .spass-also, .spass-key):lang(ja) { word-break: auto-phrase; line-break: strict; }
+:is(.spass-ticket, .spass-facts, .pshow, .spass-key):lang(ko) { word-break: keep-all; }
+:is(.spass-ticket, .spass-facts, .pshow, .spass-key):lang(ja) { word-break: auto-phrase; line-break: strict; }
 
-/* Settings > Support: the ticket beside what it opens, over the count and the prices. */
+/* One pack of the pass, in a card that invites: the picture, and the Bit of the ticket standing over it. */
+.pshow-pic.is-card { aspect-ratio: 16 / 9; height: auto; border-radius: var(--radius-control); }
+.pshow-pic.is-card > img { object-position: 0 50%; }
+
+/* Settings > Support: a pack, all that joining brings and the ticket. */
 .support-offer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 16px 28px; padding: 4px 16px 18px; }
 .support-offer:empty { display: none; }
-.support-offer > .spass { --px: 8px; }
+.support-offer-words { display: grid; gap: 12px; min-width: 0; }
+:is(#settings-overlay, body) :is(.support-offer-words, .buy-block) > .spass-ticket { max-width: none; }   /* as wide as the key under it */
 @container settings-page (max-width: 860px) {
-  .support-offer { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* Settings > Bit, with another AI in use: the ticket beside what Bit does with its Sparks. */
-#xai-offer:has(> .spass) { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); align-items: center; gap: 6px 24px; }
-#xai-offer:has(> .spass)[hidden] { display: none; }
-#xai-offer > .spass { grid-row: 1 / span 3; }
-@container settings-page (max-width: 860px) {
-  #xai-offer:has(> .spass) { grid-template-columns: minmax(0, 1fr); }
-  #xai-offer > .spass { grid-row: auto; }
+  .support-offer { grid-template-columns: minmax(0, 560px); }
 }

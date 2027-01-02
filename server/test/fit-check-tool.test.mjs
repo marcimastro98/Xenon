@@ -86,8 +86,8 @@ test('a page that does not load is tried again, then told, and the others go on'
 
 test('a key keeps its distance when what stood between is hidden', () => {
   const css = (name) => readFileSync(new URL(`../components/${name}.css`, import.meta.url), 'utf8');
-  // The count of supporters is hidden when the hub does not answer, and the pass touched the key.
-  assert.match(css('SupportAsk/SupportAsk'), /\.support-appeal \.spass \{ margin-bottom: 14px; \}/);
+  // The Bit stands over the picture of the appeal: with Bit switched off the ticket touched the picture.
+  assert.match(css('SupportAsk/SupportAsk'), /\.support-appeal \.pshow-pic(?:\.is-card)? \{[^}]*margin-bottom: \d+px/);
   assert.match(css('SettingsModal/SettingsPageAbout'), /\.settings-note:not\(\[hidden\]\) \+ \.settings-row-keys \{ padding-top: 0; \}/);
   assert.ok(screens().some((s) => s.id === 'appeal-plain'), 'the note without the count is looked at too');
 });

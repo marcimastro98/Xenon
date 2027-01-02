@@ -15,6 +15,7 @@ import { makeDom } from './mini-dom.mjs';
 
 const CARD = readFileSync(new URL('../js/store-supporters/support-card.js', import.meta.url), 'utf8');
 const PASS = readFileSync(new URL('../js/store-supporters/supporter-pass.js', import.meta.url), 'utf8');
+const SHOW = readFileSync(new URL('../js/store-supporters/pass-show.js', import.meta.url), 'utf8');
 const SETTINGS = readFileSync(new URL('../js/settings/settings.js', import.meta.url), 'utf8');
 const SERVER = engineSource();
 const HTML = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -178,7 +179,7 @@ test('the card is loaded, styled, and every string exists in all eleven language
 
 // ── The message, run ───────────────────────────────────────────────────────
 // The gate passing files ONE of Bit's messages and remembers the ask; opening
-// the card draws the pass and the offer. Run on the small DOM, with the real pass.
+// the card draws what the pass gives and the ticket. Run on the small DOM, with the real pass.
 async function runAsk({ dismissed = false, supporter = false, unreachable = false, use = { firstRunDay: '2000-01-01', usageDays: 40 } } = {}) {
   const { document } = makeDom();
   const posted = [];
@@ -201,7 +202,7 @@ async function runAsk({ dismissed = false, supporter = false, unreachable = fals
     open: (u) => opened.push(u),
   };
   const fetch = async () => ({ json: async () => ({ ok: true, saved: supporter }) });
-  for (const source of [PASS, CARD]) new Function('window', 'document', 'fetch', 'module', source)(window, document, fetch, undefined);
+  for (const source of [PASS, SHOW, CARD]) new Function('window', 'document', 'fetch', 'module', source)(window, document, fetch, undefined);
   await new Promise((r) => setTimeout(r, 5));
   assert.equal(document.body.children.length, 0, 'no card of its own on the screen');
   // The open card, as js/bit-message-card/ hands it over.
@@ -213,7 +214,7 @@ async function runAsk({ dismissed = false, supporter = false, unreachable = fals
     document.body.append(card);
     let closed = 0;
     kinds.support.extra(body, foot, () => { closed++; });
-    return { card, foot, quiet: kinds.support.card.quiet, keys: card.querySelectorAll('.bm-answer'), get closed() { return closed; } };
+    return { card, foot, quiet: kinds.support.card.quiet, keys: card.querySelector('.bm-answers').children, get closed() { return closed; } };
   };
   return { posted, opened, drawn, get remembered() { return remembered; }, get silenced() { return silenced; } };
 }
@@ -231,14 +232,18 @@ test('the ask is filed once as a message, and remembered once it is filed', asyn
   assert.equal((await runAsk({ use: { firstRunDay: '2000-01-01', usageDays: 3 } })).posted.length, 0, 'not before ten days of use');
 });
 
-test('the opened card carries the pass, what it gives, two keys and the way out', async () => {
+test('the opened card says what the pass gives, with the ticket, the gift and the way out', async () => {
   const d = await runAsk();
   const { card, foot, keys, quiet } = d.drawn();
-  assert.equal(card.querySelectorAll('.spass.is-offer').length, 1, 'the pass every invitation shows');
-  assert.deepEqual(card.querySelectorAll('.spass-gets li').map((li) => li.textContent),
-    ['support_sheet_perk_widgets', 'support_sheet_perk_store', 'support_perk_sparks'], 'three things, not a sentence about them');
-  assert.deepEqual(keys.map((b) => b.textContent), ['trial_supportsupport_sheet_either', 'support_plan_once_ctasupport_plan_once_price'], 'each with its price in it');
-  assert.deepEqual(keys.map((b) => b.classList.contains('is-main')), [true, false], 'every month is the main one');
+  assert.deepEqual(card.querySelectorAll('.spass-facts li').map((li) => li.textContent),
+    ['pass_get_packs', 'pass_get_sparks', 'pass_get_keep'], 'three things, not a sentence about them');
+  assert.equal(card.querySelectorAll('.pshow-pic.is-card').length, 1, 'and one thing it opens');
+  const [join, once, ...more] = keys;
+  assert.equal(more.length, 0);
+  assert.ok(join.classList.contains('spass-ticket') && join.classList.contains('is-offer'), 'joining is the ticket every invitation shows');
+  assert.equal(once.className, 'bm-answer spass-key', 'a gift made once is the quieter key');
+  assert.deepEqual([join.querySelector('.spass-main').textContent, once.textContent],
+    ['trial_supportsupport_sheet_either', 'support_plan_once_ctasupport_plan_once_price'], 'each with its price in it');
   assert.deepEqual(foot.children.map((b) => b.className), ['bm-off']);
   assert.equal(quiet, 'bm_not_now', 'an offer is closed with "Not now", never with "OK"');
 });

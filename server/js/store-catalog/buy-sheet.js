@@ -52,7 +52,7 @@
 
     const { frame, bit } = P.picture(card);
     const offer = P.offer(o, plan);
-    const pass = P.pass(o, plan, offer.price, on);
+    const pass = P.pass(o, offer.price, on);
     const opens = P.opens();
     const receipt = P.receipt(card.name);
     const foot = P.foot(o);
@@ -148,6 +148,8 @@
       opens.line.textContent = last.opensText || '';
       pass.trial.hidden = !last.trial;
       pass.join.hidden = !!last.trial;
+      pass.facts.week.hidden = !last.trial;
+      pass.facts.offer.hidden = !!last.trial;
       paintOffer(d, n);
       paintFoot(d);
       placeOpen(d);

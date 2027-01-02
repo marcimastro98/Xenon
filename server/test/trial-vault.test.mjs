@@ -34,7 +34,7 @@ async function seal(preset) {
 }
 const singleWidget = (id = 'wall-plate') => ({ xenonPreset: 1, kind: 'widget', name: 'Wall Plate', data: widget(id) });
 
-function setup({ state = 'active', cek = '', redeemAnswer = null } = {}) {
+function setup({ state = 'active', cek = '', redeemAnswer = null, later = () => {} } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'xenon-vault-'));
   const t = { dir, state, redeems: [], installs: [], changes: 0 };
   t.make = () => createTrialVault({
@@ -43,6 +43,7 @@ function setup({ state = 'active', cek = '', redeemAnswer = null } = {}) {
     redeem: async (opts) => { t.redeems.push(opts); return redeemAnswer || { ok: true, cek: t.cek || cek }; },
     installPayload: async (payload, catalogVersion) => { t.installs.push({ payload, catalogVersion }); return { ok: true }; },
     onChange: () => { t.changes++; },
+    later,
   });
   t.vault = t.make();
   return t;
@@ -167,6 +168,38 @@ test('a conversion keeps the record on a network failure and drops it on a final
   await fin.vault.sync();
   assert.deepEqual(vaultFiles(fin.dir), []);
   assert.equal(fin.installs.length, 0);
+});
+
+test('a widget in use is installed by itself once the hub answers again after the purchase', async () => {
+  const s = await seal(singleWidget());
+  const queue = [];
+  const answer = { ok: false, error: 'network' };
+  const t = setup({ cek: s.cek, redeemAnswer: answer, later: (fn) => queue.push(fn) });
+  await t.vault.open({ entryId: 'wall-plate', kv: 1, enc: s.enc, cek: s.cek });
+  await t.vault.accept('wall-plate');
+  t.state = 'converted';
+  await t.vault.sync();
+  await t.vault.sync();
+  assert.equal(t.installs.length, 0);
+  assert.equal(queue.length, 1, 'one repeat waits at a time');
+  Object.assign(answer, { ok: true, cek: s.cek });
+  queue.shift()();
+  await t.vault.sync();
+  assert.equal(t.installs.length, 1);
+  assert.deepEqual(vaultFiles(t.dir), []);
+  assert.equal(queue.length, 0);
+});
+
+test('a full device limit after the purchase is not asked again by itself', async () => {
+  const s = await seal(singleWidget());
+  const queue = [];
+  const t = setup({ cek: s.cek, redeemAnswer: { ok: false, error: 'limit' }, later: (fn) => queue.push(fn) });
+  await t.vault.open({ entryId: 'wall-plate', kv: 1, enc: s.enc, cek: s.cek });
+  await t.vault.accept('wall-plate');
+  t.state = 'converted';
+  await t.vault.sync();
+  assert.equal(queue.length, 0);
+  assert.deepEqual(vaultFiles(t.dir), ['wall-plate.json']);
 });
 
 test('removing a trial package unlists it; the last one deletes the record', async () => {

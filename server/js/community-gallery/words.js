@@ -82,8 +82,6 @@
     return wrap;
   }
 
-  // What a month brings, in one line: its price is in the key beside it.
-  const memberLine = () => t('gallery_band_line', 'Every supporter pack, and {n} Sparks each month.').replace('{n}', String(window.SparksStore.MONTHLY));
 
   const shortCount = (n) => (n > 99 ? '99+' : String(n));
 
@@ -99,6 +97,6 @@
 
   window.CommunityGalleryWords = {
     t, el, descPlain, descInto, descOf, compactCount, ratingLine, limitedLeftText, sparksPriceText,
-    skeleton, memberLine, shortCount, blockedText,
+    skeleton, shortCount, blockedText,
   };
 })();

@@ -3247,7 +3247,7 @@
             message: t('trial_tile_ended', 'Your trial of {name} has ended').replace('{name}', name),
             hint: ['trial_tile_hint', 'Supporters keep it, and it comes back right here.'],
             buttons: [
-              { key: 'trial_support', fb: 'Become a supporter', terms: window.SupporterPass.monthly(), primary: true, onClick: () => window.TrialPass.openSupport('trial-tile') },
+              { key: 'trial_support', fb: 'Become a supporter', terms: window.SupporterPass.price(), pass: 'offer', primary: true, onClick: () => window.TrialPass.openSupport('trial-tile') },
               { key: 'gallery_have_code', fb: 'I have a code', onClick: () => window.TrialPass.openCodeField() },
               chooseOther,
             ],

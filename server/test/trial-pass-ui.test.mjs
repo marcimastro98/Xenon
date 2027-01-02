@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFileSync } from './browser-source.mjs';
+import { textsOf } from './i18n-source.mjs';
+import { passPage } from './pass-rig.mjs';
 const require = createRequire(import.meta.url);
 const { covers, triedFrom, restoreThemeFor, endedTile, unmarked, endCardItems } = require('../js/store-supporters/trial-pass-ui.js');
 const { normalizeContentInstalls } = require('../js/store-catalog/content-installs.js');
@@ -102,35 +105,139 @@ test('the end card shows a picture of each thing used, from the Store catalog, w
   assert.equal(endCardItems(tried, 'not a list')[0].shots, 0, 'no catalog: names only');
 });
 
-test('the end card has one main action, joining, first, and the other two as quiet keys under it', async () => {
-  const { readFileSync } = await import('./browser-source.mjs');
-  const src = readFileSync(new URL('../js/store-supporters/trial-pass-ui.js', import.meta.url), 'utf8');
-  const card = src.slice(src.indexOf('function showEndCard('), src.indexOf('// ── After a conversion'));
-  assert.equal((card.match(/settings-btn primary/g) || []).length, 1);
-  assert.match(card, /'settings-btn primary', t\('trial_support', 'Become a supporter'\), P\.price\(\)/, 'with both prices in it');
-  assert.doesNotMatch(card, /trial_keep/, 'what was tried is already off this PC: nothing to keep');
-  const order = ["t('trial_support'", "t('gallery_have_code'", "t('trial_not_now'"].map((call) => card.indexOf(call));
-  assert.ok(order[0] > 0);
-  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'the main key leads');
-  assert.ok(card.indexOf("pass('over')") > 0 && card.indexOf("pass('over')") < order[0], 'under the pass with its stub torn off');
+// The tile of a widget the week took off, drawn by the custom tile's own code. It broke instead of inviting
+// while it asked the pass for a function that was gone.
+async function emptiedTile(saved) {
+  const p = passPage({ answers: {
+    '/api/community/trial/check': { ok: true, state: 'ended', used: true, endsAt: NOW - 1000, endDone: true, tried: [{ entryId: 'wall-plate', name: 'Wall Plate', kind: 'widget', widgetIds: ['casa'] }] },
+    '/api/community/supporter': { saved },
+  } });
+  await p.window.TrialPass.refresh();
+  await p.settle();
+  p.sheet()?.remove(); // the end's own window, tested below
+  const read = (file) => readFileSync(new URL(`../js/custom-widget/${file}.js`, import.meta.url), 'utf8');
+  p.window.CustomWidgetHostSays = { t: (key) => p.window.t(key) };
+  p.run(read('tile-body'));
+  const src = read('custom-widget');
+  const from = src.indexOf('const tried = window.TrialPass ?');
+  const draw = src.slice(from, src.indexOf("showState(body, 'cw_missing'", from));
+  p.body = p.document.createElement('div');
+  p.document.body.append(p.body);
+  p.chosen = 0;
+  p.window.tileTest = { body: p.body, swapBtn: { onclick: () => { p.chosen++; } } };
+  p.run(`((assignedId, { body, swapBtn }) => {
+    const el = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls || ''; if (text != null) n.textContent = text; return n; };
+    const t = window.CustomWidgetHostSays.t;
+    const { showState } = window.CustomWidgetTileBody({ ICONS: { puzzle: '' }, el });
+    ${draw}
+  })('casa', window.tileTest)`);
+  return p;
+}
+
+test('a tile whose widget the week took off says so and invites with the ticket, its price on it', async () => {
+  const p = await emptiedTile(false);
+  const { words } = p;
+  assert.equal(p.body.querySelector('.cw-state-txt').textContent, words.trial_tile_ended.replace('{name}', 'Wall Plate'));
+  const [join, code, other] = p.body.querySelectorAll('button');
+  assert.ok(join.classList.contains('spass-ticket') && join.classList.contains('is-offer'));
+  assert.equal(join.querySelector('b').textContent, words.trial_support);
+  assert.equal(join.querySelector('small').textContent, '50\u00a0USD a year or 5\u00a0USD a month');
+  assert.deepEqual([code, other].map((b) => b.textContent), [words.gallery_have_code, words.cw_unassign]);
+  other.click();
+  assert.equal(p.chosen, 1);
+  join.click();
+  await p.settle();
+  assert.equal(p.sheet().dataset.source, 'trial-tile', 'the support sheet, counted under its own label');
 });
 
-test('one thing to put back gets the main key, a list of them does not', async () => {
-  const { readFileSync } = await import('./browser-source.mjs');
-  const src = readFileSync(new URL('../js/store-supporters/trial-pass-ui.js', import.meta.url), 'utf8');
-  const card = src.slice(src.indexOf('function showWelcome('), src.indexOf('// ── State'));
-  assert.match(card, /missing\.length === 1 \? ' primary' : ''/);
+test('on a PC that keeps a code the same tile offers to put the widget back, with nothing to buy', async () => {
+  const p = await emptiedTile(true);
+  assert.equal(p.body.querySelector('.cw-state-txt').textContent, p.words.trial_tile_back.replace('{name}', 'Wall Plate'));
+  assert.deepEqual(p.body.querySelectorAll('button').map((b) => b.textContent), [p.words.trial_put_back, p.words.cw_unassign]);
+  assert.equal(p.body.querySelector('.spass-ticket'), null);
 });
 
-test('putting one thing back leaves the rest of the list on the welcome card', async () => {
-  const { readFileSync } = await import('./browser-source.mjs');
+// ── The end and the thank-you, in the window of the pass ──────────────────
+
+const TRIED = [
+  { entryId: 'lakeside', name: 'Lakeside', kind: 'theme', widgetIds: [] },
+  { entryId: 'feature-lyrics', name: 'Lyrics', kind: 'feature', widgetIds: [] },
+];
+const SHOP = { entries: [{ id: 'lakeside', name: 'Lakeside', kind: 'theme', locked: true, shots: 1, addedAt: '2026-01-01' }] };
+async function after({ state = 'ended', tried = TRIED, saved = false, contentInstalls = [], endsAt = NOW - 1000 } = {}) {
+  const page = passPage({
+    settings: { contentInstalls },
+    answers: { '/api/community/trial/check': { ok: true, state, used: true, endsAt, endDone: true, tried }, '/api/community/supporter': { saved }, '/api/community/catalog': SHOP },
+  });
+  await page.window.TrialPass.refresh();
+  await page.settle();
+  return page;
+}
+
+test('the end has one main key, joining with both prices, and the code and "not now" as quiet ways on', async () => {
+  const p = await after();
+  const tickets = p.document.querySelectorAll('.spass-ticket');
+  assert.equal(tickets.length, 1);
+  assert.equal(tickets[0].querySelector('b').textContent, p.words.pass_take_back);
+  assert.equal(tickets[0].querySelector('small').textContent, '50\u00a0USD a year or 5\u00a0USD a month');
+  assert.deepEqual(p.texts('.pwin-more > .pwin-quiet'), [p.words.gallery_have_code, p.words.trial_not_now]);
+  assert.deepEqual(p.texts('.support-sheet-lead'), [p.words.trial_end_back], 'it says that it is off this PC, and how it comes back');
+  tickets[0].click();
+  await p.settle();
+  assert.equal(p.sheet().dataset.source, 'trial-end', 'the support sheet, counted under its own label');
+  assert.ok(p.sheet().classList.contains('join-sheet'));
+});
+
+test('the end shows what was used, gone dark and marked as removed', async () => {
+  const p = await after();
+  assert.ok(p.one('.pshow').classList.contains('is-off'));
+  assert.deepEqual(p.texts('.pshow-list button'), TRIED.map((x) => x.name + p.words.pass_off));
+  assert.equal(p.one('.spass-facts'), null);
+});
+
+test('with nothing tried the end shows what the pass opens, and promises nothing back', async () => {
+  const p = await after({ tried: [] });
+  assert.equal(p.one('.pshow').classList.contains('is-off'), false);
+  assert.equal(p.one('.spass-ticket b').textContent, p.words.trial_support);
+  assert.equal(p.document.querySelectorAll('.spass-facts li').length, 3);
+});
+
+test('"Not now" closes it, and the same end is never shown twice', async () => {
+  const p = await after();
+  await p.press(p.words.trial_not_now);
+  assert.equal(p.sheet(), null);
+  await p.window.TrialPass.refresh();
+  await p.settle();
+  assert.equal(p.sheet(), null);
+  assert.deepEqual(p.opened, [], 'it opens nothing');
+});
+
+test('a supporter is thanked, with what they tried one press from coming back, one after the other', async () => {
+  const p = await after({ state: 'converted', saved: true, tried: [...TRIED, { entryId: 'casa', name: 'Casa', kind: 'widget', widgetIds: [] }], contentInstalls: [{ id: 'xi_a', sourceId: 'casa' }] });
+  const back = [];
+  p.window.CommunityGallery.addEntry = async (id) => { back.push(id); return 'current'; };
+  assert.deepEqual(p.texts('.support-sheet-title'), [p.words.trial_welcome_title]);
+  assert.deepEqual(p.document.querySelectorAll('.pshow-list button').map((b) => b.dataset.pack), ['lakeside', 'feature-lyrics'], 'what is still here is not offered again');
+  assert.equal(p.one('.spass-ticket').tag, 'div', 'the pass is theirs: nothing to buy');
+  assert.equal(p.one('.spass-ticket small').textContent, p.words.pass_yours);
+  const go = p.one('.support-sheet-go');
+  assert.equal(go.textContent, p.words.pass_put_back.replace('{name}', 'Lakeside'), 'one key, for the one on the screen');
+  go.click();
+  await p.settle();
+  assert.deepEqual(back, ['lakeside']);
+  assert.equal(p.one('[data-pack="lakeside"] small').textContent, p.words.pass_added);
+  assert.ok(p.one('.pshow-list [data-pack="feature-lyrics"]'), 'the rest of the list stays');
+  assert.ok(p.sheet(), 'and so does the window');
+});
+
+test('the words of the end and of the thank-you are in all 11 languages', () => {
   const src = readFileSync(new URL('../js/store-supporters/trial-pass-ui.js', import.meta.url), 'utf8');
-  const card = src.slice(src.indexOf('function showWelcome('), src.indexOf('// ── State'));
-  assert.match(card, /line\.remove\(\);\s+if \(!body\.querySelector\('\.trial-welcome-row'\)\) close\(\);\s+putBack\(item\.entryId\);/);
+  const keys = [...new Set(src.slice(src.indexOf('async function showEndCard()'), src.indexOf('// ── State')).match(/'(?:trial|pass|gallery)_\w+'/g).map((k) => k.slice(1, -1)))];
+  assert.ok(keys.length >= 10, String(keys.length));
+  for (const key of keys) assert.equal(textsOf(key).length, 11, key);
 });
 
 test('nothing in the end card or the tile comes from markup', async () => {
-  const { readFileSync } = await import('./browser-source.mjs');
   const src = readFileSync(new URL('../js/store-supporters/trial-pass-ui.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /innerHTML|insertAdjacentHTML|document\.write/);
 });
@@ -147,7 +254,6 @@ test('a look saved on top of an imported animated background stays that import',
 });
 
 test('export leaves an imported background or font out of a tweaked theme; removal takes derived cards', async () => {
-  const { readFileSync } = await import('./browser-source.mjs');
   const src = readFileSync(new URL('../js/presets/preset-share.js', import.meta.url), 'utf8');
   const exp = src.slice(src.indexOf('async function themeExportData()'), src.indexOf('async function exportTheme()'));
   assert.match(exp, /bgImported\) delete data\.bgCustom/);
@@ -158,7 +264,6 @@ test('export leaves an imported background or font out of a tweaked theme; remov
 });
 
 test('trial content with no trial file comes off; a conversion needs the saved pass', async () => {
-  const { readFileSync } = await import('./browser-source.mjs');
   const src = readFileSync(new URL('../js/store-supporters/trial-pass-ui.js', import.meta.url), 'utf8');
   assert.match(src, /status\.state === 'none'\) \{ await tidyOrphans\(\)/);
   assert.match(src, /now\.state !== 'none'\) return;/, 'asked again before taking anything off');
@@ -166,7 +271,6 @@ test('trial content with no trial file comes off; a conversion needs the saved p
 });
 
 test('a Lyrics widget on the screen opens the trial page by itself: its page has no TrialPass', async () => {
-  const { readFileSync } = await import('./browser-source.mjs');
   const src = readFileSync(new URL('../js/media/lyrics-widget.js', import.meta.url), 'utf8');
   const body = src.slice(src.indexOf('function startTrial()'), src.indexOf('async function unlock()'));
   assert.match(body, /else window\.open\(window\.Xenon\.constants\.trialUrl\(/, 'a button that does nothing is the bug this guards');
@@ -175,13 +279,12 @@ test('a Lyrics widget on the screen opens the trial page by itself: its page has
 // Two days before the end, the reminder names what comes off and carries the end card's key,
 // so it can be acted on and not only read in 8 seconds. With nothing tried it keeps the old words.
 test('the reminder names what comes off and has the key that keeps it', async () => {
-  const { readFileSync } = await import('./browser-source.mjs');
   const src = readFileSync(new URL('../js/store-supporters/trial-pass-ui.js', import.meta.url), 'utf8');
   const fn = src.slice(src.indexOf('function remindIfClose('), src.indexOf('// ── End of the trial'));
   assert.match(fn, /new Intl\.ListFormat\(/);
   assert.match(fn, /endCardItems\(\(status\.tried \|\| \[\]\)\.concat\(triedFrom\(trialReceipts\(\)\)\), null\)/);
   assert.match(fn, /t\('trial_remind_names', [^)]*\)\.replace\('\{names\}', list\)/);
-  assert.match(fn, /primary: true, onClick: \(\) => openSupport\('trial-remind'/);
+  assert.match(fn, /pass: 'offer', onClick: \(\) => openSupport\('trial-remind'/, 'as the ticket, like every invitation');
   // An empty list formats to nothing, so the old line is what shows.
   assert.equal(new Intl.ListFormat('it').format([]), '');
   assert.equal(new Intl.ListFormat('it').format(['Lyrics', 'Wall Plate']), 'Lyrics e Wall Plate');

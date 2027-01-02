@@ -245,7 +245,7 @@ const REMOTE_ADMIN = new Set([
   '/api/bit/claim', '/api/bit/buy', '/api/bit/perk',
   // The trial asked from the app (trial-link/routes.js): the request names this PC to the hub
   // and the poll hands back a trial code. A paired phone opens the hub's /trial page.
-  '/api/community/trial/pending', '/api/community/trial/request', '/api/community/trial/poll',
+  '/api/community/trial/pending', '/api/community/trial/request', '/api/community/trial/tap', '/api/community/trial/poll',
   '/api/community/trial/forget',
   // Widens where Claude Code may start work on this PC: the person at the PC decides.
   '/api/claude/folder',

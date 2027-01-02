@@ -991,7 +991,7 @@ const {
 // .vhdx compaction is compact-vhdx.ps1, which raises its own UAC prompt.
 // The 7-day pass trial (trial-pass.js): the hub's word on it, kept in DATA_DIR.
 // supporter-redeem uses it for an empty-code redeem and remembers an accepted XT.
-const trialPass = createTrialPass({ dataDir: DATA_DIR, onCheck: () => { trialVault.sync().catch(() => {}); } });
+const trialPass = createTrialPass({ dataDir: DATA_DIR, onCheck: () => { trialVault.sync().catch(() => {}); featureUnlock.keepConverted().catch(() => {}); } });
 supporterRedeem.useTrialPass(trialPass);
 // Widgets and scenes opened with the trial: ciphertext on disk, packages in
 // memory, served only while the trial runs (trial-vault.js).
@@ -4362,7 +4362,7 @@ const CSRF_MUTATION_PATHS = new Set([
   // POST-only; the matching read (/api/community/trial) is not listed, so a paired
   // phone can show the state of the trial.
   '/api/community/trial/check',
-  '/api/community/trial/tried', '/api/community/trial/request', '/api/community/trial/poll', '/api/community/trial/forget',
+  '/api/community/trial/tried', '/api/community/trial/request', '/api/community/trial/tap', '/api/community/trial/poll', '/api/community/trial/forget',
   // Automatic limited stock is a read, but a cache miss reaches the Hub.
   '/api/community/limited-status',
   // A YouTube search is 100 of the account's 10,000 daily quota units, so the

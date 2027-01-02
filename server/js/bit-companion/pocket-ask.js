@@ -57,9 +57,7 @@
     if (line) p.append(makeEl('span', '', ' ' + line));
     const keys = makeEl('div', 'bitp-choices');
     if (pass) {
-      const join = key('bitp-btn is-main', pass.join, pass.open);
-      join.append(makeEl('small', '', pass.price));
-      keys.append(join);
+      keys.append(window.SupporterPass.ticket(key('', pass.join, pass.open), { terms: pass.price, small: true, bit: false })); // the Bit is right above
     }
     keys.append(key(pass ? 'bitp-btn' : 'bitp-btn is-main', t('bit_nokey_cta'), () => act({ open: 'sparks' })));
     frame(box, q, p, keys);

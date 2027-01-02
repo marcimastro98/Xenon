@@ -1,0 +1,45 @@
+/* What the supporter pass opens (js/store-supporters/pass-show.js): the list of packs and, large
+   beside it, the one picked. It gives its height to the words under it when the window is low. */
+
+.pshow { display: grid; grid-template: minmax(0, 1fr) / 232px minmax(0, 1fr); flex: 1 1 432px; min-width: 0; min-height: 232px; }
+.pshow-list { display: grid; grid-template-rows: repeat(var(--rows, 6), minmax(0, 1fr)); min-width: 0; min-height: 0; margin: 0; padding: 0; list-style: none; }
+.pshow-list > li { min-height: 0; }
+.pshow-list button {
+  display: grid; grid-template: minmax(0, 1fr) / 96px minmax(0, 1fr); align-items: center; gap: 12px;
+  box-sizing: border-box; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0 8px 0 0;
+  border: 0; border-radius: 0; background: none; color: var(--muted-text);
+  font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; text-align: start; cursor: pointer;
+}
+.pshow-list button:hover { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
+.pshow-list button[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
+.pshow-list button:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+.pshow-name { min-width: 0; overflow-wrap: anywhere; }
+.pshow-name > small { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; line-height: 1.25; color: var(--muted-text); }
+
+.pshow-pic { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; height: 100%; overflow: hidden; background: var(--pass-wall); color: var(--pass-gold); }
+.pshow-pic > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.pshow-pic > svg { width: 28px; height: 28px; }
+.pshow-list button:not([aria-pressed="true"], :hover) img { opacity: 0.66; }
+
+/* The screen. Pictures keep their left side: that is where a page begins. */
+.pshow-screen { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #000; }
+.pshow-screen > :is(.pshow-pic, img, canvas) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.pshow-screen > .pshow-pic { display: grid; }
+.pshow-screen img { object-fit: cover; object-position: 0 50%; }
+.pshow-screen .pshow-pic > svg { width: 64px; height: 64px; }
+/* What is not on this PC any more has lost its light. */
+.pshow.is-off img { filter: grayscale(0.85) brightness(0.7); }
+
+/* One pack alone is no list: the screen takes its room. */
+.pshow:has(> .pshow-list > li:only-child) { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.pshow-list:has(> li:only-child) { display: none; }
+
+/* A narrow window: the screen first, the packs in a row that scrolls under it. */
+@media (max-width: 759.98px) {
+  .pshow.pshow { grid-template: 180px auto / minmax(0, 1fr); flex: none; }
+  .pshow-screen { order: -1; }
+  .pshow-list:not(:has(> li:only-child)) { display: flex; gap: 2px; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .pshow-list > li { flex: 0 0 112px; }
+  .pshow-list button { grid-template: 64px auto / minmax(0, 1fr); align-items: start; align-content: start; gap: 6px; padding: 0 0 8px; }
+  .pshow-name { padding-inline: 8px; }
+}

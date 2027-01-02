@@ -29,15 +29,15 @@
         : h.tr('devclean_unlock', 'Sblocca con il pass'), s.onUnlock, s.unlocking)));
     } else {
       if (s.trialAvailable) {
-        keys.appendChild(P.key(h.btn('lyw-btn is-big', h.tr('trial_try_btn', 'Prova 7 giorni gratis'), s.onTrial, s.unlocking),
-          h.tr('trial_try_terms', 'Senza carta, finisce da sola')));
+        keys.appendChild(P.ticket(h.btn('', h.tr('trial_try_btn', 'Prova 7 giorni gratis'), s.onTrial, s.unlocking),
+          { kind: 'week', terms: h.tr('trial_try_terms', 'Senza carta, finisce da sola'), small: true }));
       }
-      const join = h.el('a', s.trialAvailable ? 'lyw-btn' : 'lyw-btn is-big', h.tr('devclean_join', 'Diventa sostenitore'));
+      const join = h.el('a', s.trialAvailable ? 'lyw-btn' : '', h.tr('devclean_join', 'Diventa sostenitore'));
       join.href = s.supportUrl;
       join.dataset.supportSource = 'lyrics';
       join.target = '_blank';
       join.rel = 'noopener noreferrer';
-      keys.appendChild(P.key(join, P.price()));
+      keys.appendChild(s.trialAvailable ? P.key(join, P.price()) : P.ticket(join, { terms: P.price(), small: true }));
     }
     keys.appendChild(h.btn('lyw-btn is-ghost', s.codeSaved ? h.tr('devclean_code_change', 'Usa un altro codice')
       : h.tr('gallery_have_code', 'Ho già un codice'), s.onOpenForm, s.unlocking));
@@ -51,7 +51,7 @@
       : s.trialUsed ? h.tr('lyrics_trial_ended', 'La settimana di prova è finita. Diventa sostenitore per tenere il widget.') : '';
     if (state) return [h.el('p', 'lyw-note is-state', state)];
     const does = h.el('p', 'lyw-pitch-desc', h.tr('lyrics_pitch_desc'));
-    return s.trialAvailable ? [does] : [does, h.el('p', 'lyw-note', h.tr('devclean_perk_forever', 'Sbloccato per sempre su questo PC'))];
+    return s.trialAvailable ? [does] : [does, h.el('p', 'lyw-note', h.tr('pass_get_keep', 'Quello che sblocchi resta tuo'))];
   }
 
   /** h = { el, btn, tr }; s = locked-state view model. */

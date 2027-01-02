@@ -89,7 +89,7 @@
   function buildActions(a) {
     const actions = el('div', 'discord-invite-actions');
     const P = window.SupporterPass;
-    const join = P.key(el('button', 'discord-invite-join', t('trial_support', 'Become a supporter')), P.price());
+    const join = P.ticket(el('button', '', t('trial_support', 'Become a supporter')), { terms: P.price(), small: true });
     join.type = 'button';
     // The support sheet (support-sheet.js) says what joining gets first; the page itself without it.
     join.addEventListener('click', () => { remember(); hide(); if (window.SupportSheet) window.SupportSheet.open('app-appeal'); else open(supportLink('monthly')); });
@@ -129,7 +129,7 @@
     card.setAttribute('role', 'complementary');
     card.setAttribute('aria-label', t('support_appeal_title', 'A note from the maker of Xenon'));
 
-    card.append(buildHead(a), el('p', 'discord-invite-text', noteText(goal)), window.SupporterPass.pass('offer'), buildGoal(goal), buildActions(a));
+    card.append(buildHead(a), el('p', 'discord-invite-text', noteText(goal)), buildGoal(goal), window.PassShow.card(), buildActions(a));
     document.body.appendChild(card);
     requestAnimationFrame(() => card.classList.add('is-in'));
   }

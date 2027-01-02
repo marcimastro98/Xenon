@@ -23,16 +23,14 @@
   function C() { return window.XenonCredits; }
   function fmt(n) { return C() ? C().format(n) : String(n); }
 
-  // The line under the name says what Sparks do here: Bit always, the Store
-  // only while it sells something for them.
-  function hero(state, sellsItems) {
+  function hero(state) {
     const head = el('div', 'sparks-hero');
     const mark = el('span', 'sparks-hero-mark');
     mark.setAttribute('aria-hidden', 'true');
     if (C()) mark.appendChild(C().spark());
     const words = el('div', 'sparks-hero-words');
     words.appendChild(el('h3', 'sparks-hero-title', t('xai_balance_unit', 'Sparks')));
-    words.appendChild(el('p', 'sparks-hero-sub', t(sellsItems ? 'sparks_shop_sub' : 'sparks_shop_sub_bit')));
+    words.appendChild(el('p', 'sparks-hero-sub', t('sparks_shop_line')));
     head.append(mark, words);
     if (state && state.status === 'ok') {
       const bal = el('p', 'sparks-hero-balance');
@@ -60,14 +58,15 @@
     const box = el('section', 'sparks-block sparks-packs');
     const head = el('div', 'sparks-block-head');
     head.appendChild(el('h4', 'sparks-block-title', t('sparks_shop_packs')));
-    head.appendChild(el('span', 'sparks-block-hint', t('xai_packs_hint')));
+    head.appendChild(el('span', 'sparks-block-hint', t('sparks_shop_forever')));
     box.appendChild(head);
     if (C()) box.appendChild(window.SparksPacks.list());
-    box.appendChild(el('p', 'sparks-note', payNote(state, owner)));
+    const small = box.appendChild(el('div', 'sparks-small'));
+    small.appendChild(el('p', 'sparks-note', payNote(state, owner)));
     const terms = el('details', 'sparks-terms');
     terms.appendChild(el('summary', null, t('sparks_pack_terms')));
     terms.appendChild(el('p', 'sparks-note', t('sparks_pack_note').replace('{mail}', SALES_MAIL)));
-    box.appendChild(terms);
+    small.appendChild(terms);
     const status = el('p', 'sparks-note sparks-status');
     status.setAttribute('role', 'status');
     paintStatus(status);
@@ -92,29 +91,20 @@
     node.textContent = t(p.key).replace('{n}', fmt(p.got));
   }
 
-  // The supporter membership: the pass (supporter-pass.js), what a month brings and one key with
-  // its price. A PC that keeps a supporter code reads that it is included, with no key to join again.
+  // The supporter membership: what a month brings and the ticket (supporter-pass.js) with its price. A PC that keeps a supporter code reads that it is included, with no key to join again.
   function plan(mine, ctx) {
     const box = el('section', 'sparks-block sparks-member');
     box.appendChild(el('div', 'sparks-block-head')).appendChild(el('h4', 'sparks-block-title', t(mine ? 'sparks_plan_mine' : 'sparks_plan_name')));
-    const facts = el('ul', 'sparks-plan-facts');
-    const fact = (mark, text) => {
-      const li = facts.appendChild(el('li'));
-      if (mark) { mark.setAttribute('aria-hidden', 'true'); li.appendChild(mark); }
-      li.appendChild(el('span', null, text));
-    };
-    fact(C() ? C().spark({ still: true }) : null, t('sparks_plan_sparks').replace('{n}', fmt(MONTHLY)));
-    fact(ctx.icon('supporters'), t('sparks_plan_packs'));
-    fact(ctx.icon('check'), t('sparks_plan_keep'));
     const card = box.appendChild(el('div', 'sparks-plan'));
-    card.append(window.SupporterPass.pass('offer'), facts);
-    if (mine) return box;
-    const go = el('a', 'sparks-plan-btn', t('gallery_supporters_join'));
+    const P = window.SupporterPass;
+    card.append(P.facts('offer'));
+    if (mine) { card.append(P.ticket(el('div', null, t('pass_name')), { terms: t('pass_yours'), small: true })); return box; }
+    const go = el('a', null, t('gallery_supporters_join'));
     go.href = ctx.supportHref('sparks-shop');
     go.target = '_blank';
     go.rel = 'noopener noreferrer';
     go.dataset.supportSource = 'sparks-shop';   // the support sheet opens first (support-sheet.js)
-    card.appendChild(window.SupporterPass.key(go, window.SupporterPass.price()));
+    card.appendChild(P.ticket(go, { terms: P.price(), small: true }));
     return box;
   }
 
@@ -125,7 +115,6 @@
     if (opts.art) art.appendChild(opts.art);
     card.appendChild(art);
     card.appendChild(el('h5', 'sparks-use-title', opts.title));
-    card.appendChild(el('p', 'sparks-use-text', opts.text));
     if (opts.action) card.appendChild(opts.action);
     return card;
   }
@@ -175,14 +164,12 @@
     grid.appendChild(useCard({
       art: bitIcon('sparks-bit'),
       title: t('sparks_use_bit_t'),
-      text: t('sparks_use_bit_d'),
       action: button(t('sparks_use_bit_cta'), () => openBit(ctx.close)),
     }));
     if (window.BitRoom && ctx.goView) {
       grid.appendChild(useCard({
         art: wardrobeArt(),
         title: t('sparks_use_wardrobe_t'),
-        text: t('sparks_use_wardrobe_d'),
         action: button(t('sparks_use_wardrobe_cta'), () => ctx.goView('__bit')),
       }));
     }
@@ -190,7 +177,6 @@
       grid.appendChild(useCard({
         art: ctx.icon('store'),
         title: t('sparks_use_store_t'),
-        text: t('sparks_use_store_d'),
         action: button(t('sparks_use_store_cta'), () => box.querySelector('.sparks-items')?.scrollIntoView({ block: 'start', behavior: 'smooth' })),
       }));
     }
@@ -200,7 +186,7 @@
     maker.target = '_blank';
     maker.rel = 'noopener noreferrer';
     maker.textContent = t('sparks_use_maker_cta');
-    grid.appendChild(useCard({ art: ctx.icon('page'), title: t('sparks_use_maker_t'), text: t('sparks_use_maker_d'), action: maker }));
+    grid.appendChild(useCard({ art: ctx.icon('page'), title: t('sparks_use_maker_t'), action: maker }));
     box.appendChild(grid);
     if (items.length) {
       const shelf = el('div', 'sparks-items');
@@ -228,7 +214,7 @@
     const owner = { supporter, any: supporter || wallet };
     const items = (Array.isArray(entries) ? entries : []).filter(soldForSparks);
     const state = credits ? credits.state : null;
-    root.replaceChildren(hero(state, items.length > 0), packs(state, owner), plan(owner.supporter, ctx), uses(ctx, items));
+    root.replaceChildren(hero(state), packs(state, owner), plan(owner.supporter, ctx), uses(ctx, items));
     // A purchase landing or a new balance repaints the tab while it is open.
     if (credits) {
       const off = credits.onChange(() => {
@@ -236,7 +222,7 @@
         const status = root.querySelector('.sparks-status');
         if (status) paintStatus(status);
         // The number and the line on when the month's Sparks come back, drawn again from the new balance.
-        if (credits.state.status === 'ok') root.querySelector('.sparks-hero').replaceWith(hero(credits.state, items.length > 0));
+        if (credits.state.status === 'ok') root.querySelector('.sparks-hero').replaceWith(hero(credits.state));
       });
     }
   }

@@ -8,13 +8,12 @@
 .cst-host > .cst-offer, .cst-stage > .cst-offer { margin: 0; }
 .cst-band-keys { display: flex; align-items: center; flex: none; gap: 18px; }
 /* An offer (community-gallery.js offerBand): its picture, and beside it what it brings and the ways in. */
-.cst-offer.has-pass { justify-content: start; gap: 16px 32px; padding: 18px 20px; border-radius: 10px; background: var(--cst-well); }
-.cst-offer.has-pass > .spass { flex: 0 1 400px; min-width: 300px; }
+.cst-offer.has-pass { display: grid; grid-template-columns: min(400px, 38%) minmax(0, 1fr); gap: 16px 32px; padding: 18px 20px; border-radius: 10px; background: var(--cst-well); }
 .cst-offer-words { display: grid; gap: 14px; min-width: 0; }
 .cst-offer.has-pass p { font-size: 17px; font-weight: 600; line-height: 1.35; color: var(--cst-text); text-wrap: balance; }
 .cst-offer-words b { font-size: 24px; line-height: 1.1; font-weight: 700; }
 .cst-offer.has-pass b + p { margin-top: -8px; font-size: 15.5px; font-weight: 500; color: var(--cst-muted); }
-.cst-offer-words .cst-band-keys { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: stretch; justify-self: start; gap: 10px; }   /* two keys, one size, beside or under each other */
+.cst-offer-words .cst-band-keys { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 340px); align-items: end; justify-self: start; gap: 10px; }   /* two keys, one size, beside or under each other */
 .cst-poster {
   display: flex; flex-direction: column; min-width: 0;
   border-radius: 10px; overflow: hidden;

@@ -373,7 +373,7 @@
       body.appendChild(m);
     }
     // Optional explicit actions, rendered under the message, each with a price or its `terms`
-    // small under its label. Distinct from `onClick` (the WHOLE toast is the action): for a second,
+    // small under its label; `pass` ('week' or 'offer') draws it as the supporter ticket. Distinct from `onClick` (the WHOLE toast is the action): for a second,
     // non-obvious choice, "Skip this version" next to a tap-to-install. Handlers run before the
     // toast closes, and a click here never bubbles into the tap action or the swipe gesture.
     if (Array.isArray(o.actions) && o.actions.length) {
@@ -381,11 +381,10 @@
       row.className = 'xtoast-actions';
       o.actions.slice(0, 2).forEach((a) => {
         if (!a || typeof a.onClick !== 'function') return;
-        const b = document.createElement('button');
-        b.type = 'button';
+        const b = Object.assign(document.createElement('button'), { type: 'button', textContent: String(a.label || '') });
         b.className = 'xtoast-action' + (a.primary ? ' is-primary' : '');
-        b.textContent = String(a.label || '');
-        if (a.terms) b.appendChild(Object.assign(document.createElement('small'), { textContent: String(a.terms) }));
+        if (a.pass) window.SupporterPass.ticket(b, { kind: a.pass, terms: String(a.terms || ''), small: true, bit: false });
+        else if (a.terms) b.appendChild(Object.assign(document.createElement('small'), { textContent: String(a.terms) }));
         b.addEventListener('click', (e) => {
           e.stopPropagation();
           try { a.onClick(); } catch { /* an action must not break the toast */ }

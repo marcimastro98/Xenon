@@ -1,9 +1,9 @@
 // js/usage-marks/usage-marks.js: "Yes, I use it" is followed, in Bit's day-3 card, by what
-// supporting Xenon brings: the supporter pass, three things it gives, the free week, the price. It is the one
+// supporting Xenon brings: three things it gives, what it opens in a picture, the free week as the ticket, the price. It is the one
 // ask of an install's life (js/store-supporters/support-card.js), so it is remembered as that one.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { labels, rig, settle } from './checkin-rig.mjs';
+import { rig, settle } from './checkin-rig.mjs';
 
 const WEEK = 'T:trial_try_btn';
 const JOIN = 'T:trial_support';
@@ -18,18 +18,21 @@ async function useful(opts) {
 
 const onlyThanks = (r, why) => {
   assert.equal(r.document.querySelector('.bm-line').textContent, 'bm_noted', why + ': the thank-you as before');
-  assert.equal(r.buttons('.bm-answer').length, 0, why);
+  assert.equal(r.buttons('.bm-answer, .spass-ticket').length, 0, why);
 };
 
 test('"Yes, I use it" says what a supporter gets, with the free week first and the price', async () => {
   const r = await useful({ words: { support_sheet_either: '{year} a year or {month} a month' } });
   assert.equal(r.document.querySelector('.bm-title').textContent, 'bm_thanks');
-  assert.equal(r.document.querySelector('.bm-line').textContent, 'T:support_sheet_lead');
-  assert.equal(r.buttons('.bm-card .spass.is-offer').length, 1, 'the pass every invitation shows');
-  assert.deepEqual([...r.buttons('.spass-gets li')].map((li) => li.textContent),
-    ['T:support_sheet_perk_widgets', 'T:support_sheet_perk_store', 'T:support_perk_sparks']);
-  assert.deepEqual(labels(r), [WEEK + 'T:trial_try_terms', JOIN + '50\u00a0USD a year or 5\u00a0USD a month'], 'the prices come from the one constant, the year first');
-  assert.ok(r.buttons('.bm-answer')[0].classList.contains('is-main'));
+  assert.equal(r.document.querySelector('.bm-line').textContent, 'T:checkin_week_lead');
+  assert.deepEqual([...r.buttons('.bm-card .spass-facts li')].map((li) => li.textContent), ['T:pass_week_packs', 'T:pass_week_sparks', 'T:pass_week_ends'], 'what the free week gives, never the Sparks it does not have');
+  assert.equal(r.buttons('.bm-card .pshow-pic.is-card').length, 1, 'and one thing it opens');
+  const [week, join, ...more] = r.root().querySelector('.bm-answers').children;
+  assert.equal(more.length, 0);
+  assert.ok(week.classList.contains('spass-ticket') && week.classList.contains('is-week'), 'the free week is the ticket');
+  assert.equal(week.querySelector('.spass-main').textContent, WEEK + 'T:trial_try_terms');
+  assert.equal(join.className, 'bm-answer spass-key', 'joining is the quieter key');
+  assert.equal(join.textContent, JOIN + '50\u00a0USD a year or 5\u00a0USD a month', 'the prices come from the one constant, the year first');
   assert.equal(r.root().getAttribute('aria-label'), 'bm_thanks', 'named after what it says now');
   assert.deepEqual(r.posts.find(([u]) => u === '/api/checkin/answer')[1], { reason: 'useful' }, 'the answer is still sent');
   assert.deepEqual(r.marks(), [], 'nothing new is counted');
@@ -59,7 +62,7 @@ test('never to a supporter, to who had the free week, or when Xenon cannot tell'
 });
 
 test('each key closes the card and opens its own sheet; "Not now" opens nothing', async () => {
-  for (const [sel, text, opened] of [['.bm-answer', WEEK, ['week:checkin']], ['.bm-answer', JOIN, ['sheet:checkin']], ['.bm-quiet', 'bm_not_now', []]]) {
+  for (const [sel, text, opened] of [['.spass-ticket', WEEK, ['week:checkin']], ['.bm-answer', JOIN, ['sheet:checkin']], ['.bm-quiet', 'bm_not_now', []]]) {
     const r = await useful();
     r.press(sel, text);
     assert.deepEqual(r.opened, opened);

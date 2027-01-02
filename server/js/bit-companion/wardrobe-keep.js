@@ -103,7 +103,7 @@
   function joinLink(ctx, source = SOURCE) {
     const c = window.Xenon?.constants;
     if (typeof c?.supportUrl !== 'function') return null;
-    const a = window.SupporterPass.key(makeEl('a', 'broom-btn is-main', ctx.say('trial_support')), window.SupporterPass.price());
+    const a = window.SupporterPass.ticket(makeEl('a', '', ctx.say('trial_support')), { terms: window.SupporterPass.price(), small: true, bit: false }); // the Bit is right beside it
     a.href = c.supportUrl(source);
     a.target = '_blank';
     a.rel = 'noopener noreferrer';

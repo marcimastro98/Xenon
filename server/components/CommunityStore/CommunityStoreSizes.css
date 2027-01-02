@@ -27,8 +27,7 @@
 @container cst-main (max-width: 680px) {
   .cst-detail-grid { grid-template-columns: minmax(0, 1fr); }
   .cst-offer { flex-direction: column; align-items: stretch; gap: 12px; }
-  .cst-offer.has-pass { gap: 16px; padding: 16px; }
-  .cst-offer.has-pass > .spass { flex: none; min-width: 0; }
+  .cst-offer.has-pass { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px; }
   .cst-offer-words .cst-band-keys { grid: auto / repeat(auto-fit, minmax(min(100%, 200px), 1fr)); justify-self: stretch; }
   .cst-bit-band { grid-template-columns: auto minmax(0, 1fr); gap: 12px 16px; padding: 12px; }
   .cst-bit-art { width: 76px; }

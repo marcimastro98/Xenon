@@ -290,7 +290,7 @@ test('redeem: transport rejection maps to network, never throws', withTransport(
 
 function fakeTrialPass(code = '') {
   const remembered = [];
-  return { remembered, activeCode: async () => code, remember: async (c, endsAt) => { remembered.push([c, endsAt]); } };
+  return { remembered, pc: async () => ({ pcId: 'box' }), activeCode: async () => code, remember: async (c, endsAt) => { remembered.push([c, endsAt]); } };
 }
 
 test('trial: an XT the hub accepts is remembered, never saved as the pass, and its end comes back in ms', withTransport(async () => {
@@ -312,13 +312,15 @@ test('trial: an empty field uses the saved pass first, then the running trial co
   const dir = tmp();
   redeemMod.useTrialPass(fakeTrialPass('XTAAAABBBBCCCC'));
   const sent = [];
-  redeemMod._setTransport(async (url, body) => { sent.push(body.code); return { ok: false, error: 'bad_code' }; });
+  const boxes = [];
+  redeemMod._setTransport(async (url, body) => { sent.push(body.code); boxes.push(body.pcId); return { ok: false, error: 'bad_code' }; });
   try {
     const out = await redeemMod.redeem({ entryId: 'july-drop', code: '', dataDir: dir });
     assert.equal(out.forgot, undefined, 'a refused trial code never drops a saved pass');
     await redeemMod.saveTypedCode(dir, 'XS-ABCD-EFGH-JKLM');
     await redeemMod.redeem({ entryId: 'july-drop', code: '', dataDir: dir });
     assert.deepEqual(sent, ['XTAAAABBBBCCCC', 'XSABCDEFGHJKLM']);
+    assert.deepEqual(boxes, ['box', undefined], 'only a trial code says which computer this is');
   } finally { redeemMod.useTrialPass(null); }
 }));
 
@@ -333,6 +335,19 @@ test('trial: a refused running-trial code makes the trial ask the hub now', with
     redeemMod._setTransport(async () => null);
     await redeemMod.redeem({ entryId: 'july-drop', code: '', dataDir: tmp() });
     assert.equal(checks, 1, 'offline is not a refusal');
+  } finally { redeemMod.useTrialPass(null); }
+}));
+
+test('trial: typing a supporter code in an unlock tells the hub at once; using the saved one does not', withTransport(async () => {
+  const dir = tmp();
+  let checks = 0;
+  redeemMod.useTrialPass({ ...fakeTrialPass(), check: async () => { checks++; } });
+  redeemMod._setTransport(async () => ({ ok: true, cek: 'k', name: 'N' }));
+  try {
+    await redeemMod.redeem({ entryId: 'july-drop', code: 'XS-ABCD-EFGH-JKLM', dataDir: dir });
+    assert.equal(checks, 1);
+    await redeemMod.redeem({ entryId: 'july-drop', code: '', dataDir: dir });
+    assert.equal(checks, 1);
   } finally { redeemMod.useTrialPass(null); }
 }));
 

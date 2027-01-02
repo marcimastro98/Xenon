@@ -12,7 +12,7 @@ const require = createRequire(import.meta.url);
 const {
   createRatingVotes, ownedEntries, inUse, WAIT_MS, SEEN_MS, ASK_EVERY_MS,
 } = require('../store-catalog/rating-votes.js');
-const { createPcId, parseMachineGuid } = require('../engine/pc-id.js');
+const { createPcId, parseMachineGuid, SCOPE_TRIAL } = require('../engine/pc-id.js');
 const aiRateStore = require('../store-catalog/ai-rate-store.js');
 const { parsePlatformUuid } = require('../platform/darwin-collectors.js');
 
@@ -371,6 +371,19 @@ test('a machine with no readable id falls back to the install id', async () => {
   const empty = createPcId({ collectors: { machineId: async () => '' }, fallback: async () => 'install-a' });
   const broken = createPcId({ collectors: { machineId: async () => { throw new Error('no'); } }, fallback: async () => 'install-a' });
   assert.equal(await empty(), await broken());
+});
+
+test('the free week has a hash of its own, and none where the machine id cannot be read', async () => {
+  const collectors = { machineId: async () => 'machine-1' };
+  const vote = await createPcId({ collectors, fallback: async () => 'x' })();
+  const week = await createPcId({ collectors, scope: SCOPE_TRIAL })();
+  assert.match(week, /^[0-9a-f]{64}$/);
+  assert.notEqual(week, vote, 'a vote cannot be matched with a trial');
+  let raw = '';
+  const late = createPcId({ collectors: { machineId: async () => raw }, scope: SCOPE_TRIAL });
+  assert.equal(await late(), '');
+  raw = 'machine-1';
+  assert.equal(await late(), week, 'a read that failed is tried again');
 });
 
 test('machine ids are read off the real output shapes', () => {

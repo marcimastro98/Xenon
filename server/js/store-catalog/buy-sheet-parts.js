@@ -151,20 +151,20 @@
   }
 
   // Included in the pass too: the pass leads, the single purchase follows.
-  function pass(o, plan, price, on) {
+  function pass(o, price, on) {
     const P = window.SupporterPass;
-    const trial = P.key(button('buy-main', t('trial_try_btn', 'Try 7 days free')), t('trial_try_terms', 'No card, it ends by itself'));
+    const trial = P.ticket(button('', t('trial_try_btn', 'Try 7 days free')), { kind: 'week', terms: t('trial_try_terms', 'No card, it ends by itself'), small: true, bit: false });
     on(trial, 'click', () => { if (window.TrialPass) window.TrialPass.openTry(); });
-    const join = outLink(P.key(el('a', 'buy-main', joinWord()), P.price()), o.joinHref);
+    const join = outLink(P.ticket(el('a', '', joinWord()), { terms: P.price(), small: true, bit: false }), o.joinHref);
     const only = altRow('button', t('sparks_sheet_only', 'Buy just this one'), price.text + ' (' + M.usd(o.price) + ')', spark('buy-alt-spark', { still: true }));
+    const facts = { week: P.facts('week'), offer: P.facts('offer') };   // what the ticket under them gives
     const block = el('div', 'buy-block');
     block.append(
-      P.pass('offer'),
       el('h3', 'buy-pass-head', t('sparks_sheet_pass_head', 'Included for supporters')),
-      el('p', 'buy-pass-line', fill(t('sparks_sheet_pass_line', 'Opens the supporter drops, not the limited ones, with {n} Sparks every month.'), plan)),
+      facts.week, facts.offer,
       trial, join, only,
     );
-    return { block, trial, join, only };
+    return { block, facts, trial, join, only };
   }
 
   // A saved code opens it: nothing to pay, one button.

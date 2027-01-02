@@ -65,6 +65,7 @@ const CLASSIFIED = Object.freeze({
   // hands back a trial code, so the PC only; a paired phone opens the hub's page.
   'GET /api/community/trial/pending': { remote: false },
   'POST /api/community/trial/request': { remote: false },
+  'POST /api/community/trial/tap': { remote: false },
   'POST /api/community/trial/poll': { remote: false },
   'POST /api/community/trial/forget': { remote: false },
   // How the fans are now: read-only; a paired phone shows the same Fans section.

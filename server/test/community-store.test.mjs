@@ -10,7 +10,8 @@ import { appStringsSource } from './i18n-source.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (f) => readFileSync(path.join(here, '..', f), 'utf8').replace(/\r\n/g, '\n');
-const js = read('js/community-gallery/community-gallery.js');
+// The bands and the two keys of the pass are their own script, loaded before the Store.
+const js = read('js/community-gallery/offers.js') + read('js/community-gallery/community-gallery.js');
 const css = read('components/CommunityStore/CommunityStore.css');
 const modal = read('components/SettingsModal/SettingsModal.css');
 
@@ -125,13 +126,13 @@ test('supporter packs lead on their own paper, with the offer and the Sparks bes
   assert.match(block, /supporterBand\(\)/);
   assert.match(block, /sparksBand\(\)/);
   assert.match(js, /flatInto\(frag, sortList\(supporters\), undefined, renderPoster\)/);
-  assert.match(js.slice(js.indexOf('function sparksBand('), js.indexOf('// What the current view is called')), /goView\('__sparks'\)/);
-  // The three bands beside the packs are one shape: a picture, one line, its keys.
-  assert.match(js, /return offerBand\(window\.SupporterPass\.pass\('offer'\), '', memberLine\(\),/);
+  assert.match(js.slice(js.indexOf('function sparksBand('), js.indexOf('return { becomeSupporterButton')), /goView\('__sparks'\)/);
+  // The bands beside the packs are one shape: a picture, what it brings, its keys (store-offers.test.mjs draws them).
+  assert.match(js, /return offerBand\(window\.PassShow\.card\(\), '', window\.SupporterPass\.facts\(/);
   assert.match(js, /return offerBand\(window\.SparksPacks\.pile\(\),/);
   // A PC that keeps a code is not sold what it has: one line, no key.
   const band = js.slice(js.indexOf('function supporterBand('), js.indexOf('function sparksBand('));
-  const saved = band.slice(band.indexOf('if (supporterSaved) {'), band.indexOf('return band;'));
+  const saved = band.slice(band.indexOf('if (isSaved()) {'), band.indexOf('return band;'));
   assert.match(saved, /gallery_supporters_lead_saved/);
   assert.doesNotMatch(saved, /Button\(/);
 });
@@ -162,15 +163,18 @@ test('the supporter sheet is for a PC with no code: with one, the link opens the
   assert.ok(!js.includes('sparkPacks'), 'the packs are drawn in the Sparks view alone');
 });
 
-test('an entry a pass opens shows the pass over its keys, only to whoever could join', () => {
+test('an entry a pass opens says what its first key gives, only to whoever could join', () => {
   const words = js.slice(js.indexOf('function detailWords('), js.indexOf('function detailWords(') + 2500);
-  assert.match(words, /const fresh = entryInstallState\(entry\) === 'none';\s*if \(!supporterSaved && !sparksOnly\(entry\) && fresh\) \{\s*words\.append\(window\.SupporterPass\.pass\('offer'\), el\('p', 'cst-offer-line', memberLine\(\)\)\);/);
+  assert.match(words, /const fresh = entryInstallState\(entry\) === 'none';\s*if \(!supporterSaved && !sparksOnly\(entry\) && fresh\) \{\s*words\.append\(window\.SupporterPass\.facts\(!trialUsed && trialCovers\(entry\) \? 'week' : 'offer'\)\);/);
+  // The same question decides the key under it, so the week is never sold with what only joining brings.
+  const key = js.slice(js.indexOf('function lockedKey('), js.indexOf('// ── Fullscreen screenshot zoom'));
+  assert.match(key, /return !trialUsed && trialCovers\(entry\) \? tryTrialButton\(cls\) : becomeSupporterButton\(cls\);/);
 });
 
 test('each key of a locked entry says its price and goes straight to what it says', () => {
   const from = (name) => { const at = js.indexOf(`function ${name}(`); return js.slice(at, js.indexOf('\n  }\n', at)); };
   // The price is in the key: joining says the year's and the month's, buying the entry's own Sparks.
-  assert.match(from('becomeSupporterButton'), /a\.dataset\.supportSource = source \|\| 'store-locked';\s*return window\.SupporterPass\.key\(a, window\.SupporterPass\.price\(\)\);/);
+  assert.match(from('becomeSupporterButton'), /a\.dataset\.supportSource = source \|\| 'store-locked';[\s\S]*P\.ticket\(a, \{ terms: P\.price\(\), small: true \}\) : P\.key\(a, P\.price\(\)\);/);
   assert.match(js, /const buyKey = \(entry, cls, label\) => window\.SupporterPass\.key\(importButton\(entry, cls, label, '', 'only'\), sparksPriceText\(entry\.sparks, true\)\);/);
   // "Buy just this one" opens the purchase, "I have a code" the field: neither stops at the pass again.
   const locked = from('appendLockedButtons');
@@ -193,7 +197,7 @@ test('the shelves do not repeat Just added, and lead with what people install', 
 });
 
 test('the Sparks band says from what price, and its key opens the packs', () => {
-  const band = js.slice(js.indexOf('function sparksBand('), js.indexOf('function askBitBlock('));
+  const band = js.slice(js.indexOf('function sparksBand('), js.indexOf('return { becomeSupporterButton'));
   assert.match(band, /formatMoney\(Math\.min\(\.\.\.C\.PACKS\.map\(\(p\) => p\.usd\)\), 'USD'/, "the least of the packs' own prices");
   assert.match(band, /SupporterPass\.key\(go, t\('sparks_shop_from', 'from \{price\}'\)\.replace\('\{price\}', least\)\)/);
   assert.match(band, /'cst-plain'/, 'quiet: the green key beside it is the membership');
@@ -265,13 +269,16 @@ test('every trial key says no card and that it ends by itself', async () => {
   const { appStrings, APP_LANGS } = await import('./i18n-source.mjs');
   const all = appStrings();
   for (const l of APP_LANGS) assert.ok(typeof all[l].trial_try_terms === 'string' && all[l].trial_try_terms.trim(), 'trial_try_terms in ' + l);
+  for (const l of APP_LANGS) assert.ok(typeof all[l].trial_sheet_tap_terms === 'string' && all[l].trial_sheet_tap_terms.trim(), 'trial_sheet_tap_terms in ' + l);
   const keys = {
-    'js/community-gallery/community-gallery.js': /SupporterPass\.key\(b, t\('trial_try_terms', 'No card, it ends by itself'\)\)/,
-    'js/store-catalog/buy-sheet-parts.js': /P\.key\(button\('buy-main', t\('trial_try_btn', [^)]*\)\), t\('trial_try_terms'/,
-    'js/store-supporters/support-sheet.js': /key\(el\('button', 'support-sheet-alt', t\('trial_try_btn', [^)]*\)\), t\('trial_try_terms'/,
-    'js/store-supporters/lyrics-pitch.js': /'trial_try_btn', [^)]*\), s\.onTrial, s\.unlocking\),\s*h\.tr\('trial_try_terms'/,
+    'js/community-gallery/offers.js': /SupporterPass\.ticket\(b, \{ kind: 'week', terms: t\('trial_try_terms', 'No card, it ends by itself'\)/,
+    'js/store-catalog/buy-sheet-parts.js': /P\.ticket\(button\('', t\('trial_try_btn', [^)]*\)\), \{ kind: 'week', terms: t\('trial_try_terms'/,
+    // In the window that joins it is a quiet link to the free week, whose own ticket says the terms.
+    'js/store-supporters/support-sheet.js': /quiet\(t\('trial_try_btn', [^)]*\), \(\) => \{ close\(\); window\.TrialPass\.openTry\(source\); \}\)/,
+    'js/store-supporters/trial-first-views.js': /trial_sheet_tap_terms/,
+    'js/store-supporters/lyrics-pitch.js': /'trial_try_btn', [^)]*\), s\.onTrial, s\.unlocking\),\s*\{ kind: 'week', terms: h\.tr\('trial_try_terms'/,
     'js/usage-marks/usage-marks.js': /'trial_try_btn'[^\n]*'trial_try_terms'/,
-    'js/presets/preset-share.js': /passRow\(tryBtn, tr\('trial_try_terms'/,
+    'js/presets/preset-share.js': /passRow\(tryBtn, 'week', tr\('trial_try_terms'/,
     'js/media/media-lyrics.js': /'trial_try_btn'[^\n]*'trial_try_terms'/,
   };
   for (const [file, key] of Object.entries(keys)) assert.match(read(file), key, file);

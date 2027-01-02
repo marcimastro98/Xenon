@@ -110,14 +110,9 @@
     show('xai-support', !hasSparks);
     show('xai-have-code', !hasSparks);
     const link = $id('xai-support');
-    if (link) link.href = SUPPORT_URL;
-    const price = $id('xai-support-price');
-    if (price) price.textContent = window.SupporterPass.price();
-    // Whoever has none sees the pass beside the words (js/store-supporters/supporter-pass.js).
-    const row = $id('xai-offer');
-    const pass = row.querySelector('.spass');
-    if (hasSparks) pass?.remove();
-    else if (!pass) row.prepend(window.SupporterPass.pass('offer'));
+    link.href = SUPPORT_URL;
+    link.textContent = t('trial_support');
+    window.SupporterPass.ticket(link, { terms: window.SupporterPass.price(), small: true });
   }
 
   // Paints the card for the provider in use; cheap, safe to call on every change.
@@ -134,7 +129,6 @@
   async function refresh() {
     renderModels();
     supporter = null; // the pass may have been saved or removed since
-    $id('xai-offer')?.querySelector('.spass')?.remove(); // drawn again, in today's language and with the person's Bit
     render();
     if (window.XenonCredits && window.XenonCredits.active()) await window.XenonCredits.refresh(true);
   }

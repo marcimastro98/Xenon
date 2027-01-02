@@ -25,14 +25,14 @@ const ra = require('../paired/remote-access.js');
 const CODE = 'XT-ABCD-EFGH-JKLM';
 const T0 = Date.parse('2026-11-20T10:00:00Z');
 
-function rig({ state = 'none', answers = {}, dir } = {}) {
+function rig({ state = 'none', answers = {}, dir, pc = { pcId: 'box' } } = {}) {
   const dataDir = dir || mkdtempSync(path.join(tmpdir(), 'xenon-trial-claim-'));
   const calls = [];
   const clock = { at: T0 };
   const trial = { state };
   const claims = createTrialClaim({
     dataDir,
-    trialPass: { status: async () => ({ state: trial.state }) },
+    trialPass: { status: async () => ({ state: trial.state }), pc: async () => pc },
     scopedId: async () => 'scoped-id-for-tests',
     now: () => clock.at,
     post: async (p, body) => {
@@ -67,6 +67,7 @@ test('a request sends a fresh claim, keeps it 24 hours, and answers with the mat
     assert.equal(sent.body.news, true);
     assert.equal(sent.body.lang, 'ja');
     assert.equal(sent.body.scopedId, 'scoped-id-for-tests');
+    assert.equal(sent.body.pcId, 'box');
     assert.match(sent.body.claim, /^[A-Za-z0-9_-]{43}$/);
     assert.notEqual(sent.body.claim, sent.body.scopedId, 'the claim is not an id this PC has');
     assert.equal(out.match, matchCodeOf(sent.body.claim));
@@ -208,7 +209,7 @@ test('once the trial runs here a look ends the wait without asking the hub', asy
 });
 
 test('a paired phone reaches none of it; the writes are CSRF-guarded on both lists', () => {
-  for (const p of ['/api/community/trial/request', '/api/community/trial/poll', '/api/community/trial/forget']) {
+  for (const p of ['/api/community/trial/request', '/api/community/trial/tap', '/api/community/trial/poll', '/api/community/trial/forget']) {
     assert.equal(ra.remotePathAllowed(p, 'POST'), false, p);
     assert.equal(ra.remotePathAllowed(p, 'GET'), false, p);
   }
@@ -218,12 +219,12 @@ test('a paired phone reaches none of it; the writes are CSRF-guarded on both lis
   const block = server.slice(server.indexOf('const CSRF_MUTATION_PATHS = new Set(['));
   const csrf = block.slice(0, block.indexOf(']);'));
   const remote = engineSource('server/paired/remote-access.js');
-  for (const p of ['/api/community/trial/request', '/api/community/trial/poll', '/api/community/trial/forget']) {
+  for (const p of ['/api/community/trial/request', '/api/community/trial/tap', '/api/community/trial/poll', '/api/community/trial/forget']) {
     assert.ok(csrf.includes(`'${p}'`), 'server.js CSRF ' + p);
     assert.ok(remote.includes(`'${p}'`), 'remote-access CSRF ' + p);
   }
   const routes = Object.keys(require('../trial-link/routes.js').routes).sort();
-  assert.deepEqual(routes, ['GET /api/community/trial/pending', 'POST /api/community/trial/forget', 'POST /api/community/trial/poll', 'POST /api/community/trial/request']);
+  assert.deepEqual(routes, ['GET /api/community/trial/pending', 'POST /api/community/trial/forget', 'POST /api/community/trial/poll', 'POST /api/community/trial/request', 'POST /api/community/trial/tap']);
 });
 
 test('the routes read the body, hand the work over, and refuse a body that is not an object', async () => {
@@ -244,4 +245,49 @@ test('the routes read the body, hand the work over, and refuse a body that is no
       { ok: false, error: 'trial_used' }, { ok: true, pending: false }, { ok: true, state: 'none' },
     ], 'a PC that had its trial never reaches the hub');
   } finally { routes.stop(); rmSync(dataDir, { recursive: true, force: true }); }
+});
+
+// ── One tap, no email ────────────────────────────────────────────────────────
+test('a tap names this PC to the hub and hands the code over, with nothing kept on disk', async () => {
+  const r = rig({ answers: { '/trial/tap': { ok: true, code: CODE, endsAt: 1 } } });
+  try {
+    assert.deepEqual(await r.claims.tap(), { ok: true, code: CODE });
+    assert.deepEqual(r.calls, [{ path: '/trial/tap', body: { scopedId: 'scoped-id-for-tests', pcId: 'box' } }]);
+    assert.equal(existsSync(path.join(r.dataDir, FILE)), false);
+  } finally { r.done(); }
+});
+
+test('a computer whose id cannot be read asks without it, and the hub\'s refusal leads to the email', async () => {
+  const r = rig({ pc: {}, answers: { '/trial/tap': { ok: false, error: 'bad_request' } } });
+  try {
+    assert.deepEqual(await r.claims.tap(), { ok: false, error: 'busy' });
+    assert.deepEqual(r.calls[0].body, { scopedId: 'scoped-id-for-tests' });
+  } finally { r.done(); }
+});
+
+test('two screens tapping together send one request', async () => {
+  const r = rig({ answers: { '/trial/tap': { ok: true, code: CODE } } });
+  try {
+    const both = await Promise.all([r.claims.tap(), r.claims.tap()]);
+    assert.deepEqual(both, [{ ok: true, code: CODE }, { ok: true, code: CODE }]);
+    assert.equal(r.calls.length, 1);
+    await r.claims.tap();
+    assert.equal(r.calls.length, 2, 'a later tap asks again');
+  } finally { r.done(); }
+});
+
+test('a PC that had its trial never reaches the hub; refusals pass, anything unknown means the email', async () => {
+  for (const state of ['active', 'ended', 'converted', 'unverified']) {
+    const r = rig({ state });
+    try { assert.deepEqual([await r.claims.tap(), r.calls.length], [{ ok: false, error: 'trial_used' }, 0], state); } finally { r.done(); }
+  }
+  const cases = [
+    [{ ok: false, error: 'trial_used' }, 'trial_used'], [{ ok: false, error: 'closed' }, 'closed'], [{ ok: false, error: 'rate_limited' }, 'rate_limited'],
+    [{ ok: false, error: 'busy' }, 'busy'], [{ ok: false, error: 'not_found' }, 'busy'], [{ ok: true, code: '<script>' }, 'busy'],
+    [{ ok: false, error: 'network' }, 'network'], [null, 'network'], [() => { throw new Error('down'); }, 'network'],
+  ];
+  for (const [answer, error] of cases) {
+    const r = rig({ answers: { '/trial/tap': answer } });
+    try { assert.deepEqual(await r.claims.tap(), { ok: false, error }); } finally { r.done(); }
+  }
 });

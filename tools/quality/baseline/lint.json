@@ -1,6 +1,6 @@
 {
   "note": "Lint findings per \"file rule\". Written by tools/quality/lint.mjs: numbers only go down.",
-  "total": 5682,
+  "total": 5680,
   "counts": {
     "packages/core/src/bit-clips.js complexity/useArrowFunction": 2,
     "packages/core/src/bit-phrases.js complexity/useArrowFunction": 2,
@@ -1115,7 +1115,7 @@
     "server/js/store-catalog/store-update-mail.js complexity/useArrowFunction": 1,
     "server/js/store-catalog/store-update-mail.js complexity/useOptionalChain": 3,
     "server/js/store-supporters/bit-trial-end.js complexity/useArrowFunction": 1,
-    "server/js/store-supporters/bit-trial-end.js complexity/useOptionalChain": 3,
+    "server/js/store-supporters/bit-trial-end.js complexity/useOptionalChain": 2,
     "server/js/store-supporters/bit-trial-end.js suspicious/useIterableCallbackReturn": 1,
     "server/js/store-supporters/devclean-pitch.js complexity/useArrowFunction": 1,
     "server/js/store-supporters/devclean-pitch.js complexity/useOptionalChain": 4,
@@ -1137,7 +1137,7 @@
     "server/js/store-supporters/support-goal.js complexity/useArrowFunction": 1,
     "server/js/store-supporters/support-goal.js complexity/useOptionalChain": 3,
     "server/js/store-supporters/trial-pass-ui.js complexity/useArrowFunction": 1,
-    "server/js/store-supporters/trial-pass-ui.js complexity/useOptionalChain": 13,
+    "server/js/store-supporters/trial-pass-ui.js complexity/useOptionalChain": 12,
     "server/js/store-supporters/xenon-credits.js complexity/useArrowFunction": 1,
     "server/js/store-supporters/xenon-credits.js complexity/useOptionalChain": 8,
     "server/js/store-supporters/xenon-credits.js suspicious/noPrototypeBuiltins": 1,

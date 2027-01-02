@@ -33,7 +33,7 @@ function draw(state = {}, words = {}) {
 
 test('who never had the free week sees it first, its terms inside the key, and joining as the second one', () => {
   const { box, keys, pressed } = draw({ trialAvailable: true });
-  assert.deepEqual(keys.map((k) => [k.tag, k.className]), [['button', 'lyw-btn is-big spass-key'], ['a', 'lyw-btn spass-key'], ['button', 'lyw-btn is-ghost']]);
+  assert.deepEqual(keys.map((k) => [k.tag, k.className]), [['button', 'spass-ticket is-week is-small'], ['a', 'lyw-btn spass-key'], ['button', 'lyw-btn is-ghost']], 'the week is the ticket, joining the quieter key');
   assert.equal(keys[0].querySelector('small').textContent, 'Senza carta, finisce da sola');
   assert.equal(keys[1].querySelector('small').textContent, '50\u00a0USD l’anno o 5\u00a0USD al mese', 'joining says its price wherever it stands');
   assert.equal(box.querySelector('.lyw-note'), null, 'nothing more to read');
@@ -43,7 +43,7 @@ test('who never had the free week sees it first, its terms inside the key, and j
 
 test('with the week already had, joining is the one main key', () => {
   const { keys, box } = draw({ trialUsed: true });
-  assert.deepEqual(keys.map((k) => k.className), ['lyw-btn is-big spass-key', 'lyw-btn is-ghost']);
+  assert.deepEqual(keys.map((k) => k.className), ['spass-ticket is-offer is-small', 'lyw-btn is-ghost']);
   assert.equal(keys[0].querySelector('small').textContent, '50\u00a0USD l’anno o 5\u00a0USD al mese', 'with its price inside');
   assert.equal(keys[0].href, 'https://hub.example/go/support?s=lyrics');
   assert.equal(keys[0].dataset.supportSource, 'lyrics', 'the support sheet opens first');

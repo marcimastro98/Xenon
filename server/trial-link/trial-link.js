@@ -34,6 +34,9 @@ const READY_CODE_RE = /^XT-?[A-Z0-9]{4}-?[A-Z0-9]{4}-?[A-Z0-9]{4}$/;
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
 const EMAIL_MAX = 254;
 const LANG_RE = /^[a-z]{2}$/;
+// Anything else the hub says to a tap ('busy', or an older hub with no such route) leads to the email.
+// 'network' is what hub-post.js answers when the hub cannot be reached.
+const TAP_ERRORS = new Set(['trial_used', 'closed', 'rate_limited', 'network']);
 const REQUEST_ERRORS = new Set(['bad_request', 'bad_email', 'rate_limited', 'trial_used', 'closed', 'app_cap']);
 
 /** The 4 characters the email, the hub's page and the sheet all show for a claim. */
@@ -56,7 +59,7 @@ function cleanState(raw, at) {
 }
 
 /**
- * @param {{ dataDir: string, trialPass: { status: () => Promise<any> },
+ * @param {{ dataDir: string, trialPass: { status: () => Promise<any>, pc: () => Promise<{ pcId?: string }> },
  *   post?: (path: string, body: object) => Promise<any>, scopedId?: () => Promise<string>, now?: () => number }} opts
  */
 function createTrialClaim({ dataDir, trialPass, post = supporterRedeem.hubPost, scopedId, now = Date.now }) {
@@ -88,7 +91,7 @@ function createTrialClaim({ dataDir, trialPass, post = supporterRedeem.hubPost, 
     let out;
     try {
       out = await post('/trial/request', {
-        email: address, news: news === true, lang: LANG_RE.test(String(lang || '')) ? lang : 'en', claim, scopedId: id,
+        email: address, news: news === true, lang: LANG_RE.test(String(lang || '')) ? lang : 'en', claim, scopedId: id, ...(await trialPass.pc()),
       });
     } catch { out = null; }
     if (out?.ok !== true) return { ok: false, error: out && REQUEST_ERRORS.has(out.error) ? out.error : 'network' };
@@ -97,6 +100,22 @@ function createTrialClaim({ dataDir, trialPass, post = supporterRedeem.hubPost, 
     await writeFileAtomic(file, JSON.stringify(state));
     lastAsk = 0;
     return waiting(state);
+  }
+
+  // The week at once, with no email: the hub binds it to this computer and answers with its code.
+  // Two screens tapping together share one request, since a second one would change the code.
+  let tapping = null;
+  function tap() {
+    if (!tapping) tapping = askTap().finally(() => { tapping = null; });
+    return tapping;
+  }
+  async function askTap() {
+    if ((await trialState()) !== 'none') return { ok: false, error: 'trial_used' };
+    let out;
+    try { out = await post('/trial/tap', { scopedId: await deviceId(), ...(await trialPass.pc()) }); } catch { out = null; }
+    if (!out) return { ok: false, error: 'network' };
+    if (out.ok === true && READY_CODE_RE.test(String(out.code || ''))) return { ok: true, code: out.code };
+    return { ok: false, error: TAP_ERRORS.has(out.error) ? out.error : 'busy' };
   }
 
   // A pure read for a screen opening: is a request waiting, and with which match code.
@@ -125,7 +144,7 @@ function createTrialClaim({ dataDir, trialPass, post = supporterRedeem.hubPost, 
     return { ...waiting(s), state: 'pending' };
   }
 
-  return { request, pending, poll, forget };
+  return { request, tap, pending, poll, forget };
 }
 
 module.exports = { createTrialClaim, matchCodeOf, LIFE_MS, POLL_GAP_MS, MATCH_ALPHABET, FILE };

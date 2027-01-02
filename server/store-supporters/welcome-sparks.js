@@ -17,11 +17,17 @@ const path = require('path');
 const { writeFileAtomic } = require('../files/atomic-write.js');
 const supporterRedeem = require('./supporter-redeem.js');
 const sparksWallet = require('./sparks-wallet.js');
+const { nativeCollectors } = require('../system/native-collectors.js');
+const { createPcId, SCOPE_WELCOME_PC } = require('../engine/pc-id.js');
 
 const MARKER_FILE = 'welcome-sparks.json';
 const CLAIM_TIMEOUT_MS = 15000;
 // The hub was closed or unreachable: asked again after this, not on every message.
 const RETRY_AFTER_MS = 10 * 60 * 1000;
+
+// Which computer this is, '' when it cannot be read: installing Xenon again brings no new Sparks.
+const readPcId = createPcId({ collectors: nativeCollectors, scope: SCOPE_WELCOME_PC });
+let _pcId = readPcId;
 
 let _inflight = null;
 let _notBefore = 0;
@@ -69,7 +75,7 @@ async function askHub(dataDir) {
   let out;
   try {
     const scopedId = await supporterRedeem.getScopedId(dataDir, supporterRedeem.SCOPE_WELCOME);
-    out = await supporterRedeem.hubPost('/welcome/claim', { scopedId }, undefined, CLAIM_TIMEOUT_MS);
+    out = await supporterRedeem.hubPost('/welcome/claim', { scopedId, pcId: (await _pcId()) || undefined }, undefined, CLAIM_TIMEOUT_MS);
   } catch { out = null; }
   if (out && out.ok === true && typeof out.code === 'string') {
     const saved = await sparksWallet.saveTypedWalletCode(dataDir, out.code);
@@ -77,7 +83,7 @@ async function askHub(dataDir) {
     _notBefore = _now() + RETRY_AFTER_MS;
     return false;
   }
-  // 'used' is final for this install. Anything else may change: try again later.
+  // 'used' is final for this install and this computer. Anything else may change: try again later.
   if (out && out.error === 'used') await clearMarker(dataDir);
   else _notBefore = _now() + RETRY_AFTER_MS;
   return false;
@@ -102,5 +108,6 @@ module.exports = {
   pending,
   available,
   claim,
+  _setPcIdForTests: (fn) => { _pcId = fn || readPcId; },
   _setNowForTests: (fn) => { _now = fn || (() => Date.now()); _notBefore = 0; },
 };

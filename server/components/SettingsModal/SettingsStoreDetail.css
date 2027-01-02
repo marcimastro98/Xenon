@@ -239,37 +239,14 @@
 .preset-unlock-saved > span { flex: 1 1 12ch; }
 /* Both rows and the label set a display, which would beat the hidden attribute. */
 .preset-unlock-saved[hidden], .preset-unlock-label[hidden] { display: none; }
-/* No code yet: the supporter pass in small and the one key that gets it. */
-.preset-unlock-pass { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 16px; }
+/* No code yet: the ticket that gets one, its Bit beside the question. */
+.preset-unlock-pass { position: relative; display: grid; margin-top: 16px; }
 .preset-unlock-pass[hidden] { display: none; }
-.preset-unlock-pass > img { flex: none; width: 44px; height: 44px; border-radius: 8px; }
-.preset-unlock-pass > span { flex: 1 1 12ch; font-size: 0.94rem; font-weight: 700; color: var(--text, #e7e9ee); }
-@media (max-width: 560px) { .preset-unlock-pass > .spass-key { flex: 1 1 100%; } }
+.preset-unlock-pass > span { position: absolute; top: 18px; left: 0; right: 150px; font-size: 0.94rem; font-weight: 700; color: var(--text, #e7e9ee); }
 .preset-unlock-forget { flex: none; padding: 6px 12px; font-size: 0.76rem; }
 /* "Buy Sparks" shows only after a buy fell short; .settings-btn sets a display. */
 .preset-unlock-forget[hidden] { display: none; }
 /* "Buy Sparks" is a link styled as a button: no link underline. */
 a.preset-unlock-forget { text-decoration: none; }
-
-/* The pass trial's end card (js/store-supporters/trial-pass-ui.js): the pass with its stub torn off
-   (components/SupporterPass), the Store pictures of what was used, one full-width way to keep it,
-   then the code and "not now" side by side. */
-/* One, two or three share the row; more go in rows of three, and what is left of the last row fills it. */
-.trial-end-gets { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
-.trial-end-gets li { grid-column: span 2; display: grid; align-content: start; gap: 4px; min-width: 0; }
-.trial-end-gets li:is(:nth-child(3n + 1):nth-last-child(2), :nth-child(3n + 2):last-child) { grid-column: span 3; }
-.trial-end-gets li:nth-child(3n + 1):last-child { grid-column: 1 / -1; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 12px; }
-.trial-end-pic {
-  display: grid; place-items: center; aspect-ratio: 32 / 17; border-radius: 6px; overflow: hidden;   /* a Store shot's own shape, so it shows whole */
-  background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
-}
-.trial-end-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.trial-end-pic.is-glyph { color: var(--text-dim, #8b91a1); }
-.trial-end-pic.is-glyph svg { width: 22px; height: 22px; }
-.trial-end-name { font-size: 0.8rem; line-height: 1.3; color: var(--text, #e7e9ee); overflow-wrap: anywhere; }
-.trial-end-lead { margin: 14px 0 12px; font-size: 0.94rem; line-height: 1.45; color: var(--text, #e7e9ee); text-wrap: pretty; }
-.trial-end-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
-.trial-end-keys > .primary { grid-column: 1 / -1; }
-.trial-welcome-row { font-size: 0.86rem; color: var(--text, #e7e9ee); }
 
 /* "moved to Create and share" pointer (shown under Appearance) */

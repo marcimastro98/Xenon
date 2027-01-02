@@ -131,7 +131,9 @@ export function flowsOf({ PRICE, ART_HOST, CONSENT, DROP, newWorld, check, open,
     async 'included in the pass: the pass leads'(page, world) {
       world.trial = true;
       await open(page, { sparksOnly: false, supporterDrop: true, trialEligible: true });
-      check('the trial leads', /7 days/.test(await main(page).textContent()), await main(page).textContent());
+      const ticket = page.locator('.buy-sheet .spass-ticket:visible');
+      check('the trial leads, alone', await ticket.count() === 1 && /7 days/.test(await ticket.textContent()), await ticket.allTextContents());
+      check('beside what the week gives: no Sparks promised', /not included/.test(await page.locator('.buy-sheet .spass-facts:visible').innerText()));
       check('no box yet', !(await tick(page).isVisible()));
       await page.locator('.buy-alt:visible').first().click();
       check('the single purchase opens', await tick(page).isVisible());

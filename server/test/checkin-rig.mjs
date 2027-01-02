@@ -15,6 +15,7 @@ const MARKS = read('js/usage-marks/usage-marks.js');
 const ASK = read('js/store-supporters/support-card.js');
 const SHEET = read('js/store-supporters/support-sheet.js');
 const PASS = read('js/store-supporters/supporter-pass.js');
+const SHOW = read('js/store-supporters/pass-show.js');
 const core = createRequire(import.meta.url);
 const constants = core('../../packages/core/src/constants.js');
 const format = core('../../packages/core/src/format.js');
@@ -88,7 +89,7 @@ export function rig({
     clearTimeout() {},
   };
   vm.createContext(ctx);
-  for (const source of [PASS, CARD, MARKS, ASK, ...(sheet ? [SHEET] : [])]) vm.runInContext(source, ctx);
+  for (const source of [PASS, SHOW, CARD, MARKS, ASK, ...(sheet ? [SHEET] : [])]) vm.runInContext(source, ctx);
   // The sheet itself has its own tests: here it is enough to see it asked for, and how.
   if (sheet) window.SupportSheet = { ...window.SupportSheet, open: (source) => opened.push('sheet:' + source) };
   const options = [{ id: 'purpose', label: 'Not sure' }, { id: 'useful', label: 'Yes' }, { id: 'heavy', label: 'Too heavy' }];

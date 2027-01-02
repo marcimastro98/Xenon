@@ -59,13 +59,6 @@
     try { window.open(c.supportUrl(source), '_blank', 'noopener,noreferrer'); } catch { /* popup blocked */ }
   }
 
-  // "50 USD a year or 5 USD a month, with 300 Sparks...", the Sparks from the Store's own number; '' without the Store.
-  function offerLine() {
-    const plan = window.SparksStore;
-    if (!plan || !plan.MONTHLY) return '';
-    return t('bit_trial_end_line').replace('{price}', window.SupporterPass.price()).replace('{n}', String(plan.MONTHLY));
-  }
-
   const trialOver = () => state().status === 'no_code' && state().trialEnded === true;
 
   /** What to offer where Bit could not answer (js/bit-companion/pocket-ask.js): the pass, to whoever used up the
@@ -79,8 +72,8 @@
   }
 
   // The ended trial, built once per chat copy beside the usual words, which stay in the page for
-  // whoever gets Sparks some other way: the supporter pass (components/SupporterPass), then the
-  // membership and Sparks, each with its price in its key.
+  // whoever gets Sparks some other way: the membership on its ticket (components/SupporterPass),
+  // then Sparks, each with its price.
   function endBlock() {
     const words = el('div', 'bit-nokey-words');
     words.dataset.bitTrialEnd = '';
@@ -88,7 +81,7 @@
     p.append(el('strong', '', t('bit_trial_end_title')));
     const P = window.SupporterPass;
     const actions = el('div', 'bit-nokey-actions');
-    const join = P.key(el('button', 'bit-main-btn', t('trial_support')), offerLine());
+    const join = P.ticket(el('button', '', t('trial_support')), { terms: P.price(), small: true });
     join.type = 'button';
     join.addEventListener('click', () => openSupport('welcome-end'));
     const sparks = P.key(el('button', 'bit-second-btn', t('bit_nokey_cta')), ' ');
@@ -96,7 +89,7 @@
     sparks.lastChild.dataset.bitNokeyLine = ''; // js/ai/bit-chat-model.js writes the first pack's price here
     sparks.addEventListener('click', () => { if (credits()) credits().openShop(); });
     actions.append(join, sparks);
-    words.append(P.pass('offer'), p, actions);
+    words.append(p, actions);
     return words;
   }
 
@@ -120,8 +113,10 @@
     if (now !== builtLang) { drop(); builtLang = now; }
     const ended = trialOver();
     document.querySelectorAll(CARD).forEach((card) => paintCard(card, ended));
-    const offer = offerLine();
-    document.querySelectorAll('[data-bit-nokey-offer]').forEach((n) => { n.textContent = offer; });
+    document.querySelectorAll('[data-bit-nokey-support]').forEach((key) => {
+      key.textContent = t('trial_support');
+      window.SupporterPass.ticket(key, { terms: window.SupporterPass.price(), small: true });
+    });
   }
 
   // The pass shows the person's own Bit, which can be read after the chat is drawn.
@@ -161,11 +156,10 @@
     writeDay(new Date(now).toDateString());
     window.XenonToast.show({
       type: 'info',
-      iconUrl: window.SupporterPass.icon(),
       title: t('bit_trial_remind_title').replace('{date}', dateText(s.welcomeUntil * 1000)),
       message: remindLine(s, now),
       duration: 10000,
-      actions: [{ label: t('trial_support'), terms: window.SupporterPass.price(), primary: true, onClick: () => openSupport('welcome-remind') }],
+      actions: [{ label: t('trial_support'), terms: window.SupporterPass.price(), pass: 'offer', onClick: () => openSupport('welcome-remind') }],
     });
   }
 

@@ -1,7 +1,8 @@
-/* The sheet every "become a supporter" key opens first (js/store-supporters/support-sheet.js):
-   what a supporter gets, the two ways to pay, then the way on to the payment page. It
-   sits above the Store and the widgets' own windows. The colours are the theme's roles,
-   so it reads on every skin, light and dark; the picked plan carries the accent. */
+/* The window of the supporter pass (js/store-supporters/pass-window.js): the free week, joining, the
+   end of the week and the thank-you. The screen with what the pass opens on top, under it the words
+   and the ticket; one thing to do (is-step) is the same window, narrow. It sits above the Store and
+   the widgets' own windows. The colours are the theme's roles, so it reads on every skin, light and
+   dark; the ticket and the screen keep their own. */
 
 .support-sheet-overlay {
   position: fixed; inset: 0; z-index: 12200;
@@ -16,86 +17,106 @@
 @media (prefers-reduced-motion: reduce) { .support-sheet-overlay { animation: none; } }
 
 .support-sheet {
-  box-sizing: border-box; width: min(480px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
-  display: flex; flex-direction: column; gap: 14px; padding: 20px;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-modal);
-  outline: none;
+  position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: min(960px, 100%); max-height: 100%; overflow: hidden auto; overscroll-behavior: contain;
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--line); border-radius: var(--radius-modal); outline: none;
 }
 .support-sheet:lang(ko) { word-break: keep-all; }
+.support-sheet.is-step { width: min(480px, 100%); }
+.support-sheet.is-step > .pshow { display: none; }
+/* The review of a pack opens over the window it was picked in. */
+.support-sheet-overlay.is-choosing ~ .preset-modal-overlay { z-index: 12210; }
 
-.support-sheet-head { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
-.support-sheet-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 22px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; text-wrap: balance; }
-.support-sheet-close {
-  flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -10px 0 0; padding: 0;
-  border: 0; border-radius: var(--radius-control); background: transparent; color: var(--muted-text); cursor: pointer;
+.pwin-foot {
+  display: grid; grid-template: auto 1fr auto / minmax(0, 1fr) minmax(0, 432px); align-items: start; gap: 12px 32px;
+  flex: none; box-sizing: border-box; min-height: 190px; padding: 24px 28px 16px;
 }
-.support-sheet-close:hover { background: var(--hover-bg); color: var(--text); }
+.pwin-side { grid-area: 1 / 2 / -1 / 3; display: grid; gap: 12px; min-width: 0; margin-top: 18px; }
+.pwin-words { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
+.pwin-more { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; min-width: 0; }
+.pwin-pick { display: grid; gap: 8px; min-width: 0; }
+.pwin-more:empty, .pwin-key:empty, .pwin-pick:empty { display: none; }   /* never :is():empty, see the test on it */
+/* Its Bit stands over the screen. */
+:is(#settings-overlay, body) .pwin-key > .spass-ticket.has-bit { margin-top: 0; }
+.is-step .pwin-side { display: none; }
+.is-step > .pwin-foot { display: flex; flex-direction: column; align-items: stretch; gap: 14px; min-height: 0; padding: 20px; }
+.is-step .pwin-words { align-items: stretch; gap: 14px; }
+
+.support-sheet-title { min-width: 0; margin: 0; font-size: 30px; font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; text-wrap: balance; }
+.is-step .support-sheet-title { padding-inline-end: 40px; font-size: 22px; line-height: 1.2; }
+.support-sheet-lead { margin: 0; font-size: 16px; line-height: 1.4; color: var(--muted-text); text-wrap: pretty; }
+/* On the screen it is over a picture, so it brings its own ground. */
+.support-sheet-close {
+  position: absolute; top: 12px; inset-inline-end: 12px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0;
+  border: 0; border-radius: var(--radius-control); background: rgb(0 0 0 / 0.68); color: #fff; cursor: pointer;
+}
+.support-sheet-close:hover { background: #000; }
+.is-step > .support-sheet-close { top: 8px; inset-inline-end: 8px; background: transparent; color: var(--muted-text); }
+.is-step > .support-sheet-close:hover { background: var(--hover-bg); color: var(--text); }
 .support-sheet-x { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
-.support-sheet-lead { margin: 0; font-size: 15px; line-height: 1.4; color: var(--muted-text); }
-
-/* What joining brings (js/store-supporters/supporter-pass.js) and how to pay: one under the other,
-   side by side where the screen is wide, so the key is in view on a low one too. Once the way on is
-   taken (is-step) the pass stays alone over what is left to do. */
-.support-sheet-offer, .support-sheet-pay { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.support-sheet.is-step > .support-sheet-offer > :not(.spass) { display: none; }
-@media (min-width: 900px) {
-  .support-sheet:not(.is-step) { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); gap: 14px 28px; width: min(920px, 100%); padding: 24px; }
-  .support-sheet:not(.is-step) > .support-sheet-offer { grid-area: 1 / 1 / -1 / 2; }
-  .support-sheet:not(.is-step) > :not(.support-sheet-offer) { grid-column: 2; }
-  .support-sheet-offer > .spass-gets > li { grid-template-columns: 132px minmax(0, 1fr); }
-  .support-sheet-offer .spass-pic { height: 88px; }
+/* The quiet ways on. */
+.pwin-quiet {
+  display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 0; border: 0; background: none;
+  color: var(--text); font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.3; text-align: start;
+  text-decoration: underline; text-decoration-color: var(--muted-text); text-underline-offset: 4px; cursor: pointer;
 }
-/* One column: the key stays at the foot of the sheet while the rest goes by under it, so both are opaque. */
-@media (max-width: 899.98px) {
-  .support-sheet:not(.is-step) { scroll-padding-bottom: 80px; }   /* what the keyboard reaches stops above the key */
-  .support-sheet:not(.is-step) > :is(.support-sheet-offer, .support-sheet-pay) { display: contents; }
-  .support-sheet-offer > .spass-also { order: 1; }   /* last: what it costs comes first */
-  .support-sheet-foot { position: sticky; bottom: -20px; z-index: 1; margin: 0 -19px; padding: 6px 19px 14px; background: var(--support-foot, var(--surface)); } /* a pixel short of the edge, which some looks draw inside */
+.pwin-quiet:hover { text-decoration-color: currentColor; }
+.pwin-quiet[hidden] { display: none; }
+
+/* Narrow: the words, the ticket, then the quiet ways on, and the Bit stands at the left of the ticket. */
+@media (max-width: 759.98px) {
+  .pwin-foot { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 18px 16px 12px; }
+  .pwin-foot .support-sheet-title { font-size: 25px; }
+  .pwin-side { margin-top: 0; }
+  :is(#settings-overlay, body) .pwin-key > .spass-ticket { --stub: 86px; --label: 21px; max-width: none; min-height: 96px; }
+  :is(#settings-overlay, body) .pwin-key > .spass-ticket.has-bit { margin-top: calc(var(--bit-h) * 5px); }
+  .pwin-key .spass-bit { width: calc(var(--bit-w) * 5px); }
 }
 
-/* The two plans side by side, each with its price large. */
-.support-sheet-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+/* Low and wide, as the Edge at 150%: the screen on the left, the words and the ticket beside it. */
+@media (min-width: 760px) and (max-height: 559.98px) {
+  .support-sheet:not(.is-step) { flex-direction: row; width: min(1120px, 100%); }
+  .support-sheet:not(.is-step) > .pshow { flex: 1 1 0; min-height: 0; grid-template-columns: minmax(0, 1fr); }
+  .support-sheet:not(.is-step) .pshow-list { display: none; }
+  .support-sheet:not(.is-step) > .pwin-foot { display: flex; flex: 0 0 440px; flex-direction: column; justify-content: center; align-items: stretch; gap: 10px; min-height: 0; padding: 16px 24px 8px; }
+  .support-sheet:not(.is-step) .pwin-side { margin-top: 0; gap: 10px; }
+  :is(#settings-overlay, body) .pwin-key > .spass-ticket { --stub: 86px; --label: 21px; min-height: 88px; }
+  .pwin-key .spass-bit { display: none; }
+}
+
+/* The two plans: one switch as wide as the ticket, its halves the same. */
+.support-sheet-plans {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); box-sizing: border-box; width: 100%; max-width: 432px; min-width: 0; margin: 0; padding: 4px;
+  border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--control-bg);
+}
 .support-sheet-plan {
-  position: relative; min-width: 0; box-sizing: border-box; padding: 12px 14px;
-  border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--control-bg); cursor: pointer;
+  position: relative; display: grid; align-content: center; justify-items: center; gap: 1px; min-width: 0; min-height: 52px; box-sizing: border-box; padding: 4px 8px;
+  border-radius: max(0px, calc(var(--radius-control) - 4px)); color: var(--muted-text); line-height: 1.25; text-align: center; cursor: pointer;
 }
-.support-sheet-plan:hover { background: var(--hover-bg); }
-.support-sheet-plan.is-picked { border-color: var(--accent); background: var(--active-bg); }
-.support-sheet-plan:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
-.support-sheet-plan input { position: absolute; top: 12px; inset-inline-end: 12px; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
-.support-sheet-plan-words { display: grid; gap: 3px; min-width: 0; }
-.support-sheet-plan-name { padding-inline-end: 22px; font-size: 14px; font-weight: 600; line-height: 20px; }
-.support-sheet-plan-price { font-size: 18px; font-weight: 800; line-height: 1.25; text-wrap: balance; }
-.support-sheet-plan-note { font-size: 14px; line-height: 1.35; color: var(--muted-text); overflow-wrap: anywhere; }
+.support-sheet-plan > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.support-sheet-plan > b { font-size: 16px; font-weight: 700; }
+.support-sheet-plan > small { font-size: 14px; font-weight: 500; }
+.support-sheet-plan:hover { color: var(--text); }
+.support-sheet-plan:has(input:checked) { background: var(--text); color: var(--surface-solid, var(--surface)); }
+.support-sheet-plan:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
 
-.support-sheet-hint { margin: 0; font-size: 14px; line-height: 1.4; color: var(--text); }
-.support-sheet-hint[hidden] { display: none; }
-
-.support-sheet-go { width: 100%; background: var(--accent); color: var(--on-accent); }
-.support-sheet-go:hover { filter: brightness(1.06); }
-.support-sheet :is(.support-sheet-go, .support-sheet-alt, .support-sheet-once, .support-sheet-close):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.support-sheet-go { border: 0; background: var(--accent); color: var(--on-accent); font-family: inherit; cursor: pointer; }
+.support-sheet-go:disabled { background: var(--control-bg); color: var(--muted-text); filter: none; cursor: default; }
+.support-sheet-go:not(:disabled):hover { filter: brightness(1.06); }
+.support-sheet :is(.support-sheet-go, .support-sheet-alt, .pwin-quiet, .support-sheet-close):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
 .support-sheet-note { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted-text); }
+.support-sheet-note.is-away { visibility: hidden; }
 .support-sheet-note a { padding-block: 14px; color: var(--text); white-space: nowrap; }   /* room for a finger, the line stays where it is */
 
-.support-sheet-alts { display: flex; flex-wrap: wrap; gap: 8px; }
-.support-sheet-alt { flex: 1 1 160px; border: 1px solid var(--line); background: transparent; color: var(--text); font-family: inherit; cursor: pointer; }
+.support-sheet-alt { width: 100%; border: 1px solid var(--line); background: transparent; color: var(--text); font-family: inherit; cursor: pointer; }
 .support-sheet-alt:hover { background: var(--hover-bg); }
 
-.support-sheet-once {
-  align-self: center; display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px;
-  color: var(--muted-text); font-size: 14px; text-decoration: underline; text-underline-offset: 3px;
-}
-.support-sheet-once:hover { color: var(--text); }
-
-/* The trial sheet (js/store-supporters/trial-sheet.js) sits in this same frame: the email,
-   the three lines of the wait with the code the email shows, then "Trial on". The support
-   sheet takes the same look once the payment page is open (js/store-supporters/support-paid.js). */
-.trial-sheet-body, .trial-sheet-form, .trial-sheet-paste, .trial-sheet-paste-box { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+/* The steps: the email, the three lines of the wait with the code the email shows
+   (js/store-supporters/trial-sheet.js), the code after paying (support-paid.js). */
+.trial-sheet-form, .trial-sheet-paste-box { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pwin-more > .trial-sheet-paste { flex: 1 1 100%; min-width: 0; }
 .trial-sheet-paste-box[hidden] { display: none; }
 .trial-sheet-label { margin: 0 0 -6px; font-size: 14px; font-weight: 600; color: var(--muted-text); }
 .trial-sheet-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; line-height: 1.35; cursor: pointer; overflow-wrap: anywhere; }
@@ -110,6 +131,3 @@
 .trial-sheet-note { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted-text); }
 .trial-sheet-match { margin: 0; font: 700 28px/1.1 ui-monospace, 'Cascadia Mono', Consolas, monospace; letter-spacing: 0.18em; color: var(--text); }
 .trial-sheet-status { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted-text); }
-.trial-sheet .support-sheet-go { border: 0; font-family: inherit; cursor: pointer; }
-.trial-sheet .support-sheet-go:disabled { opacity: 0.6; cursor: default; }
-.trial-sheet .support-sheet-alt { flex: none; width: 100%; }

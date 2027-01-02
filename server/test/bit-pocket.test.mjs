@@ -16,6 +16,7 @@ const SIGNALS = readFileSync(new URL('../js/bit-companion/signals.js', import.me
 const POCKET = readFileSync(new URL('../js/bit-companion/pocket.js', import.meta.url), 'utf8');
 const REPLY_CHOICES = readFileSync(new URL('../js/ai/ai-reply-choices.js', import.meta.url), 'utf8');
 const POCKET_ASK = readFileSync(new URL('../js/bit-companion/pocket-ask.js', import.meta.url), 'utf8');
+const PASS = readFileSync(new URL('../js/store-supporters/supporter-pass.js', import.meta.url), 'utf8');
 const POCKET_NOTCH = readFileSync(new URL('../js/bit-companion/pocket-notch.js', import.meta.url), 'utf8');
 const POCKET_NOW = readFileSync(new URL('../js/bit-companion/pocket-now.js', import.meta.url), 'utf8');
 const EVERY_PROBE = new Proxy({}, { get: () => true });
@@ -218,7 +219,7 @@ function pocketRig({ keys = [], signal = null, keysAnswer = null, prefsOk = true
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  if (ai) { ctx._aiHasKey = () => ai.ready; ctx.XenonCredits = { PACKS: [{ credits: 500, usd: 5 }], format: String, set: (n) => { ctx.sparks = n; } }; vm.runInContext(REPLY_CHOICES, ctx); vm.runInContext(POCKET_ASK, ctx); }
+  if (ai) { ctx._aiHasKey = () => ai.ready; ctx.XenonCredits = { PACKS: [{ credits: 500, usd: 5 }], format: String, set: (n) => { ctx.sparks = n; } }; vm.runInContext(PASS, ctx); vm.runInContext(REPLY_CHOICES, ctx); vm.runInContext(POCKET_ASK, ctx); }
   vm.runInContext(POCKET_NOTCH, ctx);
   vm.runInContext(POCKET_NOW, ctx);
   vm.runInContext(POCKET, ctx);
@@ -636,16 +637,22 @@ test('the card is as wide as the pocket window, room for the longest word of a k
 test('who used up the free week is offered the pass first, the Sparks after it', async () => {
   const r = pocketRig({ ai: { ready: false, answer: () => assert.fail('nothing is sent') } });
   let opened = 0;
-  r.ctx.BitTrialEnd = { offer: () => ({ title: 'Over', line: '50 a year', join: 'Join', open: () => { opened += 1; } }) };
+  r.ctx.BitTrialEnd = { offer: () => ({ title: 'Over', line: '300 Sparks a month', join: 'Join', price: '50 a year', open: () => { opened += 1; } }) };
   r.P.open({ sheet: true });
   await settle();
   r.all('.bitp-ask-field')[0].value = 'hi';
   r.all('.bitp-ask')[0].dispatchEvent({ type: 'submit', preventDefault() {} });
   await settle();
-  assert.equal(r.all('.bitp-reply-text')[0].textContent, 'Over 50 a year');
-  r.btnNamed('Join').dispatchEvent({ type: 'click' });
+  assert.equal(r.all('.bitp-reply-text')[0].textContent, 'Over 300 Sparks a month');
+  const [join, sparks, ...more] = r.all('.bitp-choices')[0].children;
+  assert.equal(more.length, 0);
+  assert.ok(join.classList.contains('spass-ticket') && join.classList.contains('is-offer'), 'joining is the ticket every invitation shows');
+  assert.equal(join.querySelector('.spass-main').textContent, 'Join50 a year', 'its price in it');
+  assert.equal(join.querySelector('.spass-bit'), null, 'the Bit is right above');
+  join.click();
   assert.equal(opened, 1);
-  assert.ok(r.btnNamed('bit_nokey_cta'));
+  assert.equal(sparks, r.btnNamed('bit_nokey_cta'));
+  assert.ok(!sparks.classList.contains('is-main'), 'one main key');
 });
 
 test('a step left for later is in the pocket, its button opens it again, and it goes once done', async () => {

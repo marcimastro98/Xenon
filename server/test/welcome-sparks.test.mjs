@@ -49,7 +49,8 @@ function hub(routes) {
 }
 const claims = (calls) => calls.filter((c) => c.path === '/welcome/claim').length;
 
-beforeEach(() => { X._reset(); W._setNowForTests(); });
+const PC = 'ab'.repeat(32);
+beforeEach(() => { X._reset(); W._setNowForTests(); W._setPcIdForTests(async () => PC); });
 
 test('an empty data folder is a new install', () => {
   const d = dir();
@@ -84,6 +85,25 @@ test('the claim sends its own hash of the install, not the one the activations u
   const claimed = calls.find((c) => c.path === '/welcome/claim').body.scopedId;
   assert.equal(claimed, await redeem.getScopedId(d, redeem.SCOPE_WELCOME));
   assert.notEqual(claimed, await redeem.getScopedId(d, redeem.SCOPE_DEVICES));
+});
+
+test('the claim names the computer, the same one from any data folder', async () => {
+  const body = async () => {
+    const d = dir();
+    await W.markPending(d);
+    const calls = hub({ '/welcome/claim': { ok: false, error: 'used' } });
+    await W.claim(d);
+    return calls[0].body;
+  };
+  const [first, again] = [await body(), await body()];
+  assert.deepEqual([first.pcId, again.pcId], [PC, PC]);
+  W._setPcIdForTests(async () => '');
+  assert.equal((await body()).pcId, undefined, 'no readable id: nothing is made up');
+});
+
+test('the computer is hashed apart from the one of the free week', () => {
+  const pc = require('../engine/pc-id.js');
+  assert.notEqual(pc.SCOPE_WELCOME_PC, pc.SCOPE_TRIAL);
 });
 
 test('when the hub says no, the chat offers Sparks or a key instead of failing on every message', async () => {

@@ -25,6 +25,8 @@
     "lyrics: below key .lyv-line": "The lines above and below the one being sung move on one track behind a fading mask, by design: half a line there is the movement.",
     "msg-stage: below .bm-stage-title": "The poster title is set tighter than its own letters (line height 0.92): the box is cut, the letters are whole.",
     "msg-stage-text: below .bm-stage-title": "The poster title is set tighter than its own letters (line height 0.92): the box is cut, the letters are whole.",
-    "deck-editor-presets: dots .deck-ed-preset-chip": "The name is the one the person gave the preset: past the width of the panel it is shortened, and the tooltip has it whole."
+    "deck-editor-presets: dots .deck-ed-preset-chip": "The name is the one the person gave the preset: past the width of the panel it is shortened, and the tooltip has it whole.",
+    "store-supporters: touching .pshow-list li button and .pshow-pic": "The list of packs and the screen beside it are one picture, edge to edge, by design: each row's small picture fills its row.",
+    "store-supporters: touching .pshow-list li button and .pshow-screen": "The list of packs and the screen beside it are one picture, edge to edge, by design: each row's small picture fills its row."
   }
 }

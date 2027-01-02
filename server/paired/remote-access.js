@@ -135,7 +135,7 @@ const DEFAULT_GET_MUTATORS = new Set([
   // The pass trial: hub calls and writes, by POST only (request/poll/forget: trial-link/). The read
   // (/api/community/trial) is deliberately absent, like the supporter boolean.
   '/api/community/trial/check',
-  '/api/community/trial/tried', '/api/community/trial/request', '/api/community/trial/poll', '/api/community/trial/forget',
+  '/api/community/trial/tried', '/api/community/trial/request', '/api/community/trial/tap', '/api/community/trial/poll', '/api/community/trial/forget',
   '/api/community/rate', '/api/community/rating-close', '/icon-pack', '/sound-pack', '/sdk/install', '/sdk/icue/convert', '/api/lighting/sdk-install',
   '/api/claude/event', '/api/claude/permission', '/api/claude/question', '/api/claude/turn-end',
   '/api/claude/decide', '/api/claude/answer', '/api/claude/reply', '/api/claude/link',

@@ -21,6 +21,8 @@ const fsp = require('fs').promises;
 const path = require('path');
 const { writeFileAtomic } = require('../files/atomic-write.js');
 const supporterRedeem = require('./supporter-redeem.js');
+const { canonCode, TRIAL_RE } = require('./hub-shapes.js');
+const { createAskAgain } = require('./ask-again.js');
 
 const FILE = 'feature-unlocks.json';
 const FEATURES = new Set(['devclean', 'lyrics']);
@@ -35,7 +37,7 @@ function readMap(raw) {
   return Object.fromEntries(Object.entries(obj).filter(([k, v]) => FEATURES.has(k) && Number.isFinite(v)));
 }
 
-function createFeatureUnlock({ dataDir, redeem = supporterRedeem.redeem, now = Date.now, trialPass = null }) {
+function createFeatureUnlock({ dataDir, redeem = supporterRedeem.redeem, now = Date.now, trialPass = null, later = undefined }) {
   let cache = null;
   // One write at a time, so an unlock and a trial start landing together can
   // never write over each other's half of the file.
@@ -109,7 +111,8 @@ function createFeatureUnlock({ dataDir, redeem = supporterRedeem.redeem, now = D
   // already saved, so the value never has to reach the browser.
   async function unlock(feature, code) {
     if (!FEATURES.has(feature)) return { ok: false, error: 'bad_request' };
-    if ((await status(feature)).owned) return { ok: true, unlocked: true };
+    // A trial code is used even where the feature is owned: this is what starts the week.
+    if ((await status(feature)).owned && !TRIAL_RE.test(canonCode(code))) return { ok: true, unlocked: true };
     const out = await redeem({ entryId: entryIdFor(feature), code, dataDir });
     if (!out || out.ok !== true) return { ok: false, error: (out && out.error) || 'network', forgot: Boolean(out && out.forgot) };
     // A trial code opens the feature for the trial only: nothing is owned.
@@ -118,7 +121,19 @@ function createFeatureUnlock({ dataDir, redeem = supporterRedeem.redeem, now = D
     return { ok: true, unlocked: true, saved: out.saved === true };
   }
 
-  return { isUnlocked, status, startTrial, unlock };
+  const askAgain = createAskAgain(() => keepConverted(), later);
+
+  // The pass trial was paid for: what it opened becomes this PC's own with the saved pass,
+  // so Lyrics does not lock the moment the trial turns into a purchase.
+  async function keepConverted() {
+    if (!trialPass || (await trialPass.status()).state !== 'converted') return;
+    for (const feature of PASS_TRIAL_FEATURES) {
+      const out = await unlock(feature);
+      if (!out.ok) askAgain(out.error);
+    }
+  }
+
+  return { isUnlocked, status, startTrial, unlock, keepConverted };
 }
 
 module.exports = { createFeatureUnlock, FEATURES, TRIAL_FEATURES, PASS_TRIAL_FEATURES, TRIAL_MS, entryIdFor };

@@ -195,8 +195,7 @@
 .bit-nokey-words p { font-size: 14px; line-height: 1.45; color: var(--muted-text); margin: 0; text-wrap: pretty; }
 .bit-nokey-words strong { display: block; font-size: 17px; line-height: 1.3; color: var(--text); text-wrap: balance; }
 .bit-nokey-words strong + span { display: block; margin-top: 6px; }
-.bit-nokey-words > .spass { width: 100%; text-align: start; }
-.media-chat-nokey:has(.bit-nokey-words:not([hidden]) > .spass) .bit-nokey-face { display: none; }   /* the Bit is on the pass */
+.media-chat-nokey:has(.bit-nokey-words:not([hidden]) .spass-bit) .bit-nokey-face { display: none; }   /* the Bit is on the ticket */
 .bit-nokey-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; }
 .bit-second-btn {
   border: 0;
@@ -206,21 +205,18 @@
 }
 .bit-second-btn:hover { filter: brightness(1.15); }
 .bit-second-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* The room the chat has, not the screen's: a wide one puts the pass beside its words, a low one gives
-   up the picture first, then the explanation, and never a key. */
-@container bit-nokey (min-width: 620px) {
-  .bit-nokey-words:not([hidden]):has(> .spass) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 12px 24px; width: min(100%, 720px); text-align: start; }
-  .bit-nokey-words > .spass { grid-row: 1 / span 2; }
-}
-@container bit-nokey (max-height: 345px) and (max-width: 619.98px) {
-  .bit-nokey-face, .bit-nokey-words > .spass { display: none; }
+/* The room the chat has, not the screen's: a low one gives up the Bit first, then the explanation, and
+   never a key. */
+@container bit-nokey (max-height: 345px) {
+  .bit-nokey-face, .bit-nokey-words .spass-bit { display: none; }
+  :is(#settings-overlay, body) .bit-nokey-words .spass-ticket.has-bit { margin-top: 0; }
 }
 @container bit-nokey (max-height: 250px) {
   .bit-nokey-face, .bit-nokey-words strong + span { display: none; }
 }
 @container bit-nokey (max-height: 185px) {
   .bit-nokey-actions { flex-direction: row; }
-  .bit-nokey-actions > .spass-key { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
+  .bit-nokey-actions > :is(.spass-key, .spass-ticket) { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
 }
 
 /* The phone's full-screen chat (js/ai/bit-chat-full.js): under Settings and the

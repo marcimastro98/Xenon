@@ -59,6 +59,10 @@
   transform-origin: left center;
 }
 .lyw-demo-line:nth-child(2) { opacity: 1; transform: none; }
+/* A short box: the translations go, then whole lines from the last, never half of one. */
+@container lyw-demo (max-height: 170px) { .lyw-demo-sub.lyw-demo-sub { display: none; } }
+@container lyw-demo (max-height: 98px) { .lyw-demo-line:nth-child(n + 4) { display: none; } }
+@container lyw-demo (max-height: 74px) { .lyw-demo-line:nth-child(n + 3) { display: none; } }
 .lyw-demo-sub { display: block; margin-top: 0.14em; font-size: max(12px, 0.6em); font-weight: 560; letter-spacing: 0; opacity: 0.74; }
 
 @keyframes lyw-sung {
@@ -75,7 +79,7 @@
 :is(body.overlay-frozen, body.game-mode, body.perf-mode, body.low-power-gpu) .lyw-demo-line { animation-play-state: paused; }
 
 @container (min-height: 420px) {
-  .lyw-demo { display: flex; flex: 1 1 0; flex-direction: column; justify-content: center; min-height: 0; container: lyw-demo / size; }
+  .lyw-demo { display: flex; flex: 1 1 0; flex-direction: column; justify-content: center; min-height: 0; overflow: hidden; container: lyw-demo / size; }
   .lyw-words { margin-block: 0; }
   .lyw-pitch-desc { display: none; }   /* the song above says it */
   .lyw-pitch .lyw-note { display: block; }
@@ -93,7 +97,7 @@
 /* The main key takes the whole row and the quiet ones share the next, in line with it on both sides. */
 .lyw-actions { display: flex; flex-wrap: wrap; gap: 8px 16px; max-width: 340px; margin-top: 4px; }
 .lyw-actions > .lyw-btn { flex: 1 1 auto; }
-.lyw-actions > .is-big { flex-basis: 100%; }
+.lyw-actions > :is(.is-big, .spass-ticket) { flex: 1 1 100%; }
 .lyw-actions > .is-ghost { flex-grow: 0; }
 
 .lyw-btn {
@@ -133,7 +137,11 @@
 
 .lyw-error { color: var(--color-danger); font-size: 12px; }
 
-/* A low tile gives up the words, then the pass's gold, never a key: one row where it is wide. */
+/* A low tile gives up the Bit on the ticket, then the words, never a key: one row where it is wide. */
+@container (max-height: 380px) {
+  .lyw-actions .spass-bit { display: none; }
+  :is(#settings-overlay, body) .lyw-actions > .spass-ticket.has-bit { margin-top: 0; }
+}
 @container (max-height: 260px) {
   .lyw-pitch-desc, .lyw-pitch .lyw-note { display: none; }
 }
@@ -145,7 +153,7 @@
   .lyw-words { flex-flow: row wrap; align-items: center; gap: 8px 24px; }
   .lyw-pitch-lead { flex: 1 1 200px; }
   .lyw-actions { flex: 2 1 320px; flex-wrap: nowrap; max-width: none; }
-  .lyw-actions > .is-big { flex-basis: auto; }
+  .lyw-actions > :is(.is-big, .spass-ticket) { flex-basis: auto; }
 }
 /* Low and narrow, as on a phone: the keys over the whole width, the code beside the second one. */
 @container (max-height: 210px) and (max-width: 519.98px) {

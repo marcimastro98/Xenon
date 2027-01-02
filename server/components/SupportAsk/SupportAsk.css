@@ -1,6 +1,6 @@
 /* The December appeal (js/store-supporters/support-appeal.js): the community card's shell, a little
- * wider, with a short letter, the supporter pass (components/SupporterPass), the count and one key.
- * Nothing else here is decorated: the pass is the only thing that shines. */
+ * wider, with a short letter, the count, a pack of the supporter pass and its ticket
+ * (components/SupporterPass). Nothing else here is decorated. */
 
 .support-ask { width: min(420px, calc(calc(100vw * var(--xe-vp, 1)) - 36px)); }
 /* Korean may break between any two syllables, which split the name in the title and
@@ -9,11 +9,11 @@
 
 .support-ask .discord-invite-title { text-wrap: balance; }
 .support-ask .discord-invite-text { color: var(--text, #e7e9ee); text-wrap: pretty; }   /* the note is the message, not a footnote */
-.support-ask:has(.spass) .discord-invite-logo { display: none; }   /* the Bit is on the pass */
+.support-ask:has(.spass-bit) .discord-invite-logo { display: none; }   /* the Bit is on the ticket */
 
 /* The one key takes the row, the two quiet ones share the next. */
 .support-ask .discord-invite-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 8px; }
-.support-ask :is(.discord-invite-join, .support-appeal-already) { grid-column: 1 / -1; }
+.support-ask :is(.spass-ticket, .support-appeal-already) { grid-column: 1 / -1; }
 .support-ask .discord-invite-dismiss { min-width: 0; margin-left: 0; }
 .support-ask .discord-invite-dismiss.spass-key { padding-inline: 8px; border: 1px solid var(--line); color: var(--text); }
 .support-appeal-already {
@@ -22,14 +22,15 @@
 }
 .support-appeal-already:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
 
-.support-appeal .spass { margin-bottom: 14px; }   /* its own: the count under it is not there when the hub does not answer */
+:is(#settings-overlay, body) .support-ask .spass-ticket.has-bit { margin-top: 10px; }   /* its Bit stands over the picture */
+.support-appeal .pshow-pic.is-card { margin-bottom: 14px; }
 .support-appeal .support-goal { --goal-fill: var(--accent-rgb); margin: 0 0 14px; }
 
 /* Never taller than the screen, where its close key went out of reach. On a low one, such as the Edge
-   with a larger interface, the card keeps its width and the pass is drawn in smaller cells. */
+   with a larger interface, the card keeps its width and the picture gets lower. */
 .support-ask { max-height: calc(calc(100vh * var(--xe-vp, 1)) - 36px); box-sizing: border-box; overflow-y: auto; overscroll-behavior-y: contain; }
 @media (max-height: 560px) and (min-width: 700px) {
   .support-ask .discord-invite-text { margin: 4px 0 10px; }
-  .support-appeal .spass-ticket { --px: 3px; }
-  .support-appeal .spass, .support-appeal .support-goal { margin-bottom: 10px; }
+  .support-appeal .pshow-pic.is-card { aspect-ratio: 4 / 1; }
+  .support-appeal .support-goal { margin-bottom: 10px; }
 }

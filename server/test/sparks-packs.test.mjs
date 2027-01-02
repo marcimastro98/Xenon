@@ -3,7 +3,7 @@
 //  - a pack is one link that ends on its verb and its price, and names the pack for the wait that follows;
 //  - the gift is said apart from the amount, only where there is one;
 //  - one pack is marked, the one that gives the most Sparks per dollar;
-//  - what it makes is counted at each of Bit's levels, never at one alone;
+//  - what it makes goes from Bit's most careful level to its quickest, never one count alone;
 //  - the heaps grow with the packs and stay inside their stage.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -72,13 +72,13 @@ test('one pack is marked, the one with the most Sparks per dollar, and its floor
   assert.deepEqual(cards.map((a) => a.querySelector('.sparks-pack-floor').textContent), ['', '', 'Best value']);
 });
 
-test('what a pack makes is counted at each of Bit\'s levels', () => {
-  const { packs, C } = load();
-  packs.list().children.forEach((a, i) => {
-    assert.equal(a.querySelector('.sparks-pack-makes').textContent, 'sparks_pack_models_head', 'a line says what the numbers count');
-    const rows = a.querySelectorAll('.sparks-pack-levels li').map((li) => li.children.map((n) => n.textContent));
-    assert.deepEqual(rows, ['haiku', 'sonnet', 'opus'].map((m) => [C.format(C.widgetsFor(C.PACKS[i].credits, m)), `xai_model_${m}`]));
-  });
+test('what a pack makes is one line, from the fewest widgets to the most of Bit\'s levels', () => {
+  const { packs, C } = load({ ...WORDS, sparks_pack_range: '{from} to {to} widgets' });
+  const lines = packs.list().querySelectorAll('.sparks-pack-makes').map((n) => n.textContent);
+  assert.deepEqual(lines, Array.from(C.PACKS, (p) => `${C.format(C.widgetsFor(p.credits, 'opus'))} to ${C.format(C.widgetsFor(p.credits, 'haiku'))} widgets`));
+  for (const p of C.PACKS) for (const m of Object.keys(C.WIDGET_COST)) {
+    assert.ok(C.widgetsFor(p.credits, m) >= C.widgetsFor(p.credits, 'opus') && C.widgetsFor(p.credits, m) <= C.widgetsFor(p.credits, 'haiku'), `${m} is inside the range said`);
+  }
 });
 
 test('the heaps grow with the packs, stay still, and fit the narrowest card', () => {
@@ -97,7 +97,7 @@ test('the heaps grow with the packs, stay still, and fit the narrowest card', ()
 
 test('the hoard of the Store\'s band is a picture alone: no pack, no price, nothing to press', () => {
   const pile = load().packs.pile();
-  assert.equal(pile.className, 'spass is-sparks');
+  assert.equal(pile.className, 'is-sparks');
   assert.equal(pile.querySelectorAll('.sparks-pack-scene svg').length, 16);
   assert.equal(pile.querySelectorAll('a').length, 0);
   assert.equal(pile.textContent, '');

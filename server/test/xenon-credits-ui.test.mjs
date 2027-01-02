@@ -291,13 +291,18 @@ test('the Scintilla twinkles only while the dashboard moves', () => {
 
 // Where Xenon asks for support, the Scintille that come with it are named. They are
 // Xenon's credits, not only Bit's: one day they pay for more than Bit, so the pass never
-// ties them to Bit. Every place draws the same line (js/store-supporters/supporter-pass.js).
+// ties them to Bit, and the line that says what they are names Xenon. Every place draws the same line (js/store-supporters/supporter-pass.js).
 test('what a supporter gets names 300 Scintille a month as Xenon\'s credits, never as Bit\'s', () => {
   const i18n = vm.runInNewContext(`${appStringsSource()}\ni18n;`, { window: {}, navigator: { language: 'en' }, localStorage: { getItem: () => null }, document: { documentElement: {} }, console });
   const SPARK = { it: 'Scintill', en: 'Spark', ko: '스파크', ja: 'スパーク', zh: '火花', es: 'Chispa', fr: 'Étincelle', de: 'Funke', pt: 'Faísca', ru: 'Искр', nl: 'Vonk' };
+  const pass = read('../js/store-supporters/supporter-pass.js');
+  assert.match(pass, /offer: \[[^\n]*\['spark', 'pass_get_sparks'\]/, 'joining brings them');
+  assert.doesNotMatch(/week: \[[^\n]*/.exec(pass)[0], /pass_get_sparks/, 'the free week does not');
+  assert.match(pass, /n: window\.SparksStore\?\.MONTHLY \|\| 300 /);
+  assert.match(read('../js/store-supporters/sparks-store.js'), /const MONTHLY = 300;/);
   for (const l of LANGS) {
-    const v = i18n[l].support_perk_sparks;
-    assert.ok(v.includes('300') && v.includes(SPARK[l]) && v.includes('Xenon'), `${l}: ${v}`);
+    const v = i18n[l].pass_get_sparks;
+    assert.ok(v.includes('{n}') && v.includes(SPARK[l]), `${l}: ${v}`);
     assert.doesNotMatch(v, /\bBit\b|—/, l);
     assert.ok(i18n[l].xai_offer_line.includes('300'), `${l}: the offer in Settings > Bit says how many`);
   }
@@ -365,14 +370,15 @@ test('the chat leads to the Sparks shop when the Scintille run low or out, once 
 
 test('the Store shows Sparks as Xenon\'s credits and sends a buyer to the Sparks tab', () => {
   const gallery = read('../js/community-gallery/community-gallery.js').replace(/\r\n/g, '\n');
-  const band = gallery.slice(gallery.indexOf('function sparksBand('), gallery.indexOf('function askBitBlock('));
-  assert.match(band, /sparks_shop_sub_bit/);
+  const offers = read('../js/community-gallery/offers.js').replace(/\r\n/g, '\n');
+  const band = offers.slice(offers.indexOf('function sparksBand('));
+  assert.match(band, /sparks_shop_line/);
   assert.match(band, /sparks_shop_open/);
   assert.match(band, /goView\('__sparks'\)/);
-  assert.equal(gallery.match(/packList\([^)]*\)/g), null, 'packs are drawn in the Sparks view alone');
+  assert.equal((gallery + offers).match(/packList\([^)]*\)/g), null, 'packs are drawn in the Sparks view alone');
   const i18n = vm.runInNewContext(`${appStringsSource()}\ni18n;`, { window: {}, navigator: { language: 'en' }, localStorage: { getItem: () => null }, document: { documentElement: {} }, console });
   for (const l of LANGS) {
-    const v = i18n[l].sparks_shop_sub_bit;
+    const v = i18n[l].sparks_shop_line;
     assert.equal(typeof v, 'string', `${l} is missing`);
     assert.match(v, /Xenon/, `${l}: ${v}`);
     assert.doesNotMatch(v, /—/, `${l}: ${v}`);

@@ -31,7 +31,7 @@
     }
     hero.appendChild(el(h, 'p', 'devclean-pitch-desc', h.tr('devclean_locked_desc',
       'Trova i gigabyte di Docker, Ollama, VS Code e WSL e li libera in sicurezza.')));
-    hero.appendChild(el(h, 'p', 'devclean-pitch-note', h.tr('devclean_perk_forever', 'Sbloccato per sempre su questo PC')));
+    hero.appendChild(el(h, 'p', 'devclean-pitch-note', h.tr('pass_get_keep', 'Quello che sblocchi resta tuo')));
     return hero;
   }
 
@@ -70,12 +70,12 @@
       keys.appendChild(P.key(h.btn('devclean-btn devclean-btn-big', s.unlocking
         ? h.tr('devclean_unlocking', 'Sblocco…') : h.tr('devclean_unlock', 'Sblocca con il pass'), s.onUnlock, s.unlocking)));
     } else {
-      const join = el(h, 'a', 'devclean-btn devclean-btn-big', h.tr('devclean_join', 'Diventa sostenitore'));
+      const join = el(h, 'a', '', h.tr('devclean_join', 'Diventa sostenitore'));
       join.href = s.supportUrl;
       join.dataset.supportSource = 'devclean';
       join.target = '_blank';
       join.rel = 'noopener noreferrer';
-      keys.appendChild(P.key(join, P.price()));
+      keys.appendChild(P.ticket(join, { terms: P.price(), small: true }));
     }
     keys.appendChild(h.btn('devclean-btn devclean-btn-ghost', s.codeSaved
       ? h.tr('devclean_code_change', 'Usa un altro codice') : h.tr('gallery_have_code', 'Ho già un codice'), s.onOpenForm, s.unlocking));

@@ -226,14 +226,14 @@
     const { el, button } = card;
     card.reset(LOOK);
     card.root.setAttribute('role', 'dialog');
-    headOf(card, card.tr('bm_thanks'), t('support_sheet_lead', 'Xenon stays free. Supporters get:'));
+    headOf(card, card.tr('bm_thanks'), t('checkin_week_lead', 'Xenon stays free. Try what supporters get:'));
     const body = el('div', 'bm-body');
-    body.append(window.SupporterPass.pass('offer'), window.SupporterPass.gets(OFFER));
+    body.append(...window.XenonSupportAsk.asks('week'));
     const go = (open) => () => { closeCard(card); open(); };
     const ways = window.XenonSupportAsk.waysOn([
       [t('trial_try_btn', 'Try 7 days free'), t('trial_try_terms', 'No card, it ends by itself'), go(() => window.TrialPass.openTry(OFFER))],
       [t('trial_support', 'Become a supporter'), price, go(() => window.SupportSheet.open(OFFER))],
-    ]);
+    ], 'week');
     const foot = el('div', 'bm-foot');
     foot.append(button('bm-quiet', card.tr('bm_not_now'), () => closeCard(card)));
     card.root.append(body, ways, foot);

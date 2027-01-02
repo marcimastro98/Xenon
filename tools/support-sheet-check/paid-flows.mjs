@@ -35,7 +35,7 @@ export function paidFlows({ check, openFromLink, go, OUT, HUB }) {
       const field = page.locator('#support-sheet-code');
       await field.waitFor({ timeout: 3000 });
       check('the field has the focus', await page.evaluate(() => document.activeElement?.id === 'support-sheet-code'));
-      check('it says to look in spam', /spam/.test(await page.locator('.support-sheet-pay .support-sheet-lead').textContent()));
+      check('it says to look in spam', /spam/.test(await page.locator('.support-sheet .support-sheet-lead').textContent()));
       const error = () => page.locator('.trial-sheet-error').textContent();
       await field.fill('hello');
       await page.keyboard.press('Enter');

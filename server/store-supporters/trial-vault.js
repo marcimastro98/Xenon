@@ -18,6 +18,7 @@ const fsp = require('fs').promises;
 const path = require('path');
 const { writeFileAtomic } = require('../files/atomic-write.js');
 const sdkWidgets = require('../sdk-widgets.js');
+const { createAskAgain } = require('./ask-again.js');
 
 const DIR = 'trial-vault';
 const ENTRY_ID_RE = /^[a-z0-9][a-z0-9_-]{0,60}$/;
@@ -77,7 +78,7 @@ function cleanRecord(raw) {
   };
 }
 
-function createTrialVault({ dataDir, trialPass, redeem, installPayload, onChange = () => {}, now = Date.now }) {
+function createTrialVault({ dataDir, trialPass, redeem, installPayload, onChange = () => {}, now = Date.now, later = undefined }) {
   const dir = path.join(dataDir, DIR);
   const records = new Map();   // entryId -> record (ciphertext + manifests)
   const opened = new Map();    // entryId -> Map(id -> validated package), memory only
@@ -86,6 +87,7 @@ function createTrialVault({ dataDir, trialPass, redeem, installPayload, onChange
   let queue = Promise.resolve();
   const serial = (fn) => { const run = queue.then(fn); queue = run.catch(() => {}); return run; };
   const fileOf = (entryId) => path.join(dir, entryId + '.json');
+  const askAgain = createAskAgain(() => sync(), later);
   const changed = () => { try { onChange(); } catch { /* listing refresh is best-effort */ } };
 
   async function init() {
@@ -245,7 +247,8 @@ function createTrialVault({ dataDir, trialPass, redeem, installPayload, onChange
       try { r = await redeem({ entryId: rec.entryId, kv: rec.kv }); } catch { r = null; }
       if (!r || !r.ok) {
         if (r && (DEAD_ENTRY_ERRORS.has(r.error) || r.error === 'expired' || r.error === 'bad_code')) await dropRecord(rec.entryId);
-        continue;   // network, rate limit, pass not saved yet: the next sync tries again
+        askAgain(r ? r.error : 'network');
+        continue;   // kept: no answer is asked again in a minute, the rest at the next sync
       }
       const pkgs = packagesOf(decryptEnvelope(rec.enc, r.cek));
       let failed = false;

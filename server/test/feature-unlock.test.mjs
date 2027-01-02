@@ -108,6 +108,26 @@ test('a trial code typed into the Lyrics unlock opens it for the trial, without 
   assert.equal((await fu.status('lyrics')).owned, false);
 });
 
+// A supporter whose pass lapsed keeps Lyrics and may still start the free week: its code goes
+// through this unlock, and answering "already yours" without using it lost the week.
+test('a trial code is used even where the feature is already owned, and the feature stays owned', async () => {
+  const dir = tmp();
+  writeFileSync(path.join(dir, 'feature-unlocks.json'), JSON.stringify({ unlocked: { lyrics: 5 }, trials: {} }));
+  const codes = [];
+  let answer = { ok: true, cek: 'k', trialEndsAt: 777 };
+  const fu = createFeatureUnlock({ dataDir: dir, redeem: async ({ code }) => { codes.push(code); return answer; } });
+  for (const code of ['XT-AAAA-BBBB-CCCC', ' xtaaaabbbbcccc ']) {
+    assert.deepEqual(await fu.unlock('lyrics', code), { ok: true, unlocked: true, passTrial: true, trialEndsAt: 777 });
+  }
+  assert.equal(codes.length, 2);
+  answer = { ok: false, error: 'trial_used' };
+  assert.deepEqual(await fu.unlock('lyrics', 'XT-AAAA-BBBB-CCCC'), { ok: false, error: 'trial_used', forgot: false }, 'a refusal is said');
+  assert.equal((await fu.status('lyrics')).owned, true);
+  codes.length = 0;
+  for (const code of [undefined, '', 'XS-AAAA-BBBB-CCCC']) assert.deepEqual(await fu.unlock('lyrics', code), { ok: true, unlocked: true });
+  assert.deepEqual(codes, [], 'any other code has nothing left to open here');
+});
+
 test('two unlocks landing together never lose each other, and buying makes it owned', async () => {
   const dir = tmp();
   const fu = createFeatureUnlock({ dataDir: dir, redeem: async () => ({ ok: true, saved: true }) });

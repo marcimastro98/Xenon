@@ -42,8 +42,13 @@ test('from the Store the dialog shows the name, not the code', () => {
 test('no code and no trial: the dialog says how to get one, never to a supporter', () => {
   assert.match(dialog, /joinRow\.hidden = !\(remote && supporterDrop && passKnown && !emptyOk\(\) && tryRow\.hidden\);/);
   // passKnown waits for both reads, so a supporter never sees it flash.
-  assert.match(dialog, /Promise\.all\(\[pass, trial, sparks\]\)\.then\(\(\) => \{ passKnown = true;/);
+  assert.match(dialog, /Promise\.all\(\[pass, trial, sparks\]\)\.then\(\(\) => \{\s*passKnown = true;/);
   assert.match(dialog, /joinLink\.rel = 'noopener noreferrer';/);
+  // The ticket says its price, and for the free week its terms.
+  assert.match(dialog, /passRow\(joinLink, 'offer', window\.SupporterPass\.price\(\)\)/);
+  assert.match(dialog, /passRow\(tryBtn, 'week', tr\('trial_try_terms'/);
+  // Asked for from the window of the pass: it goes on by itself only when a kept code opens the drop.
+  assert.match(dialog, /if \(source\.start === 'review' && emptyOk\(\)\) importBtn\.click\(\);/);
   // Limited and Sparks-only drops are not opened by a membership: no join line there.
   assert.match(read('js/community-gallery/community-gallery.js'), /supporterDrop: !entry\.limited && !sparksOnly\(entry\) && \(entry\.locked === true \|\| entry\.supportersOnly === true\)/);
 });

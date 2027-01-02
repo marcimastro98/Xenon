@@ -43,11 +43,12 @@ export function startStatic() {
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
-// The hub as the app sees it: /trial/request keeps the claim, the email's button
+// The hub as the app sees it: /trial/tap answers what the run asks for, /trial/request keeps the claim, the email's button
 // (press) confirms it, /trial/claim hands the code over once.
 function fakeHub(world) {
   return async (p, body) => {
     world.hubCalls.push(p);
+    if (p === '/trial/tap') return world.tap;
     if (p === '/trial/request') {
       if (world.appCap) return { ok: false, error: 'app_cap' };
       world.links.set(body.claim, { email: body.email, confirmed: false, collected: false });
@@ -67,11 +68,11 @@ function fakeHub(world) {
 export function newWorld() {
   const world = {
     dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'xenon-trial-link-data-')),
-    links: new Map(), hubCalls: [], unlocks: [], left: [], lastClaim: '', appCap: false, trial: 'none', endsAt: null,
+    links: new Map(), hubCalls: [], unlocks: [], left: [], lastClaim: '', appCap: false, tap: { ok: false, error: 'busy' }, trial: 'none', endsAt: null,
   };
   world.claims = createTrialClaim({
     dataDir: world.dataDir,
-    trialPass: { status: async () => ({ state: world.trial }) },
+    trialPass: { status: async () => ({ state: world.trial }), pc: async () => ({ pcId: 'f'.repeat(64) }) },
     scopedId: async () => 'scoped-id-for-the-check',
     post: fakeHub(world),
   });
@@ -88,6 +89,7 @@ async function apiAnswer(world, p, body) {
     case '/api/community/trial': case '/api/community/trial/check': return trialStatus(world);
     case '/api/community/trial/pending': return world.claims.pending();
     case '/api/community/trial/request': return world.claims.request(body);
+    case '/api/community/trial/tap': return world.claims.tap();
     case '/api/community/trial/poll': return world.claims.poll();
     case '/api/community/trial/forget': return world.claims.forget();
     case '/api/features/lyrics/unlock': {

@@ -1,7 +1,8 @@
 'use strict';
-// The free week asked from the app, with no code to copy. The sheet takes an
-// email; the server (trial-link/trial-link.js) asks the hub to send it with
-// a random claim. The email's "Start the trial" button confirms the address, and
+// The free week asked from the app, with no code to copy. One key starts it: the server asks
+// the hub for this PC's trial (POST /trial/tap) and the code goes where a pasted one goes.
+// When the hub has no room for taps the sheet takes an email instead (trial-first-views.js);
+// the server (trial-link/trial-link.js) asks the hub to send it with a random claim. The email's "Start the trial" button confirms the address, and
 // this sheet, which asks the server now and then, gets the trial code back once.
 // It redeems that code where a pasted code goes (POST /api/features/lyrics/unlock,
 // the Lyrics tile's paste path), and a caller with its own field (the unlock
@@ -49,22 +50,17 @@
     return { start, stop, isRunning: () => running };
   }
 
-  // Pure: the words for a refused request, and for a code that did not start the trial.
-  const REQUEST_ERRORS = {
-    bad_email: 'trial_sheet_err_email', trial_used: 'trial_err_used', rate_limited: 'devclean_unlock_rate',
-    closed: 'trial_sheet_err_closed', app_cap: 'trial_sheet_err_busy',
-  };
+  // Pure: the words for a code that did not start the trial.
   const REDEEM_ERRORS = {
     trial_used: 'trial_err_used', limit: 'trial_err_other_pc', expired: 'trial_err_over', rate_limited: 'devclean_unlock_rate',
     bad_code: 'preset_redeem_bad', wrong_code: 'preset_redeem_bad', bad_request: 'preset_redeem_bad',
   };
-  const requestErrorKey = (error) => REQUEST_ERRORS[error] || 'preset_redeem_offline';
   const redeemErrorKey = (error) => REDEEM_ERRORS[error] || 'preset_redeem_offline';
   // The three lines of the wait, in order.
   const WAIT_LINES = ['trial_sheet_wait_1', 'trial_sheet_wait_2', 'trial_sheet_wait_3'];
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { nextDelay, createPoller, requestErrorKey, redeemErrorKey, WAIT_LINES, FIRST_DELAY_MS, MAX_DELAY_MS, LIMIT_MS };
+    module.exports = { nextDelay, createPoller, redeemErrorKey, WAIT_LINES, FIRST_DELAY_MS, MAX_DELAY_MS, LIMIT_MS };
   }
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
@@ -90,15 +86,6 @@
     if (text != null) node.append(text);
     return node;
   }
-  function cross() {
-    const NS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'support-sheet-x');
-    const path = document.createElementNS(NS, 'path');
-    path.setAttribute('d', 'M6 6l12 12M18 6L6 18');
-    svg.appendChild(path);
-    return svg;
-  }
   function key(cls, label, onClick) {
     const b = el('button', cls, label);
     b.type = 'button';
@@ -106,70 +93,48 @@
     return b;
   }
 
-  let current = null;   // { overlay, sheet, title, body, letGo, onCode, view }
+  let current = null;   // { win, onCode, view, match }
   const poller = createPoller({ poll: () => call('/api/community/trial/poll', {}), onAnswer: answered });
 
-  // ── Views ──────────────────────────────────────────────────────────
-  function show(view, title, nodes, focus) {
+  // ── Views, in the window of the pass (pass-window.js) ──────────────
+  function step(view, title, nodes, focus) {
     if (!current) return;
     current.view = view;
-    current.sheet.classList.toggle('is-step', view !== 'form');   // the email is asked for: the offer is said
-    current.title.textContent = title;
-    current.body.replaceChildren(...nodes);
-    if (focus) { try { focus.focus(); } catch { /* not focusable yet */ } }
+    current.win.step(title, nodes);
+    focus?.focus();
+  }
+  function first(view, focus) {
+    if (!current) return;
+    current.view = 'tap';
+    current.win.view(view);
+    focus.focus({ focusVisible: false, preventScroll: true });
   }
 
   // "Paste the code instead": a field and a key in place of the link, here.
-  function pasteBlock(prefill) {
+  function pasteBlock(prefill, label) {
     const wrap = el('div', 'trial-sheet-paste');
-    const link = key('support-sheet-alt spass-key', t('trial_sheet_paste'), () => { link.hidden = true; box.hidden = false; field.focus(); });
+    const link = window.PassWindow.quiet(label || t('trial_sheet_paste'), () => { link.hidden = true; box.hidden = false; field.focus(); });
     const box = el('div', 'trial-sheet-paste-box');
-    const label = el('label', 'trial-sheet-label', t('trial_sheet_code'));
+    const name = el('label', 'trial-sheet-label', t('trial_sheet_code'));
     const field = el('input', 'trial-sheet-input spass-field');
     field.type = 'text'; field.autocomplete = 'off'; field.spellcheck = false; field.setAttribute('autocapitalize', 'characters');
-    field.id = 'trial-sheet-code'; label.htmlFor = field.id;
+    field.id = 'trial-sheet-code'; name.htmlFor = field.id;
     const error = el('p', 'trial-sheet-error');
     error.setAttribute('aria-live', 'polite');
     const go = key('support-sheet-go spass-key', t('trial_sheet_start'), () => startWith(field.value, { error, go }));
     field.addEventListener('keydown', (e) => { if (e.key === 'Enter') go.click(); });
-    box.append(label, field, error, go);
+    box.append(name, field, error, go);
     field.value = prefill; box.hidden = !prefill; link.hidden = !!prefill;
     wrap.append(link, box);
     return wrap;
   }
 
-  function formView() {
-    const form = el('form', 'trial-sheet-form');
-    form.noValidate = true;
-    const label = el('label', 'trial-sheet-label', t('trial_sheet_email'));
-    const email = el('input', 'trial-sheet-input spass-field');
-    email.type = 'email'; email.autocomplete = 'email'; email.inputMode = 'email'; email.required = true;
-    email.id = 'trial-sheet-email'; label.htmlFor = email.id;
-    const news = el('label', 'trial-sheet-check');
-    const box = el('input');
-    box.type = 'checkbox';
-    news.append(box, el('span', null, t('trial_sheet_news')));
-    const error = el('p', 'trial-sheet-error');
-    error.setAttribute('aria-live', 'polite');
-    const web = key('support-sheet-alt spass-key', t('trial_sheet_web'), webPage);
-    web.hidden = true;
-    const send = el('button', 'support-sheet-go spass-key', t('trial_sheet_send'));
-    send.type = 'submit';
-    form.append(label, email, news, error, el('div', 'support-sheet-foot', send));
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      send.disabled = true; error.textContent = ''; web.hidden = true;
-      const out = await call('/api/community/trial/request', { email: email.value, news: box.checked, lang: langCode() });
-      send.disabled = false;
-      if (out && out.ok === true && out.pending) { waitingView(out.match); poller.start(); return; }
-      error.textContent = t(requestErrorKey(out?.error));
-      web.hidden = !(out && out.error === 'app_cap');
-      email.focus();
-    });
-    // What the 7 days hold and how they end, said before the email is asked for: nobody finds out on day 7.
-    const terms = el('p', 'support-sheet-note', t('trial_sheet_terms'));
-    show('form', t('trial_sheet_title'), [el('p', 'support-sheet-lead', t('trial_sheet_lead')), terms, form, web, pasteBlock('')], email);
-  }
+  // The first view: one key that starts the week, or the email's form (trial-first-views.js).
+  const ui = {
+    t, el, key, call, step, first, startWith, lang: langCode, web: webPage, paste: (label) => pasteBlock('', label),
+    sent: (out) => { waitingView(out.match); poller.start(); },
+  };
+  const tapView = () => window.TrialFirstViews.tap(ui);
 
   // `note`: why the code the email gave did not start the trial; its field comes filled.
   function waitingView(match, still, note, code) {
@@ -185,15 +150,30 @@
     status.setAttribute('aria-live', 'polite');
     nodes.push(status);
     if (still) nodes.push(key('support-sheet-go spass-key', t('trial_sheet_check'), () => { waitingView(match, false); poller.start(); }));
-    const other = key('support-sheet-alt spass-key', t('trial_sheet_other'), async () => { poller.stop(); await call('/api/community/trial/forget', {}); formView(); });
+    const other = key('support-sheet-alt spass-key', t('trial_sheet_other'), async () => { poller.stop(); await call('/api/community/trial/forget', {}); window.TrialFirstViews.mail(ui); });
     nodes.push(pasteBlock(code || ''), other);
-    show('waiting', t('trial_sheet_wait_title'), nodes, null);
+    step('waiting', t('trial_sheet_wait_title'), nodes, null);
     if (current) current.match = match;
   }
 
-  function startedView(endsAt) {
-    const done = key('support-sheet-go spass-key', t('trial_sheet_done'), close);
-    show('started', t('trial_sheet_on_title'), [el('p', 'support-sheet-lead trial-sheet-on', t('trial_sheet_on').replace('{date}', dateText(endsAt))), done], done);
+  // The week is on: the stub comes off the ticket, and the next thing to do is put a pack on the
+  // screen, here. A caller with its own field (the unlock dialog) is already opening what was asked for.
+  async function startedView(endsAt) {
+    const { win, onCode, view } = current;
+    current.view = 'started';
+    const P = window.SupporterPass;
+    const pressed = view === 'tap' && win.sheet.querySelector('.spass-ticket');
+    if (pressed) await P.play(pressed, 'tear');
+    if (current?.win !== win) return;
+    const ticket = P.ticket(el('div', '', t('pass_on')), { kind: 'on', terms: t('pass_on_until').replace('{date}', dateText(endsAt)) });
+    if (typeof onCode !== 'function') {
+      window.PassWindow.choose(win, { title: t('pass_pick_title'), lead: t('pass_pick_lead'), verb: 'pass_add', ticket });
+    } else {
+      const done = key('support-sheet-go spass-key', t('trial_sheet_done'), close);
+      win.view({ title: t('trial_sheet_on_title'), words: [done], ticket });
+      done.focus({ focusVisible: false });
+    }
+    P.play(ticket, 'leap');
   }
 
   // ── Starting the trial with a code ─────────────────────────────────
@@ -240,53 +220,30 @@
       return;
     }
     if (current?.view !== 'waiting') return;
-    if (state === 'none') formView();
+    if (state === 'none') tapView();
     else if (state === 'limit') waitingView(current.match, true);
   }
 
   // ── Open and close ─────────────────────────────────────────────────
   // `opts.onCode(code)`: the caller's own paste path, given the code once the trial is on.
+  // `opts.entry`: the Store's pack they were looking at, shown first.
   async function open(source, opts) {
     if (remote()) { webPage(); return false; }
     if (current) close();
-    const overlay = el('div', 'support-sheet-overlay trial-sheet-overlay');
-    const sheet = el('section', 'support-sheet trial-sheet');
-    sheet.setAttribute('role', 'dialog');
-    sheet.setAttribute('aria-modal', 'true');
-    sheet.setAttribute('aria-labelledby', 'trial-sheet-title');
-    sheet.tabIndex = -1;
-    sheet.dataset.source = String(source || 'other');
-    const head = el('div', 'support-sheet-head');
-    const title = el('h2', 'support-sheet-title');
-    title.id = 'trial-sheet-title';
-    const shut = key('support-sheet-close', null, close);
-    shut.setAttribute('aria-label', t('close', 'Close'));
-    shut.appendChild(cross());
-    head.append(title, shut);
-    const body = el('div', 'trial-sheet-body');
-    const offer = el('div', 'support-sheet-offer');   // the pass for seven days and what it opens
-    offer.append(window.SupporterPass.pass('week'), window.SupporterPass.gets(source, { week: true }));
-    sheet.append(head, offer, body);
-    overlay.appendChild(sheet);
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
-    document.body.appendChild(overlay);
-    const letGo = window.DialogFocus ? window.DialogFocus.hold(sheet, { start: shut, onEsc: close }) : null;
-    current = { overlay, sheet, title, body, letGo, onCode: opts?.onCode, view: '', match: '' };
+    const win = window.PassWindow.open({ cls: 'trial-sheet', source: String(source || 'other'), show: { week: true, entry: opts?.entry }, onClose: closed });
+    current = { win, onCode: opts?.onCode, view: '', match: '' };
     const waiting = await call('/api/community/trial/pending');
-    if (!current || current.overlay !== overlay) return true;
+    if (current?.win !== win) return true;
     if (waiting?.pending) { waitingView(waiting.match, false); poller.start(); }
-    else formView();
+    else tapView();
     return true;
   }
 
+  const close = () => current?.win.close();
   // A request still waiting keeps its quiet asking; anything else stops it.
-  function close() {
-    if (!current) return;
-    const { overlay, letGo, view } = current;
+  function closed() {
+    if (current.view !== 'waiting') poller.stop();
     current = null;
-    if (view !== 'waiting') poller.stop();
-    if (letGo) letGo();
-    overlay.remove();
   }
 
   window.addEventListener('pagehide', () => poller.stop());

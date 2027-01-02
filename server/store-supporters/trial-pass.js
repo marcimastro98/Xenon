@@ -22,6 +22,8 @@ const fsp = require('fs').promises;
 const path = require('path');
 const { writeFileAtomic } = require('../files/atomic-write.js');
 const supporterRedeem = require('./supporter-redeem.js');
+const { nativeCollectors } = require('../system/native-collectors.js');
+const { createPcId, SCOPE_TRIAL } = require('../engine/pc-id.js');
 
 const FILE = 'trial-pass.json';
 const TRIAL_CODE_RE = /^XT[A-Z0-9]{12}$/;
@@ -85,7 +87,12 @@ function createTrialPass({
   dataDir,
   post = supporterRedeem.hubPost,
   scopedId = () => supporterRedeem.getScopedId(dataDir, supporterRedeem.SCOPE_DEVICES),
+  // Which computer this is, '' when it cannot be read: a new install of Xenon is no new week.
+  pcId = createPcId({ collectors: nativeCollectors, scope: SCOPE_TRIAL }),
   saveSupporterCode = (code) => supporterRedeem.saveTypedCode(dataDir, code),
+  // The supporter code saved on this PC, '' without one. The hub is told with every look, so a
+  // trial paid for with another address, or started with no address at all, still converts.
+  savedPass = async () => { const code = await supporterRedeem.readSavedCode(dataDir); return /^XS/.test(code || '') ? code : ''; },
   now = Date.now,
   // Told after every look at the hub, so what follows the trial's state (the
   // widget vault) follows it too.
@@ -122,6 +129,12 @@ function createTrialPass({
     if (s.converted) return 'converted';
     if (!s.active || now() >= endMs(s)) return 'ended';
     return trusted(s) ? 'active' : 'unverified';
+  }
+
+  // What every trial request carries, so the hub knows the computer as well as the install.
+  async function pc() {
+    const id = await pcId();
+    return id ? { pcId: id } : {};
   }
 
   async function isActive() {
@@ -176,12 +189,25 @@ function createTrialPass({
     if (s.pendingCode) await storeSupporterCode(s.pendingCode);
   }
 
-  async function check() {
+  // One look at a time: an answer asked for before the supporter code was saved must not land
+  // after the one that says the trial was paid.
+  /** @type {Promise<unknown>} */
+  let looking = Promise.resolve();
+  function check() {
+    const run = looking.then(look);
+    looking = run.catch(() => {});
+    return run;
+  }
+
+  async function look() {
     const s = await load();
     if (!s.code) return status();
     await flushPending();
     let out;
-    try { out = await post('/trial/status', { code: s.code, scopedId: await scopedId() }); }
+    try {
+      const pass = now() <= endMs(s) + ASK_AFTER_END_MS ? await savedPass() : '';
+      out = await post('/trial/status', { code: s.code, scopedId: await scopedId(), ...(await pc()), ...(pass ? { pass } : {}) });
+    }
     catch { out = null; }
     if (out && out.ok === true) {
       // Save the handed-over code FIRST: the hub gives it only once.
@@ -259,7 +285,7 @@ function createTrialPass({
     timer = null;
   }
 
-  return { isActive, activeCode, status, remember, check, refresh, setTried, start, stop };
+  return { pc, isActive, activeCode, status, remember, check, refresh, setTried, start, stop };
 }
 
 module.exports = { createTrialPass, TRIAL_CODE_RE, TRUST_MS };

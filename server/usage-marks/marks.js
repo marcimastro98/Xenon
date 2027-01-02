@@ -19,7 +19,8 @@
 //     five answers. Only an answer the person PRESSES is sent (hub POST /feedback/leave,
 //     ask 'day3'), with the OS and nothing else.
 //
-// The support sheet's two counts (`support.sheet`, `support.go`) pass through here too, and
+// The support sheet's two counts (`support.sheet`, `support.go`) pass through here too, the free
+// week's two (`trial.sheet`: offered, `trial.tap`: its key pressed), and
 // the Store's news (`drop.stage`, `drop.card`, `drop.open`: a drop shown full screen, shown as
 // a card, opened in the Store, never which one), and the things to try Bit offers after "Not sure
 // what to do with it" (`checkin.uses`: offered, `checkin.use`: one was tried, never which):
@@ -47,7 +48,7 @@ const START = Object.freeze([
   // A widget of one's own, right after the first run (js/first-run/first-make.js): shown, kept, put on the desktop.
   'make', 'make.keep', 'make.desk',
 ]);
-const SUPPORT = Object.freeze(['support.sheet', 'support.go']);
+const SUPPORT = Object.freeze(['support.sheet', 'support.go', 'trial.sheet', 'trial.tap']);
 const DROP = Object.freeze(['drop.stage', 'drop.card', 'drop.open']);
 const USES = Object.freeze(['checkin.uses', 'checkin.use']);
 // The day-3 answers: at most five, the most Bit's card shows (hub-message-clean.js).

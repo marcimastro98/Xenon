@@ -18,11 +18,14 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { textsOf } from './i18n-source.mjs';
 import { readFileSync } from './browser-source.mjs';
+import { factLines, passPage } from './pass-rig.mjs';
 
 const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const FILE = path.join(here, '..', 'js', 'store-supporters', 'trial-sheet.js');
+const FIRST = path.join(here, '..', 'js', 'store-supporters', 'trial-first-views.js');
 const Sheet = require(FILE);
+const First = require(FIRST);
 const LANGS = ['it', 'en', 'ko', 'ja', 'zh', 'es', 'fr', 'de', 'pt', 'ru', 'nl'];
 
 // Timers the test moves by hand.
@@ -175,29 +178,28 @@ test('the code goes where a pasted code goes, and the trial button opens the she
   const ui = readFileSync(path.join(here, '..', 'js', 'store-supporters', 'trial-pass-ui.js'), 'utf8');
   assert.match(ui, /window\.TrialSheet \? window\.TrialSheet\.open\(source, opts\)/);
   const share = readFileSync(path.join(here, '..', 'js', 'presets', 'preset-share.js'), 'utf8');
-  assert.match(share, /openTry\('import', \{ onCode: \(code\) => \{ unlockField\.value = code; importBtn\.click\(\); \} \}\)/,
+  assert.match(share, /openTry\('import', \{ entry: source\.sourceId, onCode: \(code\) => \{ unlockField\.value = code; importBtn\.click\(\); \} \}\)/,
     'the unlock dialog gets the code in its own field');
   const html = readFileSync(path.join(here, '..', 'index.html'), 'utf8');
   assert.ok(html.indexOf('js/store-supporters/trial-sheet.js') > html.indexOf('js/store-supporters/support-sheet.js'));
 });
 
 test('every refusal has its words', () => {
-  assert.equal(Sheet.requestErrorKey('app_cap'), 'trial_sheet_err_busy');
-  assert.equal(Sheet.requestErrorKey('bad_email'), 'trial_sheet_err_email');
-  assert.equal(Sheet.requestErrorKey('closed'), 'trial_sheet_err_closed');
-  assert.equal(Sheet.requestErrorKey('trial_used'), 'trial_err_used');
-  assert.equal(Sheet.requestErrorKey('network'), 'preset_redeem_offline');
-  assert.equal(Sheet.requestErrorKey(undefined), 'preset_redeem_offline');
+  assert.equal(First.requestErrorKey('app_cap'), 'trial_sheet_err_busy');
+  assert.equal(First.requestErrorKey('bad_email'), 'trial_sheet_err_email');
+  assert.equal(First.requestErrorKey('closed'), 'trial_sheet_err_closed');
+  assert.equal(First.requestErrorKey('network'), 'preset_redeem_offline');
+  assert.equal(First.requestErrorKey(undefined), 'preset_redeem_offline');
   assert.equal(Sheet.redeemErrorKey('limit'), 'trial_err_other_pc');
   assert.equal(Sheet.redeemErrorKey('bad_code'), 'preset_redeem_bad');
   assert.equal(Sheet.redeemErrorKey('weird'), 'preset_redeem_offline');
-  const used = [...new Set(['app_cap', 'bad_email', 'closed', 'trial_used', 'rate_limited', 'x'].map(Sheet.requestErrorKey)
+  const used = [...new Set(['app_cap', 'bad_email', 'closed', 'rate_limited', 'x'].map(First.requestErrorKey)
     .concat(['trial_used', 'limit', 'expired', 'rate_limited', 'bad_code', 'x'].map(Sheet.redeemErrorKey)))];
   for (const key of used) assert.deepEqual(textsOf(key).map(([c]) => c).sort(), [...LANGS].sort(), key);
 });
 
 test('the sheet\'s strings exist in all 11 languages, placeholders kept, no dash', () => {
-  const src = readFileSync(FILE, 'utf8');
+  const src = readFileSync(FILE, 'utf8') + readFileSync(FIRST, 'utf8');
   const keys = [...new Set(src.match(/trial_sheet_\w+/g))];
   assert.ok(keys.length >= 20, 'keys found: ' + keys.length);
   for (const k of Sheet.WAIT_LINES) assert.ok(keys.includes(k), k);
@@ -214,14 +216,109 @@ test('the sheet\'s strings exist in all 11 languages, placeholders kept, no dash
   for (const [code, text] of on) assert.match(text, /\{date\}/, code);
 });
 
+// ── The window itself, drawn with its real files and words ────────────────
+
+const HUB = { '/api/community/trial/pending': { ok: true, pending: false }, '/api/community/trial/forget': { ok: true } };
+const ENDS = Date.UTC(2026, 10, 3, 12);
+async function trial(answers, opts, o = {}) {
+  const page = passPage({ answers: { ...HUB, ...answers }, ...o });
+  await page.window.TrialSheet.open('store', opts);
+  await page.settle();
+  return page;
+}
+const week = (p) => factLines(p.words, 'week');
+
 // Apple's rule for a free trial, and ours: what it holds and what ends with it are said before it starts.
-test('before the email, the sheet says what the week holds, that Sparks are not in it, and what comes off at the end', () => {
-  const src = readFileSync(FILE, 'utf8');
-  assert.match(src, /\[el\('p', 'support-sheet-lead', t\('trial_sheet_lead'\)\), terms, form,/);
-  const en = textsOf('trial_sheet_terms').find(([code]) => code === 'en')[1];
-  assert.match(en, /No card/);
-  assert.match(en, /Sparks are not included/);
-  assert.match(en, /comes off this PC/);
-  // What it holds is drawn, one thing beside its picture (supporter-pass.js).
-  assert.match(src, /SupporterPass\.gets\(source, \{ week: true \}\)/);
+test('before the key and before the email, the window says what the week holds, that Sparks are not in it, and that it comes off at the end', async () => {
+  const p = await trial({ '/api/community/trial/tap': { ok: false, error: 'busy' } });
+  assert.deepEqual(p.texts('.spass-facts li'), week(p));
+  const go = p.one('.pwin-key > .spass-ticket');
+  assert.ok(go.classList.contains('is-week'));
+  assert.equal(go.querySelector('small').textContent, p.words.trial_sheet_tap_terms, 'no card and no email, in the key');
+  assert.ok(!p.calls.some((c) => c.url.endsWith('/tap')), 'nothing starts by opening it');
+  go.click();
+  await p.settle();
+  assert.ok(p.one('#trial-sheet-email'), 'no room for taps: the email instead');
+  assert.deepEqual(p.texts('.spass-facts li'), week(p), 'the same lines before the email');
+  assert.match(p.one('.trial-sheet-check input').type, /checkbox/);
+  assert.notEqual(p.one('.trial-sheet-check input').checked, true, 'the news are asked for, never ticked');
+  for (const file of [FILE, FIRST]) assert.doesNotMatch(readFileSync(file, 'utf8'), /innerHTML|insertAdjacentHTML|outerHTML/, 'text goes in as text');
+});
+
+test('one press starts the week: the code goes the one way in, and the next thing to do is a pack', async () => {
+  const p = await trial({ '/api/community/trial/tap': { ok: true, code: 'XT-AAAA-BBBB-CCCC' }, '/api/features/lyrics/unlock': { ok: true, trialEndsAt: ENDS } });
+  p.one('.pwin-key > .spass-ticket').click();
+  await p.settle();
+  assert.deepEqual(p.calls.find((c) => c.url === '/api/features/lyrics/unlock').body, { code: 'XT-AAAA-BBBB-CCCC' });
+  assert.deepEqual(p.texts('.support-sheet-title'), [p.words.pass_pick_title]);
+  const ticket = p.one('.pwin-key > .spass-ticket');
+  assert.ok(ticket.classList.contains('is-on'), 'its stub is torn off');
+  assert.equal(ticket.tag, 'div', 'and it is no key any more');
+  assert.match(ticket.querySelector('small').textContent, /November 3|3 November/);
+  assert.ok(p.one('.support-sheet-go').textContent.includes(p.window.PassShow.nameOf({ id: 'lakeside', name: 'Lakeside' })), 'the pack on the screen, by name');
+  assert.deepEqual(p.marks, ['trial.sheet', 'trial.tap']);
+});
+
+test('a pack is put on this PC from the window, one after the other, and says so only when it is there', async () => {
+  const p = await trial({ '/api/community/trial/tap': { ok: true, code: 'XT-1' }, '/api/features/lyrics/unlock': { ok: true, trialEndsAt: ENDS } });
+  const asked = [];
+  p.window.CommunityGallery.addEntry = async (id) => { asked.push(id); return 'none'; };
+  p.one('.pwin-key > .spass-ticket').click();
+  await p.settle();
+  const go = () => p.one('.support-sheet-go');
+  go().click();
+  await p.settle();
+  assert.deepEqual(asked, ['lakeside']);
+  assert.equal(go().disabled, false, 'its review is open: not on yet, and it can be pressed again');
+  p.window.dispatchEvent({ type: 'xenon-content-installed', detail: { sourceId: 'lakeside' } });
+  assert.equal(go().disabled, true);
+  assert.equal(go().textContent, p.words.pass_added_name.replace('{name}', 'Lakeside'));
+  assert.equal(p.one('[data-pack="lakeside"] small').textContent, p.words.pass_added);
+  p.one('.pshow-list [data-pack="nitrato"]').click();
+  assert.equal(go().disabled, false);
+  assert.equal(go().textContent, p.words.pass_add.replace('{name}', 'Nitrato'));
+});
+
+test('a caller with its own field gets the code, and is not sent to pick something else', async () => {
+  const codes = [];
+  const p = await trial({ '/api/community/trial/tap': { ok: true, code: 'XT-1' }, '/api/features/lyrics/unlock': { ok: true, trialEndsAt: ENDS } }, { onCode: (code) => codes.push(code) });
+  p.one('.pwin-key > .spass-ticket').click();
+  await p.settle();
+  assert.deepEqual(codes, ['XT-1']);
+  assert.deepEqual(p.texts('.support-sheet-title'), [p.words.trial_sheet_on_title]);
+  await p.press(p.words.trial_sheet_done);
+  assert.equal(p.sheet(), null);
+});
+
+test('a refusal is said under the key, which can be pressed again', async () => {
+  const p = await trial({ '/api/community/trial/tap': { ok: false, error: 'closed' } });
+  const go = p.one('.pwin-key > .spass-ticket');
+  go.click();
+  await p.settle();
+  assert.deepEqual(p.texts('.trial-sheet-error').filter(Boolean), [p.words.trial_sheet_err_closed]);
+  assert.equal(go.disabled, false);
+});
+
+test('a computer that had its week and forgot it is offered the pass, never the same key again', async () => {
+  const p = await trial({ '/api/community/trial/tap': { ok: false, error: 'trial_used' } });
+  const opened = [];
+  p.window.TrialPass = { ...p.window.TrialPass, openSupport: (source) => opened.push(source) };
+  p.one('.pwin-key > .spass-ticket').click();
+  await p.settle();
+  assert.deepEqual(p.texts('.support-sheet-title'), [p.words.trial_err_used]);
+  const join = p.one('.pwin-key > .spass-ticket');
+  assert.ok(join.textContent.includes(p.words.trial_support));
+  assert.deepEqual(p.texts('.spass-facts li'), factLines(p.words, 'offer'));
+  join.click();
+  assert.deepEqual(opened, ['trial-used']);
+  assert.equal(p.sheet(), null, 'one window at a time');
+});
+
+test('a refused tap: a clear word, or the email when the hub has no room or does not know taps yet', () => {
+  assert.equal(First.tapRefusal('trial_used'), 'used');
+  assert.equal(First.tapRefusal('closed'), 'trial_sheet_err_closed');
+  assert.equal(First.tapRefusal('network'), 'preset_redeem_offline');
+  for (const other of ['busy', 'rate_limited', 'not_found', undefined]) assert.equal(First.tapRefusal(other), 'mail', String(other));
+  const html = readFileSync(path.join(here, '..', 'index.html'), 'utf8');
+  assert.ok(html.indexOf('trial-first-views.js') > 0 && html.indexOf('trial-first-views.js') < html.indexOf('trial-sheet.js'));
 });

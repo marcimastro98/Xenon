@@ -24,7 +24,10 @@
   margin: 0;
   padding: 0;
 }
-#settings-overlay :is(#settings-energy-hub, .sh-set-picker, .sh-set-dash-host):empty { display: none; }
+/* The id twice: these must win over the grid above, which carries an id of its own. */
+#settings-overlay#settings-overlay #settings-energy-hub:empty,
+#settings-overlay#settings-overlay .sh-set-picker:empty,
+#settings-overlay#settings-overlay .sh-set-dash-host:empty { display: none; }
 #settings-overlay .settings-section {
   position: relative;
   isolation: isolate;
@@ -193,47 +196,11 @@
 /* A word beside a section's name, as plain as Beta on the Phone page. */
 #settings-overlay .settings-section-tag { margin-left: 6px; color: var(--cst-muted); font-size: 13.5px; font-weight: 500; }
 
-/* ── Support: three plans you tap whole; the first holds the page's one main action ── */
+/* ── Support ── */
 #settings-overlay .settings-support-group:lang(ko) { word-break: keep-all; }
 #settings-overlay .support-goal { --goal-fill: 110, 231, 135; display: grid; gap: 8px; padding: 0 16px 16px; }
 :root[data-appearance="light"] #settings-overlay .support-goal { --goal-fill: 31, 143, 74; }
 #settings-overlay .support-goal-line { margin: 0; color: var(--cst-text); font-size: 14.5px; font-weight: 600; text-wrap: pretty; }
-#settings-overlay .support-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; min-width: 0; }
-#settings-overlay .support-plan {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  padding: 16px;
-  border-radius: 10px;
-  color: var(--cst-text);
-  text-decoration: none;
-  background: var(--cst-well);
-}
-#settings-overlay .support-plan:focus-visible { outline: 2px solid var(--cst-key); outline-offset: 2px; }
-#settings-overlay .support-plan-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; }
-#settings-overlay .support-plan-price b { font-size: 28px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
-#settings-overlay .support-plan-price span { color: var(--cst-muted); font-size: 13.5px; font-weight: 500; }
-/* The note takes the slack, so every plan's key sits on the same line. */
-#settings-overlay .support-plan-note { flex: 1; color: var(--cst-muted); font-size: 13.5px; font-weight: 500; line-height: 1.45; }
-#settings-overlay .support-plan-cta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  margin-top: 6px;
-  padding: 4px 14px;
-  border-radius: 10px;
-  background: var(--cst-well);
-  font-size: 14.5px;
-  font-weight: 600;
-  text-align: center;
-}
-#settings-overlay .support-plan:hover .support-plan-cta { background: var(--cst-on); }
-#settings-overlay .support-plan.is-main .support-plan-cta { color: var(--on-accent); background: var(--accent); }
-@container settings-page (max-width: 640px) {
-  #settings-overlay .support-plans { grid-template-columns: minmax(0, 1fr); }
-}
 
 /* ── Create and share ── */
 #settings-overlay .settings-supporter-row { justify-content: flex-start; }

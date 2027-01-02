@@ -1,6 +1,6 @@
 'use strict';
 // The packs of the Store's Sparks tab (sparks-store.js), a card each: its Sparks on the stage of the
-// supporters' ticket, the amount and its gift, what Bit makes with it at each of its levels, and the key
+// supporters' ticket, the amount and its gift, how many widgets Bit makes with it, and the key
 // with the price. The whole card is the link; a tap on it starts the wait for the purchase
 // (xenon-credits.js hears [data-xc-pack]).
 (() => {
@@ -39,11 +39,10 @@
     return box;
   }
 
-  /** A hoard of Sparks, cut like the supporters' ticket: the picture of the Store's band. */
+  /** A hoard of Sparks: the picture of the Store's band. */
   function pile() {
-    const root = el('div', 'spass is-sparks');
-    const ticket = root.appendChild(el('div', 'spass-ticket'));
-    ticket.append(heapOf(PILE), el('span', 'sparks-pack-floor'));
+    const root = el('div', 'is-sparks');
+    root.append(heapOf(PILE), el('span', 'sparks-pack-floor'));
     return root;
   }
 
@@ -59,15 +58,11 @@
     return box;
   }
 
-  // Every level, not only the one picked: a buyer may switch, and the counts differ by fifty times.
-  function levels(pack) {
-    const list = el('ul', 'sparks-pack-levels');
-    for (const model of Object.keys(C().WIDGET_COST)) {
-      const row = list.appendChild(el('li'));
-      row.appendChild(el('b', '', C().format(C().widgetsFor(pack.credits, model))));
-      row.appendChild(el('span', '', t(`xai_model_${model}`)));
-    }
-    return list;
+  // How many widgets it makes, from Bit's most careful level to its quickest: a buyer may switch, and the counts differ by fifty times.
+  function makes(pack) {
+    const counts = Object.keys(C().WIDGET_COST).map((model) => C().widgetsFor(pack.credits, model));
+    const range = { from: C().format(Math.min(...counts)), to: C().format(Math.max(...counts)) };
+    return el('span', 'sparks-pack-makes', t('sparks_pack_range').replace('{from}', range.from).replace('{to}', range.to));
   }
 
   function card(pack, i, best) {
@@ -80,8 +75,7 @@
     a.append(
       stage(HEAPS[i], best),
       amount(pack),
-      el('span', 'sparks-pack-makes', t('sparks_pack_models_head')),
-      levels(pack),
+      makes(pack),
       window.SupporterPass.key(el('span', 'sparks-pack-buy', t('sparks_pack_buy')), price),
     );
     return a;

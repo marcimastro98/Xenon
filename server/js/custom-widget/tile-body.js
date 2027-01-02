@@ -44,7 +44,8 @@ window.CustomWidgetTileBody = (wrapper) => {
         // `label` is a pre-built literal (a translated verb + an untranslatable
         // proper name); everything else resolves through the i18n key.
         const btn = el('button', 'cw-btn' + (b.primary ? ' cw-btn--primary' : ''), b.label || t(b.key, b.fb));
-        if (b.terms) window.SupporterPass.key(btn, b.terms);   // an invitation's key, its price under its label
+        if (b.pass) window.SupporterPass.ticket(btn, { kind: b.pass, terms: b.terms, small: true });
+        else if (b.terms) window.SupporterPass.key(btn, b.terms);   // an invitation's key, its price under its label
         btn.type = 'button';
         btn.addEventListener('click', b.onClick);
         row.appendChild(btn);

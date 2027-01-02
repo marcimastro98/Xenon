@@ -81,7 +81,7 @@
       if (saved) { ask.append(el('p', 'ys-kept', say('year_supporter'))); return; }
       const goal = await window.XenonSupportGoal?.load();
       if (signal.aborted) return;
-      const go = window.SupporterPass.key(el('button', 'ys-key is-main', say('trial_support')), window.SupporterPass.price());
+      const go = window.SupporterPass.ticket(el('button', '', say('trial_support')), { terms: window.SupporterPass.price(), small: true });
       go.type = 'button';
       go.addEventListener('click', () => {
         leave();

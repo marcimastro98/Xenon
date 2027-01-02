@@ -35,8 +35,8 @@ export function ticket(tryIt) {
       </a>`;
   const mark = (body) => `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" ${body}</svg>`;
   const facts = [
-    [`<img src="/images/brand/spark.svg" width="16" height="16" alt="" loading="lazy" decoding="async">`, `${SPARKS_MONTHLY} Sparks every month`],
-    [mark('fill="currentColor"><path d="M12 3l2.5 5.6 6.1.6-4.6 4 1.4 6-5.4-3.2L6.1 19.2l1.4-6-4.6-4 6.1-.6z"/>'), 'A new pack every month'],
+    [mark('fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/>'), 'Supporter packs and widgets'],
+    [`<img src="/images/brand/spark.svg" width="16" height="16" alt="" loading="lazy" decoding="async">`, `${SPARKS_MONTHLY} Sparks a month`],
     [mark('fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/>'), 'What you unlock stays yours'],
   ].map(([icon, words]) => `<li>${icon}<span>${words}</span></li>`).join('');
   return `<section class="pg-body pass-box" aria-label="Supporter pass">

@@ -9,7 +9,7 @@
      needs stack beside them, so neither column ends half a screen above the other. */
   #settings-overlay .settings-support-group { grid-template-rows: auto 1fr; }
   #settings-overlay .settings-support-group > .settings-section:first-child { grid-row: 1 / span 2; }
-  #settings-overlay .settings-support-group > :is(.support-plans, .support-already) { grid-column: 2; }
+  #settings-overlay .settings-support-group > .support-already { grid-column: 2; }
 }
 @container settings-page (max-height: 620px) {
   #settings-overlay .settings-row,
@@ -28,12 +28,6 @@
   #settings-overlay .ai-prov-col { display: none; }
 }
 /* Support: beside the rail three plans leave no room for their prices, so each takes a row with its key at the end. */
-@container settings-page (min-width: 640.02px) and (max-width: 1020px) {
-  #settings-overlay .support-plans { grid-template-columns: minmax(0, 1fr); }
-  #settings-overlay .support-plan { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 4px 16px; }
-  #settings-overlay .support-plan-note { text-wrap: balance; }
-  #settings-overlay .support-plan-cta { grid-area: 1 / 2 / span 2; align-self: center; margin-top: 0; }
-}
 @container settings-page (max-width: 640px) {
   #settings-overlay .sa-hint { grid-template-columns: minmax(0, 1fr); justify-items: start; }
   /* Name, chevron and eye on one line, the side under the name: side by side they

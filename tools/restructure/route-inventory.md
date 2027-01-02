@@ -11,10 +11,10 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 - Cross-site guard: the list or rule of `handleRequest` that refuses a cross-site request or a navigation.
 - JSONP: may answer `?cb=` (`JSONP_PATHS`).
 
-610 routes.
-- Asked by: 1 before the chain, 56 chain, 83 feature, 4 socket, 466 table.
-- Paired device: 43 no: REMOTE_ADMIN, 81 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 15 no: a GET that changes something, 4 no: sockets take the loopback door only, 450 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
-- Cross-site guard: 382 (none), 219 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
+611 routes.
+- Asked by: 1 before the chain, 56 chain, 84 feature, 4 socket, 466 table.
+- Paired device: 44 no: REMOTE_ADMIN, 81 no: REMOTE_DENY, 1 no: REMOTE_DENY_PREFIXES, 15 no: a GET that changes something, 4 no: sockets take the loopback door only, 450 yes, 14 yes (GET_READ_EXCEPTIONS), 2 yes, before pairing.
+- Cross-site guard: 382 (none), 220 CSRF_MUTATION_PATHS, 2 isPackMutation, 7 isSdkSensitive.
 - JSONP: GET /status.
 
 | Method | Address | Asked by | Body in | Paired device | Cross-site guard | JSONP | Note |
@@ -157,6 +157,7 @@ Written by `node tools/restructure/route-inventory.mjs --write` from the engine'
 | GET | `/api/community/trial/pending` | feature | server/trial-link/routes.js | no: REMOTE_ADMIN |  |  |  |
 | POST | `/api/community/trial/poll` | feature | server/trial-link/routes.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
 | POST | `/api/community/trial/request` | feature | server/trial-link/routes.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
+| POST | `/api/community/trial/tap` | feature | server/trial-link/routes.js | no: REMOTE_ADMIN | CSRF_MUTATION_PATHS |  |  |
 | POST | `/api/community/trial/tried` | table | server/store-supporters/routes-unlock.js | yes | CSRF_MUTATION_PATHS |  |  |
 | POST | `/api/community/update` | table | server/store-supporters/routes.js | yes | CSRF_MUTATION_PATHS |  |  |
 | GET | `/api/companion/cost` | table | server/ai/routes-voice.js | yes |  |  |  |

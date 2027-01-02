@@ -60,7 +60,7 @@ test('only known id shapes are counted, never anything else', () => {
 
 test('the first-week steps and the support sheet are counted, an invented step is not', () => {
   for (const id of [...MARKS.START.map((m) => 'start.' + m), ...MARKS.SUPPORT]) assert.equal(usage.record(id), true, id);
-  for (const bad of ['start.', 'start.bit', 'start.mode.other', 'start.preset.other', 'start.make.x', 'start.gearon', 'support.', 'support.page']) assert.equal(usage.record(bad), false, bad);
+  for (const bad of ['start.', 'start.bit', 'start.mode.other', 'start.preset.other', 'start.make.x', 'start.gearon', 'support.', 'support.page', 'trial.', 'trial.page']) assert.equal(usage.record(bad), false, bad);
 });
 
 test('the thing Bit tells a day is counted by its kind and what was done with it, never by what it said', () => {

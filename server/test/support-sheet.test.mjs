@@ -13,6 +13,7 @@
 //  - once the payment page opens, the sheet stays and asks for the code (support-paid.js),
 //    except on a PC that already keeps one;
 //  - its strings exist in all 11 languages, placeholders kept, no dash.
+//  - what is picked is what the ticket pays for: its price, its link and the line about the next page;
 // The sheet on a real page (390px and desktop) is checked by tools/support-sheet-check.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,6 +26,7 @@ import { textsOf } from './i18n-source.mjs';
 // Through the reader: a browser file split later is still read whole.
 import { readFileSync } from './browser-source.mjs';
 import { engineSource } from './engine-source.mjs';
+import { factLines, passPage } from './pass-rig.mjs';
 
 const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -56,11 +58,18 @@ test('without the shared constants the links still reach Buy Me a Coffee', () =>
 });
 
 test('the prices come from the one constant, in the viewer\'s language', () => {
-  const en = Sheet.priceTexts(consts.SUPPORT_PRICES, 'en');
-  assert.deepEqual(en, { year: '50\u00a0USD', month: '5\u00a0USD', yearMonth: '4.17\u00a0USD' }, 'written like every other price of the app');
-  assert.deepEqual(Sheet.priceTexts(consts.SUPPORT_PRICES, 'it'), { year: '50\u00a0USD', month: '5\u00a0USD', yearMonth: '4,17\u00a0USD' });
-  const other = Sheet.priceTexts({ currency: 'EUR', monthly: 6, yearly: 60 }, 'en');
-  assert.deepEqual(other, { year: '60\u00a0EUR', month: '6\u00a0EUR', yearMonth: '5\u00a0EUR' }, 'nothing else holds a price');
+  assert.deepEqual(Sheet.priceTexts(consts.SUPPORT_PRICES, 'en'), { year: '50\u00a0USD', month: '5\u00a0USD' }, 'written like every other price of the app');
+  assert.deepEqual(Sheet.priceTexts({ currency: 'EUR', monthly: 6.5, yearly: 60 }, 'it'), { year: '60\u00a0EUR', month: '6,50\u00a0EUR' }, 'nothing else holds a price');
+});
+
+// "2 months free" is said in words, so the one constant cannot change it by itself: this fails when it stops being true.
+test('the months the yearly plan gives are the ones the prices make', () => {
+  const { monthly, yearly } = consts.SUPPORT_PRICES;
+  const free = (12 * monthly - yearly) / monthly;
+  assert.ok(Number.isInteger(free) && free > 0, String(free));
+  const texts = textsOf('pass_year_gift');
+  assert.equal(texts.length, LANGS.length);
+  for (const [code, text] of texts) assert.deepEqual(text.match(/\d+/g), [String(free)], `${code}: ${text}`);
 });
 
 test('no other file of the app writes the membership\'s price by hand', () => {
@@ -99,7 +108,7 @@ test('"Try 7 days free" is offered only when TrialPass says this install may hav
 
 test('every link to the membership carries its label for the sheet and keeps its own href', () => {
   const links = [
-    ['js/community-gallery/community-gallery.js', /a\.href = supportHref\(source \|\| 'store-locked'\);[^\n]*\n\s*a\.dataset\.supportSource = source \|\| 'store-locked';/],
+    ['js/community-gallery/offers.js', /a\.href = supportHref\(source \|\| 'store-locked'\);[^\n]*\n\s*a\.dataset\.supportSource = source \|\| 'store-locked';/],
     ['js/presets/preset-share.js', /joinLink\.href = consts[\s\S]{0,300}joinLink\.dataset\.supportSource = 'store-unlock';/],
     ['js/store-catalog/buy-sheet-parts.js', /node\.href = href;[^\n]*\n\s*node\.dataset\.supportSource = 'store-unlock';/],
     ['js/store-supporters/lyrics-pitch.js', /join\.href = s\.supportUrl;\s*join\.dataset\.supportSource = 'lyrics';/],
@@ -110,11 +119,8 @@ test('every link to the membership carries its label for the sheet and keeps its
     ['js/bit-companion/wardrobe-keep.js', /a\.href = c\.supportUrl\(source\);[\s\S]{0,120}a\.dataset\.supportSource = source;/],
   ];
   for (const [file, re] of links) assert.match(read(file), re, file);
-  const html = read('index.html');
-  assert.match(html, /href="https:\/\/xenon-supporter-hub\.xenonedge\.workers\.dev\/go\/support\?s=settings" data-support-source="settings" data-support-plan="monthly"/);
-  assert.match(html, /\?s=settings-year&amp;p=yearly" data-support-source="settings-year" data-support-plan="yearly"/);
-  assert.match(html, /id="xai-support" href="[^"]*\?s=ai" data-support-source="ai" target=/);
-  assert.match(html, /<a class="support-plan" href="[^"]*\?s=settings&amp;p=once" target/, 'the one-time tile stays a direct link');
+  assert.match(read('index.html'), /id="xai-support" href="[^"]*\?s=ai" data-support-source="ai" target=/);
+  // Settings > Support draws its own two links: support-page.test.mjs.
 });
 
 test('every button that asked to join opens the sheet first, the page without it', () => {
@@ -130,14 +136,13 @@ test('every button that asked to join opens the sheet first, the page without it
   assert.match(read('js/store-supporters/support-card.js'), /\[t\('support_plan_once_cta', [^)]*\), t\('support_plan_once_price', [^)]*\), \(\) => \{ open\(supportLink\('once'\)\); close\(\); \}\],/);
 });
 
-// The yearly plan is what every invitation leads with. The one place that asks for monthly is the
-// monthly tile of Settings, which says its price and nothing else.
+// The yearly plan is what every invitation leads with: monthly is one press away, in the sheet.
 test('no invitation opens the sheet on the monthly plan', () => {
   const dir = path.join(here, '..', 'js');
   const asks = fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js'))
     .filter((f) => /plan: 'monthly'|supportPlan: 'monthly'|supportPlan = 'monthly'/.test(fs.readFileSync(path.join(dir, f), 'utf8')));
   assert.deepEqual(asks, []);
-  assert.deepEqual([...read('index.html').matchAll(/data-support-source="([a-z-]+)" data-support-plan="monthly"/g)].map((m) => m[1]), ['settings']);
+  assert.doesNotMatch(read('index.html'), /data-support-plan="monthly"/);
   for (const [code, line] of textsOf('support_sheet_either')) {
     assert.ok(line.indexOf('{year}') >= 0 && line.indexOf('{year}') < line.indexOf('{month}'), code + ': ' + line);
   }
@@ -182,8 +187,9 @@ test('Bit can open the sheet, on the dashboard and in the menu\'s window', () =>
 
 test('the sheet is text only and keeps the page\'s keyboard rules', () => {
   const src = read('js/store-supporters/support-sheet.js');
-  assert.doesNotMatch(src, /innerHTML|insertAdjacentHTML|eval\(|new Function/);
-  assert.match(src, /window\.DialogFocus\.hold\(built\.sheet, \{ start: built\.go, onEsc: close \}\)/);
+  for (const file of ['support-sheet', 'pass-window', 'pass-show', 'supporter-pass']) {
+    assert.doesNotMatch(read(`js/store-supporters/${file}.js`), /innerHTML|insertAdjacentHTML|eval\(|new Function/, file);
+  }
   assert.match(src, /window\.addEventListener\('click', [\s\S]*?\}, true\);/, 'taken before the native shell\'s link catcher');
   assert.match(src, /'noopener noreferrer'/);
 });
@@ -211,11 +217,114 @@ test('each code goes to its own store, and a refusal says why', () => {
   }
 });
 
-test('its strings exist in all 11 languages, placeholders kept, no dash', () => {
-  const keys = ['title', 'lead', 'perk_widgets', 'perk_store', 'also', 'plans', 'yearly', 'monthly',
-    'per_year', 'per_month', 'yearly_note', 'yearly_theme', 'monthly_note', 'annual_hint', 'go', 'code_note', 'once',
-    'paid_lead', 'saved', 'saved_see'];
-  for (const key of keys.map((k) => 'support_sheet_' + k)) {
+// ── The sheet itself, drawn with its real files and words ─────────────────
+
+const FREE = { '/api/community/trial': { ok: true, used: false }, '/api/community/supporter': { saved: false } };
+async function sheet(o = {}, source = 'store-locked', opts) {
+  const page = passPage({ answers: FREE, ...o });
+  page.window.SupportSheet.open(source, opts);
+  await page.settle();
+  return page;
+}
+
+test('the sheet says what the pass holds in three lines, and the ticket pays for the year', async () => {
+  const p = await sheet({ lang: 'it' });
+  assert.deepEqual(p.texts('.support-sheet-title'), ['Diventa sostenitore']);
+  assert.deepEqual(p.texts('.pwin-words .spass-facts li'), factLines(p.words, 'offer'));
+  const go = p.one('.pwin-key > a.support-sheet-go');
+  assert.ok(go.classList.contains('spass-ticket') && go.classList.contains('is-offer'));
+  assert.equal(go.href, HUB + '?s=store-locked&p=yearly');
+  assert.equal(go.querySelector('small').textContent, '50\u00a0USD all’anno');
+  assert.deepEqual([go.target, go.rel], ['_blank', 'noopener noreferrer']);
+  assert.equal(p.document.querySelectorAll('.spass-ticket').length, 1, 'one main key');
+  assert.deepEqual(p.marks, ['support.sheet'], 'opened: counted once, without a name');
+});
+
+test('what is picked is what the ticket pays for, and what it says', async () => {
+  const p = await sheet();
+  const go = p.one('.support-sheet-go');
+  const halves = p.document.querySelectorAll('.support-sheet-plan');
+  assert.deepEqual(halves.map((h) => [h.dataset.plan, h.querySelector('input').checked]), [['yearly', true], ['monthly', false]]);
+  assert.equal(p.one('.support-sheet-plans').getAttribute('aria-label'), p.words.support_sheet_plans);
+  const hint = p.one('.support-sheet-note');
+  assert.equal(hint.classList.contains('is-away'), false, 'the page opens on monthly: the year has to be picked there');
+  const pick = (id) => p.one('.support-sheet-plans')._handlers.change.forEach((fn) => fn({ target: { value: id } }));
+  pick('monthly');
+  assert.equal(go.href, HUB + '?s=store-locked');
+  assert.equal(go.querySelector('small').textContent, '5\u00a0USD a month');
+  assert.equal(hint.classList.contains('is-away'), true);
+  assert.match(read('components/SupportSheet/SupportSheet.css'), /\.support-sheet-note\.is-away \{ visibility: hidden; \}/, 'out of sight and of the reader, its room kept');
+  pick('yearly');
+  assert.equal(go.href, HUB + '?s=store-locked&p=yearly');
+  const monthly = await sheet({}, 'settings', { plan: 'monthly' });
+  assert.equal(monthly.one('.support-sheet-go').href, HUB + '?s=settings', 'a caller that asks for monthly gets it');
+});
+
+test('the free week is offered beside it only to who can have it, and never to who came for the cleanup', async () => {
+  const offered = async (o, source) => {
+    const p = await sheet(o, source);
+    return p.document.querySelectorAll('.pwin-more > .pwin-quiet').filter((b) => !b.hidden).map((b) => b.textContent);
+  };
+  assert.deepEqual(await offered(), ['I have a code', 'Try 7 days free']);
+  assert.deepEqual(await offered({ answers: { ...FREE, '/api/community/trial': { ok: true, used: true } } }), ['I have a code']);
+  assert.deepEqual(await offered({ answers: {} }), ['I have a code'], 'nobody answers: nothing is promised');
+  assert.deepEqual(await offered({}, 'devclean'), ['I have a code'], 'the week does not open it');
+});
+
+test('a link that names its source opens the sheet on the pack they were looking at, and the page does not leave', async () => {
+  const p = passPage({ answers: { ...FREE, '/api/community/catalog': { entries: [{ id: 'nitrato', name: 'Nitrato', kind: 'bundle', locked: true, shots: 1 }, { id: 'lakeside', name: 'Lakeside', kind: 'theme', locked: true, shots: 1 }] } } });
+  const a = p.document.createElement('a');
+  a.dataset.supportSource = 'store-locked'; a.dataset.supportEntry = 'nitrato';
+  p.document.body.append(a);
+  const e = p.clickOn(a);
+  await p.settle();
+  assert.deepEqual([e.defaultPrevented, e.stopped], [true, true]);
+  assert.equal(p.sheet().dataset.source, 'store-locked');
+  assert.equal(p.one('.pshow-list button').dataset.pack, 'nitrato');
+});
+
+test('the keyboard is held in the sheet, Esc closes it and gives it back', async () => {
+  const p = await sheet();
+  const [hold] = p.held;
+  assert.equal(hold.sheet, p.sheet());
+  assert.deepEqual(['role', 'aria-modal'].map((k) => p.sheet().getAttribute(k)), ['dialog', 'true']);
+  assert.equal(p.document.getElementById(p.sheet().getAttribute('aria-labelledby')).textContent, 'Become a supporter');
+  assert.equal(p.document.activeElement, p.one('.support-sheet-go'), 'on the ticket');
+  hold.onEsc();
+  assert.equal(p.sheet(), null);
+  assert.equal(hold.gone, true);
+  assert.equal(p.window.SupportSheet.isOpen(), false);
+});
+
+test('once the payment page opens, the same window asks for the code; a PC that keeps one is left alone', async () => {
+  const pay = async (answers) => {
+    const p = await sheet({ answers });
+    p.clickOn(p.one('.support-sheet-go'));
+    p.timers.filter((t) => t.ms === 0).forEach((t) => t.fn());
+    await p.settle();
+    return p;
+  };
+  const p = await pay(FREE);
+  assert.deepEqual(p.marks, ['support.sheet', 'support.go']);
+  assert.ok(p.one('#support-sheet-code'));
+  assert.ok(p.sheet().classList.contains('is-step'));
+  assert.equal(p.one('.support-sheet-once').href, HUB + '?s=store-locked&p=yearly', 'the page again, on the plan picked');
+  assert.equal((await pay({ ...FREE, '/api/community/supporter': { saved: true } })).sheet(), null);
+});
+
+test('every key of the sheet is at least as tall as a finger', () => {
+  const css = read('components/SupportSheet/SupportSheet.css');
+  for (const rule of ['.pwin-quiet', '.support-sheet-plan', '.support-sheet-close', '.trial-sheet-check']) {
+    const body = css.slice(css.indexOf(`\n${rule} {`)).split('}')[0];
+    assert.ok(Number(/(?:min-)?height: (\d+)px/.exec(body)?.[1]) >= 44, rule);
+  }
+});
+
+test('its strings exist in all 11 languages, placeholders kept, no dash, and few words each', () => {
+  const src = ['support-sheet', 'support-paid', 'pass-window'].map((f) => read(`js/store-supporters/${f}.js`)).join('\n');
+  const keys = [...new Set(src.match(/'(?:support_sheet|pass)_\w+'/g).map((k) => k.slice(1, -1)))];
+  assert.ok(keys.length >= 15, 'keys found: ' + keys.length);
+  for (const key of keys) {
     const texts = textsOf(key);
     assert.deepEqual(texts.map(([code]) => code).sort(), [...LANGS].sort(), key);
     const want = (texts.find(([code]) => code === 'en')[1].match(/\{\w+\}/g) || []).sort();
@@ -223,6 +332,9 @@ test('its strings exist in all 11 languages, placeholders kept, no dash', () => 
       assert.deepEqual((text.match(/\{\w+\}/g) || []).sort(), want, `${key} ${code}`);
       assert.doesNotMatch(text, /[—–]/, `${key} ${code}`);
     }
+  }
+  for (const key of ['support_sheet_title', 'support_sheet_yearly', 'support_sheet_monthly', 'support_sheet_monthly_note', 'support_sheet_annual_hint', 'pass_year_gift', 'pass_pay']) {
+    for (const [code, text] of textsOf(key)) assert.ok(text.length <= 60, `${key} ${code}: ${text}`);
   }
   for (const [code, text] of textsOf('support_sheet_annual_hint')) assert.match(text, /Pay annually/, code);
 });

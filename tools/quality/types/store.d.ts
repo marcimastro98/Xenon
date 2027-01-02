@@ -105,7 +105,7 @@ declare var PlaceInstalled: {
 declare var TrialPass: {
   /** A day and month in the app's language. */
   dateText(ms: number): string;
-  openTry(source: string, opts?: { onCode?: (code: string) => void }): void;
+  openTry(source: string, opts?: { entry?: string; onCode?: (code: string) => void }): void;
   /** The hub's latest word on the trial. */
   refresh(): Promise<unknown>;
 };
@@ -118,6 +118,8 @@ declare var SupporterPass: {
   price(): string;
   /** Makes a button or a link a key of an invitation, its price or its terms small under it. */
   key<T extends HTMLElement>(node: T, terms?: string): T;
+  /** Makes a button or a link the supporter ticket: 'offer' to join, 'week' for the free week, 'on' once had. */
+  ticket<T extends HTMLElement>(node: T, o: { kind?: 'offer' | 'week' | 'on'; terms?: string; small?: boolean; bit?: boolean }): T;
 };
 
 /** js/store-supporters/xenon-credits.js (Sparks). */
@@ -134,7 +136,8 @@ interface PresetImportSource {
   sourceId?: string;
   sourceVersion?: string;
   /** The Store's key that was pressed: 'only' buys this piece alone, 'code' opens the field. */
-  start?: 'only' | 'code';
+  /** 'review' goes on by itself to what the pack may do, once a kept code opens it. */
+  start?: 'only' | 'code' | 'review';
   perfWarning?: boolean;
   official?: boolean;
   trial?: boolean;

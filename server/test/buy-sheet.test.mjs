@@ -214,7 +214,7 @@ test('bought: only the receipt and Install', () => {
 
 const SHEET_KEYS = {
   left: ['{b}', '{r}'], short: ['{b}', '{m}'], have: ['{b}'], get_pcs: [], get_updates: [], get_now: [], wait: [],
-  join_note: ['{price}', '{n}'], pass_head: [], pass_line: ['{n}'], only: [], back: [],
+  join_note: ['{price}', '{n}'], pass_head: [], only: [], back: [],
   done: [], mail: [], install: [], done_foot: [], unlock: [],
 };
 

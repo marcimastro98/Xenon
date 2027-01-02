@@ -17,8 +17,7 @@
 // below is ever assigned via innerHTML; all catalog-supplied text stays textContent.
 (function () {
   const {
-    t, el, descPlain, descInto, descOf, sparksPriceText, skeleton, memberLine, shortCount,
-    blockedText,
+    t, el, descPlain, descInto, descOf, sparksPriceText, skeleton, shortCount, blockedText,
   } = window.CommunityGalleryWords;
   const MAKER_URL = 'https://xenon-app.com/maker/';
   const BMC_URL = 'https://www.buymeacoffee.com/marcimastro98';
@@ -555,14 +554,6 @@
     if (window.PresetShare) PresetShare.openImport(code, { source: 'catalog', sourceId: entry.id, sourceVersion: entry.version || '', perfWarning: entry.perfWarning === true, official: isOfficial(entry), trialEligible: trialCovers(entry), supporterDrop: !entry.limited && !sparksOnly(entry) && (entry.locked === true || entry.supportersOnly === true), sparks: entry.limited ? 0 : (entry.sparks || 0), sparksOnly: sparksOnly(entry), start, sale: saleCard(entry), name: entry.name || '' });
   }
 
-  // "Become a supporter": the way to the membership page for someone without a code.
-  function becomeSupporterButton(cls, source) {
-    const a = el('a', cls, t('gallery_supporters_join', 'Become a supporter'));
-    a.href = supportHref(source || 'store-locked'); a.target = '_blank'; a.rel = 'noopener noreferrer';
-    a.dataset.supportSource = source || 'store-locked';
-    return window.SupporterPass.key(a, window.SupporterPass.price());
-  }
-
   // This piece alone, for Sparks: the key names the price.
   const buyKey = (entry, cls, label) => window.SupporterPass.key(importButton(entry, cls, label, '', 'only'), sparksPriceText(entry.sparks, true));
 
@@ -749,11 +740,11 @@
       tier.appendChild(icon('limited')); tier.appendChild(el('span', null, t('gallery_limited_badge', 'Limited')));
       words.appendChild(tier);
     } else if (entry.locked || entry.supportersOnly) {
-      // For whoever would join, the supporter pass over the keys and what it brings; for the others only
+      // For whoever would join, what the pass brings over the ticket; for the others only
       // where it stands, unless the key says it: one sold only for Sparks names its price there.
       const fresh = entryInstallState(entry) === 'none';
       if (!supporterSaved && !sparksOnly(entry) && fresh) {
-        words.append(window.SupporterPass.pass('offer'), el('p', 'cst-offer-line', memberLine()));
+        words.append(window.SupporterPass.facts(!trialUsed && trialCovers(entry) ? 'week' : 'offer')); // what its first key gives
       } else if (!sparksOnly(entry) || !fresh) {
         const tier = el('div', 'cst-tier');
         lockedTierInto(tier, entry, t('gallery_locked_badge', 'Supporters'), true);
@@ -956,16 +947,14 @@
     heroBanner,
   } = window.CommunityGalleryHero({ buildMedia, importButton, lockedKey, openDetail, wireCardOpen, heroOffer });
 
+  const isSaved = () => supporterSaved, weekIsOpen = () => !trialUsed && !!window.TrialPass, lookingAt = () => detailEntry?.id;
+  const {
+    becomeSupporterButton, tryTrialButton, supporterBand, sparksBand,
+  } = window.CommunityGalleryOffers({ goView, supportHref, isSaved, weekIsOpen, lookingAt });
   const {
     spotlightBlock, shelf, endingShelf,
   } = window.CommunityGalleryShelves({ heroBanner, renderCard, icon, goView });
 
-  function tryTrialButton(cls) {
-    const b = el('button', cls, t('trial_try_btn', 'Try 7 days free'));
-    b.type = 'button';
-    b.addEventListener('click', () => { if (window.TrialPass) window.TrialPass.openTry(); });
-    return window.SupporterPass.key(b, t('trial_try_terms', 'No card, it ends by itself'));
-  }
   async function refreshInstallIndex() {
     let packages = [];
     try { const inst = await api('/sdk/widgets'); packages = (inst && inst.packages) || []; }
@@ -1032,45 +1021,6 @@
 
   function syncRows() {
     if (overlayEl) overlayEl.querySelectorAll('.cst-row').forEach((r) => { if (r._cstSync) r._cstSync(); });
-  }
-
-  // An offer among the posters: its picture, what it brings in one line, its keys.
-  function offerBand(picture, title, line, keys) {
-    const band = el('div', 'cst-offer has-pass');
-    const words = el('div', 'cst-offer-words');
-    const row = el('div', 'cst-band-keys');
-    row.append(...keys);
-    if (title) words.append(el('b', null, title));
-    words.append(el('p', null, line), row);
-    band.append(picture, words);
-    return band;
-  }
-
-  // The offer over the posters: the free week leads where it can still be had. A PC that keeps
-  // a code has the membership: it is told so in one line, with nothing to buy.
-  function supporterBand() {
-    if (supporterSaved) {
-      const band = el('div', 'cst-offer');
-      band.appendChild(el('p', null, t('gallery_supporters_lead_saved', 'Themes and packs reserved for Xenon supporters. Your saved code unlocks them.')));
-      return band;
-    }
-    const week = !trialUsed && !!window.TrialPass;
-    const join = becomeSupporterButton(week ? 'cst-plain' : 'cst-key', 'store-section');
-    return offerBand(window.SupporterPass.pass('offer'), '', memberLine(), week ? [tryTrialButton('cst-key'), join] : [join]);
-  }
-
-  // Sparks beside the membership: a heap of them, what Bit makes with them, and the way to the
-  // Sparks view, the one place they are sold.
-  function sparksBand() {
-    const C = window.XenonCredits;
-    if (!window.SparksStore || !window.SparksPacks || !C) return null;
-    const go = el('button', 'cst-plain', t('sparks_shop_open', 'See the packs'));
-    go.type = 'button';
-    go.addEventListener('click', () => goView('__sparks'));
-    const least = window.Xenon.format.formatMoney(Math.min(...C.PACKS.map((p) => p.usd)), 'USD', typeof lang === 'string' ? lang : 'en');
-    window.SupporterPass.key(go, t('sparks_shop_from', 'from {price}').replace('{price}', least));
-    return offerBand(window.SparksPacks.pile(), t('xai_balance_unit', 'Sparks'),
-      t('sparks_shop_sub_bit', "Xenon's credits. With Sparks Bit makes widgets, themes and pages for you: you ask in words, Bit builds it."), [go]);
   }
 
   // A search that found nothing: what was typed can still become something. The words go into Bit's box
@@ -1567,6 +1517,18 @@
     if (state !== 'current') await startImport(entry, state === 'update');
   }
 
+  // A pack put on this PC from the window of the pass (js/store-supporters/pass-window.js), with no
+  // Store on screen: a code kept here opens it, and its review, where it asks what it may do, is the
+  // one thing left to press. Returns how it stands: 'current' is already here.
+  async function addEntry(id) {
+    const entry = (await catalogEntries()).find((e) => e.id === id);
+    if (!entry || blockedText(entry)) { window.XenonToast?.show({ type: 'error', title: t('gallery_error', 'Could not load this entry.'), message: entry ? blockedText(entry) : '' }); return 'none'; }
+    await refreshInstallIndex();
+    const state = entryInstallState(entry);
+    if (state !== 'current') await startImport(entry, state === 'update', 'review');
+    return state;
+  }
+
   // kindIcon + SHOTS_BASE are shared with the Installed tab
   // (js/installed-manager/installed-manager.js) so both surfaces draw from ONE icon set and ONE
   // sidecar path rule. shotUrl derives from the entry id the server already
@@ -1588,5 +1550,5 @@
   // is SWR-cached, so this is cheap and usually instant).
   try { setTimeout(() => { try { refreshStoreDot(); } catch { /* ignore */ } }, 4000); } catch { /* no timers */ }
 
-  window.CommunityGallery = { open, close, findUpdates, isOfficial, openEntry, openEntryById, openSupporters, openSparks, unlockEntry, kindIcon, shotUrl, refreshStoreDot };
+  window.CommunityGallery = { open, close, findUpdates, isOfficial, openEntry, openEntryById, openSupporters, openSparks, unlockEntry, addEntry, kindIcon, shotUrl, refreshStoreDot };
 })();

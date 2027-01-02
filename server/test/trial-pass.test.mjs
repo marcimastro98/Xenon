@@ -22,7 +22,7 @@ function setup({ answers = [] } = {}) {
   const tp = createTrialPass({
     dataDir: dir,
     now: () => clock,
-    scopedId: async () => 'dev',
+    scopedId: async () => 'dev', pcId: async () => 'box',
     post: async (pathname, body) => { posts.push([pathname, body]); return answers.shift() || null; },
     saveSupporterCode: async (code) => { saved.push(code); return { ok: true }; },
   });
@@ -60,7 +60,7 @@ test('the hub saying it ended ends it, and so does its fixed end passing', async
   await t.tp.check();
   t.tp.stop();
   assert.equal((await t.tp.status()).state, 'ended');
-  assert.deepEqual(t.posts[0], ['/trial/status', { code: CODE, scopedId: 'dev' }]);
+  assert.deepEqual(t.posts[0], ['/trial/status', { code: CODE, scopedId: 'dev', pcId: 'box' }]);
 
   const u = setup();
   await u.tp.remember(CODE, endsIn(u, 7));
@@ -155,7 +155,7 @@ test('a handed-over supporter code that fails to save is kept and saved on the n
   const saved = [];
   const answers = [{ ok: true, active: true, expiresAt: 9e9, converted: true, supporterCode: 'XS-QQQQ-WWWW-EEEE' }];
   const tp = createTrialPass({
-    dataDir: dir, now: () => clock, scopedId: async () => 'dev',
+    dataDir: dir, now: () => clock, scopedId: async () => 'dev', pcId: async () => 'box',
     post: async () => answers.shift() || null,
     saveSupporterCode: async (code) => { if (fail) return { ok: false, error: 'network' }; saved.push(code); return { ok: true }; },
   });
@@ -176,7 +176,7 @@ test('a file edited to say "converted" is corrected by the hub', async () => {
   t.tp.stop();
   const file = path.join(t.dir, 'trial-pass.json');
   writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), converted: true }));
-  const again = createTrialPass({ dataDir: t.dir, now: () => t.at(), scopedId: async () => 'dev', post: async () => ({ ok: true, active: false, expiresAt: 1, converted: false }) });
+  const again = createTrialPass({ dataDir: t.dir, now: () => t.at(), scopedId: async () => 'dev', pcId: async () => 'box', post: async () => ({ ok: true, active: false, expiresAt: 1, converted: false }) });
   assert.equal((await again.status()).state, 'converted');
   await again.start();
   again.stop();
@@ -187,7 +187,7 @@ test('every look at the hub tells the listener (the widget vault follows the tri
   const dir = tmp();
   let told = 0;
   const tp = createTrialPass({
-    dataDir: dir, scopedId: async () => 'dev',
+    dataDir: dir, scopedId: async () => 'dev', pcId: async () => 'box',
     post: async () => ({ ok: true, active: false, converted: false }),
     onCheck: () => { told++; throw new Error('a listener never fails the check'); },
   });
@@ -196,4 +196,103 @@ test('every look at the hub tells the listener (the widget vault follows the tri
   tp.stop();
   assert.equal(told, 1);
   assert.equal(s.state, 'ended');
+});
+
+test('the supporter code saved here goes with the look at the hub, so paying ends the trial as paid', async () => {
+  const dir = tmp();
+  const posts = [];
+  let pass = '';
+  const tp = createTrialPass({
+    dataDir: dir, now: () => 1_700_000_000_000, scopedId: async () => 'dev', pcId: async () => 'box', savedPass: async () => pass,
+    post: async (_p, body) => { posts.push(body); return { ok: true, active: true, expiresAt: 1_700_500_000, converted: !!body.pass }; },
+  });
+  await tp.remember(CODE, 1_700_500_000);
+  assert.equal((await tp.check()).state, 'active');
+  assert.equal('pass' in posts[0], false, 'nothing sent without one');
+  pass = 'XSABCDEFGHJKLM';
+  const s = await tp.check();
+  tp.stop();
+  assert.equal(posts[1].pass, pass);
+  assert.equal(s.state, 'converted');
+  assert.doesNotMatch(JSON.stringify(s), /XSABCD/);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('a paid trial keeps Lyrics open: it becomes this PC\'s own, asked with the saved pass', async () => {
+  const { createFeatureUnlock } = require('../store-supporters/feature-unlock.js');
+  const dir = tmp();
+  let state = 'active';
+  const asked = [];
+  const fu = createFeatureUnlock({
+    dataDir: dir, trialPass: { status: async () => ({ state, used: true, endsAt: 1 }) },
+    redeem: async (o) => { asked.push([o.entryId, o.code]); return { ok: true, cek: 'k' }; },
+  });
+  await fu.keepConverted();
+  assert.equal(asked.length, 0, 'a running trial owns nothing');
+  state = 'converted';
+  assert.equal(await fu.isUnlocked('lyrics'), false);
+  await fu.keepConverted();
+  await fu.keepConverted();
+  assert.deepEqual(asked, [['feature-lyrics', undefined]], 'once, with the pass on disk');
+  assert.equal((await fu.status('lyrics')).owned, true);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('a look asked before the code was saved cannot undo the one that says it was paid', async () => {
+  const dir = tmp();
+  let pass = '';
+  let release;
+  const first = new Promise((r) => { release = r; });
+  let n = 0;
+  const tp = createTrialPass({
+    dataDir: dir, now: () => 1_700_000_000_000, scopedId: async () => 'dev', pcId: async () => 'box', savedPass: async () => pass,
+    post: async (_p, body) => { n += 1; if (n === 1) await first; return { ok: true, active: true, expiresAt: 1_700_500_000, converted: !!body.pass }; },
+  });
+  await tp.remember(CODE, 1_700_500_000);
+  const slow = tp.check();
+  await new Promise((r) => setTimeout(r, 20));
+  pass = 'XSABCDEFGHJKLM';
+  const paid = tp.check();
+  release();
+  await Promise.all([slow, paid]);
+  tp.stop();
+  assert.equal((await tp.status()).state, 'converted');
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('the supporter code stops going with the looks 30 days after the end', async () => {
+  const dir = tmp();
+  let clock = 1_700_000_000_000;
+  const posts = [];
+  const tp = createTrialPass({
+    dataDir: dir, now: () => clock, scopedId: async () => 'dev', pcId: async () => 'box', savedPass: async () => 'XSABCDEFGHJKLM',
+    post: async (_p, body) => { posts.push(body); return { ok: true, active: false, expiresAt: 1_700_500_000, converted: false }; },
+  });
+  await tp.remember(CODE, 1_700_500_000);
+  clock = 1_700_500_000_000 + 29 * DAY;
+  await tp.check();
+  clock += 2 * DAY;
+  await tp.check();
+  tp.stop();
+  assert.deepEqual(posts.map((b) => 'pass' in b), [true, false]);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('a paid trial whose Lyrics unlock failed tries again by itself until the hub answers', async () => {
+  const { createFeatureUnlock } = require('../store-supporters/feature-unlock.js');
+  const dir = tmp();
+  const queue = [];
+  const answers = [{ ok: false, error: 'network' }, { ok: true, cek: 'k' }];
+  const fu = createFeatureUnlock({
+    dataDir: dir, trialPass: { status: async () => ({ state: 'converted', used: true, endsAt: 1 }) },
+    redeem: async () => answers.shift(), later: (fn) => queue.push(fn),
+  });
+  await fu.keepConverted();
+  assert.equal(await fu.isUnlocked('lyrics'), false);
+  assert.equal(queue.length, 1);
+  queue.shift()();
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(await fu.isUnlocked('lyrics'), true);
+  assert.equal(queue.length, 0);
+  rmSync(dir, { recursive: true, force: true });
 });

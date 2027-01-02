@@ -146,7 +146,7 @@
       message: t('lyrics_offer_line'),
       actions: [{
         label: t(trial ? 'trial_try_btn' : 'trial_support'), terms: trial ? t('trial_try_terms') : window.SupporterPass.price(),
-        primary: true, onClick: () => (trial ? openTrial() : openSupport()),
+        pass: trial ? 'week' : 'offer', onClick: () => (trial ? openTrial() : openSupport()),
       }],
     });
   }

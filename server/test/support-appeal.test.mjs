@@ -242,6 +242,6 @@ test('the keys of both cards and the plans in Settings write every amount as "5 
   for (const key of ['support_appeal_text', 'support_appeal_text_plain']) {
     for (const [lang, s] of stringsOf(key)) assert.doesNotMatch(s, /\d/, `${lang}.${key} asks without an amount`);
   }
-  assert.match(APPEAL, /P\.key\(el\('button', 'discord-invite-join', t\('trial_support', [^)]*\)\), P\.price\(\)\)/, 'the year and the month, from the one constant');
+  assert.match(APPEAL, /P\.ticket\(el\('button', '', t\('trial_support', [^)]*\)\), \{ terms: P\.price\(\), small: true \}\)/, 'the year and the month, from the one constant');
   assert.match(APPEAL, /P\.key\(el\('button', 'discord-invite-dismiss', t\('support_plan_once_cta', [^)]*\)\), t\('support_plan_once_price'/);
 });

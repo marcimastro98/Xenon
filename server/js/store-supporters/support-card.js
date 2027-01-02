@@ -100,12 +100,13 @@
   }
 
   // The ways on, one under the other, each with its price or its terms in small: [label, terms, run].
-  // The first is the main one. Bit's day-3 card (js/usage-marks/usage-marks.js) draws the same.
-  function waysOn(ways) {
+  // The first is the ticket, `kind` its pass. Bit's day-3 card (js/usage-marks/usage-marks.js) draws the same.
+  function waysOn(ways, kind = 'offer') {
     const box = el('div', 'bm-answers is-fresh');   // none lights up under a pointer that was already there
     box.addEventListener('pointermove', () => box.classList.remove('is-fresh'), { once: true });
     ways.forEach(([label, terms, run], i) => {
-      const key = window.SupporterPass.key(el('button', i ? 'bm-answer' : 'bm-answer is-main', label), terms);
+      const P = window.SupporterPass;
+      const key = i ? P.key(el('button', 'bm-answer', label), terms) : P.ticket(el('button', '', label), { kind, terms, small: true });
       key.type = 'button';
       key.addEventListener('click', run);
       box.appendChild(key);
@@ -115,11 +116,12 @@
 
   const askText = () => t('support_letter_text', 'One person writes it, in their spare time. If it is useful to you, you can support it and get:');
 
-  // What the opened card adds to the words: the pass and what it opens (supporter-pass.js), the
+  // What the opened card adds to the words: what the pass opens, in a line and a picture, the
   // two ways to give and the way out for a supporter.
+  const asks = (kind) => [window.SupporterPass.facts(kind), window.PassShow.card()];
   function drawAsk(body, foot, close) {
     const P = window.SupporterPass;
-    body.append(P.pass('offer'), P.gets('app-ask'));
+    body.append(...asks('offer'));
     body.after(waysOn([
       // The support sheet (support-sheet.js) says what joining gets first; the page itself without it.
       [t('trial_support', 'Become a supporter'), P.price(), () => { close(); if (window.SupportSheet) window.SupportSheet.open('app-ask'); else open(supportLink('monthly')); }],
@@ -186,7 +188,7 @@
 
   // The December appeal is this card's yearly sibling, and Bit's day-3 card makes this
   // same ask: both borrow its parts rather than keeping a second copy of each.
-  window.XenonSupportAsk = { CLOSE, daysSince, busyRightNow, alreadySupporter, thankSupporter, waysOn, mayAsk, remember };
+  window.XenonSupportAsk = { CLOSE, daysSince, busyRightNow, alreadySupporter, thankSupporter, waysOn, asks, mayAsk, remember };
   if (window.BitMessages) window.BitMessages.kind('support', { extra: drawAsk, card: { quiet: 'bm_not_now' } });
 
   async function maybeShow() {

@@ -437,8 +437,9 @@ test('the ways in: supporters, shop and free each have a tab, a mark and a colou
   assert.equal(r.card('scarf').querySelector('.broom-tag').textContent, 'mybit_season_winter');
   r.tab('supporter').click();
   await settle();
-  const join = r.view.querySelector('.broom-intro.is-supporter a.broom-btn');
+  const join = r.view.querySelector('.broom-intro.is-supporter a.spass-ticket.is-offer');
   assert.ok(join, 'no pass on this PC: the way to get one');
+  assert.equal(join.querySelector('.spass-bit'), null, 'the Bit is right beside it');
   assert.equal(join.dataset.supportSource, 'bit-wardrobe');
   assert.equal(join.querySelector('small').textContent, 'support_sheet_either', 'its price in the key');
   assert.equal(join.dataset.supportPlan, undefined, 'the sheet opens on the yearly plan, the one it picks by itself');
@@ -723,7 +724,8 @@ test("the Supporters tab says what the pass gives, then this month's item big, t
   await settle();
   const intro = r.view.querySelector('.broom-intro.is-supporter');
   assert.deepEqual(intro.querySelectorAll('.broom-pass-fact').map((n) => n.textContent), ['mybit_pass_earlier', 'sparks_plan_sparks']);
-  assert.equal(intro.querySelector('a.broom-btn[data-support-source]').textContent, 'trial_supportsupport_sheet_either', 'one key to it, its price inside');
+  assert.equal(intro.querySelector('a.spass-ticket[data-support-source] .spass-main').textContent, 'trial_supportsupport_sheet_either', 'one key to it, its price inside');
+  assert.equal(intro.querySelectorAll('a').length, 1);
   const cards = r.view.querySelectorAll('.broom-card[data-item]');
   assert.deepEqual(cards.map((c) => c.dataset.item), ['cape', 'crown', 'wings'], "January's first, then December's, then February's to come");
   assert.ok(cards[0].classList.contains('is-feature') && !cards[1].classList.contains('is-feature'));

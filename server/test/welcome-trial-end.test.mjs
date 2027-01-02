@@ -20,7 +20,7 @@ const require = createRequire(import.meta.url);
 const trialEnd = require('../welcome-trial/trial-end.js');
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const LANGS = ['it', 'en', 'ko', 'ja', 'zh', 'es', 'fr', 'de', 'pt', 'ru', 'nl'];
-const KEYS = ['bit_trial_end_title', 'bit_trial_end_line', 'bit_trial_remind_title', 'bit_trial_remind_body'];
+const KEYS = ['bit_trial_end_title', 'bit_trial_remind_title', 'bit_trial_remind_body', 'bit_trial_last', 'bit_trial_last_made'];
 const dir = () => mkdtempSync(join(tmpdir(), 'xenon-trial-end-'));
 
 test('the first end is kept, a second one changes nothing', async () => {
@@ -107,7 +107,13 @@ function load({ state, now = Date.now(), stored = '', withStore = true }) {
   ctx.window.addEventListener = (type, fn) => { heard[type] = fn; };
   ctx.window.SupporterPass = {
     icon: () => 'data:image/svg+xml,pass',
-    pass: (kind) => Object.assign(new El('div'), { className: 'spass is-' + kind, textContent: ctx.bit || '' }),
+    ticket: (node, { kind = 'offer', terms }) => {
+      const b = Object.assign(new El('b'), { textContent: node.textContent });
+      node.textContent = ''; node.children = [];
+      node.className = `${node.className} spass-ticket is-${kind}`.trim();
+      node.append(...(ctx.bit ? [Object.assign(new El('span'), { className: 'spass-bit', textContent: ctx.bit })] : []), b, Object.assign(new El('small'), { textContent: terms }));
+      return node;
+    },
     price: () => '50 USD a year or 5 USD a month',
     key: (node, terms) => { if (terms) node.append(Object.assign(new El('small'), { textContent: terms })); return node; },
   };
@@ -136,7 +142,7 @@ test('in the last days one toast says when it ends and links the offer', () => {
   s.fire();
   assert.equal(s.toasts.length, 1, 'once a day');
   assert.equal(s.toasts[0].title, '[bit_trial_remind_title]');
-  assert.equal(s.toasts[0].iconUrl, 'data:image/svg+xml,pass', 'with the pass as its picture');
+  assert.equal(s.toasts[0].actions[0].pass, 'offer', 'its key is the ticket');
   assert.equal(s.toasts[0].actions[0].terms, '50 USD a year or 5 USD a month', 'the key says its price');
   s.toasts[0].actions[0].onClick();
   assert.deepEqual(s.opened, ['https://hub.example/go/support?s=welcome-remind']);
@@ -161,9 +167,11 @@ test('an ended trial turns the card into the supporter offer', () => {
   const block = s.card.querySelector('[data-bit-trial-end]');
   assert.ok(block && !block.hidden);
   assert.equal(s.words.hidden, true, 'the buy-Sparks words step aside');
-  assert.ok(block.children[0].matches('.is-offer'), 'the pass every invitation shows, first');
-  assert.equal(block.text().trim(), '[bit_trial_end_title][trial_support][bit_trial_end_line][bit_nokey_cta]', 'one line, and each price inside its key');
-  const [join, sparks] = block.querySelectorAll('.bit-main-btn').concat(block.querySelectorAll('.bit-second-btn'));
+  assert.equal(block.text().trim(), '[bit_trial_end_title][trial_support]50 USD a year or 5 USD a month[bit_nokey_cta]', 'one line, and each price inside its key');
+  const [join] = block.querySelectorAll('.spass-ticket');
+  const [sparks] = block.querySelectorAll('.bit-second-btn');
+  assert.ok(join.matches('.is-offer'), 'the ticket every invitation shows');
+  assert.equal(block.querySelectorAll('.spass-ticket').length, 1);
   join.click();
   sparks.click();
   assert.deepEqual(s.opened, ['https://hub.example/go/support?s=welcome-end', 'shop'], 'the membership first, then Sparks; no way around them');
@@ -172,13 +180,13 @@ test('an ended trial turns the card into the supporter offer', () => {
   assert.equal(s.card.querySelectorAll('[data-bit-trial-end]').length, 1, 'built once');
 });
 
-test('the pass is drawn again once the person\'s Bit is read', () => {
+test('the ticket is drawn again once the person\'s Bit is read', () => {
   const s = load({ state: { status: 'no_code', trialEnded: true } });
   s.api.paint();
   s.hatch('Pixel');
   const blocks = s.card.querySelectorAll('[data-bit-trial-end]');
   assert.equal(blocks.length, 1);
-  assert.equal(blocks[0].querySelector('.spass').textContent, 'Pixel');
+  assert.equal(blocks[0].querySelector('.spass-bit').textContent, 'Pixel');
 });
 
 test('any other PC keeps the usual card', () => {
@@ -190,19 +198,25 @@ test('any other PC keeps the usual card', () => {
   }
 });
 
-test('the usual card offers the membership under Sparks, with its line', () => {
+test('the usual card offers the membership as the ticket, with both prices, and painting again changes nothing', () => {
   const s = load({ state: { status: 'no_code' } });
-  s.ctx.t = (k) => (k === 'bit_trial_end_line' ? '{price}, {n} Sparks' : k);
-  const offer = s.words.appendChild(new El('span', { 'data-bit-nokey-offer': '' }));
+  const key = s.words.appendChild(new El('button', { 'data-bit-nokey-support': '' }));
   s.api.paint();
-  assert.equal(offer.textContent, '50 USD a year or 5 USD a month, 300 Sparks');
+  s.api.paint();
+  assert.ok(key.matches('.spass-ticket') && key.matches('.is-offer'));
+  assert.equal(key.text(), '[trial_support]50 USD a year or 5 USD a month');
+  assert.match(read('../index.html'), /<button type="button" data-bit-nokey-support><\/button>/, 'its words come from here alone');
 });
 
-test('the offer line carries both prices and the monthly Sparks', () => {
+test('where Bit could not answer, the offer carries both prices and the monthly Sparks', () => {
   const s = load({ state: { status: 'no_code', trialEnded: true } });
-  s.ctx.t = (k) => (k === 'bit_trial_end_line' ? '{price}, {n} Sparks' : k);
-  s.api.paint();
-  assert.match(s.card.querySelector('[data-bit-trial-end]').text(), /50 USD a year or 5 USD a month, 300 Sparks/);
+  s.ctx.t = (k) => (k === 'bit_trial_remind_body' ? '{n} Sparks' : k);
+  const offer = s.api.offer();
+  assert.equal(offer.price, '50 USD a year or 5 USD a month');
+  assert.equal(offer.line, '300 Sparks');
+  offer.open();
+  assert.deepEqual(s.opened, ['https://hub.example/go/support?s=welcome-end']);
+  assert.equal(load({ state: { status: 'no_code' } }).api.offer(), null, 'to nobody else');
 });
 
 test('every word is in all 11 languages, and the page loads the script', () => {

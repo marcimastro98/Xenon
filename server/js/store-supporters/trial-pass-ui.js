@@ -181,10 +181,10 @@
     // What comes off, by name, and the end card's own key: a reminder one can act on.
     const list = new Intl.ListFormat(typeof lang === 'string' && lang ? lang : undefined).format(endCardItems((status.tried || []).concat(triedFrom(trialReceipts())), null).map((x) => x.name).slice(0, 4));
     window.XenonToast.show({
-      type: 'info', duration: 15000, iconUrl: window.SupporterPass.icon(),
+      type: 'info', duration: 15000,
       title: t('trial_remind_title', 'Your pass trial ends on {date}').replace('{date}', dateText(status.endsAt)),
       message: list ? t('trial_remind_names', 'What comes off this PC that day: {names}. Supporters keep everything.').replace('{names}', list) : t('trial_remind_body', 'What you installed with it comes off then. Supporters keep it.'),
-      actions: [{ label: list ? t('trial_keep', 'Keep them') : t('trial_support', 'Become a supporter'), terms: window.SupporterPass.price(), primary: true, onClick: () => openSupport('trial-remind') }],
+      actions: [{ label: list ? t('trial_keep', 'Keep them') : t('trial_support', 'Become a supporter'), terms: window.SupporterPass.price(), pass: 'offer', onClick: () => openSupport('trial-remind') }],
     });
   }
 
@@ -223,65 +223,33 @@
     else await showEndCard();
   }
 
-  // The Store picture of a tried entry, or its kind's icon when there is none
-  // (or it fails to load), so the grid never shows a hole.
-  function picture(item) {
-    const gallery = window.CommunityGallery;
-    const box = document.createElement('span');
-    box.className = 'trial-end-pic';
-    const glyph = () => {
-      box.replaceChildren();
-      box.classList.add('is-glyph');
-      if (gallery && typeof gallery.kindIcon === 'function') box.appendChild(gallery.kindIcon(item.kind));
-    };
-    const shots = item.shots && gallery && typeof gallery.shotUrl === 'function';
-    if (!shots && !item.picture) { glyph(); return box; }
-    const img = document.createElement('img');
-    img.alt = ''; img.decoding = 'async';
-    let triedPng = !shots;
-    img.addEventListener('error', () => {
-      if (!triedPng) { triedPng = true; img.src = gallery.shotUrl(item.entryId, 1, 'png'); return; }
-      glyph();
-    });
-    img.src = shots ? gallery.shotUrl(item.entryId, 1, 'webp') : item.picture;
-    box.appendChild(img);
-    return box;
-  }
-
-  // The pass with its stub torn off, what was used in pictures (what a supporter gets, when nothing
-  // was), and one way to keep it. The code and "not now" are quiet keys under it.
+  // The window of the pass (pass-window.js) with what was used gone dark, and one way to have it back;
+  // with nothing tried, what the pass opens. The code and "not now" are the quiet ways on.
   async function showEndCard() {
     const key = String(status.endsAt || '');
-    if (store.get(K_END_SHOWN) === key || !window.PresetShare || typeof window.PresetShare.buildModal !== 'function') return;
+    if (store.get(K_END_SHOWN) === key || !window.PassWindow) return;
     store.set(K_END_SHOWN, key);
     const catalog = (status.tried || []).length ? await call('/api/community/catalog') : null;
-    const items = endCardItems(status.tried, catalog && catalog.entries);
-    const { body, close } = window.PresetShare.buildModal(t('trial_end_title', 'Your 7-day trial has ended'));
-    const el = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; if (text != null) n.textContent = text; return n; };
-    const P = window.SupporterPass;
-    const lead = (text) => el('p', 'trial-end-lead', text);
-    body.append(P.pass('over'));
-    if (items.length) {
-      const grid = el('ul', 'trial-end-gets');
-      for (const item of items) {
-        const li = el('li', '');
-        li.append(picture(item), el('span', 'trial-end-name', item.name));
-        grid.appendChild(li);
-      }
-      body.append(grid, lead(t('trial_end_back', 'What you tried is off this PC now. Become a supporter and it comes back where it was.')));
-    } else body.append(lead(t('support_sheet_lead', 'Xenon stays free. Supporters get:')), P.gets('trial-end'));
-    const keys = el('div', 'trial-end-keys');
-    const addKey = (cls, label, terms, onClick) => {
-      const b = P.key(el('button', cls, label), terms);
-      b.type = 'button';
-      b.addEventListener('click', onClick);
-      keys.appendChild(b);
-    };
-    addKey('settings-btn primary', t('trial_support', 'Become a supporter'), P.price(), () => { close(); openSupport('trial-end'); });
-    addKey('settings-btn', t('gallery_have_code', 'I have a code'), '', () => { close(); openCodeField(); });
-    addKey('settings-btn', t('trial_not_now', 'Not now'), '', close);
-    body.appendChild(keys);
+    const items = endCardItems(status.tried, catalog?.entries);
+    const tried = items.length > 0;
+    const win = window.PassWindow.open({ cls: 'trial-end', source: 'trial-end', show: tried ? { rows: packRows(items), off: true } : {} });
+    const leave = (then) => () => { win.close(); then?.(); };
+    const go = document.createElement('button');
+    go.type = 'button';
+    go.textContent = tried ? t('pass_take_back', 'Get them back') : t('trial_support', 'Become a supporter');
+    go.addEventListener('click', leave(() => openSupport('trial-end')));
+    const { quiet } = window.PassWindow;
+    win.view({
+      title: t('trial_end_title', 'Your 7-day trial has ended'),
+      words: [tried ? lead(t('trial_end_back', 'What you tried is off this PC now. Become a supporter and it comes back where it was.')) : window.SupporterPass.facts('offer')],
+      ticket: window.SupporterPass.ticket(go, { terms: window.SupporterPass.price() }),
+      more: [quiet(t('gallery_have_code', 'I have a code'), leave(openCodeField)), quiet(t('trial_not_now', 'Not now'), leave())],
+    });
+    for (const item of items) win.show.mark(item.entryId, t('pass_off', 'Removed'));
   }
+  // What was tried, as the rows of the pass's screen: the app's own still first, then the Store's picture.
+  const packRows = (items) => items.map((x) => ({ id: x.entryId, name: x.name, kind: x.kind, shots: x.shots, still: x.picture || window.PassShow.stillOf(x.entryId) }));
+  const lead = (text) => Object.assign(document.createElement('p'), { className: 'support-sheet-lead', textContent: text });
 
   // ── After a conversion ──────────────────────────────────────────────
   function keepAfterConversion() {
@@ -293,37 +261,24 @@
     showWelcome(records);
   }
 
-  // "Put it back" for each tried entry that is not on this PC any more.
-  function showWelcome(records) {
+  // What was tried and is not on this PC any more, each one tap from coming back.
+  async function showWelcome(records) {
     const installedIds = new Set(records.map((r) => r && r.sourceId).filter(Boolean));
     const missing = (status.tried || []).filter((x) => !installedIds.has(x.entryId));
     if (!missing.length) return;
     const key = String(status.endsAt || '');
-    if (store.get(K_WELCOME_SHOWN) === key || !window.PresetShare || typeof window.PresetShare.buildModal !== 'function') return;
+    if (store.get(K_WELCOME_SHOWN) === key || !window.PassWindow) return;
     store.set(K_WELCOME_SHOWN, key);
-    const { body, close } = window.PresetShare.buildModal(t('trial_welcome_title', 'Thank you for supporting Xenon'));
-    const lead = document.createElement('p');
-    lead.className = 'trial-end-lead';
-    lead.textContent = t('trial_welcome_lead', 'Your supporter code is saved on this PC. Put back what you tried:');
-    body.append(window.SupporterPass.pass('offer'), lead);
-    for (const item of missing) {
-      const line = document.createElement('div');
-      line.className = 'preset-unlock-saved trial-welcome-row';
-      const name = document.createElement('span');
-      name.textContent = item.name || item.entryId;
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'settings-btn preset-unlock-forget' + (missing.length === 1 ? ' primary' : '');
-      b.textContent = t('trial_put_back', 'Put it back');
-      // The Store opens above this card, so the rest of the list is still here
-      // when it closes; only the last row takes the card with it.
-      b.addEventListener('click', () => {
-        line.remove();
-        if (!body.querySelector('.trial-welcome-row')) close();
-        putBack(item.entryId);
-      });
-      line.appendChild(name); line.appendChild(b);
-      body.appendChild(line);
-    }
+    const items = endCardItems(missing, (await call('/api/community/catalog'))?.entries);
+    if (!items.length) return;
+    const win = window.PassWindow.open({ cls: 'trial-welcome', source: 'trial-welcome', show: { rows: packRows(items) } });
+    const mine = Object.assign(document.createElement('div'), { textContent: t('pass_name', 'Supporter pass') });
+    window.PassWindow.choose(win, {
+      title: t('trial_welcome_title', 'Thank you for supporting Xenon'),
+      lead: t('trial_welcome_lead', 'Your supporter code is saved on this PC. Put back what you tried.'),
+      verb: 'pass_put_back',
+      ticket: window.SupporterPass.ticket(mine, { terms: t('pass_yours', 'Active on this PC') }),
+    });
   }
 
   // ── State ───────────────────────────────────────────────────────────

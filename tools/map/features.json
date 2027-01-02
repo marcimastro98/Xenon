@@ -99,7 +99,7 @@
       "id": "store-supporters",
       "area": "store",
       "name": "Supporters and Sparks",
-      "what": "Supporter codes, Sparks, the trial pass asked by email, what they unlock, the sheet before joining, the hub's messages.",
+      "what": "Supporter codes, Sparks, the free week in one tap, what they unlock, the window of the pass, the hub's messages.",
       "files": [
         "server/store-supporters/**",
         "server/components/SparksStore/**",
@@ -107,6 +107,8 @@
         "server/components/SupportGoal/**",
         "server/components/SupportSheet/**",
         "server/components/SupporterPass/**",
+        "server/components/PassShow/**",
+        "server/assets/pass/**",
         "server/components/XenonCredits/**",
         "server/components/DiscordInvite/**",
         "server/js/store-supporters/**",

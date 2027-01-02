@@ -1,31 +1,11 @@
 'use strict';
-// The supporter pass, the picture every invitation to support Xenon shares: a gold ticket with the
-// person's own Bit on its stage in this month's supporters' item, its name and its number (`pass`),
-// and what a supporter gets, each thing beside its real picture (`gets`). Every place that asks
-// draws these two and one short line for each thing, so joining looks the same wherever it is met,
-// and its keys are one kind too (`key`): what the key does, its price or its terms small under it.
-// A Bit not born yet is the classic one; with Bit switched off the pass keeps its heart. Nothing
-// here opens, asks or counts anything, and every word is set with textContent.
+// The supporter pass as one key, the same wherever people are invited to support Xenon: a gold
+// ticket with what it does, its price or its terms small under it, and a stub that says which pass
+// it is (`ticket`). The person's own Bit stands on top of it. The quieter keys beside it are one
+// kind too (`key`). What the pass opens is shown by pass-show.js, the window around both is
+// pass-window.js. Nothing here opens, asks or counts anything, and every word is set with textContent.
 (() => {
-  const DROPS_MAX = 3;
   const TRIAL_DAYS = 7;
-
-  // What somebody was looking at when they asked comes first.
-  const LEADS = [[/^(store|import)/, 'drops'], [/^(ai|sparks|welcome)/, 'sparks']];
-  /** Pure: the rows of what a supporter gets, in order, for the place the person came from. The free week has no Sparks. */
-  function rowsFor(source, week = false) {
-    const lead = LEADS.find(([from]) => from.test(String(source || '')))?.[1] || 'widgets';
-    return [lead, ...['widgets', 'drops', 'sparks'].filter((row) => row !== lead)].filter((row) => !week || row !== 'sparks');
-  }
-
-  /** Pure: the newest Store drops the pass opens, those with a picture. */
-  function newest(entries) {
-    const forSparksOnly = (e) => e.sparks > 0 && e.supportersOnly !== true;
-    return (Array.isArray(entries) ? entries : [])
-      .filter((e) => e && typeof e.id === 'string' && e.shots > 0 && !e.limited && (e.locked || e.supportersOnly) && !forSparksOnly(e))
-      .sort((a, b) => String(b.addedAt || '').localeCompare(String(a.addedAt || '')))
-      .slice(0, DROPS_MAX);
-  }
 
   /** Pure: "7 days" in a language, its number apart from its word. */
   function daysIn(n, code) {
@@ -40,16 +20,22 @@
   /** Pure: how many letters wide the longest piece a line cannot break is: a hyphen stays with what comes before it. */
   const longestWord = (text) => Math.max(1, ...String(text).split(/\s+|(?<=-)/).map(lettersOf));
 
-  // The stage in Bit's own cells: its light, its floor, and where the Bit stands on it.
-  const STAGE = { w: 20, h: 20, floor: 17 };
-  const BIT_BOX = [-3, -5, 18, 16]; // the Bit from its hat to the floor
-  // [x, y] of the glints on the wall around it: the first two are crosses of five cells, the others one cell.
-  const GLINTS = [[2, 4], [16, 2], [3, 10], [17, 8], [5, 1]];
+  const BIT_BOX = [-3, -5, 18, 16]; // the Bit from its hat to the floor, in its own cells
   // [x, y, width] of each row of the heart, 9 cells by 8.
   const HEART = [[1, 0, 3], [5, 0, 3], [0, 1, 9], [0, 2, 9], [0, 3, 9], [1, 4, 7], [2, 5, 5], [3, 6, 3], [4, 7, 1]];
 
-  // The drawing goes out too: tools/brand/pass.mjs makes the site's and the emails' pictures from it.
-  if (typeof module !== 'undefined' && module.exports) module.exports = { rowsFor, newest, daysIn, longestWord, STAGE, BIT_BOX, GLINTS, HEART };
+  // What each pass holds, a few words a line: [icon, words]. The same lines wherever it is offered.
+  const FACTS = {
+    offer: [['pack', 'pass_get_packs'], ['spark', 'pass_get_sparks'], ['keep', 'pass_get_keep']],
+    week: [['pack', 'pass_week_packs'], ['none', 'pass_week_sparks'], ['clock', 'pass_week_ends']],
+  };
+  const LINES = {
+    pack: 'M12 3 3 8l9 5 9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5', keep: 'M5 12.5l4.5 4.5L19 7.5',
+    none: 'M5 12h14', clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+  };
+
+  // tools/brand/pass.mjs makes the site's and the emails' pictures with the same Bit.
+  if (typeof module !== 'undefined' && module.exports) module.exports = { daysIn, longestWord, BIT_BOX, FACTS };
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
   const NS = 'http://www.w3.org/2000/svg';
@@ -57,8 +43,6 @@
 
   const langCode = () => (typeof lang === 'string' && lang ? lang : 'en');
   const say = (key, vars = {}) => String(window.t(key)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
-  const num = (n) => Number(n).toLocaleString(langCode());
-  const ctx = { say, num };
 
   function el(tag, cls, text) {
     const node = document.createElement(tag);
@@ -95,118 +79,85 @@
     return window.BitStoreBand.current(W.ITEMS);
   }
 
-  // The person's Bit in the month's item; the classic Bit before it is born; the heart when it is off.
-  function figure(bit, item) {
+  // The person's Bit in the month's item; the classic Bit before it is born; nobody when it is off,
+  // or on a page that does not draw it.
+  function figure() {
+    const bit = ownBit();
+    const item = monthItem(bit);
     const look = bit && window.BitWardrobe && window.BitApp.dressed(item ? [item.id] : bit.worn || []);
-    if (look) return { svg: window.BitWardrobe.figure(look, BIT_BOX), box: { x: 1, y: 1, width: BIT_BOX[2], height: BIT_BOX[3] } };
-    const host = el('span');
-    if (bitOn()) window.BitApp?.showIcon(host, 'idle');
-    return { svg: host.querySelector('svg') || heart(), box: { x: 3, y: 3, width: 14, height: 14 } };
+    const host = el('span', 'spass-bit');
+    host.setAttribute('aria-hidden', 'true');
+    if (look) host.append(window.BitWardrobe.figure(look, BIT_BOX));
+    else if (bitOn()) window.BitApp?.showIcon(host, 'idle');
+    const box = host.querySelector('svg')?.getAttribute('viewBox')?.split(' ');
+    return box ? { host, wide: box[2], tall: box[3] } : null;
   }
 
-  function stage(bit, item) {
-    const box = el('span', 'spass-stage'); // its wall and light go on above the cells when the words make the ticket taller
-    const svg = cells(STAGE.w, STAGE.h, '');
-    // The light opens a cell on each side every four rows, down to the floor.
-    for (let half = 4, y = 0; y < STAGE.floor; half++, y += 4) row(svg, STAGE.w / 2 - half, y, half * 2, Math.min(4, STAGE.floor - y), 'spass-light');
-    GLINTS.forEach(([x, y], i) => {
-      row(svg, x, y, 1, 1, 'spass-glint');
-      if (i < 2) { row(svg, x - 1, y, 3, 1, 'spass-glint is-arm'); row(svg, x, y - 1, 1, 3, 'spass-glint is-arm'); }
-    });
-    row(svg, 0, STAGE.floor, STAGE.w, 1, 'spass-edge');
-    row(svg, 0, STAGE.floor + 1, STAGE.w, STAGE.h - STAGE.floor - 1, 'spass-floor');
-    const who = figure(bit, item);
-    for (const [k, v] of Object.entries({ ...who.box, preserveAspectRatio: 'xMidYMax meet' })) who.svg.setAttribute(k, String(v));
-    who.svg.classList.add('spass-who');
-    svg.append(who.svg);
-    box.append(svg);
-    return box;
+  function factIcon(name) {
+    if (name === 'spark' && window.XenonCredits) return window.XenonCredits.spark({ still: true });
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', LINES[name] || LINES.pack);
+    svg.append(path);
+    return svg;
   }
-
-  function words(bit, item) {
-    const box = el('span', 'spass-words');
-    const number = bit?.number ? say('mybit_number', { n: num(bit.number) }) : '';
-    const name = bit?.name || number;
-    if (name) box.append(el('span', 'spass-kind', say('pass_name')));
-    const title = el('b', 'spass-name', name || say('pass_name'));
-    title.style.setProperty('--longest', String(longestWord(title.textContent)));
-    box.append(title);
-    if (item) box.append(el('span', 'spass-item', say('mybit_band_title', { item: window.BitKeep.name(item, ctx) })));
-    return box;
+  /** What the pass holds, in three short lines: 'offer' for who joins, 'week' for the free days. */
+  function facts(kind) {
+    const list = el('ul', 'spass-facts');
+    for (const [name, key] of FACTS[kind]) {
+      const icon = el('span', 'spass-fact-icon');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.append(factIcon(name));
+      const line = el('li');
+      line.append(icon, el('span', '', say(key, { n: window.SparksStore?.MONTHLY || 300 })));
+      list.append(line);
+    }
+    return list;
   }
 
   function stub(kind) {
     const box = el('span', 'spass-stub');
-    if (kind !== 'week') { box.append(heart()); return box; }
+    box.setAttribute('aria-hidden', 'true'); // the words of the key say it
+    if (kind === 'offer') { box.append(heart()); return box; }
     const { number, word } = daysIn(TRIAL_DAYS, langCode());
     box.append(el('b', '', number), el('span', '', word));
     return box;
   }
 
   /**
-   * The ticket, in a box that measures its room (SupporterPass.css makes its cells smaller in a narrow one).
-   * `kind`: 'offer' to join, 'week' for the seven free days, 'over' once they ended: its stub is torn off.
+   * Makes `node`, a button or a link with its label, the ticket. `kind`: 'offer' to join, 'week' for
+   * the seven free days, 'on' once they run: its stub is torn off and it is no key any more.
+   * `terms`: small under the label. `small`: the size for a card or a tile. `bit: false`: where
+   * nothing may stand on top.
    */
-  function pass(kind = 'offer') {
-    const bit = ownBit();
-    const item = monthItem(bit);
-    const root = el('div', `spass is-${kind}`);
-    const ticket = el('div', 'spass-ticket');
-    const tones = bit && window.BitScenery?.colours(bit);
-    if (tones) for (const [name, tone] of [['wall', 'wall'], ['light', 'glow'], ['floor', 'stand'], ['edge', 'standTop'], ['gold', 'brass']]) root.style.setProperty(`--pass-${name}`, tones[tone]);
-    ticket.append(stage(bit, item), words(bit, item), el('span', 'spass-holes'));
-    if (kind !== 'over') ticket.append(stub(kind));
-    root.append(ticket);
-    return root;
-  }
-
-  // ── What a supporter gets ──────────────────────────────────────────
-  function picture(src, spare) {
-    const img = el('img');
-    img.alt = '';
-    img.decoding = 'async';
-    img.addEventListener('error', () => { if (spare) { img.src = spare; spare = ''; } else img.remove(); });
-    img.src = src;
-    return img;
-  }
-
-  // The newest drops of the Store, once the catalog answers, over the heart: with none to show, or none
-  // that loads, the heart is what is seen.
-  async function fillDrops(frame) {
-    const gallery = window.CommunityGallery;
-    const origin = typeof SERVER === 'string' ? SERVER : '';
-    let drops = [];
-    try { drops = newest((await (await fetch(`${origin}/api/community/catalog`)).json())?.entries); } catch { /* offline: the heart stays */ }
-    if (!drops.length || typeof gallery?.shotUrl !== 'function') return;
-    frame.append(...drops.map((d) => picture(gallery.shotUrl(d.id, 1, 'webp'), gallery.shotUrl(d.id, 1, 'png'))));   // SupporterPass.css shows them one by one, the newest stays
-  }
-
-  const ROWS = {
-    widgets: ['support_sheet_perk_widgets', (frame, tile) => frame.append(picture(`assets/tile-previews/${tile}.webp`))],
-    drops: ['support_sheet_perk_store', (frame) => { frame.append(heart()); fillDrops(frame); }],
-    sparks: ['support_perk_sparks', (frame) => { for (let i = 0; i < 3 && window.XenonCredits; i++) frame.append(window.XenonCredits.spark({ still: true })); }],
-  };
-
-  /** What a supporter gets, each thing beside its picture. `week`: what the seven free days open, where Lyrics is the one widget. */
-  function gets(source = '', { week = false } = {}) {
-    const tile = !week && /^devclean/.test(source) ? 'devclean' : 'lyrics';
-    const list = el('ul', 'spass-gets');
-    for (const id of rowsFor(source, week)) {
-      const [key, draw] = ROWS[id];
-      const li = el('li', `is-${id}`);
-      const frame = el('span', 'spass-pic');
-      if (id === 'widgets') frame.classList.add(`is-${tile}`);
-      draw(frame, tile);
-      li.append(frame, el('span', '', say(week && id === 'widgets' ? 'lyrics_pitch_lead' : key)));
-      list.append(li);
+  function ticket(node, { kind = 'offer', terms = '', small = false, bit = true } = {}) {
+    const main = el('span', 'spass-main');
+    const label = el('b', '', node.textContent);
+    label.style.setProperty('--longest', String(longestWord(label.textContent)));
+    main.append(label, el('small', '', terms));
+    node.classList.add('spass-ticket', `is-${kind}`);
+    if (small) node.classList.add('is-small');
+    const who = bit ? figure() : null;
+    if (who) {
+      node.classList.add('has-bit');
+      node.style.setProperty('--bit-w', who.wide); // in its own cells
+      node.style.setProperty('--bit-h', who.tall);
     }
-    return list;
+    node.replaceChildren(...(who ? [who.host] : []), main, el('span', 'spass-holes'), stub(kind));
+    return node;
   }
 
-  /** The rest of it in one line: the Discord role, the name on the site, what stays. */
-  const also = () => el('p', 'spass-also', say('support_sheet_also'));
+  const MOVES = { hop: 400, leap: 950, tear: 900 };
+  /** One move of a ticket: the Bit hops or leaps, or the stub comes off. Resolves when it is over, at once for who asked for less motion. */
+  function play(node, move) {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+    node.classList.remove(`do-${move}`);
+    void node.offsetWidth; // the same move twice in a row starts again
+    node.classList.add(`do-${move}`);
+    return new Promise((done) => { setTimeout(() => { node.classList.remove(`do-${move}`); done(); }, MOVES[move]); });
+  }
 
-  // ── The keys ───────────────────────────────────────────────────────
   /**
    * What joining costs, as every key says it, the year first like the sheet it opens (support-sheet.js):
    * "50 USD a year or 5 USD a month"; '' on a page without the app's prices.
@@ -218,7 +169,7 @@
     return say('support_sheet_either', { year: money(prices.yearly), month: money(prices.monthly) });
   }
 
-  /** Makes `node`, a button or a link with its label, a key of an invitation: `terms`, its price or how it ends, small under it. */
+  /** Makes `node`, a button or a link with its label, a quieter key beside the ticket: `terms`, its price or how it ends, small under it. */
   function key(node, terms = '') {
     node.classList.add('spass-key');
     if (terms) node.append(el('small', '', terms));
@@ -259,5 +210,5 @@
     return `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
   }
 
-  window.SupporterPass = Object.freeze({ pass, gets, also, price, key, codeForm, icon });
+  window.SupporterPass = Object.freeze({ facts, ticket, play, price, key, codeForm, icon });
 })();

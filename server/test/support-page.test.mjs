@@ -1,11 +1,12 @@
-// Settings → Support, rebuilt for v5.0.0: the ask (pitch, perks, supporter
-// count, monthly/once links) beside a card for people who already support and
-// the Discord card. These pin what the page needs to stay true and translated.
+// Settings → Support: a picture of what the pass opens, its three short lines, the ticket and a gift made
+// once (js/store-supporters/support-sheet.js draws them), the supporter count, and what a person who already
+// supports needs. These pin what the page needs to stay true and translated.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from './browser-source.mjs';
 import vm from 'node:vm';
-import { appStringsSource } from './i18n-source.mjs';
+import { appStringsSource, textsOf } from './i18n-source.mjs';
+import { factLines, passPage } from './pass-rig.mjs';
 
 const HTML = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const I18N = appStringsSource();
@@ -34,12 +35,16 @@ test('the support page exists once and is found', () => {
   assert.equal(HTML.split('settings-support-group"').length, 2);
 });
 
-test('every string on the support page is translated in all 11 languages', () => {
+test('every string on the support page is translated in all 11 languages, with no dash', () => {
   const keys = [...PAGE.matchAll(/data-i18n="([a-z0-9_]+)"/g)].map(m => m[1]);
-  assert.ok(keys.length >= 12, 'the page is translated, not hard-coded');
-  for (const key of new Set(keys)) {
+  assert.ok(keys.length >= 5, 'the page is translated, not hard-coded');
+  const sheet = readFileSync(new URL('../js/store-supporters/support-sheet.js', import.meta.url), 'utf8');
+  const drawn = [...sheet.slice(sheet.indexOf('async function paintSettings()')).matchAll(/'((?:support|trial)_[a-z_]+)'/g)].map(m => m[1]);
+  assert.ok(drawn.length >= 4, 'and so is what is drawn into it');
+  for (const key of new Set([...keys, ...drawn])) {
     const missing = LANGS.filter(l => !langsDefining(key).has(l));
     assert.deepEqual(missing, [], `${key} missing from: ${missing.join(', ')}`);
+    for (const [code, text] of textsOf(key)) assert.doesNotMatch(text, /[—–]/, `${key} ${code}`);
   }
 });
 
@@ -51,29 +56,49 @@ test('the strings the old page used are gone from every language', () => {
   }
 });
 
-test('the new strings carry no em dash (plain-language rule)', () => {
-  const block = I18N.slice(I18N.indexOf('support_have_code_lead'));
-  for (const m of block.matchAll(/support_(?:have_code_lead|code_btn|ask_lead|plan_[a-z_]+): "([^"]*)"/g)) {
-    assert.doesNotMatch(m[1], /—/, m[1]);
-  }
+async function drawn({ saved = false, lang = 'en' } = {}) {
+  const page = passPage({ lang, answers: { '/api/community/supporter': { saved } } });
+  const section = page.document.createElement('section');
+  section.className = 'settings-section';
+  const title = page.document.createElement('div');
+  title.className = 'settings-section-title';
+  const host = page.document.createElement('div');
+  host.id = 'settings-support-offer';
+  section.append(title, host);
+  page.document.body.append(section);
+  await page.window.SupportSheet.paintSettings();
+  return { ...page, host, title };
+}
+
+test('the page shows a pack, what joining brings, one ticket, and the gift made once', async () => {
+  const { host, words } = await drawn({ lang: 'it' });
+  assert.ok(PAGE.includes('<div class="support-offer" id="settings-support-offer"></div>'));
+  assert.equal(host.querySelectorAll('.pshow-pic.is-card').length, 1);
+  assert.deepEqual(host.querySelectorAll('.spass-facts li').map((li) => li.textContent), factLines(words, 'offer'));
+  assert.equal(host.querySelectorAll('.spass-ticket').length, 1, 'one thing to press first');
+  assert.equal(host.querySelector('.spass-ticket small').textContent, '50\u00a0USD all’anno o 5\u00a0USD al mese', 'both prices, the year first');
 });
 
-// Monthly and yearly both land on the membership page (the hub's default plan);
-// the yearly tile carries its own source label so the hub counts it apart.
-// It names its plan too, so the support sheet opens on yearly and the hub counts it.
-test('the three price tiles go through the hub counter, yearly first and the only filled one', () => {
-  const links = [...PAGE.matchAll(/href="(https:\/\/xenon-supporter-hub[^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(links, [
-    'https://xenon-supporter-hub.xenonedge.workers.dev/go/support?s=settings-year&amp;p=yearly',
-    'https://xenon-supporter-hub.xenonedge.workers.dev/go/support?s=settings',
-    'https://xenon-supporter-hub.xenonedge.workers.dev/go/support?s=settings&amp;p=once',
-  ]);
-  // The hub folds an unknown label into 'other' (download-redirect.js normalizeSource).
-  assert.match('settings-year', /^[a-z0-9][a-z0-9_-]{0,23}$/);
-  const tiles = [...PAGE.matchAll(/<a class="(support-plan[^"]*)"/g)].map(m => m[1]);
-  assert.deepEqual(tiles, ['support-plan is-main', 'support-plan', 'support-plan']);
-  for (const m of PAGE.matchAll(/<a [^>]*target="_blank"[^>]*>/g)) {
-    assert.match(m[0], /rel="noopener noreferrer"/, m[0]);
+// The ticket opens the sheet (data-support-source) on yearly; its own link, for a page without the sheet,
+// goes through the hub's counter all the same. The one-time gift is no membership: a direct link.
+test('the ticket and the gift go through the hub counter, and only the ticket opens the sheet', async () => {
+  const { host } = await drawn();
+  const [join, once] = host.querySelectorAll('a');
+  assert.equal(join.href, 'https://xenon-supporter-hub.xenonedge.workers.dev/go/support?s=settings&p=yearly');
+  assert.equal(join.dataset.supportSource, 'settings');
+  assert.equal(join.dataset.supportPlan, undefined, 'yearly is what the sheet picks by itself');
+  assert.equal(once.href, 'https://xenon-supporter-hub.xenonedge.workers.dev/go/support?s=settings&p=once');
+  assert.equal(once.dataset.supportSource, undefined);
+  for (const a of [join, once]) assert.deepEqual([a.target, a.rel], ['_blank', 'noopener noreferrer']);
+  for (const m of PAGE.matchAll(/<a [^>]*target="_blank"[^>]*>/g)) assert.match(m[0], /rel="noopener noreferrer"/, m[0]);
+  assert.doesNotMatch(PAGE, /go\/support/, 'no second way written by hand beside it');
+});
+
+test('a PC that keeps a code is thanked, not told again that Xenon is free', async () => {
+  for (const [saved, key] of [[false, 'support_ask_title'], [true, 'trial_welcome_title']]) {
+    const { title, words } = await drawn({ saved });
+    assert.equal(title.textContent, words[key]);
+    assert.equal(title.dataset.i18n, key, 'and stays so when the language changes');
   }
 });
 
@@ -126,13 +151,13 @@ test('the supporter box the button points at is in the sdk pane', () => {
 });
 
 // On the Edge (wide and short) the page shares two columns. The pass with what it gives is the
-// tallest block, so it takes the left column whole, and the plans and what a supporter needs
-// stack on the right: neither column ends half a screen above the other.
+// tallest block, so it takes the left column whole, and what a supporter needs stands
+// on the right: neither column ends half a screen above the other.
 test('on a wide, short page the pass takes the left column whole, nothing leaves a hole', () => {
   const css = readFileSync(new URL('../components/SettingsModal/SettingsPageSmallScreens.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const at = css.indexOf('@container settings-page (min-width: 1500px) and (max-height: 820px) {');
   const block = css.slice(at, css.indexOf('\n}', at));
   assert.ok(at >= 0, 'the wide, short block');
   assert.match(block, /\.settings-support-group > \.settings-section:first-child \{ grid-row: 1 \/ span 2; \}/);
-  assert.match(block, /\.settings-support-group > :is\(\.support-plans, \.support-already\) \{ grid-column: 2; \}/);
+  assert.match(block, /\.settings-support-group > \.support-already \{ grid-column: 2; \}/);
 });

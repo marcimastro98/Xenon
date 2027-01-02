@@ -42,7 +42,7 @@ const branches = {
       const body = JSON.parse(await readBody(req) || '{}');
       const saved = await supporterRedeem.saveTypedCode(DATA_DIR, body.code, { verify: true });
       // A Sparks code already here moves onto the new pass (sparks-wallet.js).
-      if (saved && saved.ok) await sparksWallet.mergeIfBoth(DATA_DIR);
+      if (saved && saved.ok) { supporterRedeem.passSaved(); await sparksWallet.mergeIfBoth(DATA_DIR); }
       json(saved);
     } catch (e) { err500(e.message); }
   },

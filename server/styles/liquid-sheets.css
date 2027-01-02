@@ -142,9 +142,9 @@
 :root[data-style="liquid"] .support-sheet {
   --text: var(--sheet-text); --muted-text: var(--sheet-muted); --control-bg: var(--sheet-well); --hover-bg: var(--sheet-well-hover); --line: var(--sheet-line);
 }
-/* In one column it goes by under its own key: the two share one solid fill. */
+/* In one column it scrolls: on a solid fill its words stay readable. */
 @media (max-width: 899.98px) {
-  :root[data-style="liquid"] .support-sheet.support-sheet { --support-foot: rgb(var(--panel-rgb)); background: var(--support-foot); }
+  :root[data-style="liquid"] .support-sheet.support-sheet { background: rgb(var(--panel-rgb)); }
 }
 /* Send to PC stands on the bottom edge of a phone, so it keeps square feet there. */
 :root[data-style="liquid"] .xfer-sheet {

@@ -48,6 +48,7 @@
   font-size: 15px;
   font-weight: 720;
   letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .devclean-pitch-title.is-lead {
@@ -166,6 +167,10 @@
 }
 
 /* A low tile gives up the words, never the pass's gold nor a key: one row where it is wide. */
+@container (max-height: 380px) {
+  .devclean-actions .spass-bit { display: none; }
+  :is(#settings-overlay, body) .devclean-actions > .spass-ticket.has-bit { margin-top: 0; }
+}
 @container (max-height: 260px) {
   .devclean-pitch-desc, .devclean-pitch .devclean-pitch-note { display: none; }
 }
@@ -175,7 +180,7 @@
 @container (max-height: 210px) and (min-width: 520px) {
   .devclean-pitch-main { flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
   .devclean-pitch .devclean-actions { flex-wrap: nowrap; }
-  .devclean-pitch .devclean-actions > .devclean-btn-big { flex-basis: 220px; }
+  .devclean-pitch .devclean-actions > :is(.devclean-btn-big, .spass-ticket) { flex: 1 1 260px; }
   .devclean-pitch .devclean-actions > .devclean-btn-ghost { flex: none; padding-inline: 8px 0; white-space: nowrap; }
 }
 /* Typing the pass, a low tile keeps only the field and its keys. */

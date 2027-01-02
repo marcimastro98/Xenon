@@ -109,22 +109,18 @@ body:has(> .bm-card:not(.is-face, .rc-card)) .clock-bit { display: none; }
   .is-open:not(.is-news) > .bm-head:not(.is-over):has(+ .bm-body > .bm-text:only-child) > .bm-words { padding-top: 6px; }
   .is-open:not(.is-news) > .bm-head:not(.is-over) + .bm-body:has(> .bm-text:only-child) { margin-top: -22px; padding: 0 22px 0 90px; }
 }
-/* The supporter pass and what it opens (js/store-supporters/supporter-pass.js): the Bit that spoke
-   is on the ticket now, so the head keeps only its words. */
-.bm-card:has(.spass) .bm-head .bm-bit { display: none; }
-.bm-card:has(.spass) .bm-head { padding: 16px 18px 0; }
-.bm-body > .spass, .bm-body > .spass-gets { margin-top: 12px; }
-.bm-body > .spass-gets > li { font-size: 15px; font-weight: 400; line-height: 1.35; }
-/* On a low screen the pass and the words give way, never the keys. */
-.bm-card:has(.spass) { display: flex; flex-direction: column; }
-.bm-card:has(.spass) > * { flex: none; }
-.bm-card:has(.spass) > .bm-body { flex: 0 1 auto; min-height: 0; overflow: hidden auto; }
-/* Each picture over its words, in a row: the card stays short. The lowest screens keep only the pass. */
-@media (min-width: 561px) {
-  .bm-body > .spass-gets { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .bm-body > .spass-gets > li { grid-template-columns: minmax(0, 1fr); place-content: start stretch; gap: 8px; font-size: 14px; }
-}
-@media (min-width: 561px) and (max-height: 699.98px) { .bm-body > .spass-gets { display: none; } }
+/* What the supporter pass brings, in a line and a picture (js/store-supporters/support-card.js asks): the
+   Bit that spoke stands on the ticket now, over the picture, so the head keeps only its words. */
+.bm-card:has(.spass-bit) .bm-head .bm-bit { display: none; }
+.bm-card:has(.spass-bit) .bm-head { padding: 16px 18px 0; }
+.bm-body > :is(.pshow-pic, .bm-text + .spass-facts) { margin-top: 12px; }
+.bm-body + .bm-answers > .spass-ticket.has-bit { z-index: 1; }
+:is(#settings-overlay, body) .bm-body + .bm-answers > .spass-ticket.has-bit { max-width: none; margin-top: 0; }
+/* On a low screen the picture and the words give way, never the keys. */
+.bm-card:has(.spass-ticket) { display: flex; flex-direction: column; }
+.bm-card:has(.spass-ticket) > * { flex: none; }
+.bm-card:has(.spass-ticket) > .bm-body { flex: 0 1 auto; min-height: 0; overflow: hidden auto; }
+@media (max-height: 699.98px) { .bm-body > .pshow-pic.is-card { aspect-ratio: 3 / 1; } }
 /* The desktop widgets Bit offers (js/first-run/desk-offer.js): the desktop, the widgets top right. */
 .bm-desk-shot { position: relative; aspect-ratio: 16 / 9; max-height: calc(34vh * var(--xe-vp, 1)); margin: 2px auto 12px; overflow: hidden; border-radius: 9px; background: var(--wn-paper-3); }
 .bm-desk-bg { display: block; width: 100%; height: 100%; object-fit: cover; }

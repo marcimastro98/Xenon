@@ -43,17 +43,6 @@
     } catch (e) { console.warn('support sheet: code not saved', e); return null; }
   }
 
-  // The head (title and close key) and the pass stay where they are, the rest of the sheet is replaced.
-  function show(sheet, title, nodes, focus) {
-    sheet.querySelector('.support-sheet-title').textContent = title;
-    sheet.classList.add('trial-sheet', 'is-step');   // the field and the keys look as in the trial sheet
-    const body = el('div', 'support-sheet-pay');
-    body.append(...nodes);
-    sheet.querySelector('.support-sheet-pay').replaceWith(body);
-    sheet.scrollTop = 0;
-    focus.focus();
-  }
-
   // `field`: the unlock dialog's own, under the sheet. It gets the code, so the
   // drop the person was after opens from there.
   function saved(ctx, code) {
@@ -64,10 +53,10 @@
       ctx.field.dispatchEvent(new Event('input', { bubbles: true }));
     }
     const next = store
-      ? go(t('support_sheet_saved_see'), () => { ctx.close(); store.openSupporters(); })
-      : go(t('trial_sheet_done'), ctx.close);
-    show(ctx.sheet, t('settings_supporter_stored'),
-      [el('p', 'support-sheet-lead', t(sparks ? 'settings_sparks_code_saved' : 'support_sheet_saved')), next], next);
+      ? go(t('support_sheet_saved_see'), () => { ctx.win.close(); store.openSupporters(); })
+      : go(t('trial_sheet_done'), ctx.win.close);
+    ctx.win.step(t('settings_supporter_stored'), [el('p', 'support-sheet-lead', t(sparks ? 'settings_sparks_code_saved' : 'support_sheet_saved')), next]);
+    next.focus();
     if (window.TrialPass) window.TrialPass.refresh();
   }
 
@@ -113,21 +102,23 @@
     return { form, input };
   }
 
-  // `ctx`: { sheet, close, field, href }, `href` being the page just opened.
+  // `ctx`: { win, field, href }, `win` the window of the pass (pass-window.js) and `href` the page just opened.
   function open(ctx) {
-    const again = el('a', 'support-sheet-once', t('support_sheet_go'));
+    const again = el('a', 'pwin-quiet support-sheet-once', t('support_sheet_go'));
     again.href = ctx.href;
     again.target = '_blank';
     again.rel = 'noopener noreferrer';
     const lead = el('p', 'support-sheet-lead', t('support_sheet_paid_lead'));
     // A paired phone cannot save a code (the server refuses it): it says where to.
     if (window.__xenonRemote) {
-      const done = go(t('trial_sheet_done'), ctx.close);
-      show(ctx.sheet, t('trial_sheet_wait_title'), [lead, el('p', 'support-sheet-note', t('settings_supporter_save_pc_only')), done, again], done);
+      const done = go(t('trial_sheet_done'), ctx.win.close);
+      ctx.win.step(t('trial_sheet_wait_title'), [lead, el('p', 'support-sheet-note', t('settings_supporter_save_pc_only')), done, again]);
+      done.focus();
       return;
     }
     const { form, input } = codeForm(ctx);
-    show(ctx.sheet, t('trial_sheet_wait_title'), [lead, form, help(), again], input);
+    ctx.win.step(t('trial_sheet_wait_title'), [lead, form, help(), again]);
+    input.focus();
   }
 
   window.SupportPaid = Object.freeze({ open });

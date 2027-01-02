@@ -105,7 +105,8 @@ async function openFromLink(page, source, plan) {
 }
 
 const go = (page) => page.locator('.support-sheet-go');
-const hintShown = (page) => page.locator('.support-sheet-hint').isVisible();
+const hintShown = (page) => page.locator('.support-sheet-note').isVisible();
+const trialKey = (page) => page.locator('.pwin-more .pwin-quiet').nth(1);
 
 // Run in the page: what a viewer would call broken at this size.
 function measure(minTouch) {
@@ -113,7 +114,7 @@ function measure(minTouch) {
   const vw = document.documentElement.clientWidth;
   const shown = (n) => n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden';
   const label = (n) => `${n.tagName.toLowerCase()}.${String(n.className.baseVal ?? n.className).split(' ')[0]}`;
-  const nodes = [...sheet.querySelectorAll('*')].filter(shown);
+  const nodes = [...sheet.querySelectorAll('*')].filter(shown).filter((n) => !n.closest('.pshow-list, .spass-bit svg'));   // the packs scroll in a row of their own on a phone
   const off = nodes.filter((n) => { const b = n.getBoundingClientRect(); return b.right > vw + 0.5 || b.left < -0.5; }).map(label);
   const clipped = nodes.filter((n) => n.matches('h2,p,button,a,label,li,span') && n.scrollWidth > n.clientWidth + 1
     && getComputedStyle(n).display !== 'inline').map(label);
@@ -130,14 +131,14 @@ async function sweep(page, world, size) {
     await page.evaluate((l) => { window.setLang(l); }, lang);
     world.trialUsed = false;
     await openFromLink(page, 'store-locked');
-    await page.waitForSelector('.support-sheet-alt:nth-child(2):not([hidden])', { timeout: 3000 }).catch(() => {});
+    await trialKey(page).waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
     const m = await page.evaluate(measure, TOUCH_MIN);
     const tag = `${size.name}/${lang}`;
     check(`${tag} no sideways scroll`, m.pageOver <= 0 && m.sheetOver <= 0 && !m.off.length, JSON.stringify(m));
     check(`${tag} no clipped text`, !m.clipped.length, m.clipped.join(' '));
     check(`${tag} touch targets`, !m.small.length, m.small.join(' '));
     if (size.name !== 'small-phone') check(`${tag} the main key is on screen without scrolling`, m.goBelow <= 0, `${m.goBelow}px below`);
-    check(`${tag} the "Pay annually" line is shown for yearly`, await hintShown(page) && /Pay annually/.test(await page.locator('.support-sheet-hint').textContent()));
+    check(`${tag} the "Pay annually" line is shown for yearly`, await hintShown(page) && /Pay annually/.test(await page.locator('.support-sheet-note').textContent()));
     if (SHOT_LANGS.has(lang)) await page.screenshot({ path: path.join(OUT, `${size.name}-${lang}.png`) });
     await go(page).click();
     await page.waitForSelector('#support-sheet-code', { timeout: 3000 });
@@ -159,8 +160,10 @@ const FLOWS = {
     check('yearly is listed first', (await page.locator('.support-sheet-plan').first().getAttribute('data-plan')) === 'yearly');
     check('the yearly line is shown', await hintShown(page));
     check('the main key goes to the hub with the label and the yearly plan', (await go(page).getAttribute('href')) === HUB + '?s=store-locked&p=yearly');
-    const words = await page.locator('.support-sheet').textContent();
-    check('the prices are the constant\'s', /50\sUSD/.test(words) && /(?<!\d)5\sUSD/.test(words), words);
+    const price = () => go(page).locator('small').textContent();
+    check('the ticket says the yearly price', /^50\sUSD/.test(await price()), await price());
+    await page.locator('.support-sheet-plan[data-plan="monthly"]').click();
+    check('then the monthly one', /^5\sUSD/.test(await price()), await price());
   },
   async 'monthly drops the plan from the link and the line'(page) {
     await openFromLink(page, 'settings');
@@ -183,15 +186,9 @@ const FLOWS = {
     await page.waitForTimeout(400);
     check('the window asked for the hub link', world.left.includes(HUB + '?s=lyrics&p=yearly'), world.left.join(' '));
     check('the sheet stays, with the field for the code', await page.locator('.support-sheet #support-sheet-code').isVisible());
-    const tip = page.context().waitForEvent('page', { timeout: 5000 }).catch(() => null);
-    await openFromLink(page, 'lyrics');
-    await page.locator('.support-sheet-once').click();
-    await tip;
-    await page.waitForTimeout(400);
-    check('the one-time tip goes to the hub with p=once', world.left.includes(HUB + '?s=lyrics&p=once'), world.left.join(' '));
   },
   async 'the free week only when this install may have it'(page, world) {
-    const trialShown = () => page.locator('.support-sheet-alt').nth(1).isVisible();
+    const trialShown = () => trialKey(page).isVisible();
     Object.assign(world, { trialUsed: false, saved: false });
     await openFromLink(page, 'store-locked');
     await page.waitForTimeout(500);
@@ -223,11 +220,14 @@ const FLOWS = {
   async 'Settings writes its prices from the same constant'(page) {
     await page.evaluate(() => { window.openSettings('support'); });
     await page.waitForTimeout(300);
-    const prices = await page.evaluate(() => [...document.querySelectorAll('[data-support-price]')].map((b) => b.textContent.replace(/\s/g, ' ')));
-    check('the yearly tile, then the monthly one', prices.join('|') === '50 USD|5 USD', prices.join('|'));
-    await page.locator('.support-plan[data-support-plan="yearly"]').click();
+    const offer = page.locator('#settings-support-offer');
+    const ticket = offer.locator('.spass-ticket');
+    const price = (await ticket.locator('small').textContent()).replace(/\s/g, ' ');
+    check('the year, then the month', /50 USD.*(?<!\d)5 USD/.test(price), price);
+    check('a gift made once goes to the hub with p=once', (await offer.locator('.spass-key').getAttribute('href')) === HUB + '?s=settings&p=once');
+    await ticket.click();
     await page.waitForSelector('.support-sheet', { timeout: 3000 });
-    check('the yearly tile opens the sheet on yearly with its label', (await go(page).getAttribute('href')) === HUB + '?s=settings-year&p=yearly');
+    check('the ticket opens the sheet on yearly with its label', (await go(page).getAttribute('href')) === HUB + '?s=settings&p=yearly');
   },
   async 'Bit opens it with its own label'(page) {
     await page.evaluate(() => { window._aiExecuteClientAction('open_support_sheet', {}); });

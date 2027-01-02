@@ -82,7 +82,8 @@ function load({ status = 'ok', balance = 376, email = '', supporter = false, wal
     BitApp: { icon: () => '<svg></svg>' },
     Xenon: { format: FORMAT },
     SupporterPass: {
-      pass: (kind) => Object.assign(el(), { className: 'spass is-' + kind }),
+      facts: (kind) => Object.assign(el('ul'), { className: 'spass-facts', dataset: { kind } }),
+      ticket: (node, { kind = 'offer', terms }) => { node.className += ` spass-ticket is-${kind}`; node.append(Object.assign(el('small'), { textContent: terms })); return node; },
       price: () => '50 USD a year or 5 USD a month',
       key: (node, terms) => { node.className += ' spass-key'; node.append(Object.assign(el('small'), { textContent: terms })); return node; },
     },
@@ -127,20 +128,21 @@ test('the tab shows the balance, the packs as big cards and what Sparks are for'
   assert.equal(root.className, 'sparks-shop');
   assert.equal(calls.refresh, 1, 'an open tab asks for a fresh balance');
   const hero = byClass(root, 'sparks-hero')[0];
-  assert.match(text(hero), /^Sparkssparks_shop_sub/, 'the name, then what they are');
+  assert.match(text(hero), /^Sparkssparks_shop_line/, 'the name, then what they are in one line');
   assert.match(text(byClass(hero, 'sparks-hero-balance')[0]), /^376sparks_shop_yours$/);
   assert.equal(byClass(root, 'sparks-pack').length, 3);
+  const head = byClass(byClass(root, 'sparks-packs')[0], 'sparks-block-head')[0];
+  assert.deepEqual(head.children.map((n) => n.textContent), ['sparks_shop_packs', 'sparks_shop_forever'], 'bought Sparks never expire, said once over the packs');
   const terms = byClass(root, 'sparks-terms')[0];
   assert.deepEqual([terms.tag, ...terms.children.map((n) => n.textContent)], ['details', 'sparks_pack_terms', 'sparks_pack_note'], 'who sells and the way back, one tap away under the packs');
   const uses = byClass(root, 'sparks-use');
   assert.deepEqual(uses.map((u) => byClass(u, 'sparks-use-title')[0].textContent), ['sparks_use_bit_t', 'sparks_use_store_t', 'sparks_use_maker_t'], 'Bit, then what the Store sells, then the Maker');
-  assert.ok(uses.every((u) => byClass(u, 'sparks-use-text').length === 1), 'one line each: what a widget costs is on the packs');
+  for (const u of uses) assert.deepEqual(u.children.map((n) => n.className.split(' ').at(-1)), ['sparks-use-art', 'sparks-use-title', 'sparks-use-btn'], 'a picture, its name, one key: nothing to read');
   assert.deepEqual(drawn, [['a', true]], 'only what Sparks open, with the Store card');
 });
 
-test('no Store item for Sparks: no Store card, no rail, and the line under the name speaks of Bit only', async () => {
+test('no Store item for Sparks: no Store card and no rail', async () => {
   const { root, drawn } = await paint({}, [{ id: 'c' }]);
-  assert.match(text(byClass(root, 'sparks-hero')[0]), /^Sparkssparks_shop_sub_bit/);
   assert.equal(byClass(root, 'sparks-use').length, 2);
   assert.equal(byClass(root, 'sparks-items').length, 0);
   assert.deepEqual(drawn, []);
@@ -154,7 +156,7 @@ test('a catalog that fails still paints the packs', async () => {
 });
 
 test('the pay line names the email when the hub knows it, else says how a code arrives', async () => {
-  const note = async (o) => byClass((await paint(o)).root, 'sparks-packs')[0].children
+  const note = async (o) => all(byClass((await paint(o)).root, 'sparks-small')[0]).filter((n) => n.parent.className === 'sparks-small')
     .filter((n) => n.className.startsWith('sparks-note') && !n.className.includes('sparks-status')).map((n) => n.textContent);
   assert.deepEqual(await note({ email: 'm•••@gmail.com', supporter: true }), ['xai_packs_email']);
   assert.deepEqual(await note({ wallet: true }), ['xai_packs_note'], 'a code already bought with');
@@ -184,16 +186,14 @@ test('the Maker card links out safely; the Store card scrolls to the rail', asyn
   assert.equal(byClass(root, 'sparks-items')[0].scrolled, true);
 });
 
-test('the membership: the pass, three facts, one key with its price', async () => {
-  const block = byClass((await paint({ words: { sparks_plan_sparks: '{n} Sparks every month' } })).root, 'sparks-member')[0];
+test('the membership: what a month brings, then one ticket with its price', async () => {
+  const block = byClass((await paint()).root, 'sparks-member')[0];
   assert.equal(byClass(block, 'sparks-block-title')[0].textContent, 'sparks_plan_name');
   const card = byClass(block, 'sparks-plan')[0];
-  assert.equal(card.children[0].className, 'spass is-offer', 'the pass every invitation shows');
-  const facts = byClass(card, 'sparks-plan-facts')[0].children;
-  assert.deepEqual(facts.map((li) => text(li)), ['300 Sparks every month', 'sparks_plan_packs', 'sparks_plan_keep']);
-  assert.equal(facts[0].children[0].tag, 'svg', 'the spark leads the Sparks line');
-  assert.deepEqual([1, 2].map((i) => facts[i].children[0].dataset.name), ['supporters', 'check']);
-  const join = byClass(card, 'sparks-plan-btn')[0];
+  const [facts, join, ...more] = card.children;
+  assert.deepEqual([facts.className, facts.dataset.kind], ['spass-facts', 'offer'], 'the lines every invitation shows, those of joining');
+  assert.equal(more.length, 0);
+  assert.ok(join.className.includes('spass-ticket is-offer'));
   assert.equal(join.tag, 'a', 'a real link, not a label');
   assert.equal(join.href, 'https://support/?src=sparks-shop');
   assert.deepEqual([join.target, join.rel], ['_blank', 'noopener noreferrer']);
@@ -208,7 +208,9 @@ test('the membership: the pass, three facts, one key with its price', async () =
 test('a supporter reads the membership as included, with no key to join again', async () => {
   const block = byClass((await paint({ supporter: true })).root, 'sparks-member')[0];
   assert.equal(byClass(block, 'sparks-block-title')[0].textContent, 'sparks_plan_mine');
-  assert.equal(byClass(block, 'sparks-plan-facts')[0].children.length, 3, 'the same three facts');
+  const card = byClass(block, 'sparks-plan')[0];
+  assert.deepEqual(card.children.map((n) => n.dataset.kind || text(n)), ['offer', 'pass_namepass_yours'], 'the same lines, and the ticket says it is theirs');
+  assert.equal(card.children[1].tag, 'div', 'nothing to press');
   assert.equal(all(block).filter((n) => n.tag === 'a').length, 0, 'someone already in is never asked to join');
 });
 
@@ -219,7 +221,8 @@ test('the Store shelves skip what the spotlight shows, and the membership has it
   assert.match(gallery, /const items = cap\(shelfLimited\.filter\(notSpot\), b\);/);
   assert.match(gallery, /cap\(sortList\(supporters\.filter\(notSpot\)\), b\)/);
   assert.match(gallery, /const items = cap\(archive\.filter\(notSpot\), b\);/);
-  assert.match(gallery, /function supporterBand\(\)/);
+  assert.match(read('../js/community-gallery/offers.js'), /function supporterBand\(\)/);
+  assert.match(gallery, /supporterBand, sparksBand,\s*\} = window\.CommunityGalleryOffers\(/);
 });
 
 test('a purchase or a new balance repaints the open tab; a closed tab stops listening', async () => {
@@ -287,10 +290,12 @@ test('the Store has a Sparks tab, opened from anywhere, its files loaded in orde
 
 test('the tab is laid out for every screen: wraps, no fixed widths, 44px targets', () => {
   const css = read('../components/SparksStore/SparksStore.css');
-  assert.match(css, /\.sparks-uses \{[^}]*repeat\(auto-fit, minmax\(min\(100%, 240px\), 1fr\)\)/);
+  // What they are for: one row of equal cards, however many there are; two by two with less room.
+  assert.match(css, /\.sparks-uses \{[^}]*grid-auto-flow: column; grid-auto-columns: minmax\(0, 1fr\)/);
+  assert.match(css, /@container cst-main \(max-width: 900px\) \{ \.sparks-uses \{ grid: auto \/ repeat\(2, minmax\(0, 1fr\)\); \} \}/);
   // Three packs fill their row, or a column: never two and a hole.
   assert.match(css, /\.sparks-pack-list \{[^}]*repeat\(3, minmax\(0, 1fr\)\)/);
-  assert.match(css, /@container cst-main \(max-width: 680px\) \{\s*\.sparks-pack-list \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  assert.match(css, /@container cst-main \(max-width: 680px\) \{\s*:is\(\.sparks-pack-list, \.sparks-small\) \{ grid-template-columns: minmax\(0, 1fr\); \}\s*\.sparks-plan \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   assert.match(css, /\.sparks-use-btn \{[^}]*min-height: 44px/);
   assert.match(css, /@media \(max-width: 520px\)/);
   assert.ok(!/linear-gradient|letter-spacing|text-transform: uppercase/.test(css), 'no decoration the brand bans');
@@ -299,8 +304,8 @@ test('the tab is laid out for every screen: wraps, no fixed widths, 44px targets
 test('every string of the tab is in all 11 languages, placeholders kept, no dash', () => {
   const i18n = vm.runInNewContext(`${appStringsSource()}\ni18n;`, { window: {}, navigator: { language: 'en' }, localStorage: { getItem: () => null }, document: { documentElement: {} }, console });
   const keys = ['sparks-store', 'sparks-packs'].map((f) => read(`../js/store-supporters/${f}.js`)).join('').match(/'(?:sparks_(?:shop|use|plan|pack)|xai_pack)_[a-z_]+'/g).map((k) => k.slice(1, -1));
-  keys.push('gallery_supporters_join', 'sparks_shop_open', 'sparks_shop_from', 'sparks_buy_more', 'xc_chip_buy', 'xc_chip_title_none', 'xai_packs_note', 'xai_packs_email', 'xai_buy_toast_msg');
-  const PH = { sparks_use_bit_v: ['{haiku}', '{sonnet}', '{opus}'], sparks_shop_from: ['{price}'], xai_pack_credits: ['{n}'], xai_pack_bonus: ['{n}'], sparks_plan_sparks: ['{n}'], xai_packs_email: ['{email}'], xai_buy_toast_msg: ['{n}', '{balance}'] };
+  keys.push('pass_name', 'pass_yours', 'pass_get_packs', 'pass_get_sparks', 'pass_get_keep', 'pass_week_packs', 'pass_week_sparks', 'pass_week_ends', 'gallery_supporters_join', 'sparks_shop_open', 'sparks_shop_from', 'sparks_buy_more', 'xc_chip_buy', 'xc_chip_title_none', 'xai_packs_note', 'xai_packs_email', 'xai_buy_toast_msg');
+  const PH = { sparks_pack_range: ['{from}', '{to}'], pass_get_sparks: ['{n}'], sparks_shop_from: ['{price}'], xai_pack_credits: ['{n}'], xai_pack_bonus: ['{n}'], sparks_plan_sparks: ['{n}'], xai_packs_email: ['{email}'], xai_buy_toast_msg: ['{n}', '{balance}'] };
   for (const l of LANGS) {
     for (const k of new Set(keys)) {
       const v = i18n[l][k];
@@ -309,18 +314,18 @@ test('every string of the tab is in all 11 languages, placeholders kept, no dash
       assert.doesNotMatch(v, /—|·/, `${l}.${k}: ${v}`);
       for (const p of PH[k] || []) assert.ok(v.includes(p), `${l}.${k} lost ${p}`);
     }
-    if (l !== 'en') assert.notEqual(i18n[l].sparks_use_bit_d, i18n.en.sparks_use_bit_d, `${l} is translated`);
-    for (const gone of ['sparks_shop_reach_note', 'sparks_shop_support', 'sparks_sub_t', 'sparks_sub_d', 'sparks_sub_cta', 'sparks_sub_mine_t', 'sparks_sub_mine_d', 'sparks_quick_more', 'sparks_plan_extend', 'sparks_plan_bit', 'sparks_settings_shop']) assert.equal(i18n[l][gone], undefined, `${l}.${gone} is unused`);
+    if (l !== 'en') assert.notEqual(i18n[l].sparks_shop_line, i18n.en.sparks_shop_line, `${l} is translated`);
+    for (const gone of ['sparks_shop_reach_note', 'sparks_shop_support', 'sparks_sub_t', 'sparks_sub_d', 'sparks_sub_cta', 'sparks_sub_mine_t', 'sparks_sub_mine_d', 'sparks_quick_more', 'sparks_plan_extend', 'sparks_plan_bit', 'sparks_settings_shop', 'sparks_shop_sub', 'sparks_shop_sub_bit', 'sparks_use_bit_d', 'sparks_plan_packs', 'sparks_plan_keep', 'sparks_pack_models_head', 'pass_get_widgets']) assert.equal(i18n[l][gone], undefined, `${l}.${gone} is unused`);
   }
   assert.doesNotMatch(appStringsSource(), /sul tuo codice|arrivano da sole sul/, 'Sparks are added to a balance, not onto a code');
 });
 
 test('every key the Store and the Sparks tab ask for exists in all 11 languages', () => {
   const i18n = vm.runInNewContext(`${appStringsSource()}\ni18n;`, { window: {}, navigator: { language: 'en' }, localStorage: { getItem: () => null }, document: { documentElement: {} }, console });
-  for (const f of ['../js/store-supporters/sparks-store.js', '../js/community-gallery/community-gallery.js']) {
+  for (const f of ['../js/store-supporters/sparks-store.js', '../js/community-gallery/community-gallery.js', '../js/community-gallery/offers.js']) {
     // Literal keys only: a prefix joined to a value at runtime ends in '_'.
     const keys = new Set([...read(f).matchAll(/\bt\('([a-z0-9_]*[a-z0-9])'/g)].map((m) => m[1]));
-    assert.ok(keys.size > 20, `${f} keys found`);
+    assert.ok(keys.size > (f.includes('offers') ? 5 : 20), `${f} keys found`);
     for (const l of LANGS) for (const k of keys) assert.equal(typeof i18n[l][k], 'string', `${f}: ${l}.${k} is missing`);
   }
 });

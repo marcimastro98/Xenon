@@ -9,9 +9,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 const COMPONENTS = new URL('../components/', import.meta.url);
 // Windows over the page, not tiles on it: nothing behind them should move. The
 // pager is the scroller itself, and the widget palette (DashboardGrid) opens over it.
+// PassShow's list of packs is drawn only in the pass window (js/store-supporters/pass-window.js).
 const OVER_THE_PAGE = new Set([
   'AmbientCanvasEditor', 'BitMessage', 'CaptureGallery', 'ColorPicker', 'CommunityStore', 'DashboardGrid',
-  'DashboardPager', 'LayerHost', 'SettingsModal', 'Spotlight', 'SupportSheet', 'SurfacePicker', 'Topbar',
+  'DashboardPager', 'LayerHost', 'PassShow', 'SettingsModal', 'Spotlight', 'SupportSheet', 'SurfacePicker', 'Topbar',
 ]);
 
 test('no tile stops the page swipe', () => {

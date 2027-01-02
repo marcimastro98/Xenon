@@ -71,6 +71,13 @@ async function saveTypedCode(dataDir, code, { verify = false } = {}) {
 
 function useTrialPass(trialPass) { redeemState.trialPass = trialPass || null; }
 
+// A supporter pass was just saved here: tell the hub now, so a running trial counts as paid
+// and nothing it installed comes off at its end. A failed look is retried by the trial's own timer.
+function passSaved() {
+  const trial = redeemState.trialPass;
+  if (trial && typeof trial.check === 'function') trial.check().catch(() => {});
+}
+
 function useRatingVotes(votes) { redeemState.ratingVotes = votes || null; }
 async function withRatingId(payload) {
   if (!redeemState.ratingVotes) return payload;
@@ -119,6 +126,7 @@ async function redeem({ entryId, code, dataDir, kv, viaTrial = false, allowTrial
   const payload = { entryId: id, code: canon, scopedId };
   const keyVersion = cleanKv(kv);
   if (keyVersion) payload.kv = keyVersion;
+  if (TRIAL_RE.test(canon) && redeemState.trialPass) Object.assign(payload, await redeemState.trialPass.pc());
   try { out = await _transport(HUB_BASE + '/redeem', await withRatingId(payload)); }
   catch { return { ok: false, error: 'network' }; }
   if (out && out.ok === true && typeof out.cek === 'string' && out.cek) {
@@ -126,6 +134,7 @@ async function redeem({ entryId, code, dataDir, kv, viaTrial = false, allowTrial
     // Remember it only once it has been proven to work, and only when the user
     // typed it: a pass that came FROM disk has nothing to learn.
     const saved = !fromSaved && await saveCode(dataDir, canon);
+    if (saved && /^XS/.test(canon)) passSaved();
     const answer = {
       ok: true,
       cek: out.cek,
@@ -222,6 +231,7 @@ module.exports = {
   savedStatus,
   readSavedCode,
   saveTypedCode,
+  passSaved,
   forgetCode,
   getInstallId,
   getScopedId,

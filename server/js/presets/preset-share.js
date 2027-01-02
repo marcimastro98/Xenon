@@ -3241,7 +3241,10 @@
           .then((r) => r.json())
           .then((r) => { if (r && r.ok) { savedCanBuy = r.canBuy === true; syncUnlockVisibility(); } })
           .catch(() => {});
-        Promise.all([pass, trial, sparks]).then(() => { passKnown = true; syncUnlockVisibility(); });
+        Promise.all([pass, trial, sparks]).then(() => {
+          passKnown = true; syncUnlockVisibility();
+          if (source.start === 'review' && emptyOk()) importBtn.click();   // asked for where the pass is at hand: on to what it may do
+        });
       };
       // With a saved pass or a running trial there is nothing to type: one line
       // says what will unlock it, and the field only comes back on request.
@@ -3263,30 +3266,27 @@
       savedRow.appendChild(savedText); savedRow.appendChild(otherBtn);
       unlockWrap.appendChild(savedRow);
 
-      // For someone with no code at all, the supporter pass in small beside the one key that gets it.
-      const passRow = (key, terms) => {
+      // For someone with no code at all, the ticket that gets one.
+      const passRow = (key, kind, terms) => {
         const row = Object.assign(document.createElement('div'), { className: 'preset-unlock-pass', hidden: true });
-        const mark = Object.assign(document.createElement('img'), { alt: '', src: window.SupporterPass.icon() });
-        row.append(mark, Object.assign(document.createElement('span'), { textContent: tr('preset_no_code', 'No code yet?') }), window.SupporterPass.key(key, terms));
+        row.append(Object.assign(document.createElement('span'), { textContent: tr('preset_no_code', 'No code yet?') }), window.SupporterPass.ticket(key, { kind, terms, small: true }));
         unlockWrap.appendChild(row);
         return row;
       };
       // The free week, when this PC never had it and the drop is in it.
       const tryBtn = document.createElement('button');
       tryBtn.type = 'button';
-      tryBtn.className = 'settings-btn';
       tryBtn.textContent = tr('trial_try_btn', 'Try 7 days free');
-      tryBtn.addEventListener('click', () => { if (window.TrialPass) window.TrialPass.openTry('import', { onCode: (code) => { unlockField.value = code; importBtn.click(); } }); });
-      const tryRow = passRow(tryBtn, tr('trial_try_terms', 'No card, it ends by itself'));
+      tryBtn.addEventListener('click', () => { if (window.TrialPass) window.TrialPass.openTry('import', { entry: source.sourceId, onCode: (code) => { unlockField.value = code; importBtn.click(); } }); });
+      const tryRow = passRow(tryBtn, 'week', tr('trial_try_terms', 'No card, it ends by itself'));
       // Else the way to join.
       const joinLink = document.createElement('a');
-      joinLink.className = 'settings-btn';
       const consts = window.Xenon && window.Xenon.constants;
       joinLink.href = consts && typeof consts.supportUrl === 'function'
         ? consts.supportUrl('store-unlock') : 'https://www.buymeacoffee.com/marcimastro98/membership';
-      joinLink.target = '_blank'; joinLink.rel = 'noopener noreferrer'; joinLink.dataset.supportSource = 'store-unlock';
+      joinLink.target = '_blank'; joinLink.rel = 'noopener noreferrer'; joinLink.dataset.supportSource = 'store-unlock'; joinLink.dataset.supportEntry = importSource.sourceId;
       joinLink.textContent = tr('gallery_supporters_join', 'Become a supporter');
-      const joinRow = passRow(joinLink, window.SupporterPass.price());
+      const joinRow = passRow(joinLink, 'offer', window.SupporterPass.price());
 
       // Bought with Sparks: a box the buyer ticks, then one press. The box asks for
       // delivery now and accepts that the right of withdrawal ends with it, so it
@@ -3589,9 +3589,8 @@
               });
               r = await res.json();
             } catch { r = null; }
-            importBtn.disabled = false;
             if (!r || !r.ok) {
-              const err = r && r.error;
+              const err = r && r.error; importBtn.disabled = false;
               if (r && r.forgot) {
                 // The saved pass was replaced or revoked hub-side and has just
                 // been dropped from this PC. Say that, rather than "wrong or
@@ -3647,6 +3646,7 @@
               if (window.TrialPass) window.TrialPass.refresh();
             }
             inner = typeof r.inner === 'string' && r.inner ? r.inner : await unlockWithCek(locked, r.cek);
+            importBtn.disabled = false; // only now: a press while it opens would ask the hub twice
           } else {
             inner = await unlockPreset(locked, unlockField.value);
           }
