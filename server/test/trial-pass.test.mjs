@@ -291,7 +291,9 @@ test('a paid trial whose Lyrics unlock failed tries again by itself until the hu
   assert.equal(await fu.isUnlocked('lyrics'), false);
   assert.equal(queue.length, 1);
   queue.shift()();
-  await new Promise((r) => setTimeout(r, 30));
+  // The unlock is written to disk: a slow PC takes more than a fixed pause.
+  const deadline = Date.now() + 5000;
+  while (!(await fu.isUnlocked('lyrics')) && Date.now() < deadline) await new Promise((r) => setTimeout(r, 10));
   assert.equal(await fu.isUnlocked('lyrics'), true);
   assert.equal(queue.length, 0);
   rmSync(dir, { recursive: true, force: true });
