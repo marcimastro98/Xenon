@@ -23,6 +23,8 @@ use super::{clear_stuck_topmost, screens::current_of};
 /// Captures the `AppHandle` (Send + Sync) and looks the window up each tick, so
 /// the loop stops cleanly once the window is gone.
 pub fn start_watchdog(app: AppHandle) {
+    #[cfg(target_os = "macos")]
+    super::menu_bar::watch(app.clone());
     crate::crash_log::spawn_supervised("xenon-display-watchdog", move || {
         // Baseline the layout on the first tick so a genuine change is detectable
         // without re-pinning once at startup for no reason.

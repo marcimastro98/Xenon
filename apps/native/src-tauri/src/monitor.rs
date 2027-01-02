@@ -40,6 +40,8 @@ mod watchdog;
 mod visibility;
 mod repin;
 mod edge;
+#[cfg(any(target_os = "macos", test))]
+mod menu_bar;
 mod place;
 mod initial;
 mod foreground;

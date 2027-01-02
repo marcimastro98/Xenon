@@ -126,7 +126,20 @@ pub(super) fn on_screen<T>(read: impl Fn(&AnyObject) -> Option<T>) -> Vec<T> {
 
 /// A normal window, for the widgets anchored to its app.
 fn seen_of(d: &AnyObject) -> Option<Seen> {
-    if number_at(d, c"kCGWindowLayer") != Some(0.0) || number_at(d, c"kCGWindowAlpha").is_some_and(|a| a <= 0.0) {
+    let (id, frame) = window_in(d, 0.0)?;
+    Some(Seen { id, app: text_at(d, c"kCGWindowOwnerName").unwrap_or_default(), frame })
+}
+
+/// The number and frame of every window on the screen from the normal layer up to `top`.
+pub(crate) fn windows_up_to(top: f64) -> Vec<(u64, [f64; 4])> {
+    on_screen(|d| window_in(d, top))
+}
+
+/// A window a person can see, on a layer from the normal one up to `top`.
+fn window_in(d: &AnyObject, top: f64) -> Option<(u64, [f64; 4])> {
+    if !number_at(d, c"kCGWindowLayer").is_some_and(|l| (0.0..=top).contains(&l))
+        || number_at(d, c"kCGWindowAlpha").is_some_and(|a| a <= 0.0)
+    {
         return None;
     }
     let id = number_at(d, c"kCGWindowNumber")? as u64;
@@ -134,7 +147,7 @@ fn seen_of(d: &AnyObject) -> Option<Seen> {
     if frame[2] - frame[0] < MIN_SIDE || frame[3] - frame[1] < MIN_SIDE {
         return None;
     }
-    Some(Seen { id, app: text_at(d, c"kCGWindowOwnerName").unwrap_or_default(), frame })
+    Some((id, frame))
 }
 
 /// Left, top, right, bottom, in global points with a top-left origin (the window

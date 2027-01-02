@@ -28,6 +28,8 @@
 mod anchor;
 #[cfg(target_os = "macos")]
 mod anchor_macos;
+#[cfg(target_os = "macos")]
+pub(crate) use anchor_macos::windows_up_to;
 #[cfg(windows)]
 mod clicks_win32;
 #[cfg(target_os = "linux")]

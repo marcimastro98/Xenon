@@ -102,6 +102,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Going to the desktop now follows your finger.** In the Xenon app, swipe up from the bottom and the whole dashboard shrinks under your finger, with Bit coming up on it. Let go high, or flick, and it closes into the round button; let go low and it comes back. Tap the button and the dashboard opens out of it again. On Windows the desktop shows around it as you drag. With animations turned off in your system, it switches at once, as before.
 
 ### 🐛 Fixed
+- **Mac: the menu bar no longer sits on top of the dashboard on the Xeneon Edge.** With "Displays have separate Spaces" on, every screen has its own menu bar, and it took the top of the Edge. The dashboard now covers it. Move another window onto that screen and the menu bar comes back, with your window in front.
 - **The Xenon Maker recording in "How a widget is made" no longer goes black.** On Linux it played once and then left a black box, and the Mac app was served the same file. It now loops.
 - **Linux: Xenon's window opens in the middle of the screen.** On some desktops, XFCE among them, it jumped low and to the right a second after opening, with half of it off the screen.
 - **The Settings button has its name again for screen readers.** With something new in the Store, they read only the number next to it.
