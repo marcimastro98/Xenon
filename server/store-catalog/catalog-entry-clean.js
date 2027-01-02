@@ -28,6 +28,8 @@ const PKG_ID_RE = /^[a-z0-9][a-z0-9-]{1,40}$/;      // mirrors the widget-packag
 const TAG_RE = /^[a-z0-9-]{1,20}$/;
 const HANDLE_RE = /^[A-Za-z0-9-]{1,40}$/;
 const CATALOG_CATEGORIES = new Set(['deck', 'streaming', 'media', 'smart-home', 'system', 'style', 'fun', 'tools']);
+// What an entry is for, as the hub files it: the TOPICS of js/community-gallery/topics.js (a test checks each one).
+const CATALOG_TOPICS = new Set(['pc', 'everyday', 'music-video', 'games', 'sports-news', 'weather', 'looks']);
 // Visibility scheduling (all optional, additive): activeFrom/activeUntil bound a
 // date window the entry is listed within. An ISO date or datetime; parsed with
 // Date.parse at SERVE time so a drop appears/retires on time without a re-fetch.
@@ -149,6 +151,8 @@ function normalizeEntry(raw) {
   if (raw.featured === 'main' || raw.featured === 'on') entry.featured = raw.featured;
   const category = cleanStr(raw.category, 20);
   if (CATALOG_CATEGORIES.has(category)) entry.category = category;
+  const topic = cleanStr(raw.topic, 20);
+  if (CATALOG_TOPICS.has(topic)) entry.topic = topic;
   if (Array.isArray(raw.tags)) {
     const tags = [];
     for (const tRaw of raw.tags) {

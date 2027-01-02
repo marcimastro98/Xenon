@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from './browser-source.mjs';
@@ -11,6 +12,7 @@ import { makeDom } from './mini-dom.mjs';
 import { appStringsSource } from './i18n-source.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+const { normalizeEntry } = createRequire(import.meta.url)('../store-catalog/catalog-entry-clean.js');
 const read = (f) => readFileSync(path.join(here, '..', f), 'utf8').replace(/\r\n/g, '\n');
 const plain = (x) => JSON.parse(JSON.stringify(x));   // arrays made in the script's realm
 
@@ -35,6 +37,12 @@ test('a topic is one of the seven ids, anything else is none', () => {
   assert.equal(T.label('nope'), '');
   assert.equal(T.viewTopic(T.viewId('games')), 'games');
   for (const view of ['', 'widget', '__pump', '__topic:nope', '__topic:', null]) assert.equal(T.viewTopic(view), '');
+});
+
+test('the server keeps the topic the hub filed an entry under, for every topic the Store knows', () => {
+  const clean = (topic) => normalizeEntry({ id: 'a', kind: 'widget', name: 'A', code: 'x', topic }).topic;
+  for (const { id } of plain(rig().TOPICS)) assert.equal(clean(id), id);
+  for (const bad of ['Weather', 'nope', '', 42, null, undefined]) assert.equal(clean(bad), undefined);
 });
 
 test('Discover shelves by topic, mixing kinds, with the short ones and the unfiled under More', () => {
