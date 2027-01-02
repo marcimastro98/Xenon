@@ -1,133 +1,110 @@
-// The Buy Me a Coffee page's pictures: cover, tier and avatar. Writes one SVG
-// each, drawn from Bit's own sprite data. Run: node tools/brand/bmc.mjs <folder>
-// then shoot them with tools/brand/bmc-shoot.ps1 <folder>.
+// The Buy Me a Coffee page's pictures: cover, profile, Supporter level and the three Sparks packs.
+//   XENON_PLAYWRIGHT=<folder of playwright> node tools/brand/bmc.mjs <out folder> <packs folder>
+// The packs folder holds the sources of the Store's packs, one folder each; they are not in this repository.
 //
-// How the page crops them (measured 6 Nov 2026, object-fit: cover):
-// - cover: 6.0:1 from 1920 px up, 3.9:1 below, so only the middle 61% always
-//   shows. The two page columns hide its lower fifth from 23% to 77% of the
-//   width. On a phone the round avatar sits over the middle, from 42% down.
-// - tier: 2.1:1 on a computer, 1.5:1 on a phone.
+// How the page crops them (measured 2 Jan 2027, object-fit: cover):
+// - cover: 6:1 from 1920 px up, 4:1 below, so only the middle two thirds always show. The page's
+//   columns hide everything under y=512 from 17% to 83% of the width: Bit stands on that line.
+//   On a phone the round profile picture sits over the middle, from 42% down.
+// - level: 2.1:1 on a computer, 1.5:1 on a phone. Packs: square.
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { bit, curtain, ease, fontUrl, GOLD, heap, picture, pixels, rect, spark, SPARK_SIZE, word } from './bmc-kit.mjs';
+import { CROWN } from '../app-shots/store-bit-scenes.mjs';
 
-const require = createRequire(import.meta.url);
-const { BODY, EYES, MOUTHS, CHEEKS, PARTS, MOOD_RGB } = require('../../packages/core/src/bit-clips.js');
-const { MODES } = require('../../packages/core/src/brand-tokens.js');
-const WORDMARK = require('./wordmark.json');
-const DASHBOARD = { file: new URL('../../docs/images/home/edge-liquid.webp', import.meta.url), ratio: 720 / 2560 };
-const PACKS = { file: new URL('../../server/assets/whatsnew/supporters.webp', import.meta.url), ratio: 920 / 960 };
+const [out, packs] = process.argv.slice(2);
+if (!out || !packs) { console.error('Usage: node tools/brand/bmc.mjs <out folder> <packs folder>'); process.exit(1); }
 
-const rgb = (mood) => '#' + MOOD_RGB[mood].split(',').map((v) => Number(v).toString(16).padStart(2, '0')).join('');
+const root = (file) => fileURLToPath(new URL(`../../${file}`, import.meta.url));
+const SKY = path.join(packs, 'xenon-notte-stellata/assets/sky.webp');
+const DARK = '#0e1119';
 
-const C = Object.freeze({
-  ink: MODES.dark.mainInk,
-  bit: rgb('happy'),
-  paper: '#f6f7f2',
-  bezel: '#0b0d12',
-});
-
-// The Dusk wallpaper's own colours (server/assets/wallpapers/dusk.webp): the
-// picture a new install opens on, so the page looks like the app.
-const SKY = '#171c31';
-const RINGS = ['#1c2340', '#32274f', '#4d2b58', '#7b3357', '#a93e4d', '#c95b43', '#cc7c49'];
-const HILLS = ['#23465c', '#17334a', '#0e2232'];
-
-const rect = (x, y, w, h, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
-
-/** Bit on a grid of `u`, his 12-wide box starting at (x, y). `parts` are names from PARTS. */
-function bit(x, y, u, { fill = C.bit, eyes = 'open', mouth = 'smile', cheeks = false, parts = [] }) {
-  const cell = ([cx, cy, w = 1, h = 1], colour) => rect(x + cx * u, y + cy * u, w * u, h * u, colour);
-  const shape = EYES[eyes];
-  const extras = parts.map((name) => PARTS[name]);
-  return [
-    ...BODY.map((c) => cell(c, fill)),
-    ...extras.flatMap((p) => p.cells.map((c) => cell(c, p.fill === 'body' ? fill : p.fill))),
-    ...(Array.isArray(shape) ? shape : shape.cells).map((c) => cell(c, shape.fill || C.ink)),
-    ...MOUTHS[mouth].map((c) => cell(c, C.ink)),
-    ...(cheeks ? CHEEKS.cells.map((c) => cell(c, CHEEKS.fill)) : []),
-  ].join('');
-}
-
-/** The small four-point star of Bit's own parts, at (x, y) on a grid of `u`. */
-const star = (x, y, u, fill) => PARTS.star.cells.map(([cx, cy, w = 1]) => rect(x + cx * u, y + cy * u, w * u, u, fill)).join('');
-
-/** The word, its x-height `h` tall, its left edge at x and the top of the letters at y. */
-function word(x, y, h, fill) {
-  const k = h / -WORDMARK.ink.top;
-  // Each glyph's path already carries its position along the word.
-  const paths = WORDMARK.glyphs.map((g) => `<path d="${g.d}"/>`).join('');
-  return `<g fill="${fill}" transform="translate(${x - WORDMARK.ink.left * k} ${y + h}) scale(${k})">${paths}</g>`;
-}
-
-const wordWidth = (h) => (WORDMARK.ink.right - WORDMARK.ink.left) * (h / -WORDMARK.ink.top);
-
-const pixels = (body) => `<g shape-rendering="crispEdges">${body}</g>`;
-
-/** One hill across the picture, its top line at y, rising and falling by `swing`. */
-function hill(w, h, y, swing, fill) {
-  const d = `M0 ${y} C${w * 0.2} ${y - swing} ${w * 0.35} ${y - swing} ${w * 0.5} ${y} S${w * 0.8} ${y + swing} ${w} ${y} V${h} H0 Z`;
-  return `<path d="${d}" fill="${fill}" filter="url(#cut)"/>`;
-}
-
-/** The sun at (x, y) in its rings over the sky, each ring `step` wider than the last. */
-function dusk(w, h, x, y, sun, step, hills) {
-  const rings = RINGS.map((fill, i) => `<circle cx="${x}" cy="${y}" r="${sun + (RINGS.length - 1 - i) * step}" fill="${fill}" filter="url(#cut)"/>`);
-  return rect(0, 0, w, h, SKY) + rings.join('') + hills.map(([top, swing], i) => hill(w, h, top, swing, HILLS[i])).join('');
-}
-
-/** A real picture of the app in a thin bezel, on a foot. */
-function display(x, y, w, foot, { file, ratio }) {
-  const h = Math.round(w * ratio);
-  const edge = Math.round(w / 90);
-  const picture = `data:image/webp;base64,${fs.readFileSync(file).toString('base64')}`;
-  return `<rect x="${x + w * 0.46}" y="${y + h}" width="${w * 0.08}" height="${foot}" fill="${C.bezel}"/>`
-    + `<rect x="${x - edge}" y="${y - edge}" width="${w + 2 * edge}" height="${h + 2 * edge}" rx="${edge}" fill="${C.bezel}"/>`
-    + `<image href="${picture}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
-}
-
+// A screen that is off, and Bit pulling it open like a curtain.
 function cover() {
-  const W = 3840;
-  const H = 600;
-  const parts = [dusk(W, H, 1920, 480, 120, 150, [[470, 34], [525, 26], [572, 18]])];
-  const h = 190;
-  parts.push(word(800, 70, h, C.paper));
-  // Above the row the page's columns hide, clear of the phone's round avatar.
-  const top = 200;
-  parts.push(display(2090, top, 960, 160, DASHBOARD));
-  const u = 16;
-  parts.push(pixels(bit(2800, top - 11 - 11 * u, u, { eyes: 'up', mouth: 'smile' })));
-  return { name: 'cover', w: W, h: H, body: parts.join('') };
-}
-
-function tier() {
-  const W = 1600;
-  const H = 1067;
-  const parts = [dusk(W, H, 1130, 790, 110, 130, [[790, 34], [890, 26], [985, 18]])];
-  parts.push(display(840, 195, 580, 62, PACKS));
-  const u = 26;
-  parts.push(pixels(bit(235, 800 - 11 * u, u, { eyes: 'hearts', mouth: 'smile', parts: ['armsUp'] })));
-  parts.push(word(120, 290, 118, C.paper));
-  return { name: 'tier', w: W, h: H, body: parts.join('') };
+  const [w, h, c, floor, u] = [3840, 640, 16, 512, 32];
+  const hand = { x: 2624, y: floor - 7.5 * u };
+  const pulled = (y) => (y < hand.y ? 2240 + (hand.x - 2240) * ease(y / hand.y) : hand.x - 90 * ease((y - hand.y) / (floor - hand.y)));
+  const light = [];
+  for (let y = floor, k = 0; y < h; y += c, k++) light.push(rect(1540 - k * 48, y, 1000 + k * 96, c, k < 1 ? GOLD : k < 3 ? '#2f4f8f' : '#22396b'));
+  const body = picture(SKY, 1500, -60, 1290, 600) + pixels(
+    curtain({ w, h: floor, c, edge: (y) => 1600 - 60 * ease(y / floor), side: -1, rest: 1600, wide: 104 })
+    + curtain({ w, h: floor, c, edge: pulled, side: 1, rest: 2240, wide: 104 })
+    + rect(0, floor, w, h - floor, '#0a0d14') + light.join('')
+    + bit(hand.x - u / 2, floor - 11 * u, u, { eyes: 'left', mouth: 'grin', ex: ['armL'] }),
+  ) + word(712, 172, 150, '#f6f7f2');
+  return { name: 'cover', w, h, body };
 }
 
 function avatar() {
-  const W = 1000;
-  const u = 52;
-  const parts = [dusk(W, W, 500, 500, 90, 90, [[835, 22], [905, 16], [960, 10]])];
-  parts.push(pixels(bit(W / 2 - 6 * u, 835 - 11 * u + 8, u, {})));
-  return { name: 'avatar', w: W, h: W, body: parts.join('') };
+  const [w, c, u] = [1008, 24, 70];
+  const body = picture(SKY, -900, 0, 3584, w) + pixels(
+    curtain({ w, h: w, c, edge: (y) => 130 - 80 * ease(y / w), side: -1, rest: 130 })
+    + curtain({ w, h: w, c, edge: (y) => 878 + 80 * ease(y / w), side: 1, rest: 878 })
+    + bit(w / 2 - 6 * u, w - 10.2 * u, u, {}),
+  );
+  return { name: 'avatar', w, h: w, body };
 }
 
-const page = ({ w, h, body }) => `<!doctype html><meta charset="utf-8"><style>html, body { margin: 0; } svg { display: block; }</style>
-<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-<filter id="cut" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="0" stdDeviation="${Math.round(w / 220)}" flood-color="#000" flood-opacity="0.3"/></filter>
-${body}</svg>`;
+// Five packs the pass opens, each with the box its picture fills so its best part shows in its slice.
+const SLICES = [
+  { file: path.join(packs, 'xenon-lakeside/assets/season_autumn.webp'), box: [-500, -120, 1632, 1312], to: 360 },
+  { file: root('server/assets/pass/nitrato.webp'), box: [-40, -60, 2020, 1192], to: 640 },
+  { file: SKY, box: [-250, 0, 2652, 1072], to: 960 },
+  { file: path.join(packs, 'xenon-haunted-house/marketing/haunted-house-2.webp'), box: [560, -110, 1734, 1292], to: 1240 },
+  { file: path.join(packs, 'xenon-car-stereo/marketing/car-stereo-scene-2.webp'), box: [1040, -165, 2081, 1135], to: 1600 },
+];
 
-const out = process.argv[2];
-if (!out) { console.error('Usage: node tools/brand/bmc.mjs <folder>'); process.exit(1); }
+function level() {
+  const [w, h, c, floor, u] = [1600, 1072, 16, 960, 44];
+  // The cut after slice i, leaning like a page being turned; the outer two are off the picture.
+  const cut = (i, y) => {
+    if (i < 0) return -40;
+    return i === SLICES.length - 1 ? w + 40 : SLICES[i].to + Math.round((0.5 - y / h) * 260 / c) * c;
+  };
+  const rows = Array.from({ length: h / c }, (_, j) => j * c);
+  const slices = SLICES.map(({ file, box }, i) => {
+    const shape = rows.map((y) => `M${cut(i - 1, y)} ${y}H${cut(i, y)}V${y + c}H${cut(i - 1, y)}Z`).join('');
+    const edge = i ? rows.map((y) => rect(cut(i - 1, y) - c / 2, y, c, c, DARK)).join('') : '';
+    return `<clipPath id="slice${i}"><path d="${shape}"/></clipPath><g clip-path="url(#slice${i})">${picture(file, ...box)}</g>${edge}`;
+  });
+  const body = pixels(slices.join('') + rect(0, floor, w, h - floor, DARK)
+    + bit(w / 2 - 6 * u, floor - 11 * u, u, { eyes: 'open', mouth: 'grin', ex: ['armL', 'armR'] }, [CROWN]));
+  return { name: 'level', w, h, body };
+}
+
+// One Spark drawn for every 50 in the pack, so the heaps compare as the packs do. `face` is how many
+// of Bit's rows stay clear of them; without it he stands beside the heap.
+const PACKS = [
+  { sparks: 500, heap: { seed: 5, from: 560, to: 1050, cx: 830, slope: 0.75 }, at: [60, 596], pose: { eyes: 'right', mouth: 'open', ex: ['armR'] } },
+  { sparks: 1050, bonus: 50, heap: { seed: 9, from: 120, to: 930, cx: 600, slope: 0.42 }, at: [336, 520], face: 8.6, pose: { eyes: 'open', mouth: 'grin', ex: ['armL', 'armR'] } },
+  { sparks: 2200, bonus: 200, heap: { seed: 3, from: -60, to: 1110, cx: 600, slope: 0.3 }, at: [336, 430], face: 6.2, pose: { eyes: 'up', mouth: 'open', ex: ['armL', 'armR'] } },
+];
+
+function pack({ sparks, bonus, heap: shape, at: [x, y], face = 0, pose }) {
+  const [w, u, floor] = [1200, 44, 1100];
+  const all = heap(Math.floor(sparks / 50), { ...shape, floor });
+  const behind = ([sx, sy]) => !face || (sx + SPARK_SIZE - 40 > x + 2 * u && sx + 40 < x + 10 * u && sy + 10 < y + face * u);
+  const body = pixels(rect(0, 0, w, w, '#14204f') + rect(0, floor - 20, w, w - floor + 20, '#0e1739')
+    + all.filter(behind).map(spark).join('') + bit(x, y, u, pose) + all.filter((s) => !behind(s)).map(spark).join(''))
+    + `<text x="76" y="250" font-size="260" font-weight="900" fill="#fff" letter-spacing="-6">${sparks.toLocaleString('en-US')}</text>`
+    + '<text x="84" y="362" font-size="68" font-weight="800" fill="#ffd75e">Sparks for Bit</text>'
+    + (bonus ? `<text x="1116" y="362" text-anchor="end" font-size="52" font-weight="600" fill="#b9c4ee">${bonus} bonus included</text>` : '');
+  return { name: `sparks-${sparks}`, w, h: w, body };
+}
+
+const STYLE = `@font-face { font-family: Sofia; src: url(${fontUrl(root('server/assets/fonts/sofia-sans-latin.woff2'))}); font-weight: 100 1000; }
+body { margin: 0; } svg { display: block; font-family: Sofia; }`;
+
+const { chromium } = await import(process.env.XENON_PLAYWRIGHT ? path.join(process.env.XENON_PLAYWRIGHT, 'index.mjs') : 'playwright');
 fs.mkdirSync(out, { recursive: true });
-for (const art of [cover(), tier(), avatar()]) {
-  fs.writeFileSync(path.join(out, `${art.name}.html`), page(art));
-  console.log(`${art.name} ${art.w} ${art.h}`);
+const browser = await chromium.launch();
+for (const { name, w, h, body } of [cover(), avatar(), level(), ...PACKS.map(pack)]) {
+  const page = await browser.newPage({ viewport: { width: w, height: h } });
+  await page.setContent(`<style>${STYLE}</style><svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`);
+  await page.evaluate(() => Promise.all([document.fonts.load('900 20px Sofia'), ...[...document.images].map((i) => i.decode())]));
+  await page.screenshot({ path: path.join(out, `${name}.png`) });
+  await page.close();
+  console.log(`${name}.png ${w}x${h}`);
 }
+await browser.close();

@@ -1,6 +1,6 @@
 {
   "note": "Lint findings per \"file rule\". Written by tools/quality/lint.mjs: numbers only go down.",
-  "total": 5680,
+  "total": 5678,
   "counts": {
     "packages/core/src/bit-clips.js complexity/useArrowFunction": 2,
     "packages/core/src/bit-phrases.js complexity/useArrowFunction": 2,
@@ -1765,7 +1765,6 @@
     "tools/bit-messages-check/check.mjs complexity/useOptionalChain": 2,
     "tools/bit-messages-check/check.mjs suspicious/noAssignInExpressions": 1,
     "tools/bit-messages-check/check.mjs suspicious/useIterableCallbackReturn": 3,
-    "tools/brand/bmc.mjs correctness/noUnusedVariables": 2,
     "tools/build-page-langs.mjs correctness/noUnusedFunctionParameters": 1,
     "tools/build-releases.mjs complexity/useOptionalChain": 1,
     "tools/build-seo.mjs complexity/useOptionalChain": 1,
